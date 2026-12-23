@@ -1,0 +1,63 @@
+{
+  "game": "Ikan Laga",
+  "date": "2026-12-24",
+  "status": "locked",
+  "scope": [
+    "body",
+    "head",
+    "fins",
+    "tail"
+  ],
+  "allowColorVariants": true,
+  "referenceBundle": "Ikan-Laga-8.zip",
+  "designs": [
+    {
+      "id": "wild",
+      "name": "Wild Betta",
+      "version": "V1",
+      "reference": "wild.png"
+    },
+    {
+      "id": "hm",
+      "name": "Halfmoon",
+      "version": "V2",
+      "reference": "hm.png"
+    },
+    {
+      "id": "rt",
+      "name": "Rosetail",
+      "version": "V2",
+      "reference": "rt.png"
+    },
+    {
+      "id": "dtpk",
+      "name": "Double Tail Plakat",
+      "version": "V3",
+      "reference": "dtpk.png"
+    },
+    {
+      "id": "ct",
+      "name": "Crowntail",
+      "version": "Design 2",
+      "reference": "ct.png"
+    },
+    {
+      "id": "hmpk",
+      "name": "HMPK",
+      "version": "Design 1",
+      "reference": "hmpk.png"
+    },
+    {
+      "id": "dumbo",
+      "name": "Dumbo Ear",
+      "version": "Design 3",
+      "reference": "dumbo.png"
+    },
+    {
+      "id": "vt",
+      "name": "Veiltail",
+      "version": "V1",
+      "reference": "vt.png"
+    }
+  ]
+}
