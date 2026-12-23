@@ -5,7 +5,7 @@ canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{pos
 .picker{display:flex;gap:4px;margin-top:10px;pointer-events:auto}.picker a{padding:10px 12px;border-radius:24px;text-decoration:none;color:white;background:#062731a8;font-size:13px}.picker a[aria-current]{background:#aff1de;color:#123839;font-weight:bold}@media(max-height:520px){.picker{position:absolute;left:38%;top:0}}
 </style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.5</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.5.1</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
 <footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -104,7 +104,7 @@ function padSkin(image){
 }
 const bodyMap=new T.Texture();bodyMap.colorSpace=T.SRGBColorSpace;
 skin.map=skin.bumpMap=bodyMap;skin.bumpScale=.32;silk.roughness=.54;silk.alphaTest=.24;
-if(wild){skin.emissiveMap=bodyMap;silk.emissiveMap=tex;for(const m of [skin,silk]){m.emissive.setHex(0xffffff);m.emissiveIntensity=.48}}
+if(hm||wild){skin.emissiveMap=bodyMap;silk.emissiveMap=tex;for(const m of [skin,silk]){m.emissive.setHex(0xffffff);m.emissiveIntensity=hm?.13:.48}}
 const parts=[];
 let t=0,spread=.45,target=0,spin=false,paused=false,yaw=0,pitch=.08,zoom=1,last=0;
 function mesh(geo,mat,parent=fish){let o=new T.Mesh(geo,mat);parent.add(o);return o}
@@ -134,16 +134,16 @@ function sample(points,u){
  const n=points.length-1,i=Math.min(n-1,Math.floor(u*n)),f=u*n-i;
  return points[i].map((b,j)=>{let a=points[Math.max(0,i-1)][j],c=points[i+1][j],d=points[Math.min(n,i+2)][j];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))})}
 if(hm){
- const stations=[[155,191,0,0],[165,192,21,9],[192,191,31,14],[237,184,37,20],[277,175,41,23],[310,173,37,23],[335,173,30,20],[354,173,22,16],[369,172,14,10],[383,164,0,0]];
+ const stations=[[155,191,0,0],[165,192,21,9],[192,191,31,14],[237,184,37,20],[277,175,41,23],[310,173,37,23],[335,173,32,21],[354,173,26,18],[367,172,19,14],[375,169,11,10],[379,167,6,6],[380,167,0,0]];
  surface(80,40,skin,(u,v)=>{
   const [x,y,r,w]=sample(stations,u),a=v*2*PI;
-  return [x,y-r*cos(a),w*sin(a),Math.min(x,379),y-.87*r*cos(a)]
+  return [x,y-r*cos(a),w*sin(a),Math.min(x,376),y-(.84-.27*Math.min(1,Math.max(0,(x-323)/23)))*r*cos(a)]
  },(x,y,z)=>[x,y,z*(1+.018*sin(t*4)*Math.exp(-((x-103)**2)/600))],true);
  // Each ray runs from the fin base to the perimeter. The outer web lags behind.
  function fan(base,edge,fold,layer){
   surface(26,88,silk,(u,v)=>{
    const [x,y]=sample(base,v),[a,b]=sample(edge,v);
-   return [x+u*(a-x),y+u*(b-y),layer+u*u*(2*sin(v*107)+sin(v*215))];
+   return [x+u*(a-x),y+u*(b-y),layer+u*u*(2*sin(v*107)+sin(v*215)),x+u*(a-x)*(1-.115*u**4),y+u*(b-y)*(1-.115*u**4)];
   },(x,y,z,u,v)=>[x-13*(1-spread)*u*u,y*(1-fold*(1-spread)*u),
    z+u*u*(8-3*spread)*sin(3.6*t-5*u+v*7)]);
  }
@@ -234,7 +234,7 @@ for(let side of [-1,1]){
 function oval(parent,color,x,y,z,a,b,c,rough=.42){let o=mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color,roughness:rough}),parent);o.position.set(x,y,z);o.scale.set(a,b,c);return o}
 let eyes=[],gills=[];
 for(let s of [-1,1]){
- let eye=new T.Group();if(hm){eye.position.set(153,28,s*15);eye.scale.setScalar(.77)}else if(wild){eye.position.set(162,5,s*13);eye.scale.setScalar(.78)}else eye.position.set(161,12,s*17);fish.add(eye);
+ let eye=new T.Group();if(hm){eye.position.set(153,28,s*17);eye.scale.setScalar(.77)}else if(wild){eye.position.set(162,5,s*13);eye.scale.setScalar(.78)}else eye.position.set(161,12,s*17);fish.add(eye);
  oval(eye,0x553325,0,0,0,10.2,10,5);let pupil=oval(eye,0x090914,1,0,s*2,8.8,8.7,4.3,.17);eyes.push(pupil);
  oval(eye,0xffffff,-1,3,s*5.9,1.4,1.1,.7);
  // The operculum pivots at the cheek. Its inner membrane follows the rim.
@@ -246,18 +246,18 @@ for(let s of [-1,1]){
  }
  function openGill(x,y,z,u){
   const arc=Math.sqrt(Math.max(0,1-((y-(hm?22:5))/30)**2));const lift=arc*spread*(.93+.07*sin(4*t)),breath=1.2+.95*sin(4*t);
-  return [x+u*lift*5,y-u*lift*4,z+s*u*(breath+lift*19)];
+  return [x+u*lift*5,y-u*lift*4,z+s*u*(breath+lift*(hm?14:19))];
  }
  const plate=surface(16,32,skin,rim,openGill);
  plate.name='operculum';gills.push(plate);
  const lining=new T.MeshStandardMaterial({color:0x56132a,side:T.DoubleSide,roughness:.65});
  surface(8,32,lining,(u,v)=>rim(1,v),(x,y,z,u,v)=>{
   const [rx,ry,rz]=openGill(x,y,z,1);
-  return [rx-5*(1-u),ry*u+(1-u)*(ry*.8-4-spread*8),rz*u+s*8*(1-u)];
+  return [rx-5*(1-u),ry*u+(1-u)*(hm?ry*.9+2-spread*2:ry*.8-4-spread*8),rz*u+s*8*(1-u)];
  });
 
 }
-const jaw=hm?oval(fish,0xe6c1b1,176,26,0,6,2.5,5):wild?oval(fish,0x61372a,188,1,0,5,2.5,5):oval(fish,0xf19569,185,6,0,7.8,3.2,8);
+const jaw=hm?oval(fish,0xe6c1b1,177,24,0,5,2,6):wild?oval(fish,0x61372a,188,1,0,5,2.5,5):oval(fish,0xf19569,185,6,0,7.8,3.2,8);
 const dust=new T.BufferGeometry(),pts=Array.from({length:1200},()=>Math.random()*1500-750);
 dust.setAttribute('position',new T.Float32BufferAttribute(pts,3));
 const motes=new T.Points(dust,new T.PointsMaterial({color:0xd2ffff,opacity:.45,transparent:true,size:2.3}));scene.add(motes);
@@ -314,7 +314,7 @@ function frame(now){
  if(!paused)t+=dt;
  spread+=(target-spread)*(1-Math.exp(-dt*5));
  fish.position.y=5*sin(t*1.4);fish.rotation.set(.05*cos(t),.1*sin(t*1.7),.035*sin(t*1.1));
- parts.forEach(fn=>fn());jaw.position.y=(hm?26:wild?1:6)+1.6*sin(4*t);
+ parts.forEach(fn=>fn());jaw.position.y=(hm?24:wild?1:6)+1.6*sin(4*t);
  eyes.forEach(o=>o.position.x=1+1.2*sin(t*1.7));motes.rotation.z=t*.013;
  sun.position.x=2+3*sin(t*.54);
  const r=Math.max(760/cam.aspect,viewHeight<520?820:685);
