@@ -4,7 +4,7 @@
 canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{position:absolute;left:50%;transform:translateX(-50%);width:min(95%,720px);padding:12px;pointer-events:none}header{top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}small{letter-spacing:2.6px;color:#b7ffec;font-weight:600;font-size:10px}h1{font:normal clamp(27px,5vw,42px) Georgia;margin:9px 0 5px}footer{bottom:max(10px,env(safe-area-inset-bottom));text-align:center}button{pointer-events:auto;color:inherit;background:#062731ab;border:1px solid #cfffff45;border-radius:24px;padding:13px 16px;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#flare{background:#ffdc91;color:#182e29}#flare[aria-pressed=true]{background:#aff1de}nav{display:flex;gap:7px;justify-content:center}nav button{flex:1;max-width:155px;padding:14px 4px}p{font-size:13px;color:#c1dad8}#message{position:absolute;top:44%;width:100%;text-align:center} @media(max-height:520px){header,footer{width:100%;padding:4px 14px}footer p,header span{display:none}h1{font-size:21px}nav button{padding:9px}}
 </style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.1</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
 <footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -13,14 +13,14 @@ window.addEventListener('error',fail);
 // Rasterize the same Three.js mesh with a depth buffer on devices without WebGL.
 function software(canvas){
  const ctx=canvas.getContext('2d'),map=document.createElement('canvas');
- let frame,zbuf,pixels,W,H;
+ let frame,zbuf,pixels,bodyPixels,W,H;
  return {domElement:canvas,capabilities:{getMaxAnisotropy:()=>1},setPixelRatio(){},
  setSize(w,h){let k=Math.min(1.5,960/Math.max(w,h));
  canvas.style.width=w+'px';canvas.style.height=h+'px';
  W=canvas.width=Math.round(w*k);H=canvas.height=Math.round(h*k);
  frame=ctx.createImageData(W,H);zbuf=new Float32Array(W*H)},
  render(scene,camera){
- if(!pixels){map.width=tex.image.width;map.height=tex.image.height;let g=map.getContext('2d');g.drawImage(tex.image,0,0);pixels=g.getImageData(0,0,map.width,map.height).data}
+ if(!pixels){map.width=tex.image.width;map.height=tex.image.height;let g=map.getContext('2d');g.drawImage(tex.image,0,0);pixels=g.getImageData(0,0,map.width,map.height).data;bodyPixels=bodyMap.image.getContext("2d").getImageData(0,0,map.width,map.height).data}
  let out=frame.data;out.fill(0);zbuf.fill(Infinity);
  scene.updateMatrixWorld();camera.updateMatrixWorld();
  const vp=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -47,8 +47,8 @@ function software(canvas){
  let h=w*a[b+5]+u*a[c+5]+v*a[d+5],k=i*4;
  if(o.material.map){
  let q=4*(Math.round(w*a[b+3]+u*a[c+3]+v*a[d+3])+map.width*Math.round(w*a[b+4]+u*a[c+4]+v*a[d+4]));
- if(pixels[q+3]<60)continue;
- out[k]=pixels[q]*h;out[k+1]=pixels[q+1]*h;out[k+2]=pixels[q+2]*h
+ const pixelsUsed=o.material.map===bodyMap?bodyPixels:pixels; if(pixelsUsed[q+3]<60)continue;
+ out[k]=pixelsUsed[q]*h;out[k+1]=pixelsUsed[q+1]*h;out[k+2]=pixelsUsed[q+2]*h
  }else{out[k]=255*rgb.r*h;out[k+1]=255*rgb.g*h;out[k+2]=255*rgb.b*h}
  out[k+3]=255;zbuf[i]=z
  }
@@ -65,18 +65,50 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1,4000),fish=new T.Gr
 scene.add(fish);scene.add(new T.HemisphereLight(0xf5ffff,0xffd6bb,1.45));
 function light(c,p,x,y,z){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l);return l}
 const sun=light(0xfff5dd,1.65,2,5,4);light(0x80e5ff,1.25,-3,4,-4);
-const tex=new T.TextureLoader().load('hmpk.webp',()=>{el('message').hidden=true;requestAnimationFrame(frame)},undefined,fail);
+const tex=new T.TextureLoader().load('hmpk.webp',()=>{bodyMap.image=padSkin(tex.image);
+bodyMap.minFilter=T.LinearFilter;bodyMap.generateMipmaps=false;bodyMap.anisotropy=1;bodyMap.needsUpdate=true;
+el('message').hidden=true;requestAnimationFrame(frame)},undefined,fail);
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const skin=new T.MeshStandardMaterial({map:tex,roughness:.39,metalness:.13,side:T.DoubleSide});
-const silk=skin.clone();skin.bumpMap=tex;skin.bumpScale=.32;silk.roughness=.54;silk.alphaTest=.24;
+const silk=skin.clone();// Avoid sampling the transparent cutout beyond the head at grazing angles.
+// Fill pinholes from nearby pigment on a separate skin map. Fins retain alpha.
+function padSkin(image){
+ const canvas=document.createElement('canvas'),w=canvas.width=image.width,h=canvas.height=image.height;
+ const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+ const frame=ctx.getImageData(0,0,w,h),d=frame.data;
+ for(let x=Math.floor(w*.72);x<w;x++){
+  let last=-1;
+  for(let y=0;y<h;y++){
+   const i=4*(y*w+x);
+   if(d[i+3]<240)continue;
+   for(let k=last+1;k<y;k++){
+    const src=last<0||y-k<k-last?i:4*(last*w+x);
+    d.set(d.subarray(src,src+4),4*(k*w+x));
+   }
+   last=y;
+  }
+  if(last>=0)for(let k=last+1;k<h;k++)d.copyWithin(4*(k*w+x),4*(last*w+x),4*(last*w+x)+4);
+ }
+ ctx.putImageData(frame,0,0);return canvas
+}
+const bodyMap=new T.Texture();bodyMap.colorSpace=T.SRGBColorSpace;
+skin.map=skin.bumpMap=bodyMap;skin.bumpScale=.32;silk.roughness=.54;silk.alphaTest=.24;
 const parts=[];
 let t=0,spread=.45,target=0,spin=false,paused=false,yaw=0,pitch=.08,zoom=1,last=0;
 function mesh(geo,mat,parent=fish){let o=new T.Mesh(geo,mat);parent.add(o);return o}
-function surface(nx,ny,mat,point,move){
+function surface(nx,ny,mat,point,move,closed=false){
  const geo=new T.PlaneGeometry(1,1,nx,ny),{position:p,uv}=geo.attributes;
  for(let i=0;i<p.count;i++){
  const u=i%(nx+1)/nx,v=Math.floor(i/(nx+1))/ny,[x,y,z,a=x,b=y]=point(u,v);
  p.setXYZ(i,x-200,137-y,z);uv.setXY(i,a/400,1-b/281.2)}
+ // Share the dorsal seam and poles so normals stay continuous as the body bends.
+ if(closed){
+  const indices=geo.index.array;
+  for(let i=0;i<indices.length;i++){
+   const col=indices[i]%(nx+1);
+   if(col===0||col===nx||indices[i]>=ny*(nx+1))indices[i]=col;
+  }
+ }
  const source=p.array.slice();geo.computeVertexNormals();const o=mesh(geo,mat);o.frustumCulled=false;
  parts.push(()=>{for(let i=0;i<p.count;i++){
  let x=source[i*3],y=source[i*3+1],z=source[i*3+2];
@@ -90,7 +122,23 @@ function sample(points,u){
  const n=points.length-1,i=Math.min(n-1,Math.floor(u*n)),f=u*n-i;
  return points[i].map((b,j)=>{let a=points[Math.max(0,i-1)][j],c=points[i+1][j],d=points[Math.min(n,i+2)][j];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))})}
 const body=[[107,135,0,0],[120,134,19,8],[153,134,29,14],[196,132,37,20],[239,128,43,25],[277,126,43,27],[309,126,39,26],[338,129,34,23],[362,130,26,18],[380,129,15,12],[393,126,3,4],[394,126,0,0]];
-surface(76,40,skin,(u,v)=>{let [x,y,r,w]=sample(body,u),a=v*2*PI;return [x,y-r*cos(a),w*sin(a)]},(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)**2)/700))]);
+// Opaque forehead and cheek limits in the 400-unit source image.
+// Ease only the outer UVs inward. Keep the side markings and eye aligned.
+const faceBounds=[[277,86,165],[309,93,165],[338,100,162],[362,111,153],[380,120,140],[388,123,133],[391,125,129]];
+function bodyPoint(u,v){
+ const [x,y,r,w]=sample(body,u),a=v*2*PI,h=y-r*cos(a);
+ if(x<277)return [x,h,w*sin(a)];
+ const sx=Math.min(x,391),i=faceBounds.findIndex(row=>row[0]>=sx);
+ if(i===0)return [x,h,w*sin(a)];
+ const [left,top,bottom]=faceBounds[i-1],[right,t2,b2]=faceBounds[i];
+ const f=(sx-left)/(right-left),lo=top+(t2-top)*f,hi=bottom+(b2-bottom)*f;
+ const pad=Math.min(6,(hi-lo)/2);
+ let sy=h;
+ if(h<lo+pad)sy=lo+pad*Math.exp((h-lo-pad)/pad);
+ else if(h>hi-pad)sy=hi-pad*Math.exp((hi-pad-h)/pad);
+ return [x,h,w*sin(a),sx,h+(sy-h)*clamp((x-277)/28,0,1)];
+}
+surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)**2)/700))],true);
 function fin(root,edge,power,offset=0){
  surface(16,64,silk,(u,v)=>{let [a,b]=sample(root,v),[c,d]=sample(edge,v);
  return [a+(c-a)*u,b+(d-b)*u,offset+u*u*(2*sin(v*81)+1.1*sin(v*173))]},
