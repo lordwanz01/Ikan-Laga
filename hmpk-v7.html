@@ -5,7 +5,7 @@ canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{pos
 .picker{display:flex;gap:4px;margin-top:10px;pointer-events:auto}.picker a{padding:10px 12px;border-radius:24px;text-decoration:none;color:white;background:#062731a8;font-size:13px}.picker a[aria-current]{background:#aff1de;color:#123839;font-weight:bold}@media(max-height:520px){.picker{position:absolute;left:38%;top:0}}
 </style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.6</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.6.1</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
 <footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -144,11 +144,11 @@ if(hm){
   surface(26,88,silk,(u,v)=>{
    const [x,y]=sample(base,v),[a,b]=sample(edge,v);
    return [x+u*(a-x),y+u*(b-y),layer+u*u*(2*sin(v*107)+sin(v*215)),x+u*(a-x)*(1-.055*u**4),y+u*(b-y)*(1-.055*u**4)];
-  },(x,y,z,u,v)=>[x-13*(1-spread)*u*u,y*(1-fold*(1-spread)*u),
-   z+u*u*(8-3*spread)*sin(3.6*t-5*u+v*7)]);
+  },(x,y,z,u,v)=>[x-(layer===2?5:13)*(1-spread)*u*u,y*(1-fold*(1-spread)*u),
+   z+u*u*(5-2*spread)*sin(3.6*t-5*u+v*7)]);
  }
- fan([[160,171],[143,183],[160,203]],[[156,166],[198,54],[144,45],[88,57],[41,99],[20,160],[26,218],[53,259],[97,287],[135,276],[158,205]],.29,0);
- fan([[228,161],[194,167],[150,179]],[[231,154],[255,112],[239,84],[206,65],[172,59],[140,73],[118,100],[135,151],[132,164]],.26,4);
+ fan([[160,171],[143,183],[160,203]],[[149,169],[130,142],[113,108],[114,82],[120,62],[117,53],[102,53],[78,63],[41,99],[20,160],[26,218],[53,259],[97,287],[135,276],[158,205]],.29,0);
+ fan([[228,164],[194,167],[158,178]],[[231,153],[249,125],[251,103],[234,80],[205,64],[173,59],[144,69],[128,89],[125,109],[137,135],[147,155],[154,168]],.29,2);
  fan([[281,206],[211,204],[164,197]],[[274,219],[287,302],[251,327],[193,337],[142,333],[102,318],[102,291],[129,245],[157,205]],.25,3);
  for(const side of [-1,1]){
   const blade=surface(32,16,skin,(u,v)=>{
