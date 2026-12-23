@@ -4,7 +4,7 @@
 canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{position:absolute;left:50%;transform:translateX(-50%);width:min(95%,720px);padding:12px;pointer-events:none}header{top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}small{letter-spacing:2.6px;color:#b7ffec;font-weight:600;font-size:10px}h1{font:normal clamp(27px,5vw,42px) Georgia;margin:9px 0 5px}footer{bottom:max(10px,env(safe-area-inset-bottom));text-align:center}button{pointer-events:auto;color:inherit;background:#062731ab;border:1px solid #cfffff45;border-radius:24px;padding:13px 16px;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#flare{background:#ffdc91;color:#182e29}#flare[aria-pressed=true]{background:#aff1de}nav{display:flex;gap:7px;justify-content:center}nav button{flex:1;max-width:155px;padding:14px 4px}p{font-size:13px;color:#c1dad8}#message{position:absolute;top:44%;width:100%;text-align:center} @media(max-height:520px){header,footer{width:100%;padding:4px 14px}footer p,header span{display:none}h1{font-size:21px}nav button{padding:9px}}
 </style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.1</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.2</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
 <footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -163,8 +163,40 @@ const jaw=oval(fish,0xf19569,185,6,0,7.8,3.2,8);
 const dust=new T.BufferGeometry(),pts=Array.from({length:1200},()=>Math.random()*1500-750);
 dust.setAttribute('position',new T.Float32BufferAttribute(pts,3));
 const motes=new T.Points(dust,new T.PointsMaterial({color:0xd2ffff,opacity:.45,transparent:true,size:2.3}));scene.add(motes);
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)}
+const header=document.querySelector('header'),footer=document.querySelector('footer');
+let safeY=1,viewHeight=1;
+function resize(){
+ const w=Math.max(1,document.body.clientWidth),h=viewHeight=Math.max(1,document.body.clientHeight);
+ cam.aspect=w/h;
+ renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));renderer.setSize(w,h,false);
+ Object.assign(renderer.domElement.style,{width:'100%',height:'100%'});
+ const margin=Math.max(header.getBoundingClientRect().bottom,h-footer.getBoundingClientRect().top)+8;
+ safeY=clamp(1-2*margin/h,.1,.94);
+}
+new ResizeObserver(resize).observe(document.body);
+window.visualViewport?.addEventListener('resize',resize);
 onresize=resize;resize();
+// Center the projected animated silhouette, independent of pixel ratio and zoom.
+const vpFit=new T.Matrix4(),modelFit=new T.Matrix4(),vertex=new T.Vector3();
+function frameFish(){
+ cam.zoom=1;cam.updateProjectionMatrix();cam.updateMatrixWorld();fish.updateMatrixWorld(true);
+ vpFit.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+ let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity;
+ fish.traverse(o=>{
+  if(!o.isMesh)return;
+  modelFit.multiplyMatrices(vpFit,o.matrixWorld);
+  const pos=o.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const {x,y}=vertex.fromBufferAttribute(pos,i).applyMatrix4(modelFit);
+   left=Math.min(x,left);right=Math.max(x,right);top=Math.max(y,top);bottom=Math.min(y,bottom);
+  }
+ });
+ const scale=zoom*Math.min(1,1.8/(right-left),2*safeY/(top-bottom));
+ const m=cam.projectionMatrix.elements;
+ m[0]*=scale;m[5]*=scale;
+ m[8]=scale*(left+right)/2;m[9]=scale*(top+bottom)/2;
+ cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+}
 function toggle(id,cb){const b=el(id);b.setAttribute('aria-pressed','false');b.onclick=()=>{let on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);cb(on,b)}}
 toggle('flare',(on,b)=>{target=+on;b.textContent=on?'Kuncup':'Kembang'});
 toggle('spin',on=>spin=on);toggle('pause',(on,b)=>{paused=on;b.textContent=on?'Sambung':'Jeda'});
@@ -187,7 +219,7 @@ function frame(now){
  parts.forEach(fn=>fn());jaw.position.y=6+1.6*sin(4*t);
  eyes.forEach(o=>o.position.x=1+1.2*sin(t*1.7));motes.rotation.z=t*.013;
  sun.position.x=2+3*sin(t*.54);
- const r=Math.max(760/cam.aspect,innerHeight<520?820:685)/zoom;
+ const r=Math.max(760/cam.aspect,viewHeight<520?820:685);
  cam.position.set(r*sin(yaw)*cos(pitch),r*sin(pitch),r*cos(yaw)*cos(pitch));cam.lookAt(0,0,0);
- renderer.render(scene,cam);requestAnimationFrame(frame)}
+ frameFish();renderer.render(scene,cam);requestAnimationFrame(frame)}
 </script></html>
