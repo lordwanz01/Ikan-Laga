@@ -1,0 +1,145 @@
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ikan Laga · Multicolor Koi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 36% -15%,#6ebcae 0%,#146965 25%,#05353e 56%,#02171f 88%);color:#f9fffa;font:14px system-ui;height:100dvh;overflow:hidden;user-select:none}body:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(116deg,transparent 0 7%,#b0ffe920 9%,transparent 13% 16%);mask-image:linear-gradient(#000,transparent 70%);filter:blur(10px)}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{position:absolute;left:50%;transform:translateX(-50%);width:min(95%,720px);padding:12px;pointer-events:none}header{top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}small{letter-spacing:2.6px;color:#b7ffec;font-weight:600;font-size:10px}h1{font:normal clamp(27px,5vw,42px) Georgia;margin:9px 0 5px}footer{bottom:max(10px,env(safe-area-inset-bottom));text-align:center}button{pointer-events:auto;color:inherit;background:#062731ab;border:1px solid #cfffff45;border-radius:24px;padding:13px 16px;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#flare{background:#ffdc91;color:#182e29}#flare[aria-pressed=true]{background:#aff1de}nav{display:flex;gap:7px;justify-content:center}nav button{flex:1;max-width:155px;padding:14px 4px}p{font-size:13px;color:#c1dad8}#message{position:absolute;top:44%;width:100%;text-align:center} @media(max-height:520px){header,footer{width:100%;padding:4px 14px}footer p,header span{display:none}h1{font-size:21px}nav button{padding:9px}}
+</style>
+<div id="message">Memuatkan model 3D…</div>
+<header><div><small>IKAN LAGA　/　V7</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
+<footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
+<script src="three.min.js"></script><script>
+const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
+function fail(){el('message').textContent='Paparan 3D gagal dimuatkan. Cuba Chrome dengan WebGL aktif.'}
+window.addEventListener('error',fail);
+// Rasterize the same Three.js mesh with a depth buffer on devices without WebGL.
+function software(canvas){
+ const ctx=canvas.getContext('2d'),map=document.createElement('canvas');
+ let frame,zbuf,pixels,W,H;
+ return {domElement:canvas,capabilities:{getMaxAnisotropy:()=>1},setPixelRatio(){},
+ setSize(w,h){let k=Math.min(1.5,960/Math.max(w,h));
+ canvas.style.width=w+'px';canvas.style.height=h+'px';
+ W=canvas.width=Math.round(w*k);H=canvas.height=Math.round(h*k);
+ frame=ctx.createImageData(W,H);zbuf=new Float32Array(W*H)},
+ render(scene,camera){
+ if(!pixels){map.width=tex.image.width;map.height=tex.image.height;let g=map.getContext('2d');g.drawImage(tex.image,0,0);pixels=g.getImageData(0,0,map.width,map.height).data}
+ let out=frame.data;out.fill(0);zbuf.fill(Infinity);
+ scene.updateMatrixWorld();camera.updateMatrixWorld();
+ const vp=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+ const vec=new T.Vector3(),L=sun.position.clone().normalize(),V=camera.position.clone().normalize(),half=L.clone().add(V).normalize();
+ fish.traverse(o=>{
+ if(!o.isMesh)return;
+ let geo=o.geometry,{position:p,normal:n,uv}=geo.attributes,ind=geo.index.array,m=new T.Matrix4().multiplyMatrices(vp,o.matrixWorld),nm=new T.Matrix3().getNormalMatrix(o.matrixWorld);
+ let a=geo.userData.proj??=new Float32Array(p.count*6);
+ let rgb=o.material.color.clone().convertLinearToSRGB();
+ for(let i=0,k=0;i<p.count;i++,k+=6){
+ vec.fromBufferAttribute(p,i).applyMatrix4(m);
+ a[k]=(vec.x+1)*W*.5;a[k+1]=(1-vec.y)*H*.5;a[k+2]=vec.z;
+ a[k+3]=uv.getX(i)*(map.width-1);a[k+4]=(1-uv.getY(i))*(map.height-1);
+ vec.fromBufferAttribute(n,i).applyNormalMatrix(nm);if(vec.dot(V)<0)vec.negate();
+ a[k+5]=.68+.36*Math.max(0,vec.dot(L))+.16*Math.pow(Math.max(0,vec.dot(half)),24)}
+ for(let j=0;j<ind.length;j+=3){
+ let b=ind[j]*6,c=ind[j+1]*6,d=ind[j+2]*6,x=a[b],y=a[b+1],dx=a[c]-x,dy=a[c+1]-y,ex=a[d]-x,ey=a[d+1]-y,det=dx*ey-dy*ex;
+ if(Math.abs(det)<.001)continue;
+ let l=Math.max(0,Math.ceil(x+Math.min(0,dx,ex))),r=Math.min(W-1,x+Math.max(0,dx,ex)),end=Math.min(H-1,y+Math.max(0,dy,ey));
+ for(let Y=Math.max(0,Math.ceil(y+Math.min(0,dy,ey)));Y<=end;Y++)for(let X=l;X<=r;X++){
+ let u=((X-x)*ey-(Y-y)*ex)/det,v=((Y-y)*dx-(X-x)*dy)/det,w=1-u-v;
+ if(u<0||v<0||w<0)continue;
+ let i=Y*W+X,z=w*a[b+2]+u*a[c+2]+v*a[d+2];if(z>=zbuf[i])continue;
+ let h=w*a[b+5]+u*a[c+5]+v*a[d+5],k=i*4;
+ if(o.material.map){
+ let q=4*(Math.round(w*a[b+3]+u*a[c+3]+v*a[d+3])+map.width*Math.round(w*a[b+4]+u*a[c+4]+v*a[d+4]));
+ if(pixels[q+3]<60)continue;
+ out[k]=pixels[q]*h;out[k+1]=pixels[q+1]*h;out[k+2]=pixels[q+2]*h
+ }else{out[k]=255*rgb.r*h;out[k+1]=255*rgb.g*h;out[k+2]=255*rgb.b*h}
+ out[k+3]=255;zbuf[i]=z
+ }
+ }
+ });ctx.putImageData(frame,0,0)
+ }}
+}
+const screenCanvas=document.createElement('canvas'),opts={alpha:true,antialias:true};
+const gl=screenCanvas.getContext('webgl2',opts)||screenCanvas.getContext('webgl',opts);
+const renderer=gl?new T.WebGLRenderer({...opts,canvas:screenCanvas,context:gl}):software(screenCanvas);
+if(!gl)document.querySelector('header span').textContent='HMPK　·　Mod ringan 3D';
+document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1,4000),fish=new T.Group();
+scene.add(fish);scene.add(new T.HemisphereLight(0xf5ffff,0xffd6bb,1.45));
+function light(c,p,x,y,z){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l);return l}
+const sun=light(0xfff5dd,1.65,2,5,4);light(0x80e5ff,1.25,-3,4,-4);
+const tex=new T.TextureLoader().load('hmpk.webp',()=>{el('message').hidden=true;requestAnimationFrame(frame)},undefined,fail);
+tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+const skin=new T.MeshStandardMaterial({map:tex,roughness:.39,metalness:.13,side:T.DoubleSide});
+const silk=skin.clone();skin.bumpMap=tex;skin.bumpScale=.32;silk.roughness=.54;silk.alphaTest=.24;
+const parts=[];
+let t=0,spread=.45,target=0,spin=false,paused=false,yaw=0,pitch=.08,zoom=1,last=0;
+function mesh(geo,mat,parent=fish){let o=new T.Mesh(geo,mat);parent.add(o);return o}
+function surface(nx,ny,mat,point,move){
+ const geo=new T.PlaneGeometry(1,1,nx,ny),{position:p,uv}=geo.attributes;
+ for(let i=0;i<p.count;i++){
+ const u=i%(nx+1)/nx,v=Math.floor(i/(nx+1))/ny,[x,y,z,a=x,b=y]=point(u,v);
+ p.setXYZ(i,x-200,137-y,z);uv.setXY(i,a/400,1-b/281.2)}
+ const source=p.array.slice();geo.computeVertexNormals();const o=mesh(geo,mat);o.frustumCulled=false;
+ parts.push(()=>{for(let i=0;i<p.count;i++){
+ let x=source[i*3],y=source[i*3+1],z=source[i*3+2];
+ const u=i%(nx+1)/nx,v=Math.floor(i/(nx+1))/ny;
+ if(move)[x,y,z]=move(x,y,z,u,v);
+ const bend=clamp((103-x)/290,0,1);
+ p.setXYZ(i,x+5*bend*bend,y,z+38*bend*bend*sin(4*t+x*.021))}
+ p.needsUpdate=true;geo.computeVertexNormals()});return o
+}
+function sample(points,u){
+ const n=points.length-1,i=Math.min(n-1,Math.floor(u*n)),f=u*n-i;
+ return points[i].map((b,j)=>{let a=points[Math.max(0,i-1)][j],c=points[i+1][j],d=points[Math.min(n,i+2)][j];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))})}
+const body=[[107,135,0,0],[120,134,19,8],[153,134,29,14],[196,132,37,20],[239,128,43,25],[277,126,43,27],[309,126,39,26],[338,129,34,23],[362,130,26,18],[380,129,15,12],[393,126,3,4],[394,126,0,0]];
+surface(76,40,skin,(u,v)=>{let [x,y,r,w]=sample(body,u),a=v*2*PI;return [x,y-r*cos(a),w*sin(a)]},(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)**2)/700))]);
+function fin(root,edge,power,offset=0){
+ surface(16,64,silk,(u,v)=>{let [a,b]=sample(root,v),[c,d]=sample(edge,v);
+ return [a+(c-a)*u,b+(d-b)*u,offset+u*u*(2*sin(v*81)+1.1*sin(v*173))]},
+ (x,y,z,u,v)=>[x+power*(1-spread)*u*8,y*(1-power*(1-spread)*u*.24),z+u*u*(5+power*4)*sin(t*4.2-5*u+v*5)])}
+fin([[122,116],[120,134],[123,150]],[[130,110],[149,69],[147,38],[124,22],[86,22],[36,47],[9,90],[7,132],[22,184],[61,220],[105,231],[134,218]],1);
+fin([[204,102],[166,113],[135,122]],[[211,91],[234,68],[230,32],[205,10],[176,8],[146,19],[155,60],[137,98],[136,112]],.72,-3);
+fin([[276,158],[217,151],[130,143]],[[281,177],[268,208],[236,221],[194,237],[141,271],[135,222],[126,161]],.75,2);
+for(let side of [-1,1]){
+ fin([[319,154],[302,155],[282,154]],[[326,213],[320,240],[300,270],[302,213],[272,255],[276,216],[291,174]],.35,side*6);
+ surface(12,28,silk,(u,v)=>{let a=(v-.5)*2.7;return [307-u*35*cos(a),147+u*22*sin(a),side*(24+u*6),304-u*29*cos(a),147+u*19*sin(a)]},
+ (x,y,z,u)=>[x,y,z+side*u*(10+8*sin(8*t)+spread*10)]);
+}
+function oval(parent,color,x,y,z,a,b,c,rough=.42){let o=mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color,roughness:rough}),parent);o.position.set(x,y,z);o.scale.set(a,b,c);return o}
+let eyes=[],gills=[];
+for(let s of [-1,1]){
+ let eye=new T.Group();eye.position.set(161,12,s*17);fish.add(eye);
+ oval(eye,0x553325,0,0,0,10.2,10,5);let pupil=oval(eye,0x090914,1,0,s*2,8.8,8.7,4.3,.17);eyes.push(pupil);
+ oval(eye,0xffffff,-1,3,s*5.9,1.4,1.1,.7);
+ let plate=surface(10,22,skin,(u,v)=>{let a=(v-.5)*2.65,x=335-u*26*cos(a),y=132+u*29*sin(a);return [x,y,s*(23+u*4.7-10*u*u*sin(a)**2)]},(x,y,z,u)=>[x,y,z+s*u*(1.6+1.5*sin(t*4))]);gills.push(plate)
+}
+const jaw=oval(fish,0xf19569,185,6,0,7.8,3.2,8);
+const dust=new T.BufferGeometry(),pts=Array.from({length:1200},()=>Math.random()*1500-750);
+dust.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+const motes=new T.Points(dust,new T.PointsMaterial({color:0xd2ffff,opacity:.45,transparent:true,size:2.3}));scene.add(motes);
+function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)}
+onresize=resize;resize();
+function toggle(id,cb){const b=el(id);b.setAttribute('aria-pressed','false');b.onclick=()=>{let on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);cb(on,b)}}
+toggle('flare',(on,b)=>{target=+on;b.textContent=on?'Kuncup':'Kembang'});
+toggle('spin',on=>spin=on);toggle('pause',(on,b)=>{paused=on;b.textContent=on?'Sambung':'Jeda'});
+function manual(){if(spin)el('spin').click()}
+el('reset').onclick=()=>{manual();yaw=0;pitch=.08;zoom=1};
+const fingers=new Map(),cv=renderer.domElement;
+const distance=()=>{let [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{manual();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)};
+cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>fingers.delete(e.pointerId);
+cv.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;
+ let old=fingers.size===2?distance():0;fingers.set(e.pointerId,e);
+ if(old)zoom=clamp(zoom*distance()/old,.65,2.7);
+ else{yaw-=(e.x-p.x)*.013;pitch=clamp(pitch+(e.y-p.y)*.01,-1.48,1.48)}};
+cv.onwheel=e=>zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.65,2.7);
+function frame(now){
+ if(!gl&&now-last<32){requestAnimationFrame(frame);return}let dt=Math.min(.07,(now-last)/1000);last=now;if(spin)yaw+=dt*.52;
+ if(!paused)t+=dt;
+ spread+=(target-spread)*(1-Math.exp(-dt*5));
+ fish.position.y=5*sin(t*1.4);fish.rotation.set(.05*cos(t),.1*sin(t*1.7),.035*sin(t*1.1));
+ parts.forEach(fn=>fn());jaw.position.y=6+1.6*sin(4*t);
+ eyes.forEach(o=>o.position.x=1+1.2*sin(t*1.7));motes.rotation.z=t*.013;
+ sun.position.x=2+3*sin(t*.54);
+ const r=Math.max(760/cam.aspect,innerHeight<520?820:685)/zoom;
+ cam.position.set(r*sin(yaw)*cos(pitch),r*sin(pitch),r*cos(yaw)*cos(pitch));cam.lookAt(0,0,0);
+ renderer.render(scene,cam);requestAnimationFrame(frame)}
+</script></html>
