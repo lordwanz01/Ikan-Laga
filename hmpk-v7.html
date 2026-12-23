@@ -4,7 +4,7 @@
 canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{position:absolute;left:50%;transform:translateX(-50%);width:min(95%,720px);padding:12px;pointer-events:none}header{top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}small{letter-spacing:2.6px;color:#b7ffec;font-weight:600;font-size:10px}h1{font:normal clamp(27px,5vw,42px) Georgia;margin:9px 0 5px}footer{bottom:max(10px,env(safe-area-inset-bottom));text-align:center}button{pointer-events:auto;color:inherit;background:#062731ab;border:1px solid #cfffff45;border-radius:24px;padding:13px 16px;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#flare{background:#ffdc91;color:#182e29}#flare[aria-pressed=true]{background:#aff1de}nav{display:flex;gap:7px;justify-content:center}nav button{flex:1;max-width:155px;padding:14px 4px}p{font-size:13px;color:#c1dad8}#message{position:absolute;top:44%;width:100%;text-align:center} @media(max-height:520px){header,footer{width:100%;padding:4px 14px}footer p,header span{display:none}h1{font-size:21px}nav button{padding:9px}}
 </style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.2</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.3</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span></div><button id="reset">↺　Asal</button></header>
 <footer><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -142,12 +142,24 @@ surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)*
 function fin(root,edge,power,offset=0){
  surface(16,64,silk,(u,v)=>{let [a,b]=sample(root,v),[c,d]=sample(edge,v);
  return [a+(c-a)*u,b+(d-b)*u,offset+u*u*(2*sin(v*81)+1.1*sin(v*173))]},
- (x,y,z,u,v)=>[x+power*(1-spread)*u*8,y*(1-power*(1-spread)*u*.24),z+u*u*(5+power*4)*sin(t*4.2-5*u+v*5)])}
+ (x,y,z,u,v)=>[x+power*(1-spread)*u*8,y*(1-power*(1-spread)*u*.34),z+u*u*(5+power*4)*sin(t*4.2-5*u+v*5)])}
 fin([[122,116],[120,134],[123,150]],[[130,110],[149,69],[147,38],[124,22],[86,22],[36,47],[9,90],[7,132],[22,184],[61,220],[105,231],[134,218]],1);
 fin([[204,102],[166,113],[135,122]],[[211,91],[234,68],[230,32],[205,10],[176,8],[146,19],[155,60],[137,98],[136,112]],.72,-3);
 fin([[276,158],[217,151],[130,143]],[[281,177],[268,208],[236,221],[194,237],[141,271],[135,222],[126,161]],.75,2);
 for(let side of [-1,1]){
- fin([[319,154],[302,155],[282,154]],[[326,213],[320,240],[300,270],[302,213],[272,255],[276,216],[291,174]],.35,side*6);
+ // One unbranched pelvic blade per side, rooted inside the belly.
+ const pelvic=surface(32,12,skin,(u,v)=>{
+  const q=2*v-1, width=(1-u)*(5+19*sin(PI*u));
+  const x=309-21*u-11*u*u+q*width;
+  const depth=7+5*u+q*2.5*sin(PI*u);
+  // Sample only the single right-hand streamer, never the split between both.
+  return [x,154+103*u,side*depth,309+5*sin(PI*u)-7*u*u+q*width*.58,169+96*u];
+ },(x,y,z,u,v)=>{
+  const wave=sin(4*t-3*u+side*.35);
+  return [x+u*(11*spread+3*wave+side*9),y+u*(7-5*spread+side*3),
+   z+side*u*(4+15*spread+3*wave)+side*3*sin(PI*v)*sin(PI*u)];
+ });
+ pelvic.name=side<0?'ventral-left':'ventral-right';
  surface(12,28,silk,(u,v)=>{let a=(v-.5)*2.7;return [307-u*35*cos(a),147+u*22*sin(a),side*(24+u*6),304-u*29*cos(a),147+u*19*sin(a)]},
  (x,y,z,u)=>[x,y,z+side*u*(10+8*sin(8*t)+spread*10)]);
 }
@@ -157,7 +169,23 @@ for(let s of [-1,1]){
  let eye=new T.Group();eye.position.set(161,12,s*17);fish.add(eye);
  oval(eye,0x553325,0,0,0,10.2,10,5);let pupil=oval(eye,0x090914,1,0,s*2,8.8,8.7,4.3,.17);eyes.push(pupil);
  oval(eye,0xffffff,-1,3,s*5.9,1.4,1.1,.7);
- let plate=surface(10,22,skin,(u,v)=>{let a=(v-.5)*2.65,x=335-u*26*cos(a),y=132+u*29*sin(a);return [x,y,s*(23+u*4.7-10*u*u*sin(a)**2)]},(x,y,z,u)=>[x,y,z+s*u*(1.6+1.5*sin(t*4))]);gills.push(plate)
+ // The operculum pivots at the cheek. Its inner membrane follows the rim.
+ function rim(u,v){
+  const a=(v-.5)*2.84;
+  return [340-31*u*cos(a),132+30*u*sin(a),s*(21+6*u-11*u*u*sin(a)**2)];
+ }
+ function openGill(x,y,z,u){
+  const arc=Math.sqrt(Math.max(0,1-((y-5)/30)**2));const lift=arc*spread*(.93+.07*sin(4*t)),breath=1.2+.95*sin(4*t);
+  return [x+u*lift*5,y-u*lift*4,z+s*u*(breath+lift*19)];
+ }
+ const plate=surface(16,32,skin,rim,openGill);
+ plate.name='operculum';gills.push(plate);
+ const lining=new T.MeshStandardMaterial({color:0x56132a,side:T.DoubleSide,roughness:.65});
+ surface(8,32,lining,(u,v)=>rim(1,v),(x,y,z,u,v)=>{
+  const [rx,ry,rz]=openGill(x,y,z,1);
+  return [rx-5*(1-u),ry*u+(1-u)*(ry*.8-4-spread*8),rz*u+s*8*(1-u)];
+ });
+
 }
 const jaw=oval(fish,0xf19569,185,6,0,7.8,3.2,8);
 const dust=new T.BufferGeometry(),pts=Array.from({length:1200},()=>Math.random()*1500-750);
