@@ -5,14 +5,14 @@ canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{pos
 .picker{display:flex;gap:4px;margin-top:10px;pointer-events:auto}.picker a{padding:10px 12px;border-radius:24px;text-decoration:none;color:white;background:#062731a8;font-size:13px}.picker a[aria-current]{background:#aff1de;color:#123839;font-weight:bold}@media(max-height:520px){.picker{position:absolute;left:38%;top:0}}
 #warna{display:flex;justify-content:center;gap:3px;pointer-events:auto}#warna button{padding:6px;background:#042932b0;border:2px solid transparent}#warna i{display:block;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 2px 4px 6px #ffffff55,inset -2px -3px 6px #0005}#warna button[aria-pressed=true]{border-color:white}@media(max-height:520px){#warna{position:absolute;right:0;bottom:60px;flex-direction:column}footer p{display:none}}</style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.6.10</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.6.11</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
 <footer><div id="warna" aria-label="Warna Halfmoon"></div><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
 const species=new URLSearchParams(location.search).get('ikan'),wild=species==='wild',hm=!wild&&species!=='hmpk';
 if(hm){
  document.querySelector('h1').textContent='Halfmoon';
- document.querySelector('header span').textContent='V5　·　Emas';
+ document.querySelector('header span').textContent='V6　·　Emas';
 }
 document.querySelectorAll('.picker a')[hm?2:wild?0:1].setAttribute('aria-current','page');
 if(wild){
@@ -198,7 +198,13 @@ function bodyPoint(u,v){
  else if(h>hi-pad)sy=hi-pad*Math.exp((hi-pad-h)/pad);
  return [x,h,w*sin(a),sx,h+(sy-h)*clamp((x-277)/28,0,1)];
 }
-surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)**2)/700))],true);
+// Keep the source scale coordinates while shaping the new Halfmoon profile.
+const profile=[[108,133,0,0],[120,133,18,8],[151,130,27,14],[188,126,36,20],[228,123,42,25],[264,123,46,29],[292,126,47,30],[318,131,44,28],[338,137,36,24],[355,144,23,17],[367,148,10,9],[371,149,0,0]];
+function halfmoonPoint(u,v){
+ const [x,y,r,w]=sample(profile,u),[a,b,,tx=a,ty=b]=bodyPoint(u,v);
+ return [x,y-r*cos(2*PI*v),w*sin(2*PI*v),tx,ty];
+}
+surface(76,40,skin,halfmoonPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)**2)/700))],true);
  // Each ray runs from the fin base to the perimeter. The outer web lags behind.
  function fan(base,edge,fold,layer){
   surface(26,88,silk,(u,v)=>{
@@ -214,11 +220,11 @@ surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)*
  fan([[281,206],[211,204],[164,197]],[[274,219],[287,302],[251,327],[193,337],[142,333],[102,318],[102,291],[129,245],[157,205]],.25,3);
  for(const side of [-1,1]){
   const blade=surface(32,16,skin,(u,v)=>{
-   const q=2*v-1,w=(1-u)*(5+19*sin(PI*u)),cx=334-(side>0?11:1)*sin(PI*u);
-   return [cx+q*w,210+119*u,side*(6+q*w*.35+6*u),286+q*w*.68,250+64*u];
+   const q=2*v-1,w=(1-u)*(5+19*sin(PI*u)),cx=320-(side>0?11:1)*sin(PI*u);
+   return [cx+q*w,216+113*u,side*(6+q*w*.35+6*u),286+q*w*.68,250+64*u];
   },(x,y,z,u)=>[x+u*(-10-side*10+5*spread+3*sin(4*t-4*u)),y+side*3*u,z+side*u*(6+17*spread+3*sin(t*4-u*3))]);
   blade.name=side<0?'ventral-left':'ventral-right';
-  surface(12,28,silk,(u,v)=>{let a=(v-.5)*2.7;return [307-u*35*cos(a),147+u*22*sin(a),side*(24+u*6),304-u*29*cos(a),147+u*19*sin(a)]},
+  surface(12,28,silk,(u,v)=>{let a=(v-.5)*2.7;return [292-u*35*cos(a),147+u*22*sin(a),side*(27+u*6),304-u*29*cos(a),147+u*19*sin(a)]},
  (x,y,z,u)=>[x,y,z+side*u*(10+8*sin(8*t)+spread*10)]);
  }
 }else if(wild){
@@ -296,17 +302,18 @@ for(let side of [-1,1]){
 function oval(parent,color,x,y,z,a,b,c,rough=.42){let o=mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color,roughness:rough}),parent);o.position.set(x,y,z);o.scale.set(a,b,c);return o}
 let eyes=[],gills=[];
 for(let s of [-1,1]){
- let eye=new T.Group();if(wild){eye.position.set(162,5,s*13);eye.scale.setScalar(.78)}else eye.position.set(161,12,s*17);fish.add(eye);
+ let eye=new T.Group();if(hm){eye.position.set(138,5,s*23);eye.scale.setScalar(.89)}else if(wild){eye.position.set(162,5,s*13);eye.scale.setScalar(.78)}else eye.position.set(161,12,s*17);fish.add(eye);
  oval(eye,0x553325,0,0,0,10.2,10,5);let pupil=oval(eye,0x090914,1,0,s*2,8.8,8.7,4.3,.17);eyes.push(pupil);
  oval(eye,0xffffff,-1,3,s*5.9,1.4,1.1,.7);
  // The operculum pivots at the cheek. Its inner membrane follows the rim.
  function rim(u,v){
   const a=(v-.5)*2.84;
+  if(hm)return [321-30*u*cos(a),137+34*u*sin(a),s*(24+8*u-14*u*u*sin(a)**2),340-31*u*cos(a),132+30*u*sin(a)];
   if(wild)return [424-42*u*cos(a),145+30*u*sin(a),s*(19+6*u-10*u*u*sin(a)**2)];
   return [340-31*u*cos(a),132+30*u*sin(a),s*(21+6*u-11*u*u*sin(a)**2)];
  }
  function openGill(x,y,z,u){
-  const arc=Math.sqrt(Math.max(0,1-((y-5)/30)**2));const lift=arc*spread*(.93+.07*sin(4*t)),breath=1.2+.95*sin(4*t);
+  const arc=Math.sqrt(Math.max(0,1-((y-(hm?0:5))/(hm?34:30))**2));const lift=arc*spread*(.93+.07*sin(4*t)),breath=1.2+.95*sin(4*t);
   return [x+u*lift*5,y-u*lift*4,z+s*u*(breath+lift*19)];
  }
  const plate=surface(16,32,skin,rim,openGill);
@@ -318,7 +325,7 @@ for(let s of [-1,1]){
  });
 
 }
-const jaw=wild?oval(fish,0x61372a,188,1,0,5,2.5,5):oval(fish,0xf19569,185,6,0,7.8,3.2,8);
+const jaw=hm?oval(fish,0xf19569,166,-14,0,6.5,2.6,8):wild?oval(fish,0x61372a,188,1,0,5,2.5,5):oval(fish,0xf19569,185,6,0,7.8,3.2,8);
 if(hm){
  const colors=[['Perak','#ffffff'],['Super Red','#ff1924'],['Royal Blue','#235fff'],['Emas','#ffbd40'],['Turquoise','#23ffde'],['Ungu','#bb55ff']];
  const buttons=colors.map(([name,c],i)=>{
@@ -326,7 +333,7 @@ if(hm){
   b.onclick=()=>{
    selected=i;recolor();jaw.material.color.setHex(ramps[i][2]);
    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
-   document.querySelector('header span').textContent='V5　·　'+name;
+   document.querySelector('header span').textContent='V6　·　'+name;
   };
   el('warna').appendChild(b);return b
  });
@@ -388,7 +395,7 @@ function frame(now){
  if(!paused)t+=dt;
  spread+=(target-spread)*(1-Math.exp(-dt*5));
  fish.position.y=5*sin(t*1.4);fish.rotation.set(.05*cos(t),.1*sin(t*1.7),(hm?.012:.035)*sin(t*1.1));
- parts.forEach(fn=>fn());jaw.position.y=(wild?1:6)+1.6*sin(4*t);
+ parts.forEach(fn=>fn());jaw.position.y=(hm?-14:wild?1:6)+1.6*sin(4*t);
  eyes.forEach(o=>o.position.x=1+1.2*sin(t*1.7));motes.rotation.z=t*.013;
  sun.position.x=2+3*sin(t*.54);
  const r=Math.max(760/cam.aspect,viewHeight<520?820:685);
