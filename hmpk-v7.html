@@ -5,7 +5,7 @@ canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer{pos
 .picker{display:flex;gap:4px;margin-top:10px;pointer-events:auto}.picker a{padding:10px 12px;border-radius:24px;text-decoration:none;color:white;background:#062731a8;font-size:13px}.picker a[aria-current]{background:#aff1de;color:#123839;font-weight:bold}@media(max-height:520px){.picker{position:absolute;left:38%;top:0}}
 #warna{display:flex;justify-content:center;gap:3px;pointer-events:auto}#warna button{padding:6px;background:#042932b0;border:2px solid transparent}#warna i{display:block;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 2px 4px 6px #ffffff55,inset -2px -3px 6px #0005}#warna button[aria-pressed=true]{border-color:white}@media(max-height:520px){#warna{position:absolute;right:0;bottom:60px;flex-direction:column}footer p{display:none}}</style>
 <div id="message">Memuatkan model 3D…</div>
-<header><div><small>IKAN LAGA　/　V7.6.8</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
+<header><div><small>IKAN LAGA　/　V7.6.9</small><h1>Multicolor Koi</h1><span>HMPK　·　Halfmoon Plakat</span><div class="picker"><a href="?ikan=wild">Wild</a><a href="?ikan=hmpk">HMPK</a><a href="?ikan=halfmoon">Halfmoon</a></div></div><button id="reset">↺　Asal</button></header>
 <footer><div id="warna" aria-label="Warna Halfmoon"></div><p>Seret untuk pusing 360°　·　Cubit untuk zum</p><nav><button id="spin">Putar</button><button id="flare">Kembang</button><button id="pause">Jeda</button></nav></footer>
 <script src="three.min.js"></script><script>
 const el=id=>document.getElementById(id),T=THREE,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
@@ -146,7 +146,8 @@ if(wild){skin.emissiveMap=bodyMap;silk.emissiveMap=tex;for(const m of [skin,silk
 const parts=[];
 let t=0,spread=.45,target=0,spin=false,paused=false,yaw=0,pitch=.08,zoom=1,last=0;
 function mesh(geo,mat,parent=fish){let o=new T.Mesh(geo,mat);parent.add(o);return o}
-function surface(nx,ny,mat,point,move,closed=false){
+// Extend the rays from their fixed roots only during flaring.
+function surface(nx,ny,mat,point,move,closed=false,flareHeight=0){
  const geo=new T.PlaneGeometry(1,1,nx,ny),{position:p,uv}=geo.attributes;
  for(let i=0;i<p.count;i++){
  const u=i%(nx+1)/nx,v=Math.floor(i/(nx+1))/ny,[x,y,z,a=x,b=y]=point(u,v);
@@ -167,6 +168,11 @@ function surface(nx,ny,mat,point,move,closed=false){
  let x=source[i*3],y=source[i*3+1],z=source[i*3+2];
  const u=i%(nx+1)/nx,v=Math.floor(i/(nx+1))/ny;
  if(move)[x,y,z]=move(x,y,z,u,v);
+ if(flareHeight && spread){
+  const root=3*Math.floor(i/(nx+1))*(nx+1);
+  x+=(source[i*3]-source[root])*flareHeight*.63*spread;
+  y+=(source[i*3+1]-source[root+1])*flareHeight*spread;
+ }
  const bend=clamp((103-x)/290,0,1);
  p.setXYZ(i,x+5*bend*bend,y,z+38*bend*bend*sin(4*t+x*.021))}
  p.needsUpdate=true;geo.computeVertexNormals()});return o
@@ -201,7 +207,7 @@ surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)*
    const [ex,ey]=sample(layer===6?[[232,162],[253,126],[247,102],[219,80],[184,65],[143,76],[133,112],[155,155]]:layer===3?[[262,246],[259,314],[213,323],[158,320],[119,303],[139,247],[165,201]]:[[144,166],[123,115],[105,72],[76,84],[43,127],[34,180],[53,228],[91,263],[118,274],[153,197]],v);
    return [x+u*(a-x),y+u*(b-y),layer+u*u*(2*sin(v*107)+sin(v*215)),sx+u*(ex-sx),sy+u*(ey-sy)];
   },(x,y,z,u,v)=>[x-(layer===6?12:13)*(1-spread)*u*u,y*(1-fold*(1-spread)*u),
-   z+u*u*(layer===3?5-2*spread:2)*sin(3.6*t-5*u+v*7)]);
+   z+u*u*(layer===3?5-2*spread:2)*sin(3.6*t-5*u+v*7)],false,layer===0?.21:.16);
  }
  fan([[160,171],[143,183],[160,203]],[[149,169],[153,132],[161,92],[166,64],[160,54],[146,50],[124,50],[100,55],[76,66],[41,99],[20,160],[26,218],[53,259],[97,287],[135,276],[158,205]],.29,0);
  fan([[228,164],[194,167],[158,178]],[[231,153],[249,125],[251,103],[234,81],[209,65],[184,56],[162,53],[144,55],[129,66],[118,85],[118,105],[128,128],[144,150],[154,168]],.29,6);
@@ -222,14 +228,14 @@ surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)*
   const [x,y,r,w]=sample(stations,u),a=v*2*PI;
   return [x,y-r*cos(a),w*sin(a),clamp(x,101,479),y-r*.88*cos(a)]
  },(x,y,z)=>[x,y,z*(1+.018*sin(4*t)*Math.exp(-((x-108)**2)/520))],true);
- function fan(base,edge,fold){
+ function fan(base,edge,fold,flareHeight=0){
   surface(20,52,silk,(u,v)=>{
    const [x,y]=sample(base,v),[a,b]=sample(edge,v);
    return [x+u*(a-x),y+u*(b-y),u*u*1.5*sin(v*95)];
   },(x,y,z,u,v)=>[x-6*(1-spread)*u,y*(1-fold*(1-spread)*u),
-    z+u*u*(4+2*spread)*sin(4*t-4*u+v*4)]);
+    z+u*u*(4+2*spread)*sin(4*t-4*u+v*4)],false,flareHeight);
  }
- fan([[115,131],[108,146],[115,160]],[[112,120],[83,94],[61,89],[38,96],[22,119],[18,148],[24,177],[45,199],[69,203],[90,193],[115,166]],.38);
+ fan([[115,131],[108,146],[115,160]],[[112,120],[83,94],[61,89],[38,96],[22,119],[18,148],[24,177],[45,199],[69,203],[90,193],[115,166]],.38,.26);
  fan([[224,114],[185,126],[151,129]],[[225,104],[192,81],[166,73],[143,74],[134,80],[141,109],[151,119]],.25);
  fan([[315,178],[214,169],[126,165]],[[312,187],[276,207],[226,216],[167,219],[121,219],[88,227],[108,210],[124,179]],.24);
  for(const side of [-1,1]){
@@ -265,7 +271,7 @@ surface(76,40,skin,bodyPoint,(x,y,z)=>[x,y,z*(1+.019*sin(t*4)*Math.exp(-((x-95)*
 function fin(root,edge,power,offset=0){
  surface(16,64,silk,(u,v)=>{let [a,b]=sample(root,v),[c,d]=sample(edge,v);
  return [a+(c-a)*u,b+(d-b)*u,offset+u*u*(2*sin(v*81)+1.1*sin(v*173))]},
- (x,y,z,u,v)=>[x+power*(1-spread)*u*8,y*(1-power*(1-spread)*u*.34),z+u*u*(5+power*4)*sin(t*4.2-5*u+v*5)])}
+ (x,y,z,u,v)=>[x+power*(1-spread)*u*8,y*(1-power*(1-spread)*u*.34),z+u*u*(5+power*4)*sin(t*4.2-5*u+v*5)],false,offset===0?.23:0)}
 fin([[122,116],[120,134],[123,150]],[[130,110],[149,69],[147,38],[124,22],[86,22],[36,47],[9,90],[7,132],[22,184],[61,220],[105,231],[134,218]],1);
 fin([[204,102],[166,113],[135,122]],[[211,91],[234,68],[230,32],[205,10],[176,8],[146,19],[155,60],[137,98],[136,112]],.72,-3);
 fin([[276,158],[217,151],[130,143]],[[281,177],[268,208],[236,221],[194,237],[141,271],[135,222],[126,161]],.75,2);
