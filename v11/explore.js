@@ -119,7 +119,7 @@ function tripHelp(){
 function startTrip(i){
  if(user.arena.rung<places[i][1]||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- if(!netPic.src){netPic.src='place/net.webp';lilyPic.src='place/lily.webp'}
+ loadShape();if(!netPic.src){netPic.src='place/net.webp';lilyPic.src='place/lily.webp'}
  user.trip.nets--;save();
  $('trip').style.backgroundImage='linear-gradient(#0018202e,transparent 30%,#00121a66),url(place/'+i+'.webp)';
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('scoop').hidden=false;tripOn=true;
@@ -136,7 +136,7 @@ function tripHud(){
 function endTrip(safe){
  if(!trip)return;
  const n=trip.streak,extra=safe?bonus(n):0;
- if(extra)user.coins+=extra;
+ if(extra){user.coins+=extra;sfx('coin')}
  trip=null;tripOn=false;$('trip').hidden=true;save();mainMenu();
  if(user.trip.bucket.length)sortView(safe?'Bonus trip +'+extra+' syiling':'Terlepas 3 kali. Bonus hilang, ikan selamat');
  else notify(safe?'Pulang dengan baldi kosong':'Trip tamat. Cuba gerak lebih perlahan')
@@ -148,6 +148,7 @@ function reveal(){
  $('scoop').hidden=true;$('tripTip').textContent='';
  $('reveal').innerHTML='<img alt="" src="fish/'+(f.look+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>'+catalog[f.look]+'</h3><p>'+f.sex+' · Kekuatan '+strength(f)+(T.clean?'<br>Cedokan tepat! +4 kekuatan':'')+'<br>Bonus sekarang '+bonus(T.streak)+' syiling</p><button id="goOn" '+(full?'disabled':'')+'>'+(full?'Baldi penuh':'Teruskan')+'</button><button id="goBack">Pulang · +'+bonus(T.streak)+'</button></div>';
  $('reveal').className='glow'+f.rank;$('reveal').hidden=false;
+ setTimeout(()=>sfx('found'+f.rank),480);
  $('goOn').onclick=()=>{if(trip!==T)return;$('reveal').hidden=true;$('scoop').hidden=false;T.mode='hunt';T.wait=.4;say(T.streak===1?'Makin banyak tangkap, makin jarang ikannya':'Ikan makin peka',2.4)};
  $('goBack').onclick=()=>endTrip(true)
 }
@@ -163,18 +164,29 @@ function sortView(note=''){
 }
 
 // ---- Drawing ----
+// Every shadow is the same betta outline, so only a glint hints at what it is.
+const shape=document.createElement('canvas');shape.width=shape.height=260;
+function loadShape(){
+ if(shape.done)return;shape.done=true;
+ const img=new Image,big=document.createElement('canvas');big.width=big.height=1000;
+ img.onload=()=>{normalise(img,17,big.getContext('2d'));const c=shape.getContext('2d');c.drawImage(big,0,0,260,260);c.globalCompositeOperation='source-atop';c.fillStyle='#06222bd4';c.fillRect(0,0,260,260)};
+ img.onerror=()=>shape.done=false;img.src='fish/18.webp'
+}
 function drawShadow(s,H,now){
- const size=H*(.08+s.data.rank*.007)*(.8+(s.y-TOP)*1.2),shake=s.shiver>0?sin(now/18)*2.5:0,sway=sin(s.phase)*.35;
- pc.save();pc.translate(s.x*H+shake,s.y*H);pc.scale(1,.72);
- if(!s.under){const m=pc.createRadialGradient(0,0,size*.3,0,0,size*2.3);m.addColorStop(0,'rgba(190,240,225,.5)');m.addColorStop(1,'rgba(190,240,225,0)');pc.fillStyle=m;pc.fillRect(-size*2.3,-size*2.3,size*4.6,size*4.6)}
- pc.rotate(s.a);pc.globalAlpha=s.under?0:.92;
- pc.fillStyle='#03151a';pc.beginPath();pc.moveTo(size,0);pc.bezierCurveTo(size*.6,-size*.42,-size*.35,-size*.3,-size*.75,sway*size*.3);pc.bezierCurveTo(-size*.35,size*.3,size*.6,size*.42,size,0);pc.fill();
- pc.globalAlpha*=.75;pc.beginPath();pc.moveTo(-size*.6,sway*size*.25);pc.quadraticCurveTo(-size*1.1,sway*size-size*.65,-size*1.75,sway*size*1.5-size*.5);pc.quadraticCurveTo(-size*1.95,sway*size*1.5,-size*1.75,sway*size*1.5+size*.5);pc.quadraticCurveTo(-size*1.1,sway*size+size*.65,-size*.6,sway*size*.25);pc.fill();
- for(const k of [-1,1]){pc.beginPath();pc.moveTo(size*.35,k*size*.2);pc.quadraticCurveTo(size*.1,k*size*(.75+.15*sin(s.phase*1.3)),-size*.2,k*size*.55);pc.lineTo(-size*.05,k*size*.2);pc.fill()}
- pc.restore();
+ const size=H*(.08+s.data.rank*.007)*(.8+(s.y-TOP)*1.2),shake=s.shiver>0?sin(now/18)*2.5:0;
+ if(!s.under){
+  pc.save();pc.translate(s.x*H+shake,s.y*H);
+  pc.save();pc.scale(1,.72);const m=pc.createRadialGradient(0,0,size*.3,0,0,size*2.3);m.addColorStop(0,'rgba(190,240,225,.5)');m.addColorStop(1,'rgba(190,240,225,0)');pc.fillStyle=m;pc.fillRect(-size*2.3,-size*2.3,size*4.6,size*4.6);pc.restore();
+  // The outline faces left. Turn smoothly through a thin edge-on view when it changes direction.
+  s.face=(s.face??(cos(s.a)<0?1:-1));s.face+=((cos(s.a)<0?1:-1)-s.face)*.16;
+  const flip=Math.abs(s.face)<.15?.15*Math.sign(s.face||1):s.face,d=size*3,n=20,q=260/n;
+  pc.scale(flip,1);pc.rotate(clamp(-sin(s.a),-.6,.6)*.5);pc.globalAlpha=1;
+  for(let i=0;i<n;i++){const u=i/n,bend=Math.max(0,u-.3)**1.4*size*.6*sin(s.phase-u*3.4);pc.drawImage(shape,i*q,0,q+.6,260,-d/2+u*d,-d/2+bend,d/n+.6,d)}
+  pc.restore()
+ }
  if(s.under)return;
  if(s.data.rank>1){const q=(t*.9+s.phase*.03)%1;pc.globalAlpha=sin(q*PI)*.9;pc.fillStyle=s.data.rank>2?'#ffd766':'#e6c4ff';const gx=s.x*H+cos(q*9)*size*.5,gy=s.y*H-size*.2;pc.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?1.4:6;pc.lineTo(gx+cos(a)*r,gy+sin(a)*r)}pc.fill();pc.globalAlpha=1}
- if(s.alert>.3||s.bolt>0){pc.font='800 '+Math.round(H*.065)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=s.alert>.7||s.bolt>0?'#ff7a5c':'#ffd766';const y=s.y*H-size*1.05;pc.strokeText('!',s.x*H,y);pc.fillText('!',s.x*H,y)}
+ if(s.alert>.3||s.bolt>0){pc.font='800 '+Math.round(H*.065)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=s.alert>.7||s.bolt>0?'#ff7a5c':'#ffd766';const y=s.y*H-size*1.15;pc.strokeText('!',s.x*H,y);pc.fillText('!',s.x*H,y)}
 }
 function drawTrip(now){
  const T=trip;if(!T)return;
@@ -189,9 +201,11 @@ function drawTrip(now){
   // Speed comes from how far the net really moved, smoothed over about a tenth of a second.
   if(dt){const v=Math.hypot(n.x-(n.px??n.x),(n.y-(n.py??n.y))*1.8)/dt;n.v+=(v-n.v)*Math.min(1,dt*10);n.px=n.x;n.py=n.y}
   pondStep(T,dt);
+  for(const s of T.fish){if(s.alert>.35&&!s.rang){s.rang=1;sfx('alert')}else if(s.alert<.15)s.rang=0;if(s.bolt>0&&!s.fled){s.fled=1;sfx('flee')}else if(s.bolt<=0)s.fled=0}
   if(T.tip>0&&(T.tip-=dt)<=0)$('tripTip').textContent='';
   for(const e of T.events.splice(0)){
-   if(e==='miss'){tripHud();say(T.hearts>0?'Terlepas! Tinggal '+T.hearts+' cubaan':'Trip tamat!');T.over=T.hearts<=0?.9:0}
+   if(e==='catch')sfx('lift');
+   if(e==='miss'){sfx(T.hearts>0?'miss':'lose');tripHud();say(T.hearts>0?'Terlepas! Tinggal '+T.hearts+' cubaan':'Trip tamat!');T.over=T.hearts<=0?.9:0}
   }
   if(T.mode==='lift'&&!T.dip)reveal();
   if(T.hearts<=0){T.mode=T.mode==='hunt'?'over':T.mode;if((T.over-=dt)<=0)return endTrip(false)}
@@ -218,7 +232,7 @@ function drawTrip(now){
 const held={};
 let grip=null;
 function moveNet(dx,dy){const n=trip.net;if(trip.mode!=='hunt'||trip.dip)return;n.x=clamp(n.x+dx,.08,trip.w-.08);n.y=clamp(n.y+dy,TOP,LOW)}
-const doScoop=()=>{if(trip&&!panel.open)startScoop(trip)};
+const doScoop=()=>{if(trip&&!panel.open&&startScoop(trip))sfx('scoop')};
 const area=$('water');
 area.onpointerdown=e=>{if(!grip){grip=e;area.setPointerCapture(e.pointerId)}};
 area.onpointermove=e=>{

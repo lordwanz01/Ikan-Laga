@@ -1,0 +1,72 @@
+// All sounds are made here with Web Audio, so there are no audio files to load.
+let audio=null,master=null,noise=null,soundOn=true,buzzOn=true;
+try{soundOn=localStorage.getItem('ikan-laga-sound')!=='off';buzzOn=localStorage.getItem('ikan-laga-buzz')!=='off'}catch{}
+function wakeAudio(){
+ if(!soundOn)return;
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ if(!audio){
+  audio=new A;master=audio.createGain();master.gain.value=.55;
+  const limit=audio.createDynamicsCompressor();master.connect(limit);limit.connect(audio.destination);
+  noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+  const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // Quiet running water behind everything.
+  const s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain(),lfo=audio.createOscillator(),depth=audio.createGain();
+  s.buffer=noise;s.loop=true;f.type='lowpass';f.frequency.value=330;v.gain.value=.045;lfo.frequency.value=.13;depth.gain.value=.018;
+  lfo.connect(depth);depth.connect(v.gain);s.connect(f);f.connect(v);v.connect(master);s.start();lfo.start()
+ }
+ if(audio.state==='suspended')audio.resume().catch(()=>{})
+}
+function tone(from,to,len,vol,type='sine',wait=0){
+ const n=audio.currentTime+wait,o=audio.createOscillator(),v=audio.createGain();
+ o.type=type;o.frequency.setValueAtTime(from,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),n+len);
+ v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(vol,n+.012);v.gain.exponentialRampToValueAtTime(.0001,n+len);
+ o.connect(v);v.connect(master);o.start(n);o.stop(n+len+.03)
+}
+function hiss(from,to,len,vol,wait=0,q=.8){
+ const n=audio.currentTime+wait,s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();
+ s.buffer=noise;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(from,n);f.frequency.exponentialRampToValueAtTime(to,n+len);
+ v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(vol,n+.015);v.gain.exponentialRampToValueAtTime(.0001,n+len);
+ s.connect(f);f.connect(v);v.connect(master);s.start(n,Math.random());s.stop(n+len+.03)
+}
+const chord=(notes,gap,len,vol,type)=>notes.forEach((f,i)=>tone(f,f,len,vol,type,i*gap));
+const sounds={
+ tap:()=>tone(520,340,.06,.09),
+ coin:()=>chord([988,1319],.07,.16,.12,'triangle'),
+ scoop:()=>{hiss(500,1900,.32,.4);tone(170,70,.22,.22)},
+ lift:()=>{hiss(1800,500,.5,.28);for(let i=0;i<5;i++)tone(700+Math.random()*700,500,.07,.06,'sine',.1+i*.07)},
+ miss:()=>tone(240,120,.28,.2,'triangle'),
+ alert:()=>tone(880,1180,.09,.12,'triangle'),
+ flee:()=>hiss(900,2600,.24,.2),
+ found0:()=>chord([523,659],.1,.3,.13,'triangle'),
+ found1:()=>chord([523,659,784],.1,.34,.14,'triangle'),
+ found2:()=>chord([523,659,784,1047],.1,.45,.15,'triangle'),
+ found3:()=>{chord([523,659,784,1047,1319,1568],.1,.7,.15,'triangle');hiss(3000,7000,1.1,.05,.3)},
+ warn:()=>tone(620,620,.08,.13,'square'),
+ warnBig:()=>chord([330,330],.12,.1,.16,'square'),
+ dash:()=>hiss(400,1500,.16,.2),
+ hit:()=>{tone(190,60,.16,.4);hiss(900,300,.12,.3)},
+ hitBig:()=>{tone(130,38,.32,.55);hiss(700,160,.26,.45)},
+ block:()=>chord([300,240],.03,.12,.17,'square'),
+ dodge:()=>{hiss(1500,3200,.2,.18);tone(660,990,.14,.12,'triangle')},
+ flare:()=>tone(150,330,.6,.17,'sawtooth'),
+ rage:()=>tone(90,210,.55,.28,'sawtooth'),
+ win:()=>chord([523,659,784,1047],.13,.5,.17,'triangle'),
+ lose:()=>chord([392,330,262],.18,.45,.15,'triangle')
+};
+const buzzes={scoop:18,found2:[25,40,25],found3:[30,40,30,40,90],hit:25,hitBig:70,win:[30,50,30,50,80],lose:120,dodge:12,rage:40};
+function sfx(name){
+ if(buzzOn&&buzzes[name]&&navigator.vibrate){try{navigator.vibrate(buzzes[name])}catch{}}
+ if(!soundOn||!audio||audio.state!=='running')return;
+ try{sounds[name]()}catch{}
+}
+// Browsers only allow sound after a touch, so every touch makes sure it is awake.
+addEventListener('pointerdown',wakeAudio,true);addEventListener('keydown',wakeAudio,true);
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.closest('#moves')&&b.id!=='scoop')sfx('tap')},true);
+document.addEventListener('visibilitychange',()=>{if(!audio)return;document.hidden?audio.suspend().catch(()=>{}):wakeAudio()});
+function soundSettings(){
+ const box=document.createElement('div');
+ const row=(on,label,flip)=>{const b=document.createElement('button'),name=()=>b.textContent=label+': '+(on()?'Hidup':'Mati');name();b.onclick=()=>{flip();name()};box.append(b)};
+ row(()=>soundOn,'Bunyi',()=>{soundOn=!soundOn;try{localStorage.setItem('ikan-laga-sound',soundOn?'on':'off')}catch{}soundOn?wakeAudio():audio?.suspend().catch(()=>{})});
+ row(()=>buzzOn,'Getaran',()=>{buzzOn=!buzzOn;try{localStorage.setItem('ikan-laga-buzz',buzzOn?'on':'off')}catch{}if(buzzOn)sfx('hit')});
+ $('inside').append(box)
+}

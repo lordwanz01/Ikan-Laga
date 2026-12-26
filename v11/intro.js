@@ -32,5 +32,6 @@ $('settings').onclick=()=>{
  show('Tetapan','<p>Animasi ikan pada menu utama</p><button id="motion"></button>');
  const btn=$('motion');
  const label=()=>btn.textContent=moving?'Jeda animasi':'Hidupkan animasi';
+ soundSettings();
  label();btn.onclick=()=>{moving=!moving;label();try{localStorage.setItem('intro-motion',moving?'on':'off')}catch{}}
 };

@@ -1,11 +1,13 @@
 // Laga Ikan: a short, bloodless sparring match. The tired fish gives up; nobody is injured.
 // arenaStep() holds all rules and never touches the page, so it can be tested without a browser view.
 const rivals=[
- // name, fish id, spirit, attack, seconds between attacks, warning seconds, dodge chance, first prize
- ['Anak Paya',5,74,7.1,2.1,1,0,100],['Si Tembaga',11,86,7.8,2,.95,.04,140],['Marmar Biru',7,98,8.5,1.9,.9,.06,180],
- ['Mahkota Merah',6,113,9.2,1.8,.85,.09,220],['Bara Biru',9,127,9.9,1.7,.8,.11,260],['Topeng Karang',12,142,10.6,1.6,.76,.13,300],
- ['Suar Galaksi',13,156,11.4,1.5,.72,.15,340],['Senja Merah',18,170,12.3,1.4,.68,.17,380],['Hantu Emas',15,187,13.2,1.3,.63,.19,420],
- ['Sakura Hitam',19,206,14.2,1.2,.58,.21,500]];
+ // name, fish id, spirit, attack, seconds between attacks, warning seconds, dodge chance, first prize, style
+ ['Anak Paya',5,74,7.1,2.1,1,0,100,'calm'],['Si Tembaga',11,86,7.8,2,.95,.04,140,'drain'],['Marmar Biru',7,98,8.5,1.9,.9,.06,180,'twin'],
+ ['Mahkota Merah',6,113,9.2,1.8,.85,.09,220,'guard'],['Bara Biru',9,127,9.9,1.7,.8,.11,260,'feint'],['Topeng Karang',12,142,10.6,1.6,.76,.13,300,'rage'],
+ ['Suar Galaksi',13,156,11.4,1.5,.72,.15,340,'twin'],['Senja Merah',18,170,12.3,1.4,.68,.17,380,'feint'],['Hantu Emas',15,187,13.2,1.3,.63,.19,420,'rage'],
+ ['Sakura Hitam',19,206,14.2,1.2,.58,.21,500,'boss']];
+const styles={calm:'Tenang',drain:'Curi tenaga',twin:'Serang dua kali',guard:'Suka bertahan',feint:'Suka mengacah',rage:'Mengamuk bila lemah',boss:'Banyak helah'};
+const has=(d,k)=>{const s=rivals[d.rung][8];return s===k||s==='boss'&&k!=='drain'&&k!=='guard'};
 // Stand-in fish, used when the player brings the same fish as the rival.
 const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===designOf(mine)?standIns[rung]:rivals[rung][1];
 const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
@@ -20,13 +22,17 @@ function newDuel(id,rung){
  const p=fishPower(id),[,foe,hp,atk]=rivals[rung];
  return {id,foe,rung,time:75,over:0,result:null,lead:1.6,events:[],
   me:{hp:p.hp,max:p.hp,atk:p.atk,en:60,wait:0,dodge:0,flare:0,wind:0,counter:0},
-  it:{hp,max:hp,atk,gap:2.4,tell:0,heavy:false,stun:0}}
+  it:{hp,max:hp,atk,gap:2.4,tell:0,heavy:false,stun:0,guard:0,fake:false,again:false,mad:false}}
 }
 function hitRival(d,power,label,rnd){
  const {me,it}=d,open=it.stun>0||it.tell>0;
+ if(it.guard>0){
+  if(power<=1.5){it.hp=Math.max(0,it.hp-1);me.counter=0;d.events.push(['block',1,'Ditahan!']);return}
+  it.guard=0;it.stun=1;label='Pecah! '
+ }
  if(!open&&rnd()<rivals[d.rung][6]){d.events.push(['miss',1,'Elak!']);return}
  let n=me.atk*power*(.9+rnd()*.2);
- if(me.counter>0){n*=1.6;me.counter=0;label='Balas! '}
+ if(me.counter>0){n*=1.6;me.counter=0;label=label||'Balas! '}
  n=Math.max(1,Math.round(n));it.hp=Math.max(0,it.hp-n);d.events.push(['hit',1,label+n,power>1.5])
 }
 function duelMove(d,key,rnd=Math.random){
@@ -36,7 +42,7 @@ function duelMove(d,key,rnd=Math.random){
  if(key==='bite'){d.events.push(['dash',0]);hitRival(d,1,'',rnd)}
  if(key==='lash')me.wind=.45;
  if(key==='dodge')me.dodge=.48;
- if(key==='flare')me.flare=1.1;
+ if(key==='flare'){me.flare=1.1;d.events.push(['flare',0])}
  return true
 }
 function arenaStep(d,dt,rnd=Math.random){
@@ -49,18 +55,29 @@ function arenaStep(d,dt,rnd=Math.random){
  if(me.flare>0){me.flare=Math.max(0,me.flare-dt);me.en=Math.min(100,me.en+dt*32)}
  if(me.wind>0&&(me.wind-=dt)<=0){me.wind=0;d.events.push(['dash',0]);hitRival(d,2.3,'',rnd)}
  if(it.hp>0){
-  if(it.stun>0)it.stun=Math.max(0,it.stun-dt);
+  if(!it.mad&&has(d,'rage')&&it.hp<it.max*.4){it.mad=true;d.events.push(['rage',1,'Mengamuk!'])}
+  it.guard=Math.max(0,it.guard-dt);
+  const quick=it.mad?.65:1;
+  if(it.stun>0){it.stun=Math.max(0,it.stun-dt);it.again=false}
   else if(it.tell>0){
-   if((it.tell-=dt)<=0){
-    it.tell=0;it.gap=gap*(.75+rnd()*.5);d.events.push(['dash',1]);
-    if(me.dodge>0){me.counter=1.8;me.en=Math.min(100,me.en+22);it.stun=it.heavy?1.4:.6;d.events.push(['miss',0,'Elak!'])}
+   it.tell-=dt;
+   if(it.fake&&it.tell<it.warn*.5){it.fake=false;it.tell=0;it.gap=.3;it.sure=true;d.events.push(['fake',1,'Acah!'])}
+   else if(it.tell<=0){
+    it.tell=0;it.gap=gap*quick*(.75+rnd()*.5);d.events.push(['dash',1]);
+    if(!it.again&&!it.heavy&&has(d,'twin')&&rnd()<.6){it.again=true;it.gap=0}else it.again=false;
+    if(me.dodge>0){me.counter=1.8;me.en=Math.min(100,me.en+22);if(!it.again)it.stun=it.heavy?1.4:.6;d.events.push(['miss',0,'Elak!'])}
     else{
      const n=Math.max(1,Math.round(it.atk*(it.heavy?1.9:1)*(me.flare>0?1.3:1)*(.9+rnd()*.2)));
      me.hp=Math.max(0,me.hp-n);d.events.push(['hit',0,String(n),it.heavy]);
+     if(has(d,'drain')){me.en=Math.max(0,me.en-22);d.events.push(['miss',0,'-Tenaga'])}
      if(me.wind>0){me.wind=0;d.events.push(['miss',0,'Libasan terganggu'])}
     }
+    if(!it.again&&has(d,'guard')&&rnd()<.55)it.guard=1.9
    }
-  }else if((it.gap-=dt)<=0){it.heavy=rnd()<.28;it.warn=it.tell=warn*(it.heavy?1.25:1)}
+  }else if((it.gap-=dt)<=0){
+   it.heavy=!it.again&&rnd()<.28;it.fake=!it.again&&!it.sure&&has(d,'feint')&&rnd()<.4;it.sure=false;
+   it.warn=it.tell=it.again?Math.max(.62,warn*.75):Math.max(.5,warn*(it.mad?.88:1))*(it.heavy?1.25:1)
+  }
  }
  if(it.hp<=0)d.result='win';
  else if(me.hp<=0)d.result='lose';
@@ -74,14 +91,14 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,rivals.length-1);
  const tired=r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'</em></span></button>').join('')+'</section>');
+ show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
  $('arenaHelp').onclick=arenaHelp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
 }
 const repeatPrize=i=>20+i*5;
 function arenaHelp(){
- show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga, tetapi ikan lebih mudah terkesan.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat.</p><button id="arenaBack">Pilih lawan</button>');
+ show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga, tetapi ikan lebih mudah terkesan.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat. Gelung putus-putus cuma <b>acah</b>, serangan sebenar datang selepas itu.</p><p>Lawan yang ada perisai hanya boleh dipecahkan dengan <b>Libas</b>.</p><button id="arenaBack">Pilih lawan</button>');
  $('arenaBack').onclick=arenaMenu
 }
 
@@ -127,8 +144,12 @@ function drawArena(now){
  if(!W||!H)return;
  if(ring.width!==Math.round(W*k)||ring.height!==Math.round(H*k)){ring.width=Math.round(W*k);ring.height=Math.round(H*k)}
  if(!panel.open){t+=dt;arenaStep(d,dt)}
+ if(d.it.tell>0&&d.it.warn!==d.rang){d.rang=d.it.warn;sfx(d.it.heavy?'warnBig':'warn')}else if(d.it.tell<=0)d.rang=0;
+ if(d.result&&!d.sung){d.sung=true;sfx(d.result==='win'?'win':'lose')}
  for(const [kind,who,text,big] of d.events.splice(0)){
+  sfx(kind==='flare'?'flare':kind==='dash'?'dash':kind==='hit'?(big?'hitBig':'hit'):kind==='block'?'block':kind==='rage'?'rage':kind==='miss'&&text==='Elak!'?'dodge':'tap');
   if(kind==='dash')fighters[who].dash=1;
+  else if(kind==='flare')continue;
   else{if(kind==='hit')fighters[who].hurt=1;else if(text==='Elak!')fighters[who].side=1;floats.push({who,text,big,kind,age:0})}
  }
  rg.setTransform(k,0,0,k,0,0);rg.clearRect(0,0,W,H);
@@ -145,20 +166,21 @@ function drawArena(now){
   const flare=i?0:d.me.flare>0?1:0,away=f.fall>.35,[x,y]=pos[i],s=size/.84;
   rg.save();rg.translate(x,y);rg.scale((i?1:-1)*(away?-1:1)*(1+flare*.04),1+flare*.13);
   rg.globalAlpha=1-f.fall*.35;
-  if(flare){rg.shadowColor='#ffe08a';rg.shadowBlur=26}else if(f.hurt){rg.shadowColor='#ffffff';rg.shadowBlur=24*f.hurt}
+  if(flare){rg.shadowColor='#ffe08a';rg.shadowBlur=26}else if(i&&d.it.mad){rg.shadowColor='#ff4a35';rg.shadowBlur=22}else if(f.hurt){rg.shadowColor='#ffffff';rg.shadowBlur=24*f.hurt}
   rg.drawImage(f.out,-s/2,-s/2,s,s);rg.restore()
  });
  if(d.it.tell>0){
   const [x,y]=pos[1],u=d.it.tell/d.it.warn,r=size*.17;
-  rg.lineWidth=5;rg.strokeStyle=d.it.heavy?'#ff6a55':'#ffd766';
+  rg.lineWidth=5;rg.strokeStyle=d.it.heavy?'#ff6a55':'#ffd766';rg.setLineDash(d.it.fake?[9,11]:[]);
   rg.beginPath();rg.arc(x-size*.42,y,r,0,PI*2);rg.globalAlpha=.4;rg.stroke();rg.globalAlpha=1;
-  rg.beginPath();rg.arc(x-size*.42,y,r*(1+u*1.5),0,PI*2);rg.stroke()
+  rg.beginPath();rg.arc(x-size*.42,y,r*(1+u*1.5),0,PI*2);rg.stroke();rg.setLineDash([])
  }
+ if(d.it.guard>0&&!d.result){const [x,y]=pos[1];rg.strokeStyle='#8fe4f2';rg.lineWidth=5;rg.globalAlpha=Math.min(1,d.it.guard*2)*.9;rg.beginPath();rg.arc(x-size*.1,y,size*.5,PI*.68,PI*1.32);rg.stroke();rg.globalAlpha=1}
  if(d.it.stun>0&&!d.result){rg.fillStyle='#bdf5ff';rg.font='700 15px system-ui';rg.textAlign='center';rg.fillText('Terbuka!',pos[1][0],pos[1][1]-size*.42)}
  floats=floats.filter(a=>(a.age+=panel.open?0:dt)<1);
  for(const a of floats){
   rg.globalAlpha=1-a.age**3;rg.font='800 '+(a.big?30:22)+'px system-ui';rg.textAlign='center';rg.lineWidth=5;rg.strokeStyle='#00161be0';
-  rg.fillStyle=a.kind==='miss'?'#c9f8ff':a.who?'#ffe08a':'#ff9b86';
+  rg.fillStyle=a.kind==='rage'?'#ff7a5c':a.kind!=='hit'?'#c9f8ff':a.who?'#ffe08a':'#ff9b86';
   const x=pos[a.who][0],y=pos[a.who][1]-size*.28-a.age*42;rg.strokeText(a.text,x,y);rg.fillText(a.text,x,y)
  }
  rg.globalAlpha=1;
