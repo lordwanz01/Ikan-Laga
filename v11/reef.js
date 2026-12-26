@@ -50,10 +50,11 @@ function pose(src=original,ctx=c,time=t,step=4){
   ctx.drawImage(src,x,0,step+.55,1000,0,-500,step+.55,1000);ctx.restore()
  }
 }
-let arenaOn=false;
+let arenaOn=false,tripOn=false;
 function render(now){
  if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
+ if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53));

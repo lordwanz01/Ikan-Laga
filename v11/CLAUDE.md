@@ -9,7 +9,8 @@ V11 lives in v11/. The repository root contains the earlier V6 game. Work inside
 - lobby.js handles local saves, shop, player and missions. Preserve the ikan-laga-v10 storage key, existing records, balances, and zero-based catalog IDs. fish/1.webp to fish/20.webp map to IDs 0 to 19. The V6 saves are separate.
 - arena.js and arena.css hold Laga Ikan: ten rivals, duelMove() and arenaStep() are the rules, drawArena() the view. Progress is in user.arena. Losing fish give up; keep it bloodless.
 - breed.js and breed.css hold Pembiakan and load last. Home-bred fish use owned IDs from 100 up; always go through designOf(), fishImg() and fishName(), never catalog[id]. user.brood holds the current brood.
-- Competition and exploration are previews. No cloud sync.
+- explore.js and explore.css hold Eksplorasi (place/ has the V6 habitats and net). Wild fish go through adopt() in breed.js. user.trip stores nets and their refill clock.
+- Competition is a preview. No cloud sync.
 
 ## Checks
 Run node --check on each JS file. Test portrait to landscape, first free fish, collection switching, care, inventory, slots, purchases and reload. In close-up compare two frames of all 20 fish. Heads should stay stable while bodies and tails move.

@@ -120,7 +120,8 @@ function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
  if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
 }
-const fishValue=id=>Math.round((id<20?200+rarity(id)*70:50+(strength(record(id))-50)*4+rarity(id)*15)*record(id).health/100);
+const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+['Common','Rare','Epic','Legendary'].indexOf(types[x.look])*15);
+const fishValue=id=>Math.round((id<20?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
 function sell(id){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
@@ -136,7 +137,7 @@ function care(){
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);
  const growth=Math.min(age,60);
- const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
+ const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
  show('Penjagaan · '+catalog[designOf(id)],'<input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="feed"></button><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{r.nickname=$('petname').value.trim().slice(0,20);save();panel.close()};
@@ -146,7 +147,7 @@ function care(){
   $(btn).onclick=()=>{if(!user.items[key]||r[stat]>=100)return;user.items[key]--;r[stat]=Math.min(100,r[stat]+25);save();care()}
  }
 }
-const shortcuts=[care,()=>breedMenu(),()=>list(true),null,slots,()=>$('missions').click(),null,()=>arenaMenu()];
+const shortcuts=[care,()=>breedMenu(),()=>list(true),null,slots,()=>$('missions').click(),()=>tripMenu(),()=>arenaMenu()];
 const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
 [0,1,2,4,3,5,6,7].forEach((i,k)=>{
  const b=document.createElement('button'),title=labels[i],ic=document.createElement('i'),[x,y]=coords[k];

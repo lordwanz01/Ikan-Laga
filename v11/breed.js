@@ -1,4 +1,4 @@
-// Pembiakan. Home-bred fish are owned IDs from 100 up; records[id].look is the catalog design (0-19).
+// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-19).
 // user.brood = {at, babies:[{look,sex,hpG,atkG,gen}], names:[father, mother], told}. All times are clock times.
 const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);
@@ -61,14 +61,20 @@ function broodView(){
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
 }
+// Give a bred or caught fish its own ID and record.
+function adopt(x){
+ const id=user.nextId=Math.max(100,(user.nextId||99)+1,...user.owned.map(n=>n+1));
+ user.records[id]={nickname:'',sex:x.sex,born:x.born||Date.now(),last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen||1};
+ if(x.wild)user.records[id].wild=x.wild;
+ if(!user.owned.length)user.fish=id;
+ user.owned.push(id);return id
+}
 function takeBaby(i,keep){
  const b=user.brood;if(!b||broodStage().key!=='ready'||!b.babies[i])return;
  if(keep&&user.owned.length>=user.slots)return slots();
  const [x]=b.babies.splice(i,1);
  if(keep){
-  const id=user.nextId=Math.max(100,(user.nextId||99)+1,...user.owned.map(n=>n+1));
-  user.records[id]={nickname:'',sex:x.sex,born:b.at,last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen};
-  user.owned.push(id)
+  adopt({...x,born:b.at});
  }else user.coins+=BABY_COINS;
  if(!b.babies.length)delete user.brood;
  save();
@@ -79,7 +85,7 @@ function tickBrood(){
  const s=broodStage(),el=panel.open&&$('wait');
  if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
  updateBadge();
- if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn){user.brood.told=true;save();notify('Anak ikan sudah besar! Buka Pembiakan')}
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn){user.brood.told=true;save();notify('Anak ikan sudah besar! Buka Pembiakan')}
 }
 const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
 if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;
