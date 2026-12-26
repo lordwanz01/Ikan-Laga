@@ -7,14 +7,14 @@ const rivals=[
  ['Suar Galaksi',13,156,11.4,1.5,.72,.15,340],['Senja Merah',18,170,12.3,1.4,.68,.17,380],['Hantu Emas',15,187,13.2,1.3,.63,.19,420],
  ['Sakura Hitam',19,206,14.2,1.2,.58,.21,500]];
 // Stand-in fish, used when the player brings the same fish as the rival.
-const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===mine?standIns[rung]:rivals[rung][1];
+const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===designOf(mine)?standIns[rung]:rivals[rung][1];
 const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
 user.arena=Object.assign({rung:0,wins:0,losses:0},user.arena);
 let duel=null,duelLast=0;
-const rarity=id=>['Common','Rare','Epic','Legendary'].indexOf(types[id]);
+const rarity=id=>['Common','Rare','Epic','Legendary'].indexOf(types[designOf(id)]);
 function fishPower(id){
- const r=record(id),k=(1+rarity(id)*.05)*(1+Math.min(r.wins,30)*.005);
- return {hp:Math.round(100*k*(.75+.25*r.health/100)),atk:9*k*(.85+.15*r.joy/100)}
+ const r=record(id),g=genes(id),w=1+Math.min(r.wins,30)*.005;
+ return {hp:Math.round((50+g.hpG)*w*(.75+.25*r.health/100)),atk:.09*(50+g.atkG)*w*(.85+.15*r.joy/100)}
 }
 function newDuel(id,rung){
  const p=fishPower(id),[,foe,hp,atk]=rivals[rung];
@@ -74,7 +74,7 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,rivals.length-1);
  const tired=r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+(r.nickname||catalog[id])+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'</em></span></button>').join('')+'</section>');
+ show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
  $('arenaHelp').onclick=arenaHelp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
@@ -93,7 +93,7 @@ const fighters=[0,1].map(()=>{
 const ring=$('ring'),rg=ring.getContext('2d');
 let floats=[],loading=0;
 function loadFighter(slot,id){
- return new Promise((ok,no)=>{const img=new Image;img.onload=()=>{normalise(img,id,slot.sc);ok()};img.onerror=no;img.src='fish/'+(id+1)+'.webp'})
+ return new Promise((ok,no)=>{const img=new Image;img.onload=()=>{normalise(img,id,slot.sc);ok()};img.onerror=no;img.src=fishImg(id)})
 }
 async function startDuel(rung){
  const id=user.fish,r=record(id);
@@ -105,7 +105,7 @@ async function startDuel(rung){
  r.food=Math.max(0,r.food-15);save();
  duel=newDuel(id,rung);floats=[];duelLast=0;
  for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
- $('myName').textContent='Awak · '+(r.nickname||catalog[id]);$('foeName').textContent=rivals[rung][0];
+ $('myName').textContent='Awak · '+fishName(id);$('foeName').textContent=rivals[rung][0];
  if(panel.open)panel.close();
  $('hub').hidden=true;$('arena').hidden=false;arenaOn=true
 }

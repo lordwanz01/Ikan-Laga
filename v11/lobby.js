@@ -3,8 +3,8 @@ let user={name:'Safwan',coins:1000,owned:[],fish:0,claimed:[]};
 try{Object.assign(user,JSON.parse(localStorage.getItem(saveKey)))}catch{}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
-function save(){try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}syncLobby()}
-const xp=()=>user.owned.length*25+user.claimed.length*25+(user.arena?.rung||0)*25;
+function save(){user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}syncLobby()}
+const xp=()=>Math.max(user.peak||0,user.owned.length)*25+user.claimed.length*25+(user.arena?.rung||0)*25;
 function syncLobby(){
  if(typeof updateHeader==="function")updateHeader();
  $('player').textContent=user.name;$('avatar').textContent=Array.from(user.name)[0].toUpperCase();
@@ -25,7 +25,9 @@ function acquire(id){
  const price=user.owned.length?500:0;
  if(user.owned.length>=user.slots)return slots();
  if(user.coins<price)return notify('Syiling tak cukup');
- user.coins-=price;user.owned.push(id);record(id);viewFish(id);notify(catalog[id]+'　+25 XP')
+ user.coins-=price;user.owned.push(id);const r=record(id),others=user.owned.filter(n=>n!==id).map(n=>record(n).sex);
+ if(others.length&&new Set(others).size===1)r.sex=others[0]==='Jantan'?'Betina':'Jantan';
+ viewFish(id);notify(catalog[id]+'　+25 XP')
 }
 function confirmFish(id){
  const price=user.owned.length?500:0;
@@ -34,8 +36,12 @@ function confirmFish(id){
  $('confirm').disabled=user.coins<price;$('confirm').onclick=()=>acquire(id)
 }
 $('start').onclick=()=>{if(active===requested)confirmFish(active)};
+function homeBred(){
+ const ids=user.owned.filter(id=>id>=20);
+ return ids.length?'<h3>Ikan ternakan</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'"><img loading="lazy" src="'+fishImg(id)+'">'+esc(fishName(id))+'<em>'+(id===user.fish?'Dalam akuarium':'Generasi '+record(id).gen)+'</em></button>').join('')+'</section><h3>Katalog</h3>':''
+}
 function list(shop){
- show(shop?'Kedai ikan':'Koleksi · '+user.owned.length+'/20','<p>'+(shop?'Baki '+user.coins+' syiling':'Pilih ikan untuk dipamerkan dalam akuarium.')+'</p><section class="grid">'+catalog.map((name,i)=>'<button data-id="'+i+'"><img loading="lazy" src="fish/'+(i+1)+'.webp">'+name+'<em>'+(user.owned.includes(i)?i===user.fish?'Dalam akuarium':'Pamerkan':!user.owned.length?'Percuma':shop?'500 syiling':'Belum dimiliki')+'</em></button>').join('')+'</section>');
+ show(shop?'Kedai ikan':'Koleksi · '+new Set(user.owned.map(designOf)).size+'/20','<p>'+(shop?'Baki '+user.coins+' syiling':'Pilih ikan untuk dipamerkan dalam akuarium.')+'</p>'+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>'<button data-id="'+i+'"><img loading="lazy" src="fish/'+(i+1)+'.webp">'+name+'<em>'+(user.owned.includes(i)?i===user.fish?'Dalam akuarium':'Pamerkan':!user.owned.length?'Percuma':shop?'500 syiling':'Belum dimiliki')+'</em></button>').join('')+'</section>');
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{const i=+b.dataset.id;if(user.owned.includes(i))viewFish(i);else confirmFish(i)}
 }
 $('shop').onclick=$('cash').onclick=()=>list(true);$('collection').onclick=()=>list(false);

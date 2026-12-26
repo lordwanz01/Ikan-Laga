@@ -1,0 +1,86 @@
+// Pembiakan. Home-bred fish are owned IDs from 100 up; records[id].look is the catalog design (0-19).
+// user.brood = {at, babies:[{look,sex,hpG,atkG,gen}], names:[father, mother], told}. All times are clock times.
+const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
+const strength=r=>Math.round((r.hpG+r.atkG)/2);
+const minutes=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const genes=id=>{const r=record(id),base=50+rarity(id)*5;return {hpG:r.hpG??base,atkG:r.atkG??base,gen:r.gen||1}};
+let mate={};
+function broodStage(){
+ const b=user.brood;if(!b)return null;
+ const past=Date.now()-b.at;
+ return past<EGG?{key:'egg',left:EGG-past}:past<EGG+FRY?{key:'fry',left:EGG+FRY-past}:{key:'ready',left:0}
+}
+// One child: average of both parents plus luck. One in ten gets a surprise design.
+function makeBaby(a,b,rnd=Math.random){
+ const ga=genes(a),gb=genes(b),mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5),30,100);
+ return {look:rnd()<.1?Math.floor(rnd()*20):designOf(rnd()<.5?a:b),sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
+}
+function mateProblem(id){
+ const r=record(id);
+ return r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':''
+}
+function breedMenu(){
+ if(!user.owned.length)return confirmFish(requested);
+ if(user.brood)return broodView();
+ user.owned.forEach(id=>decay(record(id)));
+ const of=sex=>user.owned.filter(id=>record(id).sex===sex);
+ for(const sex of ['Jantan','Betina']){
+  const ok=of(sex).filter(id=>!mateProblem(id));
+  if(!ok.includes(mate[sex]))mate[sex]=ok.includes(user.fish)?user.fish:ok[0]
+ }
+ const missing=['Jantan','Betina'].find(sex=>!of(sex).length);
+ if(missing){
+  show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Ikan seterusnya yang awak beli di kedai pasti '+missing.toLowerCase()+'.</p><button id="toShop">Pergi ke kedai</button>');
+  $('toShop').onclick=()=>list(true);return
+ }
+ const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+fishImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
+ const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
+ show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Dapat 3 anak dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
+ $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
+ for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[record(id).sex]=id;breedMenu();panel.scrollTop=y}
+}
+function mateNow(){
+ const a=mate.Jantan,b=mate.Betina;
+ if(user.brood||user.coins<BREED_COST||![a,b].every(id=>user.owned.includes(id)&&!mateProblem(id)))return breedMenu();
+ user.coins-=BREED_COST;
+ user.brood={at:Date.now(),babies:[0,1,2].map(()=>makeBaby(a,b)),names:[fishName(a),fishName(b)]};
+ for(const id of [a,b]){const r=record(id);r.food-=25;r.rest=Date.now()+REST}
+ save();broodView()
+}
+function broodView(){
+ const s=broodStage();if(!s)return breedMenu();
+ const b=user.brood,pair='<p>'+esc(b.names[0])+' × '+esc(b.names[1])+'</p>';
+ if(s.key!=='ready'){
+  show(s.key==='egg'?'Telur':'Anak ikan',pair+'<div class="nest '+s.key+'">'+'<i></i>'.repeat(s.key==='egg'?14:3)+'</div><p id="wait" data-stage="'+s.key+'"></p><p>Awak boleh tutup game. Masa tetap berjalan.</p>');
+  tickBrood();return
+ }
+ b.told=true;updateBadge();
+ const full=user.owned.length>=user.slots;
+ show('Anak ikan sudah besar!',pair+(full?'<p>Slot akuarium penuh.</p><button id="moreSlots">Tambah slot</button>':'<p>Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="fish/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas · +'+BABY_COINS+'</button></article>').join('')+'</section>');
+ if(full)$('moreSlots').onclick=slots;
+ for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
+ for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
+}
+function takeBaby(i,keep){
+ const b=user.brood;if(!b||broodStage().key!=='ready'||!b.babies[i])return;
+ if(keep&&user.owned.length>=user.slots)return slots();
+ const [x]=b.babies.splice(i,1);
+ if(keep){
+  const id=user.nextId=Math.max(100,(user.nextId||99)+1,...user.owned.map(n=>n+1));
+  user.records[id]={nickname:'',sex:x.sex,born:b.at,last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen};
+  user.owned.push(id)
+ }else user.coins+=BABY_COINS;
+ if(!b.babies.length)delete user.brood;
+ save();
+ if(user.brood)broodView();else{panel.close();notify(keep?'Ikan baharu masuk akuarium':'+'+BABY_COINS+' syiling')}
+}
+function updateBadge(){breedTile.classList.toggle('ready',broodStage()?.key==='ready')}
+function tickBrood(){
+ const s=broodStage(),el=panel.open&&$('wait');
+ if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
+ updateBadge();
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn){user.brood.told=true;save();notify('Anak ikan sudah besar! Buka Pembiakan')}
+}
+const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
+if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;
+tickBrood();setInterval(tickBrood,1000);

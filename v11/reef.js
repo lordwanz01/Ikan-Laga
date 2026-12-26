@@ -83,6 +83,11 @@ cv.onpointermove=e=>{const p=fingers.get(e.pointerId);if(!p)return;const d=finge
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
 const bounds=[[103,247,1060,720,false],[82,169,1067,892,true],[116,254,1009,728,true],[46,172,1163,868,true],[30,163,1184,870,true],[46,176,1112,843,true],[74,193,1115,803,false],[45,184,1163,868,true],[59,90,1132,1037,true],[46,207,1153,841,true],[47,172,1115,875,true],[69,177,1108,888,true],[42,196,1147,855,true],[37,184,1180,803,true],[34,254,1150,777,true],[40,218,1158,834,true],[67,199,1113,857,true],[39,177,1175,953,true],[25,197,1207,884,true],[36,198,1184,846,false]];
 const catalog='Gold Eclipse|Aqua Galaxy|Sakura Pearl|Sunburst Koi|Blue Lemon Koi|Strawberry Cream Koi|Red Crown|Blue Marble|Peach Galaxy|Blue Ember|Multicolor Koi|Copper Blossom|Coral Mask|Galaxy Flare|Ruby Glass|Black Phantom Gold|Arctic Koi|Midnight Blush|Crimson Sunset|Black Sakura'.split('|');
+// IDs 0-19 are catalog fish. Home-bred fish (100+) borrow a catalog design from their record.
+const designOf=id=>id<20?id:clamp(user.records?.[id]?.look??0,0,19);
+const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp';
+const fishName=id=>user.records?.[id]?.nickname||catalog[designOf(id)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const original=document.createElement('canvas'),source=original.getContext('2d');
 original.width=original.height=1000;
 let active=-1,requested=0,seq=0,started=false,tilt=0;
@@ -90,28 +95,28 @@ const menu=$('menu');
 catalog.forEach((name,i)=>menu.add(new Option(name,i)));
 // Crop a fish photo to the shared 1000px canvas, head on the left.
 function normalise(img,id,ctx){
- const [x,y,w,h,mirror]=bounds[id],k=Math.min(840/w,862/h);
+ const [x,y,w,h,mirror]=bounds[designOf(id)],k=Math.min(840/w,862/h);
  ctx.clearRect(0,0,1000,1000);ctx.save();ctx.translate(500,500);
  if(mirror)ctx.scale(-1,1);
  ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
 }
 function choose(i){
- const id=requested=(i+20)%20,token=++seq,img=new Image();
- menu.value=id;
+ const id=requested=i>=20&&user.owned.includes(i)?i:(i+20)%20,token=++seq,img=new Image();
+ menu.value=designOf(id);
  img.onload=()=>{
   if(token!==seq)return;
   normalise(img,id,source);
   active=id;phase=0;pan=py=0;blend=+focus;
-  tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][id];
-  $('name').textContent=catalog[id];$('name').className=catalog[id].length>16?'long':'';
-  $('number').textContent='HMPK　·　'+String(id+1).padStart(2,'0')+' / 20';
-  cv.setAttribute('aria-label','Ikan laga '+catalog[id]);
+  tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)];
+  $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
+  $('number').textContent='HMPK　·　'+String(designOf(id)+1).padStart(2,'0')+' / 20';
+  cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();
   if(!started){started=true;requestAnimationFrame(render)}
  };
  img.onerror=()=>{if(token===seq)$('hint').textContent=notify("Gagal memuatkan ikan. Pilih semula.")};
- img.src='fish/'+(id+1)+'.webp';
+ img.src=fishImg(id);
 }
 $('prev').onclick=()=>choose(requested-1);$('next').onclick=()=>choose(requested+1);
 menu.onchange=()=>choose(+menu.value);
