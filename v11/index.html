@@ -1,0 +1,75 @@
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" as="image" href="lagoon.webp"><link rel="preload" as="image" href="rotate.webp"><title>Ikan Laga · Malaysian Bettarian</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#03171d;color:#fffbee;font:14px system-ui;overflow:hidden;user-select:none}main{height:100dvh;position:relative;isolation:isolate;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:radial-gradient(ellipse at 46% -8%,#91d7ca 0%,#287d7c 21%,#09505b 42%,#052c38 66%,#01121c 95%)}header,footer{position:absolute;left:0;width:100%;text-align:center;pointer-events:none}header{top:0;padding:calc(env(safe-area-inset-top) + 34px) 0 42px;background:linear-gradient(#021821b8,transparent)}small{font-size:10px;font-weight:600;color:#ffe2a4;letter-spacing:3px}h1{font:normal clamp(36px,8vw,54px) Georgia;margin:10px 0;letter-spacing:-1px;text-shadow:0 2px 20px #003237}footer{bottom:0;padding:25px 0 calc(26px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000f1bce)}button{pointer-events:auto;color:#f3fbfa;font:500 14px system-ui;cursor:pointer;background:#052631b0;border:1px solid #bbebe73d;border-radius:40px;height:48px;padding:0 18px}button[aria-pressed=true]{background:#ffe1a4;color:#142229;border-color:#ffe1a4}nav{display:flex;align-items:center;justify-content:center;gap:8px}#pause{padding:0;width:48px;font-size:17px}p{color:#c0dbd9;font-size:12px;margin:0 0 18px}#zoom{width:min(72vw,310px);accent-color:#ffda94;pointer-events:auto;margin-bottom:18px}header div{display:flex;justify-content:center;gap:10px;align-items:center;color:#d6efea;font-size:12px;letter-spacing:1.3px}header div:before,header div:after{content:"";width:34px;height:1px;background:#ffdf9866}
+@media(max-height:520px){header{text-align:left;padding:12px 20px}header div,footer p{display:none}h1{font-size:23px;margin:3px 0}footer{padding:10px}button{height:36px}#zoom{margin:0 0 5px}}
+header{padding-top:calc(env(safe-area-inset-top) + 21px)}
+.picker{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;width:min(96%,600px);margin:7px auto;pointer-events:auto}
+.picker button{height:39px;width:39px;padding:0;font:26px Georgia}
+label{position:relative;display:block;min-width:0}
+#name{font:normal clamp(22px,6.8vw,44px) Georgia;letter-spacing:-.5px}
+#name.long{font-size:clamp(17px,5vw,32px)}
+#menu{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label:focus-within{outline:1px solid #ffe1a4}
+#number{font-size:11px}
+@media(max-height:520px){header{padding:5px 0;text-align:center}small{display:none}.picker{margin:0 auto}#name,#name.long{font-size:20px}}
+@media(max-width:355px){nav button{padding:0 11px;font-size:13px}}
+</style>
+<style>
+[hidden]{display:none!important}header{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 5vw 50px;background:linear-gradient(#00151fe6,transparent)}
+#profile{display:flex;align-items:center;gap:10px;background:none;border:none;padding:0;text-align:left}
+#profile b{display:block;font-size:16px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profile strong{width:43px;height:43px;background:linear-gradient(140deg,#286b70,#021721);border:1px solid #efd198;border-radius:50%;display:grid;place-items:center;font:23px Georgia;color:#ffe1a4}
+#level{font-size:11px;color:#d3efef}#cash{color:#ffe1a4;font-weight:700;display:flex;align-items:center;gap:8px;height:39px}
+#cash:before{content:'✦';background:#efbb57;color:#976124;border:2px solid #ffe7a2;border-radius:50%;width:18px;height:18px}
+#title{position:absolute;top:calc(84px + env(safe-area-inset-top));width:100%;text-align:center;pointer-events:none}
+#name{font-size:clamp(26px,7vw,40px);margin:6px 0}#number{color:#cde7e3}
+footer{padding:42px 8px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#02161efa 63%)}footer p{margin:0 0 9px}
+#dock{margin:16px auto 0;border-top:1px solid #b0edeb30;max-width:520px;padding-top:9px;justify-content:space-around}
+#dock button{background:none;border:0;font-size:12px;height:auto;color:#e0f1ed;padding:0 6px}
+svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:#ffdf9f;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#start{background:#ffe1a4;color:#142229;font-weight:650;min-width:205px}
+dialog{color:#f6fcf8;background:linear-gradient(155deg,#103b43,#031922);border:1px solid #9fd2cc50;border-radius:24px;width:min(94%,510px);max-height:80dvh;padding:20px;overscroll-behavior:contain}
+dialog::backdrop{background:#001319a8;backdrop-filter:blur(5px)}
+h2{font:28px Georgia;margin:6px 0 20px}dialog p{color:#c2dcdf;font-size:14px;line-height:1.5}#close{float:right;height:34px;padding:0 11px;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{height:auto;border-radius:16px;padding:8px;font-size:13px;line-height:1.4}
+.grid img{width:100%;height:94px;object-fit:contain;display:block}
+em{font:12px system-ui;color:#ffdc92;display:block;margin:5px 0}
+input[type=text]{font-size:16px;color:white;background:#00171c;border:1px solid #ffffff47;padding:12px;border-radius:16px;width:100%;margin:8px 0 18px}
+#notice{position:absolute;top:28%;width:100%;text-align:center;pointer-events:none;color:#ffe2a4;text-shadow:0 1px 5px black}
+@media(max-height:620px){#title{top:62px}#title small,#number,#hint{display:none}header{padding:6px 15px}footer{padding:0 0 6px}#dock{margin-top:5px;padding-top:4px}#dock svg{height:18px}#name{font-size:21px}}
+@media(max-height:460px){#title{top:6px}#name{font-size:16px}#dock{position:absolute;right:8px;bottom:8px;flex-direction:column;border:none}#dock button{font-size:10px}#cash{padding:0 9px}}
+</style>
+<link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="wide.css?v=110"><link rel="stylesheet" href="live.css"><main class="opening"><canvas id="tank"></canvas>
+<section id="turn" hidden><div><button id="land" aria-label="Mod Landskap"></button></div></section>
+<section id="hub" hidden aria-label="Menu utama">
+<div id="board">
+<button id="account" aria-label="Profil pemain"><span id="portrait"></span><span id="stats"><b id="nick"></b><span id="track"><small id="rank"></small><span id="xp"><i id="progress"></i></span></span></span></button>
+
+<button id="balance" aria-label="Baki syiling dan kedai"></button>
+<button id="full" aria-label="Skrin penuh"><svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg></button>
+<button id="prefs" aria-label="Tetapan"><svg viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 2 .9 2.5-1.1 2 3.3-1.9 2v4.5l1.9 2-2 3.4-2.5-1.1-2 .9L14 22h-4l-.6-2.6-2-.9-2.5 1.1-2-3.4 1.9-2V9.7l-1.9-2 2-3.3 2.5 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<nav id="tiles" aria-label="Pilihan permainan"></nav>
+<section id="switcher"><button id="older" aria-label="Ikan sebelumnya">‹</button><button id="pet"></button><button id="newer" aria-label="Ikan seterusnya">›</button></section>
+<nav id="bottom"><button id="album">Koleksi</button><button id="look">Akuarium</button><button id="bag">Inventori</button></nav>
+</div></section>
+<button id="returnHub" hidden>‹ Menu</button>
+<section id="intro">
+<canvas id="splash" aria-label="Gold Eclipse"></canvas>
+<div id="brand"><i></i><b>IKAN LAGA</b><span>MALAYSIAN BETTARIAN</span></div>
+<button id="settings" aria-label="Tetapan"><svg viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 2 .9 2.5-1.1 2 3.3-1.9 2v4.5l1.9 2-2 3.4-2.5-1.1-2 .9L14 22h-4l-.6-2.6-2-.9-2.5 1.1-2-3.4 1.9-2V9.7l-1.9-2 2-3.3 2.5 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="play">Mula Main</button></section>
+<header><button id="profile"><strong id="avatar">S</strong><span><b id="player">Safwan</b><span id="level"></span></span></button><button id="cash" aria-label="Baki syiling dan kedai"></button></header>
+<section id="title"><small>AKUARIUM 01　·　V11</small><h1 id="name"></h1><span id="number"></span></section>
+<div id="notice" role="status"></div>
+<footer><p id="hint"></p><input type="range" id="zoom" aria-label="Zum ikan" min="80" max="175" value="100" hidden>
+<nav id="starter"><button id="prev" aria-label="Sebelumnya">‹</button><button id="start">Pilih ikan pertama</button><button id="next" aria-label="Seterusnya">›</button></nav>
+<nav id="actions" hidden><button id="swim" aria-pressed="true">Berenang</button><button id="focus" aria-pressed="false">Lihat dekat</button><button id="pause" aria-label="Jeda">Ⅱ</button></nav>
+<nav id="dock">
+<button id="home"><svg viewBox="0 0 24 24"><path d="M2 5h20l-2 15H4zM3 10q4-3 9 0t9 0M8 15h4l3-2v4l-3-2"/></svg>Akuarium</button>
+<button id="collection"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Koleksi</button>
+<button id="shop"><svg viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 10l3-7h14l3 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0M9 21v-6h6v6"/></svg>Kedai</button>
+<button id="missions"><svg viewBox="0 0 24 24"><path d="M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6"/></svg>Misi</button>
+</nav></footer><select hidden id="menu"></select>
+<dialog id="panel"><button id="close" aria-label="Tutup">×</button><h2 id="heading"></h2><div id="inside"></div></dialog></main>
+<script src="reef.js?v=111"></script><script src="lobby.js?v=110"></script><script src="intro.js?v=110"></script><script src="wide.js?v=110"></script></html>

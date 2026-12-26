@@ -1,0 +1,140 @@
+const app=document.querySelector('main');
+const labels=['Penjagaan Ikan','Pembiakan','Jual Beli','Pertandingan Kecantikan','Akuarium & Ladang','Misi & Ganjaran','Eksplorasi','Laga Ikan'];
+const previews=['Beri makan dan periksa kesihatan ikan.','Pilih pasangan dan besarkan anak ikan.','','Hantar ikan ke pertandingan kecantikan.','','','Terokai sungai dan paya Malaysia.','Pilih ikan untuk berlawan secara simulasi.'];
+const wideScreen=()=>innerWidth>innerHeight;
+async function immersive(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  if(screen.orientation?.lock)await screen.orientation.lock('landscape')
+ }catch{}
+}
+$('full').onclick=async()=>{
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}return}
+ await immersive();
+ if(!document.fullscreenElement)show('Skrin penuh','<p>Paparan ini tidak menyokong skrin penuh. Buka pautan game dalam Chrome dan putar telefon untuk lebih ruang.</p>')
+};
+function updateHeader(){
+ refreshPet();
+ $('nick').textContent=user.name;
+ $('rank').textContent='Lv. '+(1+Math.floor(xp()/100));
+ $('progress').style.width=xp()%100+'%';$('xp').title=xp()%100+' / 100 XP';$('portrait').style.backgroundImage='url(fish/'+(user.fish+1)+'.webp),radial-gradient(#156164,#001419)';
+ $('balance').textContent=user.coins.toLocaleString('en-US')
+}
+function mainMenu(load=true){
+ if(panel.open)panel.close();
+ app.classList.add('wide');
+ $('turn').hidden=true;$('hub').hidden=false;$('returnHub').hidden=true;
+ app.classList.add("live");stop=false;updateHeader();resize();if(load)choose(user.owned.length?user.fish:requested)
+}
+function enterTank(load=true){
+ app.classList.remove("live");stop=false;wReset();
+ if(panel.open)panel.close();
+ $('hub').hidden=true;$('returnHub').hidden=false;
+ resize();mode(false);syncLobby();
+ if(load&&active<0)choose(user.fish)
+}
+function startGame(){
+ if(!opening)return;
+ opening=false;app.classList.remove('opening');t=last=0;
+ if(wideScreen()){mainMenu();immersive()}else $('turn').hidden=false
+}
+$('play').onclick=startGame;
+$('land').onclick=async()=>{
+ mainMenu();
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  if(!wideScreen()&&screen.orientation?.lock)await screen.orientation.lock('landscape')
+ }catch{/* The rotated layout remains available without orientation lock. */}
+};
+window.addEventListener('resize',()=>{
+ if(!opening&&!$('turn').hidden&&wideScreen())mainMenu()
+});
+$('returnHub').onclick=mainMenu;
+$('account').onclick=()=>$('profile').click();
+$('balance').onclick=()=>list(true);
+$('prefs').onclick=()=>{
+ $('settings').click();
+ const back=document.createElement('button');back.textContent='Kembali ke skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
+};
+user.slots=Math.max(3,user.slots||0,user.owned.length);
+user.records??={};user.items??={food:10,medicine:3,toy:5};
+const types=['Epic','Rare','Rare','Epic','Rare','Common','Rare','Common','Epic','Rare','Rare','Common','Common','Epic','Rare','Legendary','Rare','Epic','Epic','Legendary'];
+function record(id){
+ return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
+}
+user.owned.forEach(record);
+function refreshPet(){
+ const owned=user.owned.length,id=owned?user.fish:requested;
+ $('pet').textContent=owned?(record(id).nickname||catalog[id]):'Pilih '+catalog[id];
+ $('older').disabled=$('newer').disabled=owned===1;
+ $('older').hidden=$('newer').hidden=owned===1;
+}
+function wReset(){if($('pause').getAttribute('aria-pressed')==='true')$('pause').click()}
+function drawLive(now){
+ t+=Math.min(.06,(now-last)/1000);last=now;
+ g.clearRect(0,0,w,h);
+ for(const [u,v,r] of particles){
+  const x=w*u+6*sin(t+v*33),y=h*((v+1-t*(.016+.027*r)%1)%1);
+  g.beginPath();g.arc(x,y,r>.9?h*.006:r*.9,0,2*PI);
+  if(r>.9){g.strokeStyle='#d3ffff65';g.stroke();g.fillStyle='#edffffa1';g.fillRect(x-1,y-1,1,1)}
+  else{g.fillStyle='#ddffff48';g.fill()}
+ }
+ if(active!==requested)return;
+ pose();
+ const size=Math.min(w*.43,h*.69,h*.495*bounds[active][2]/bounds[active][3]);
+ const side=size/.84;
+ g.save();g.translate(w*(.5+.033*sin(t*.48)),h*(.44+.018*sin(t*.94)));g.rotate(tilt);
+ g.shadowColor='#00171b77';g.shadowBlur=11;g.shadowOffsetY=6;g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
+}
+function cycle(delta){
+ const ids=user.owned,n=ids.length;
+ if(!n){choose(requested+delta);refreshPet();return}
+ if(n>1)viewFish(ids[(ids.indexOf(user.fish)+delta+n)%n])
+}
+$('older').onclick=()=>cycle(-1);$('newer').onclick=()=>cycle(1);
+$('pet').onclick=()=>user.owned.length?care():confirmFish(requested);
+$('album').onclick=()=>list(false);
+$('look').onclick=()=>enterTank();
+function slots(){
+ show('Akuarium & Ladang','<p>'+user.owned.length+' daripada '+user.slots+' slot digunakan. Tiga slot pertama percuma.</p><p>Baki '+user.coins+' syiling</p><button id="upgrade">Tambah 1 slot · 250 syiling</button><button id="inspect">Lihat akuarium</button><button id="mine">Koleksi</button>');
+ $('upgrade').disabled=user.slots>=20||user.coins<250;
+ if(user.slots>=20)$('upgrade').textContent='Slot maksimum';
+ $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=20)return;user.slots++;user.coins-=250;save();slots()};
+ $('inspect').onclick=()=>enterTank();$('mine').onclick=()=>list(false)
+}
+const supplies=[['food','Makanan',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
+function inventory(){
+ show('Inventori','<p>Baki '+user.coins+' syiling</p>'+supplies.map(([key,title,n,price])=>'<p>'+title+' · '+user.items[key]+' unit</p><button id="buy'+key+'">Beli '+n+' · '+price+' syiling</button>').join('')+'<button id="free">Bekalan harian + 100 syiling</button>');
+ for(const [key,,n,price] of supplies){
+  const btn=$('buy'+key);btn.disabled=user.coins<price;
+  btn.onclick=()=>{if(user.coins<price)return;user.items[key]+=n;user.coins-=price;save();inventory()}
+ }
+ const day=new Date().toDateString();
+ $('free').disabled=user.day===day;
+ $('free').onclick=()=>{if(user.day===day)return;user.day=day;user.coins+=100;for(const [k,,n] of supplies)user.items[k]+=n;save();inventory()}
+}
+$('bag').onclick=inventory;
+function care(){
+ if(!user.owned.length)return confirmFish(requested);
+ const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
+ const hours=Math.max(0,Math.floor((now-r.last)/3600000));
+ if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
+ const growth=Math.min(age,60);
+ const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[id]],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang',r.wins],['Nilai jual',Math.round((200+['Common','Rare','Epic','Legendary'].indexOf(types[id])*70)*r.health/100)+' syiling']];
+ show('Penjagaan · '+catalog[id],'<input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="feed"></button><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>');
+ $('petname').value=r.nickname||catalog[id];$('rename').onclick=()=>{r.nickname=$('petname').value.trim().slice(0,20);save();panel.close()};
+ $('stock').onclick=inventory;
+ for(const [btn,key,stat,label] of [['feed','food','food','Beri makan'],['heal','medicine','health','Rawat'],['playpet','toy','joy','Bermain']]){
+  $(btn).textContent=label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;
+  $(btn).onclick=()=>{if(!user.items[key]||r[stat]>=100)return;user.items[key]--;r[stat]=Math.min(100,r[stat]+25);save();care()}
+ }
+}
+const shortcuts=[care,null,()=>list(true),null,slots,()=>$('missions').click(),null,null];
+const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
+[0,1,2,4,3,5,6,7].forEach((i,k)=>{
+ const b=document.createElement('button'),title=labels[i],ic=document.createElement('i'),[x,y]=coords[k];
+ b.style[k<4?'left':'right']='.4%';b.style.top=(14.5+(k%4)*20.4)+'%';
+ ic.style.setProperty('--size','1520% 855.45%');ic.style.setProperty('--pos',100*(x-55)/1562+'% '+100*(y-55)/831+'%');
+ b.append(ic,title);b.onclick=shortcuts[i]||(()=>show(title,'<em>Dalam pembangunan</em><p>'+previews[i]+'</p>'));$('tiles').append(b)
+});
+save()

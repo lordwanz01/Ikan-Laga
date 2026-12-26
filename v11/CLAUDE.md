@@ -1,0 +1,15 @@
+# Ikan Laga – Malaysian Bettarian V11
+
+V11 lives in v11/. The repository root contains the earlier V6 game. Work inside v11/ for the live aquarium. Serve it with python3 -m http.server 8080 --directory v11 and open http://localhost:8080/. No build or external dependencies.
+
+## Source map
+- index.html loads reef.js, lobby.js, intro.js and wide.js in that order. They share globals. Keep the matching CSS.
+- reef.js handles fish selection, poses and swimming. pose() keeps the first 300 pixels of the normalized 1000px canvas rigid. The body wave begins behind the gills and travels to the tail. Preserve the head, eyes and the 20 approved fish designs.
+- wide.js handles the landscape lobby, individual care, slots, items, fish records and drawLive(). intro.js reuses pose() for Gold Eclipse.
+- lobby.js handles local saves, shop, player and missions. Preserve the ikan-laga-v10 storage key, existing records, balances, and zero-based catalog IDs. fish/1.webp to fish/20.webp map to IDs 0 to 19. The V6 saves are separate.
+- Breeding, competition, exploration and Laga Ikan are previews. No cloud sync.
+
+## Checks
+Run node --check on each JS file. Test portrait to landscape, first free fish, collection switching, care, inventory, slots, purchases and reload. In close-up compare two frames of all 20 fish. Heads should stay stable while bodies and tails move.
+
+Based on the deployed Sites source 6ed40e19310c428c9f59aa9ba3e2726125188305. GitHub changes need a separate deployment to the original Site. Keep player data and credentials out of Git.
