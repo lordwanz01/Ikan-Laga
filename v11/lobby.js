@@ -4,7 +4,7 @@ try{Object.assign(user,JSON.parse(localStorage.getItem(saveKey)))}catch{}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}syncLobby()}
-const xp=()=>user.owned.length*25+user.claimed.length*25;
+const xp=()=>user.owned.length*25+user.claimed.length*25+(user.arena?.rung||0)*25;
 function syncLobby(){
  if(typeof updateHeader==="function")updateHeader();
  $('player').textContent=user.name;$('avatar').textContent=Array.from(user.name)[0].toUpperCase();

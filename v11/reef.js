@@ -29,12 +29,12 @@ function water(){
 // The head stays rigid. Travelling waves along the spine drive the tail.
 const layer=document.createElement('canvas'),c=layer.getContext('2d');
 layer.width=layer.height=1000;
-function pose(){
- c.clearRect(0,0,1000,1000);
+function pose(src=original,ctx=c,time=t,step=4){
+ ctx.clearRect(0,0,1000,1000);
  // One unmodified draw call for the head and gill area.
  const neck=300;
- c.drawImage(original,0,0,neck,1000,0,0,neck,1000);
- const beat=3.55*t+.36*sin(t);
+ ctx.drawImage(src,0,0,neck,1000,0,0,neck,1000);
+ const beat=3.55*time+.36*sin(time);
  function joint(x){
   const u=clamp((x-neck)/(920-neck),0,1),v=clamp((x-655)/265,0,1);
   // Ease in behind the gills. Match the original caudal beat at the tip.
@@ -44,13 +44,15 @@ function pose(){
   const sway=3.5*flex*(1-u)*sin(phase+.7);
   return [x+sway-17*v*v*(1+cos(beat-2)),y,1-.041*v*v*(1+cos(beat-2))+.025*u*u*sin(beat-4*u)]
  }
- for(let x=neck;x<968;x+=4){
-  const [a,y,z]=joint(x),[b,yy]=joint(x+4);
-  c.save();c.translate(a,500+y);c.transform((b-a)/4,(yy-y)/4,0,z,0,0);
-  c.drawImage(original,x,0,4.55,1000,0,-500,4.55,1000);c.restore()
+ for(let x=neck;x<968;x+=step){
+  const [a,y,z]=joint(x),[b,yy]=joint(x+step);
+  ctx.save();ctx.translate(a,500+y);ctx.transform((b-a)/step,(yy-y)/step,0,z,0,0);
+  ctx.drawImage(src,x,0,step+.55,1000,0,-500,step+.55,1000);ctx.restore()
  }
 }
+let arenaOn=false;
 function render(now){
+ if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
@@ -86,15 +88,19 @@ original.width=original.height=1000;
 let active=-1,requested=0,seq=0,started=false,tilt=0;
 const menu=$('menu');
 catalog.forEach((name,i)=>menu.add(new Option(name,i)));
+// Crop a fish photo to the shared 1000px canvas, head on the left.
+function normalise(img,id,ctx){
+ const [x,y,w,h,mirror]=bounds[id],k=Math.min(840/w,862/h);
+ ctx.clearRect(0,0,1000,1000);ctx.save();ctx.translate(500,500);
+ if(mirror)ctx.scale(-1,1);
+ ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
+}
 function choose(i){
  const id=requested=(i+20)%20,token=++seq,img=new Image();
  menu.value=id;
  img.onload=()=>{
   if(token!==seq)return;
-  const [x,y,w,h,mirror]=bounds[id],k=Math.min(840/w,862/h);
-  source.clearRect(0,0,1000,1000);source.save();source.translate(500,500);
-  if(mirror)source.scale(-1,1);
-  source.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);source.restore();
+  normalise(img,id,source);
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][id];
   $('name').textContent=catalog[id];$('name').className=catalog[id].length>16?'long':'';
