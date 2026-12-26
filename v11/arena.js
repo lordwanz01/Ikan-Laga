@@ -6,6 +6,8 @@ const rivals=[
  ['Mahkota Merah',6,113,9.2,1.8,.85,.09,220],['Bara Biru',9,127,9.9,1.7,.8,.11,260],['Topeng Karang',12,142,10.6,1.6,.76,.13,300],
  ['Suar Galaksi',13,156,11.4,1.5,.72,.15,340],['Senja Merah',18,170,12.3,1.4,.68,.17,380],['Hantu Emas',15,187,13.2,1.3,.63,.19,420],
  ['Sakura Hitam',19,206,14.2,1.2,.58,.21,500]];
+// Stand-in fish, used when the player brings the same fish as the rival.
+const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===mine?standIns[rung]:rivals[rung][1];
 const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
 user.arena=Object.assign({rung:0,wins:0,losses:0},user.arena);
 let duel=null,duelLast=0;
@@ -72,7 +74,7 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,rivals.length-1);
  const tired=r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+(r.nickname||catalog[id])+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(v[1]+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'</em></span></button>').join('')+'</section>');
+ show('Laga Ikan','<p>'+(r.nickname||catalog[id])+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="fish/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
  $('arenaHelp').onclick=arenaHelp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
@@ -97,13 +99,13 @@ async function startDuel(rung){
  const id=user.fish,r=record(id);
  if(loading||duel||rung>user.arena.rung||r.food<20||r.health<40)return;
  loading=1;
- try{await Promise.all([loadFighter(fighters[0],id),loadFighter(fighters[1],rivals[rung][1])])}
+ try{await Promise.all([loadFighter(fighters[0],id),loadFighter(fighters[1],foeFish(rung,id))])}
  catch{notify('Gagal memuatkan ikan. Cuba lagi.');loading=0;return}
  loading=0;
  r.food=Math.max(0,r.food-15);save();
  duel=newDuel(id,rung);floats=[];duelLast=0;
  for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
- $('myName').textContent=r.nickname||catalog[id];$('foeName').textContent=rivals[rung][0];
+ $('myName').textContent='Awak · '+(r.nickname||catalog[id]);$('foeName').textContent=rivals[rung][0];
  if(panel.open)panel.close();
  $('hub').hidden=true;$('arena').hidden=false;arenaOn=true
 }
