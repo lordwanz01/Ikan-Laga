@@ -1,4 +1,4 @@
-// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-94).
+// Pembiakan. Home-bred and wild fish are owned IDs from BRED (1000) up; records[id].look is the catalog design.
 // user.brood = {at, babies:[{look,sex,hpG,atkG,gen}], names:[father, mother], told}. All times are clock times.
 const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);
@@ -67,7 +67,7 @@ function broodView(){
 }
 // Give a bred or caught fish its own ID and record.
 function adopt(x){
- const id=user.nextId=Math.max(100,(user.nextId||99)+1,...user.owned.map(n=>n+1));
+ const id=user.nextId=Math.max(BRED,(user.nextId||BRED-1)+1,...user.owned.map(n=>n+1));
  user.records[id]={nickname:'',sex:x.sex,born:x.born||Date.now(),last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen||1};
  if(x.wild)user.records[id].wild=x.wild;
  if(!user.owned.length)user.fish=id;

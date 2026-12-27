@@ -57,17 +57,17 @@ $('prefs').onclick=()=>{
  const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
-const MAX_SLOTS=100;
+const MAX_SLOTS=200;
 user.records??={};user.items??={food:10,medicine:3,toy:5};
-const types='ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMM'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMMELEMRLLEEMLLELERRMEELMELLELM'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 const ranks=['Common','Rare','Epic','Legendary','Mythic'];
-// Shop price by rarity. Selling always pays less than buying. Mythic is never sold; it only lives in the swamps.
-const wildOnly=id=>types[id]==='Mythic';
+// Shop price by rarity. Selling always pays less than buying. Mythic and these Legendary fish are never sold; they only live in the swamps.
+const swampFish=new Set([96,100,101,105,106,108,115,118,119,121]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
 const fishPrice=id=>user.owned.length?({Common:500,Rare:800,Epic:1500,Legendary:3000})[types[id]]:0;
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }
-user.owned=user.owned.filter(id=>id>=0&&id<catalog.length||id>=100&&user.records[id]);
+user.owned=user.owned.filter(id=>id>=0&&id<catalog.length||id>=BRED&&user.records[id]);
 if(user.owned.length&&!user.owned.includes(user.fish))user.fish=user.owned[0];
 user.owned.forEach(record);
 function refreshPet(){
@@ -127,7 +127,7 @@ function decay(r){
  if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
 }
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+ranks.indexOf(types[x.look])*15);
-const fishValue=id=>Math.round((id<100?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
+const fishValue=id=>Math.round((id<BRED?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
 function sell(id){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');

@@ -106,10 +106,17 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Emerald Phoenix",[0,0,1016,932,true]],["Silver Mist",[0,0,1016,999,false]],["Crystal Flare",[0,0,1016,937,true]],["Sunlit Lagoon",[0,0,1016,796,true]],
  ["Tangerine Tide",[0,0,1016,758,true]],["Ruby Frost",[0,0,1016,778,true]],["Cobalt Sun",[0,0,1016,835,true]],["Scarlet Crown",[0,0,1016,899,true]],
  ["Obsidian Gold",[0,0,1016,1015,false]],["Coral Aurora",[0,0,1013,1016,true]],["Peach Veil",[0,0,1016,947,false]],["Velvet Pearl",[0,0,1016,780,false]],
- ["Silver Willow",[0,0,1016,748,false]],["Ruby Confetti",[0,0,1016,839,true]],["Sapphire Sunrise",[0,0,1016,850,false]]];
+ ["Silver Willow",[0,0,1016,748,false]],["Ruby Confetti",[0,0,1016,839,true]],["Sapphire Sunrise",[0,0,1016,850,false]],
+ ["Azure Tiger",[0,0,1016,590,false]],["Mango Tide",[0,0,1016,701,true]],["Ivory Phantom",[0,0,1016,780,true]],["Crimson Eclipse",[0,0,1016,867,true]],
+ ["Ruby Crown",[0,0,1016,652,false]],["Koi Aurora",[0,0,1016,623,true]],["Pearl Firework",[0,0,1016,710,true]],["Amber Frost",[0,0,1016,696,false]],
+ ["Royal Lagoon",[0,0,1016,700,true]],["Prism Inferno",[0,0,1016,679,false]],["Jade Ember",[0,0,1016,667,false]],["Ivory Sunburst",[0,0,1016,683,false]],
+ ["Cobalt Sunset",[0,0,1016,724,true]],["Coral Halo",[0,0,1016,698,true]],["Sapphire Mantle",[0,0,1016,845,true]],["Midnight Veil",[0,0,1016,754,true]],
+ ["Blue Bandit",[0,0,1016,752,false]],["Violet Frost",[0,0,1016,664,true]],["Glacier Blue",[0,0,1016,679,true]],["Apricot Silk",[0,0,1016,910,false]],
+ ["Lemon Frost",[0,0,1016,797,false]],["Solar Knight",[0,0,1016,774,true]],["Porcelain Tide",[0,0,1016,656,true]],["Scarlet Comet",[0,0,1016,688,false]],
+ ["Garnet Lace",[0,0,1016,834,true]],["Koi Confetti",[0,0,1016,666,true]],["Silver Phantom",[0,0,1016,656,true]],["Obsidian Mint",[0,0,1016,647,true]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
-// IDs 0-94 are catalog fish. Home-bred and wild fish (100+) borrow a catalog design from their record.
-const designOf=id=>id<100?id:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
+// IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
+const BRED=1000,designOf=id=>id<BRED?id:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
 const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>'thumb/'+(designOf(id)+1)+'.webp';
 const fishName=id=>user.records?.[id]?.nickname||catalog[designOf(id)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -126,7 +133,7 @@ function normalise(img,id,ctx){
  ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
 }
 function choose(i){
- const id=requested=i>=100&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=new Image();
+ const id=requested=i>=BRED&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=new Image();
  menu.value=designOf(id);
  img.onload=()=>{
   if(token!==seq)return;

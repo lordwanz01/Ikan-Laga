@@ -1,6 +1,13 @@
 const saveKey='ikan-laga-v10',panel=$('panel');
 let user={name:'Pemain',coins:1000,owned:[],fish:0,claimed:[]};
 try{Object.assign(user,JSON.parse(localStorage.getItem(saveKey)))}catch{}
+// Home-bred fish used to start at 100. They moved to BRED so the catalog can grow; older saves move once.
+if(!user.ids){
+ const move=id=>+id>=100&&+id<BRED?+id+BRED-100:+id;
+ user.owned=user.owned.map(move);user.fish=move(user.fish);if(user.nextId)user.nextId=move(user.nextId);
+ if(user.records)user.records=Object.fromEntries(Object.entries(user.records).map(([id,r])=>[move(id),r]));
+ user.ids=BRED
+}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
 function save(){user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}syncLobby()}
@@ -24,7 +31,7 @@ function viewFish(id){
 }
 function acquire(id){
  if(user.owned.includes(id))return viewFish(id);
- if(wildOnly(id))return notify('Ikan Mythic hanya ada di paya');
+ if(wildOnly(id))return notify('Ikan ini hanya ada dalam Eksplorasi');
  const price=fishPrice(id);
  if(user.owned.length>=user.slots)return slots();
  if(user.coins<price)return notify('Syiling tak cukup');
@@ -34,7 +41,7 @@ function acquire(id){
 }
 function confirmFish(id){
  const price=fishPrice(id);
- if(wildOnly(id))return show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r4">Mythic</b> · Tidak dijual. Cari buih merah dalam Eksplorasi.</p>');
+ if(wildOnly(id))return show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+rarity(id)+'">'+types[id]+'</b> · Tidak dijual. Cari buih '+(rarity(id)>3?'merah':'emas')+' dalam Eksplorasi.</p>');
  if(user.owned.length>=user.slots)return slots();
  show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p>'+(price?types[id]+' · Harga '+price+' syiling · Baki '+user.coins:types[id]+' · Ikan pertama percuma. Pilihan ini akan disimpan pada peranti ini.')+'</p><button id="confirm">'+(!price?'Pilih ikan ini':price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
  $('confirm').disabled=user.coins<price;$('confirm').onclick=()=>acquire(id)
@@ -42,7 +49,7 @@ function confirmFish(id){
 $('start').onclick=()=>{if(active===requested)confirmFish(active)};
 const tag=(cls,text)=>'<em class="'+cls+'">'+text+'</em>';
 function homeBred(){
- const ids=user.owned.filter(id=>id>=100);
+ const ids=user.owned.filter(id=>id>=BRED);
  return ids.length?'<h3>Ternakan & liar</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'" class="q'+rarity(id)+(id===user.fish?' on':'')+'">'+sexIcon(record(id))+'<img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b>'+tag('',id===user.fish?'Dalam akuarium':record(id).wild?'Ikan liar':'Generasi '+record(id).gen)+'</button>').join('')+'</section><h3>Katalog</h3>':''
 }
 function list(shop){
@@ -60,7 +67,7 @@ $('profile').onclick=()=>{
 // Missions count different designs, so free wild fish cannot be repeated for coins.
 const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?300:1000;
 $('missions').onclick=()=>{
- const goals=[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,catalog.length],have=kinds();
+ const goals=[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,95,110,catalog.length],have=kinds();
  // Rewards that wait come first, then what is next, then what is done.
  const rank=n=>user.claimed.includes(n)?2:have>=n?0:1;
  show('Misi koleksi','<div class="goals">'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
