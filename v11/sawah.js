@@ -19,8 +19,8 @@ function newSawah(rnd=Math.random){
  for(let p=0;p<6;p++){
   const px=p%3*4,py=Math.floor(p/3)*mid;
   T.pools.push({x:px+1.3+rnd()*1.6,y:py+1+rnd()*(mid-2),r:.55+rnd()*.25});
-  for(let y=.42;y<mid-.3;y+=.52)for(let x=.42;x<3.7;x+=.3){
-   const g=clump(px+x+(rnd()-.5)*.12,py+y+(rnd()-.5)*.13);
+  for(let y=.42;y<mid-.3;y+=.52)for(let x=.42;x<3.7;x+=.4){
+   const g=clump(px+x+(rnd()-.5)*.17,py+y+(rnd()-.5)*.13);
    if(rnd()>kinds[p]||hop(g.x,g.y,T.x,T.y)<.5||T.gaps.some(q=>hop(g.x,g.y,q[0],q[1])<.5)||T.pools.some(q=>hop(g.x,g.y,q.x,q.y)<q.r))continue;
    T.tufts.push(g)
   }
