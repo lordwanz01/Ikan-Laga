@@ -22,6 +22,7 @@ function viewFish(id){
 }
 function acquire(id){
  if(user.owned.includes(id))return viewFish(id);
+ if(wildOnly(id))return notify('Ikan Mythic hanya ada di paya');
  const price=fishPrice(id);
  if(user.owned.length>=user.slots)return slots();
  if(user.coins<price)return notify('Syiling tak cukup');
@@ -31,6 +32,7 @@ function acquire(id){
 }
 function confirmFish(id){
  const price=fishPrice(id);
+ if(wildOnly(id))return show(catalog[id],'<img style="width:100%;height:28dvh;object-fit:contain" src="fish/'+(id+1)+'.webp"><p><b class="r4">Mythic</b> · Tidak dijual. Cari buih merah dalam Eksplorasi.</p>');
  if(user.owned.length>=user.slots)return slots();
  show(catalog[id],'<img style="width:100%;height:28dvh;object-fit:contain" src="fish/'+(id+1)+'.webp"><p>'+(price?types[id]+' · Harga '+price+' syiling · Baki '+user.coins:types[id]+' · Ikan pertama percuma. Pilihan ini akan disimpan pada peranti ini.')+'</p><button id="confirm">'+(!price?'Pilih ikan ini':price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
  $('confirm').disabled=user.coins<price;$('confirm').onclick=()=>acquire(id)
@@ -42,7 +44,7 @@ function homeBred(){
 }
 function list(shop){
  const seen=new Set(user.owned.map(designOf));
- show(shop?'Kedai ikan':'Koleksi · '+new Set(user.owned.map(designOf)).size+'/'+catalog.length,'<p>'+(shop?'Baki '+user.coins+' syiling':'Pilih ikan untuk dipamerkan dalam akuarium.')+'</p>'+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>'<button data-id="'+i+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small>'+name+'<em>'+(user.owned.includes(i)?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':!user.owned.length?'Percuma':shop?fishPrice(i)+' syiling':'Belum dimiliki')+'</em></button>').join('')+'</section>');
+ show(shop?'Kedai ikan':'Koleksi · '+new Set(user.owned.map(designOf)).size+'/'+catalog.length,'<p>'+(shop?'Baki '+user.coins+' syiling':'Pilih ikan untuk dipamerkan dalam akuarium.')+'</p>'+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>'<button data-id="'+i+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small>'+name+'<em>'+(user.owned.includes(i)?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':wildOnly(i)?'Hanya di paya':!user.owned.length?'Percuma':shop?fishPrice(i)+' syiling':'Belum dimiliki')+'</em></button>').join('')+'</section>');
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{const i=+b.dataset.id;if(user.owned.includes(i))viewFish(i);else confirmFish(i)}
 }
 $('shop').onclick=$('cash').onclick=()=>list(true);$('collection').onclick=()=>list(false);

@@ -59,8 +59,10 @@ $('prefs').onclick=()=>{
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=100;
 user.records??={};user.items??={food:10,medicine:3,toy:5};
-const types='ERRERCRCERRCCERLREELCCECCECCRRRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCR'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary'})[k]);
-// Shop price by rarity. Selling always pays less than buying.
+const types='ERRERCRCERRCCERLREELCCECCECCRRRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCREE'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const ranks=['Common','Rare','Epic','Legendary','Mythic'];
+// Shop price by rarity. Selling always pays less than buying. Mythic is never sold; it only lives in the swamps.
+const wildOnly=id=>types[id]==='Mythic';
 const fishPrice=id=>user.owned.length?({Common:500,Rare:800,Epic:1500,Legendary:3000})[types[id]]:0;
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
@@ -123,7 +125,7 @@ function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
  if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
 }
-const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+['Common','Rare','Epic','Legendary'].indexOf(types[x.look])*15);
+const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+ranks.indexOf(types[x.look])*15);
 const fishValue=id=>Math.round((id<100?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
 function sell(id){
  const price=fishValue(id);

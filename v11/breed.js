@@ -1,4 +1,4 @@
-// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-92).
+// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-94).
 // user.brood = {at, babies:[{look,sex,hpG,atkG,gen}], names:[father, mother], told}. All times are clock times.
 const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);

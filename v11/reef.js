@@ -105,9 +105,9 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Emerald Phoenix",[0,0,1016,932,true]],["Silver Mist",[0,0,1016,999,false]],["Crystal Flare",[0,0,1016,937,true]],["Sunlit Lagoon",[0,0,1016,796,true]],
  ["Tangerine Tide",[0,0,1016,758,true]],["Ruby Frost",[0,0,1016,778,true]],["Cobalt Sun",[0,0,1016,835,true]],["Scarlet Crown",[0,0,1016,899,true]],
  ["Obsidian Gold",[0,0,1016,1015,false]],["Coral Aurora",[0,0,1013,1016,true]],["Peach Veil",[0,0,1016,947,false]],["Velvet Pearl",[0,0,1016,780,false]],
- ["Silver Willow",[0,0,1016,748,false]]];
+ ["Silver Willow",[0,0,1016,748,false]],["Ruby Confetti",[0,0,1016,839,true]],["Sapphire Sunrise",[0,0,1016,850,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
-// IDs 0-92 are catalog fish. Home-bred and wild fish (100+) borrow a catalog design from their record.
+// IDs 0-94 are catalog fish. Home-bred and wild fish (100+) borrow a catalog design from their record.
 const designOf=id=>id<100?id:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
 const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>'thumb/'+(designOf(id)+1)+'.webp';
 const fishName=id=>user.records?.[id]?.nickname||catalog[designOf(id)];

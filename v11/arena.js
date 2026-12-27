@@ -13,7 +13,7 @@ const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===
 const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
 user.arena=Object.assign({rung:0,wins:0,losses:0},user.arena);
 let duel=null,duelLast=0;
-const rarity=id=>['Common','Rare','Epic','Legendary'].indexOf(types[designOf(id)]);
+const rarity=id=>ranks.indexOf(types[designOf(id)]);
 function fishPower(id){
  const r=record(id),g=genes(id),w=1+Math.min(r.wins,30)*.005;
  return {hp:Math.round((50+g.hpG)*w*(.75+.25*r.health/100)),atk:.09*(50+g.atkG)*w*(.85+.15*r.joy/100)}

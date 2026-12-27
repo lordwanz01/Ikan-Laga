@@ -41,6 +41,14 @@ const sounds={
  found1:()=>chord([523,659,784],.1,.34,.14,'triangle'),
  found2:()=>chord([523,659,784,1047],.1,.45,.15,'triangle'),
  found3:()=>{chord([523,659,784,1047,1319,1568],.1,.7,.15,'triangle');hiss(3000,7000,1.1,.05,.3)},
+ found4:()=>{chord([392,523,659,784,1047,1319,1568,2093],.1,.9,.16,'triangle');hiss(2500,8000,1.5,.07,.3);tone(70,45,1,.4)},
+ step:()=>hiss(420,700,.13,.09),
+ splash:()=>hiss(500,1500,.2,.2),
+ swipe:()=>hiss(1500,3200,.14,.17),
+ pop:()=>{for(let i=0;i<3;i++)tone(420+i*130,760+i*130,.06,.07,'sine',i*.07)},
+ sign1:()=>chord([587,880],.12,.35,.13,'triangle'),
+ sign2:()=>chord([659,988,1319],.11,.5,.15,'triangle'),
+ sign3:()=>{chord([440,587,880,1175],.1,.6,.17,'triangle');tone(60,40,.9,.45)},
  warn:()=>tone(620,620,.08,.13,'square'),
  warnBig:()=>chord([330,330],.12,.1,.16,'square'),
  dash:()=>hiss(400,1500,.16,.2),
@@ -53,7 +61,7 @@ const sounds={
  win:()=>chord([523,659,784,1047],.13,.5,.17,'triangle'),
  lose:()=>chord([392,330,262],.18,.45,.15,'triangle')
 };
-const buzzes={scoop:18,found2:[25,40,25],found3:[30,40,30,40,90],hit:25,hitBig:70,win:[30,50,30,50,80],lose:120,dodge:12,rage:40};
+const buzzes={sign2:[30,50,30],sign3:[90,60,90,60,180],found4:[60,40,60,40,60,40,200],swipe:8,scoop:18,found2:[25,40,25],found3:[30,40,30,40,90],hit:25,hitBig:70,win:[30,50,30,50,80],lose:120,dodge:12,rage:40};
 function sfx(name){
  if(buzzOn&&buzzes[name]&&navigator.vibrate){try{navigator.vibrate(buzzes[name])}catch{}}
  if(!soundOn||!audio||audio.state!=='running')return;
