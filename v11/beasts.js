@@ -2,7 +2,7 @@
 // The python enters in a short scene that turns the view to it. Its fish is taken by holding Sodok while it looks away.
 // Rules first (no page), then drawing. Loaded after sawah.js.
 // The python guards Epic, Legendary or Mythic by place: chances in that order.
-const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],COIL=.62,PEEL=.1,EEL_COINS=120;
+const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],COIL=.7,PEEL=.1,EEL_COINS=120;
 const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.4?165-rnd()*110:-1;T.leechDue=rnd()<.5?160-rnd()*120:-1};
 // By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
 const nerve=[null,[3,1.9,1.4,1.1,.5,0,24,.5],[4.5,1.3,1.2,1,.7,.15,29,.4],[6,.95,1.1,.9,1,.35,36,.32]],SCENE=3.6;
@@ -31,6 +31,8 @@ function snakeStrikes(T,s){T.mode='bite';T.bite=0;T.v=0;T.held=false;T.time=Math
 // The guarded fish, when the basket is right over it.
 function guarded(T){const s=T.snake,p=spotOf(T);return s&&s.phase==='circle'&&T.fish.includes(s.prize)&&hop(s.cx,s.cy,p.x,p.y)<GRAB?s.prize:null}
 const endScene=T=>{const s=T.snake;T.mode='walk';T.scene=null;if(s&&s.phase==='come'){s.phase='circle';s.t=0}T.events.push(['sceneEnd'])};
+// In the scene it stops once and rears up at the player.
+const rearing=T=>T.scene>1.25&&T.scene<2.75;
 function beastStep(T,dt,rnd=Math.random){
  const s=T.snake;
  if(T.mode==='scene'){
@@ -46,7 +48,8 @@ function beastStep(T,dt,rnd=Math.random){
  if(T.leech&&T.mode==='walk'&&(T.leech.t+=dt)>16)dropLeech(T,false);
  if(!s)return;
  s.t+=dt;let tx,ty,speed=.66;
- if(s.phase==='come'){tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;if(hop(s.x,s.y,tx,ty)<.08){s.phase='circle';s.t=0}const up=T.scene>1.25&&T.scene<2.7?1:0;s.look+=(up-s.look)*Math.min(1,dt*5)}
+ if(s.phase==='come'){tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;if(hop(s.x,s.y,tx,ty)<.08){s.phase='circle';s.t=0}speed=1.15*(1-s.look)}
+ if(T.mode==='scene')s.look+=((rearing(T)?1:0)-s.look)*Math.min(1,dt*9);
  if(s.phase==='circle'){
   const n=nerve[s.prize.kind],d=hop(s.cx,s.cy,T.x,T.y),calm=s.gaze==='away'||s.gaze==='feint';
   if(T.mode==='walk'){
@@ -68,7 +71,7 @@ function beastStep(T,dt,rnd=Math.random){
    if(s.anger>=1)return snakeStrikes(T,s);
    if(s.t>s.stay&&!T.held||d>4)snakeLeaves(T,s)
   }
-  const want=s.gaze==='look'?1:s.gaze==='warn'?.22:s.gaze==='feint'?.5:0;s.look+=((T.mode==='scene'?0:want)-s.look)*Math.min(1,dt*(s.gaze==='look'?11:6));
+  const want=s.gaze==='look'?1:s.gaze==='away'?0:.85;if(T.mode!=='scene')s.look+=(want-s.look)*Math.min(1,dt*(s.gaze==='look'?11:6));
   s.ang+=s.dir*dt*(s.rush?1.5:.55)*(1-s.look);tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;speed=.9
  }
  if(s.phase==='leave'){tx=s.x+cos(s.a+s.dir*.5*Math.max(0,1-s.t))*1;ty=s.y+sin(s.a+s.dir*.5*Math.max(0,1-s.t))*1;speed=.75;if(s.t>5){T.snake=null;return}}
@@ -95,64 +98,58 @@ function grabEel(T,x,y){
 }
 
 // ---- Drawing ----
-function snakeParts(T){const s=T.snake;if(!s)return [];const o=[];s.trail.forEach((p,i)=>{const q=s.trail[i+1];if(q)for(const k of [0,.5])o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,nx:p.x+(q.x-p.x)*(k+.5),ny:p.y+(q.y-p.y)*(k+.5),i:i+k,s})});return o}
-// The body is one long photographed skin, laid along the path in short slices. It rises and dips in the water.
-function drawSnakePart(o,X,Z,S,hz,W,see){
- const F=LENS*S,x=W/2+X*F/Z,y=hz+EYE*S/Z,{i,s}=o,[NX,NZ]=see(o.nx,o.ny);if(NZ<.2)return;
- const thick=.068*Math.min(1,.62+i*.07)*(1-Math.max(0,i/s.trail.length-.5)/.5*.9),r=thick*F/Z,x2=W/2+NX*F/NZ,y2=hz+EYE*S/NZ,dx=x2-x,dy=y2-y,len=Math.hypot(dx,dy),fade=s.phase==='leave'?clamp((5-s.t)/1.5,0,1):1,skin=art.snakeskin,neck=Math.max(0,1-i/3.5)*s.look;
- const up=i<5?1:clamp(.56+.56*sin(i*.36-s.t*2.6),0,1);
- pc.globalAlpha=Math.min(1,fade)*.1;pc.fillStyle='#0b0f05';pc.beginPath();pc.ellipse(x+dx/2,y+r*.12,Math.abs(dx)/2+r*.9,r*.5,0,0,2*PI);pc.fill();
- if(loaded(skin)){
-  // Under the surface only a dim shape is left.
-  const show=.34+.66*up,flip=dx<0?-1:1,left=dx<0,tw=2*r*show,src=(i*28)%(skin.naturalWidth-20);
-  pc.save();pc.globalAlpha=Math.min(1,fade)*(.3+.7*Math.min(1,up*2.2));pc.translate(x,y-tw*.42-neck*r*.9);pc.rotate(Math.atan2(dy,dx));pc.scale(1,flip);pc.drawImage(skin,src,0,14,skin.naturalHeight*show,-len*.12-r*.12,-tw/2,len*1.24+r*.24,tw);pc.restore()
- }
- if(up>.3&&Math.round(i*2)%7===0){pc.globalAlpha=Math.min(1,fade)*.5;pc.strokeStyle='#f0fff0';pc.lineWidth=Math.max(1,r*.09);pc.beginPath();pc.ellipse(x,y+r*.1,r*1.5,r*.4,0,.3,PI-.3);pc.stroke()}
- if(!i){
-  // Looking away: a plain head from above, nose along its path, no eyes. Looking: the whole face rises towards the player.
-  const p=spotFace,im=art.snake1,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0,l=clamp((s.look-.38)/.5,0,1);if(!loaded(im)||!loaded(skin))return;
-  const w=r*(5.2+3.2*l),h=w*im.naturalHeight/im.naturalWidth,rise=l*(2-l),top=y-h*rise*.99+sin(s.t*3)*h*.02;
-  if(l<1){
-   const [HX,HZ]=see(s.x+cos(s.a)*.2,s.y+sin(s.a)*.2),hx=W/2+HX*F/HZ-x,hy=hz+EYE*S/HZ-y,L=Math.max(r*2.3,Math.hypot(hx,hy)),q=r*1.3;
-   pc.save();pc.globalAlpha=Math.min(1,fade)*(1-l);pc.translate(x,y-r*.85);pc.rotate(Math.atan2(hy,hx));
-   pc.beginPath();pc.moveTo(-r*.9,-r*.8);pc.bezierCurveTo(0,-q*1.25,L*.45,-q*1.1,L*.9,-q*.42);pc.quadraticCurveTo(L*1.08,0,L*.9,q*.42);pc.bezierCurveTo(L*.45,q*1.1,0,q*1.25,-r*.9,r*.8);pc.closePath();pc.save();pc.clip();
-   pc.drawImage(skin,300,0,150,skin.naturalHeight,-r,-q*1.2,L+r*1.4,q*2.4);const g=pc.createLinearGradient(0,-q,0,q);g.addColorStop(0,'#1a100066');g.addColorStop(.4,'#ffe9b022');g.addColorStop(1,'#1a100099');pc.fillStyle=g;pc.fillRect(-r,-q*1.3,L+r*1.6,q*2.6);pc.restore();
-   pc.strokeStyle='#1c1206aa';pc.lineWidth=Math.max(1,r*.1);pc.stroke();pc.restore()
-  }
-  if(l>0){
-   pc.save();pc.globalAlpha=Math.min(1,fade)*Math.min(1,l*2.5);pc.translate(x,0);pc.scale(right?1:-1,1);pc.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*rise,-w*.62,top,w,h*rise);pc.restore();
-   if(l>.6&&s.phase!=='leave')for(const e of [.37,.883])glow(x+(right?1:-1)*(e-.62)*w,top+h*.574,w*.11,'#ffb02a',(l-.6)*2.4*(.7+.3*sin(t*14)))
-  }
-  s.sx=x;s.sy=y-Math.max(r*2.6,h*rise*.99);s.sat=t;
-  pc.globalAlpha=Math.min(1,fade)*.6;pc.strokeStyle='#f2fff2';pc.lineWidth=Math.max(1.4,r*.12);pc.beginPath();pc.ellipse(x,y+h*.02,w*.34,h*.07,0,.1,PI-.1);pc.stroke()
- }
- pc.globalAlpha=1
+// Four photographs of the whole python: swimming sideways, swimming away, half turned, and reared up facing the player.
+// Each: width in the world, how far its lower edge reaches below the point it lies on, where the head is.
+const poses={side:['snakeside',1.5,.55,.93],back:['snakeback',.46,.36,.58],turn:['snaketurn',1,.2,.84],stare:['snakestare',1.02,.2,.46]};
+function poseOf(T,s){
+ if(T.mode==='scene'?rearing(T):s.phase==='circle'&&s.gaze==='look')return 'stare';
+ if(T.mode!=='scene'&&s.phase==='circle'&&s.gaze!=='away')return 'turn';
+ return cos(s.a-spotFace.a)>(s.pose==='back'?.6:.8)?'back':'side'
 }
-// The eye over its head: green and shut, yellow and half open, red and wide open.
-const gazes={away:['#7dff8e',0],feint:['#ffc22e',.45],warn:['#ffc22e',.45],look:['#ff3b26',1]};
+function drawPose(s,name,flip,x,y,k,alpha,tilt){
+ const [pic,w0,sink,head]=poses[name],im=art[pic];if(!loaded(im)||alpha<=0)return;
+ const iw=im.naturalWidth,ih=im.naturalHeight,w=w0*k,h=w*ih/iw,top=y+h*sink-h;pc.save();pc.globalAlpha=alpha;
+ // A dark, soft patch keeps it in the water.
+ pc.save();pc.translate(x,y+h*sink*.55);pc.scale(1,name==='back'?.5:.2);const g=pc.createRadialGradient(0,0,w*.1,0,0,w*.6);g.addColorStop(0,'#0a1006a0');g.addColorStop(1,'#0a100600');pc.fillStyle=g;pc.fillRect(-w*.6,-w*.6,w*1.2,w*1.2);pc.restore();
+ pc.translate(x,y);if(name==='side')pc.rotate(tilt);pc.scale(flip,1);pc.translate(-w/2,top-y);
+ if(name==='side'){const n=40;for(let i=0;i<n;i++){const u=i/n,b=sin(s.t*7+u*8)*h*.13*(1-u*.75);pc.drawImage(im,u*iw,0,iw/n+1,ih,u*w,b,w/n+.8,h)}}
+ else if(name==='back'){const n=40;for(let i=0;i<n;i++){const v=i/n,b=sin(s.t*7-v*9)*w*.05*(.25+v);pc.drawImage(im,0,v*ih,iw,ih/n+1,b,v*h,w,h/n+.8)}}
+ else{const q=1+.014*sin(s.t*3.2);pc.translate(0,h);pc.scale(1,q);pc.drawImage(im,0,-h,w,h)}
+ pc.restore();return [x+flip*(head-.5)*w,top]
+}
+function drawSnake(T,s,X,Z,S,hz,W){
+ const F=LENS*S,k=F/Z,x=W/2+X*k,y=hz+EYE*S/Z,fade=s.phase==='leave'?clamp((5-s.t)/1.5,0,1):1,p=spotFace,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a),want=poseOf(T,s);
+ if(T.mode==='bite'&&T.bite<.75)return;
+ if(want!==s.pose){s.old=s.pose;s.oldFlip=s.flip;s.pose=want;s.mix=s.old?0:1}
+ if(want==='side'){if(Math.abs(right)>.18||!s.flip)s.flip=right<0?-1:1}else if(s.mix===0)s.flip=X>0?-1:1;
+ s.mix=Math.min(1,s.mix+(want==='stare'?.34:.16));
+ // Coming nearer it slants down the screen.
+ const tilt=s.flip*clamp(-cos(s.a-p.a),-.5,1)*.32,rip=art.ripple;
+ if(loaded(rip))for(let i=0;i<2;i++){const q=(s.t*.55+i/2)%1,w=k*poses[s.pose][1]*(s.pose==='side'?.62:.8)*(.8+q*.6);pc.globalAlpha=(1-q)*.55*fade;pc.drawImage(rip,x-w/2,y-w*.1,w,w*.24)}
+ pc.globalAlpha=1;if(s.mix<1&&s.old)drawPose(s,s.old,s.oldFlip||1,x,y,k,fade*(1-s.mix),tilt);
+ const at=drawPose(s,s.pose,s.flip,x,y,k,fade*Math.min(1,.35+s.mix),tilt);if(at){s.sx=at[0];s.sy=at[1];s.sat=t;s.head=k*.1}
+}
+// The eye over its head: shut and green, half open and yellow, wide open and red.
+const gazes={away:['eye1','#58ff6e',.105],feint:['eye2','#ffc22e',.125],warn:['eye2','#ffc22e',.125],look:['eye3','#ff2a14',.155]};
 function drawGaze(T,W,H){
- const s=T.snake;if(s?.phase!=='circle')return;const [col,open]=gazes[s.gaze],red=open===1;
- s.lid=(s.lid||0)+(open-(s.lid||0))*.35;
+ const s=T.snake;if(s?.phase!=='circle')return;const [pic,col,size]=gazes[s.gaze],im=art[pic],red=s.gaze==='look';
  if(red){const g=pc.createRadialGradient(W/2,H/2,H*.46,W/2,H/2,W*.6);g.addColorStop(0,'#ff200000');g.addColorStop(1,'#ff2000a8');pc.fillStyle=g;pc.globalAlpha=.75+.25*sin(t*12);pc.fillRect(0,0,W,H);pc.globalAlpha=1}
- if(s.sat!==t)return;
- const R=H*(red?.066:open?.056:.044),x=clamp(s.sx,R*2,W-R*2),y=clamp(s.sy-R*1.15,H*.385,H*.8),o=Math.max(.05,s.lid)*R*1.05;
- pc.save();pc.translate(x,y);pc.lineJoin=pc.lineCap='round';
- const lens=()=>{pc.beginPath();pc.moveTo(-R*1.3,0);pc.quadraticCurveTo(0,-o*1.7,R*1.3,0);pc.quadraticCurveTo(0,o*1.7,-R*1.3,0);pc.closePath()};
- pc.fillStyle='#04120ecc';pc.beginPath();pc.ellipse(0,0,R*1.75,R*1.12,0,0,2*PI);pc.fill();pc.strokeStyle=col;pc.lineWidth=R*.12;pc.stroke();
- if(s.lid<.12){pc.lineWidth=R*.2;pc.beginPath();pc.moveTo(-R*1.05,-R*.1);pc.quadraticCurveTo(0,R*.62,R*1.05,-R*.1);for(const a of [-.6,0,.6]){pc.moveTo(a*R,R*.24-Math.abs(a)*R*.12);pc.lineTo(a*R*1.25,R*.6-Math.abs(a)*R*.14)}pc.stroke()}
- else{lens();pc.fillStyle=col;pc.fill();pc.save();pc.clip();pc.fillStyle='#120503';pc.beginPath();pc.ellipse(0,0,R*.2,R*.8,0,0,2*PI);pc.fill();pc.restore()}
- pc.restore()
+ if(s.sat!==t||!loaded(im))return;
+ s.eye=(s.eye||size)+(size-(s.eye||size))*.3;const w=H*s.eye*(red?1+.05*sin(t*12):1),h=w*im.naturalHeight/im.naturalWidth,beside=s.pose==='stare'||s.pose==='turn',way=beside?(s.sx>W/2?-1:1):0,
+  // Beside a raised head, never over its face.
+  x=clamp(s.sx+way*(w*.55+s.head),w,W-w),y=clamp(beside?s.sy+s.head*.8:s.sy-h*.85,H*.33,H*.8);
+ pc.save();pc.translate(x,y);pc.scale(1,.72);glow(0,0,w*.95,col,.95);pc.restore();pc.drawImage(im,x-w/2,y-h/2,w,h)
 }
 let spotFace={x:0,y:0,a:0};
 // Where the scene is looking, and how close: 1 is the ordinary view.
 function sceneView(T,see,S,hz){
- if(T.mode!=='scene')return null;const q=T.scene,ease=v=>v*v*(3-2*v),z=1+.95*ease(clamp((q-.25)/.9,0,1))*(1-ease(clamp((q-2.7)/.85,0,1))),[,Z]=see(T.snake.x,T.snake.y);
- return {z,y:hz+EYE*S/Math.max(.8,Z)-S*.05}
+ if(T.mode!=='scene')return null;const q=T.scene,ease=v=>v*v*(3-2*v),z=1+.6*ease(clamp((q-.25)/.9,0,1))*(1-ease(clamp((q-2.7)/.85,0,1))),[,Z]=see(T.snake.x,T.snake.y);
+ return {z,y:hz+EYE*S/Math.max(.8,Z)-S*.02}
 }
 function drawScene(T,W,H){
  const q=T.scene,bar=H*.115*clamp(q/.35,0,1)*clamp((SCENE-q)/.35,0,1);pc.fillStyle='#000';pc.fillRect(0,0,W,bar);pc.fillRect(0,H-bar,W,bar);
  const a=clamp((q-1.35)/.18,0,1)*clamp((2.95-q)/.3,0,1);
- if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.235);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
+ if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.765);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
 }
 // A bite: a small lunge from where it lies, then the screen goes dark with the news. No face in the player's face.
 function drawStrike(T,W,H,see,S,hz){
@@ -169,7 +166,7 @@ function drawSneak(T,W,H,x,y,R){
  pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
  pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
  const text=red?(T.held?'LEPAS!':'DIA TENGOK! JANGAN TEKAN'):warn?(T.held?'SEDIA LEPAS':'Dia nak toleh'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
- pc.textAlign='center';pc.font='800 '+Math.round(H*(red?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.3;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();return true
+ pc.textAlign='center';pc.font='800 '+Math.round(H*(red?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.235;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});
 function drawLeech(T,W,H){

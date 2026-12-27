@@ -174,7 +174,7 @@ const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i){
  if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snake1','snake2','snakeskin','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
+ loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snakeside','snakeback','snaketurn','snakestare','snake2','eye1','eye2','eye3','foam','lay1','lay2','dragonfly','splash','ripple','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  user.trip.nets--;save();
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
