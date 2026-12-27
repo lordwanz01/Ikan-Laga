@@ -181,16 +181,17 @@ function riceOf(pic){
  return riceSet[pic]=[make(1000,0),make(460,.05),make(230,.15),make(110,.34)]
 }
 // How the rice in front opens: 0 closed, 1 pushed right aside.
-const openAt=(X,Z)=>clamp((1.5-Z)/.75,0,1)*clamp(1-(Math.abs(X)-.2)/.42,0,1);
+const openAt=(X,Z)=>clamp((1.75-Z)/.8,0,1)*clamp(1-(Math.abs(X)-.3)/.45,0,1);
 function drawClump(T,g,X,Z,S,W,H,hz){
  const set=riceOf(g.pic);if(!set)return;
  const F=LENS*S,h=g.size*F/Z,w=h*.64,fish=!g.far&&T.fish.find(f=>f.hidden&&f.home===g),shake=fish&&(t+fish.seed)%.95<.5?sin(t*38)*.07:0;
  if(!g.far){const want=openAt(X,Z);g.part+=(want-g.part)*.16}
- const side=X<0?-1:1,part=g.part,x=W/2+(X+side*part*.16)*F/Z,y=hz+EYE*S/Z;if(x<-w*1.6||x>W+w*1.6)return;
- const im=set[h>520?0:h>250?1:h>120?2:3],lean=sin(t*1.25+g.x*1.1+g.sway*.3)*.035+shake+side*part*(.62+.1*sin(t*2+g.sway)),low=1-part*.22;
- if(Z<4.5*quality&&!g.far){pc.save();pc.globalAlpha=.26*(1-part*.6);pc.translate(x,y-h*.012);pc.transform(g.flip?-1:1,0,(g.flip?1:-1)*lean*.8,-.42,0,0);pc.drawImage(set[2],-w/2,-h,w,h);pc.restore()}
+ if(!g.side||g.part<.05)g.side=X<0?-1:1;
+ const side=g.side,part=g.part,x=W/2+(X+side*part*.2)*F/Z,y=hz+EYE*S/Z;if(x<-w*1.6||x>W+w*1.6)return;
+ const im=set[h>520?0:h>250?1:h>120?2:3],lean=sin(t*1.25+g.x*1.1+g.sway*.3)*.035+shake+side*part*(.8+.1*sin(t*2+g.sway)),low=1-part*.3;
+ if(Z<4.5*quality&&!g.far){pc.save();pc.globalAlpha=.26*(1-part*.6);pc.translate(x,y-h*.012);pc.transform(g.flip?-1:1,0,-lean*.8,-.42,0,0);pc.drawImage(set[2],-w/2,-h,w,h);pc.restore()}
  if(fish&&Z<4){pc.strokeStyle='#eafff4';pc.lineWidth=2;for(let i=0;i<2;i++){const q=(t*.9+i/2)%1;pc.globalAlpha=(1-q)*.6;pc.beginPath();pc.ellipse(x,y,h*(.07+q*.2),h*(.02+q*.06),0,0,2*PI);pc.stroke()}}
- pc.save();pc.globalAlpha=clamp((Z-.3)/.22,0,1);pc.translate(x,y);pc.transform(g.flip?-1:1,0,(g.flip?1:-1)*lean,low,0,0);pc.drawImage(im,-w/2,-h*.985,w,h);pc.restore();pc.globalAlpha=1
+ pc.save();pc.globalAlpha=clamp((Z-.42)/.28,0,1);pc.translate(x,y);pc.transform(g.flip?-1:1,0,-lean,low,0,0);pc.drawImage(im,-w/2,-h*.985,w,h);pc.restore();pc.globalAlpha=1
 }
 function drawFoam(f,x,y,Z,S){
  // Bubbles lie flat on the water: wide rings, small round bubbles.
@@ -221,7 +222,7 @@ function drawSawah(T,W,H){
  all.sort((a,b)=>b[0]-a[0]);
  for(const [Z,X,o,kind] of all){
   if(!kind)drawClump(T,o,X,Z,S,W,H,hz);
-  else if(kind===1){const im=art['bank'+o.pic],[x,y]=at(X,Z),s=o.s*F/Z*1.25;if(loaded(im)){pc.save();pc.translate(x,y);pc.scale(o.flip?-1:1,1);pc.globalAlpha=clamp((Z-.3)/.3,0,1);pc.drawImage(im,-s/2,-s*.36,s,s*.5);pc.restore();pc.globalAlpha=1}}
+  else if(kind===1){const im=art['bank'+o.pic],[x,y]=at(X,Z),s=o.s*F/Z*1.25;if(loaded(im)){pc.save();pc.translate(x,y);pc.scale(o.flip?-1:1,1);pc.globalAlpha=clamp((Z-.3)/.3,0,1);pc.drawImage(im,-s/2,-s*.36,s,s*.5);const w=art['tuft'+(1+o.pic%3)];if(o.pic!==4&&Z<6&&loaded(w)){const h=s*(.5+o.pic*.06);pc.transform(1,0,-sin(t*1.3+o.x*2)*.06,1,0,0);pc.drawImage(w,-h*.5+s*(o.pic-2)*.14,-s*.2-h*.9,h,h)}pc.restore();pc.globalAlpha=1}}
   else{const [x,y]=at(X,Z);drawFoam(o,x,y,Z,S)}
  }
  for(const d of T.life.drops){const [X,Z]=see(d.x,d.y);if(Z<.25)continue;const [x,y]=at(X,Z);pc.fillStyle='#f2fffbe0';pc.beginPath();pc.arc(x,y-d.z*F/Z,(1.4+d.r*2)/Math.max(.6,Z),0,2*PI);pc.fill()}
