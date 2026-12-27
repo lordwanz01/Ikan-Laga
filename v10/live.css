@@ -1,0 +1,43 @@
+main.live{background:#003138 url(lagoon.webp) center/100% 100%}
+.live #tank,#hub{background:transparent}
+.live #tank{pointer-events:none}
+.live>header,.live>footer,.live>#title,#crest,#board:after{display:none}
+.live #notice{z-index:8;top:14%;text-shadow:0 1px 4px #000}
+#board{width:100%!important;height:100%!important}
+#board:before{inset:0;background:linear-gradient(#00191c99,transparent 19%,transparent 72%,#0012197a)}
+#board #account{left:1.6%;top:2%;height:10%;background:#021e24cb;border-radius:50px;gap:.95cqw;width:23%}
+#portrait{height:96%;box-shadow:0 0 0 2px #edbf68}
+#nick{font:700 min(2cqw,3.8cqh) system-ui;color:#fff}
+#stats{gap:0;width:14cqw}#rank{font:600 min(1.55cqw,3cqh) system-ui}
+#board :is(#balance,#prefs,#full){top:7%;height:8.4%}
+#board #balance{right:15%;font:700 2cqw system-ui;color:white}
+#tiles{display:contents}
+#board #tiles button{position:absolute;width:15%;height:19%;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:start;background:none;gap:.45cqh;text-shadow:0 2px 3px #001214,0 0 5px #000;color:white;font:700 min(1.55cqw,3.1cqh)/1.03 system-ui}
+#tiles i{display:block;flex:none;height:12.2cqh;aspect-ratio:1;border-radius:50%;border:1px solid #ffdc89;background-image:url(icons.webp);background-size:var(--size);background-position:var(--pos);box-shadow:0 3px 8px #00161985}
+#board #tiles button:active i{filter:brightness(1.35);transform:scale(.9)}
+#bottom,#switcher{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:0}
+#bottom{bottom:3%;height:11.4%;width:min(45cqw,84cqh);border-radius:40px;border:1px solid #d7b97799;background:linear-gradient(#123937ec,#02191bea);box-shadow:0 3px 9px #0015168a}
+#switcher{bottom:15%;height:9%;width:63%}
+#board :is(#bottom,#switcher) button{position:relative;width:auto;font:bold min(2.1cqw,4cqh) system-ui;text-shadow:0 2px 4px black;color:#fff;max-width:none;height:100%}
+#board #switcher button{flex:none;padding:0 1.5cqw}
+#board #switcher button:not(#pet){font:6cqh Georgia}
+#board #pet{max-width:47cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board #bottom button{font-size:min(1.55cqw,3cqh);display:grid;place-content:center;justify-items:center}
+#board #bottom #look{border:1px solid #f7cc6f;background:linear-gradient(#bc943111,#ac771058);border-radius:3cqh}
+#bottom button:before{content:'';display:block;width:7.5cqh;height:5.4cqh;background:url(icons.webp) var(--icon) 91%/2389% 1882%;border-radius:1cqh}
+#album{--icon:37%}#look{--icon:48%}#bag{--icon:58.5%}
+#panel{background:linear-gradient(150deg,#113e43,#04191e);border-color:#bd9e5f;color:#fff7e6}
+#panel button:disabled{opacity:.5}
+#panel h2{color:#ffdb93;font-size:23px}
+#panel .care{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.care span{padding:9px;background:#00191f8c;border-radius:10px;font-size:12px;color:#b8d8d7}
+.care b{display:block;color:white;font-size:15px}
+#inside button{margin:7px 4px 0 0;height:auto;padding:10px 13px}
+#inside .grid button{margin:0;padding:6px}
+#board #tiles button{font-size:clamp(10px,min(1.55cqw,3.1cqh),24px)}
+#board #bottom button{font-size:clamp(10px,min(1.55cqw,3cqh),23px)}
+#board #tiles button:active{box-shadow:none;outline:0}
+#board #tiles button i{transition:transform .15s}
+#board #tiles button:hover i{filter:brightness(1.14)}
+#board #switcher button{font-size:clamp(13px,min(2.1cqw,4cqh),28px)}
+#panel #petname{margin-bottom:4px}

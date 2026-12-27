@@ -1,0 +1,185 @@
+const $=id=>document.getElementById(id),cv=$('tank'),g=cv.getContext('2d'),{sin,cos,PI}=Math;
+let w,h,t=0,last=0,stop=false,focus=false,blend=0,scale=1,pan=0,py=0,rings=[],phase=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function resize(){w=cv.clientWidth||innerWidth;h=cv.clientHeight||innerHeight;const d=Math.min(2,devicePixelRatio,1800/Math.max(w,h));cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0)}
+onresize=resize;resize();
+const particles=Array.from({length:105},()=>[Math.random(),Math.random(),Math.random()]);
+function water(){
+ g.clearRect(0,0,w,h);
+ g.save();g.globalCompositeOperation='screen';
+ for(let i=0;i<14;i++){
+ const x=w*(.09+i*.066+.04*sin(.28*t+i*5)),b=w*(.025+.072*(1+cos(i*4))),dx=h*(-.27+.024*i);
+ let light=g.createLinearGradient(x,0,x+dx,h*.83);light.addColorStop(0,'rgba(171,255,233,'+(.032+.025*cos(i+t*.6))+')');light.addColorStop(1,'rgba(90,230,221,0)');
+ g.fillStyle=light;g.beginPath();g.moveTo(x,0);g.lineTo(x+b*.34,0);g.lineTo(x+dx+b,h);g.lineTo(x+dx-b*.25,h);g.fill()
+ }
+ g.restore();
+ for(let i=0;i<36;i++){
+ const side=i%2?1:-1,L=h*(.12+.29*(1+sin(i*7))*.5),base=(side>0?0:w)+side*w*.21*(.5+.5*sin(i*29)),a=side*w*.08*sin(i*2.7)+L*.055*sin(t*.54+i);
+ g.fillStyle=i<20?'#06243178':'#01151fd1';g.beginPath();g.moveTo(base,h);g.bezierCurveTo(base-a,h-L*.5,base+a,h-L*.64,base+a*1.3,h-L);g.bezierCurveTo(base+a+w*.04,h-L*.57,base-a+w*.05,h-L*.4,base+12,h);g.fill()
+ }
+ for(const [u,v,r] of particles){
+ const x=u*w+sin(t*.65+v*70)*9,y=h*((v-t*(.009+.026*r))%1+1)%h;
+ g.beginPath();g.arc(x,y,r>.91?2+2*sin(7*u)**2:.45+r*.95,0,2*PI);
+ if(r>.91){g.strokeStyle='#c5fff535';g.stroke();g.fillStyle='#dfffff80';g.fillRect(x-1,y-2,1.4,1)}
+ else{g.fillStyle='rgba(203,255,249,'+(.08+.33*r)+')';g.fill()}
+ }
+ rings=rings.filter(a=>t-a[2]<1.4);
+ for(const [x,y,start] of rings){let d=t-start;g.strokeStyle='rgba(220,255,249,'+(.36*(1-d/1.4))+')';g.beginPath();g.arc(x,y,d*58,0,PI*2);g.stroke()}
+}
+// The head stays rigid. Travelling waves along the spine drive the tail.
+const layer=document.createElement('canvas'),c=layer.getContext('2d');
+layer.width=layer.height=1000;
+function pose(){
+ c.clearRect(0,0,1000,1000);
+ // One unmodified draw call for the head and gill area.
+ const neck=300;
+ c.drawImage(original,0,0,neck,1000,0,0,neck,1000);
+ const beat=3.55*t+.36*sin(t);
+ function joint(x){
+  const u=clamp((x-neck)/(920-neck),0,1),v=clamp((x-655)/265,0,1);
+  // Ease in behind the gills. Match the original caudal beat at the tip.
+  const a=Math.min(1,u/.32),flex=a*a*(3-2*a);
+  const phase=beat-4.1*u+1.1;
+  const y=flex*(10+14*u)*sin(phase)+7*v*v*sin(beat*1.7-u);
+  const sway=3.5*flex*(1-u)*sin(phase+.7);
+  return [x+sway-17*v*v*(1+cos(beat-2)),y,1-.041*v*v*(1+cos(beat-2))+.025*u*u*sin(beat-4*u)]
+ }
+ for(let x=neck;x<968;x+=4){
+  const [a,y,z]=joint(x),[b,yy]=joint(x+4);
+  c.save();c.translate(a,500+y);c.transform((b-a)/4,(yy-y)/4,0,z,0,0);
+  c.drawImage(original,x,0,4.55,1000,0,-500,4.55,1000);c.restore()
+ }
+}
+function render(now){
+ if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
+ const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
+ blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
+ const size=Math.min(w*.85,h*(h<520?.59:.53));
+ if(!stop&&!focus)phase+=dt/(8+3*w/size);
+ water();pose();
+ // Change direction outside the glass to preserve the exact side profile.
+ const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
+ const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
+ const x=w/2-face*drift*(w+size*1.2)*(1-blend)+pan*blend;
+ const y=h*.505+(sin(t*.81)*h*.023+sin(t*.36)*h*.032)*(1-blend)+py*blend;
+ const s=size/420*(1+.032*sin(t*.66)*(1-blend)+(scale-1)*blend);
+ g.save();g.translate(x,y);g.scale(face*s,s);g.rotate(tilt);
+ g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;g.drawImage(layer,-250,-250,500,500);g.restore();
+ requestAnimationFrame(render)
+}
+function mode(on){focus=on;pan=py=0;scale=on?1.1:1;$('zoom').value=scale*100;$('zoom').hidden=!on;
+ $('focus').setAttribute('aria-pressed',on);$('swim').setAttribute('aria-pressed',!on);$('hint').textContent=on?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
+ if(!on)phase=Math.round(phase)}
+$('focus').onclick=()=>mode(true);$('swim').onclick=()=>mode(false);
+$('pause').onclick=()=>{stop=!stop;$('pause').textContent=stop?'▶':'Ⅱ';$('pause').setAttribute('aria-label',stop?'Sambung':'Jeda')};
+$('zoom').oninput=e=>scale=e.target.value/100;
+const fingers=new Map(),distance=()=>{const [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);if(!stop)rings.push(innerHeight>innerWidth?[e.y,innerWidth-e.x,t]:[e.x,e.y,t]);if(user.owned.length&&fingers.size===2&&!focus)mode(true)};
+cv.onpointermove=e=>{const p=fingers.get(e.pointerId);if(!p)return;const d=fingers.size===2?distance():0;fingers.set(e.pointerId,e);
+ if(d&&focus){scale=clamp(scale*distance()/d,.8,1.75);$('zoom').value=100*scale}
+ else if(focus){pan=clamp(pan+(innerHeight>innerWidth?e.y-p.y:e.x-p.x),-w*.36,w*.36);py=clamp(py+(innerHeight>innerWidth?p.x-e.x:e.y-p.y),-h*.17,h*.17)}};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
+const bounds=[[103,247,1060,720,false],[82,169,1067,892,true],[116,254,1009,728,true],[46,172,1163,868,true],[30,163,1184,870,true],[46,176,1112,843,true],[74,193,1115,803,false],[45,184,1163,868,true],[59,90,1132,1037,true],[46,207,1153,841,true],[47,172,1115,875,true],[69,177,1108,888,true],[42,196,1147,855,true],[37,184,1180,803,true],[34,254,1150,777,true],[40,218,1158,834,true],[67,199,1113,857,true],[39,177,1175,953,true],[25,197,1207,884,true],[36,198,1184,846,false]];
+const catalog='Gold Eclipse|Aqua Galaxy|Sakura Pearl|Sunburst Koi|Blue Lemon Koi|Strawberry Cream Koi|Red Crown|Blue Marble|Peach Galaxy|Blue Ember|Multicolor Koi|Copper Blossom|Coral Mask|Galaxy Flare|Ruby Glass|Black Phantom Gold|Arctic Koi|Midnight Blush|Crimson Sunset|Black Sakura'.split('|');
+const additions=[["Silver Dragon",[0,0,1016,712,true]],
+["Rose Midnight",[0,0,1016,634,false]],
+["Peach Koi",[0,0,1016,955,false]],
+["Mango Bloom",[0,0,1016,752,false]],
+["Blue Butterfly",[0,0,1016,757,true]],
+["Lavender Frost",[0,0,1016,916,true]],
+["Ivory Confetti",[0,0,1016,725,false]],
+["Golden Mosaic",[0,0,1016,716,true]],
+["Ruby Spikes",[0,0,1016,832,false]],
+["Neon Thorn",[0,0,1016,788,false]],
+["Scarlet Thorn",[0,0,1016,801,false]],
+["Moon Silk",[0,0,1016,906,false]],
+["Turquoise Wave",[0,0,1016,733,true]],
+["Coral Sun",[0,0,1016,718,false]],
+["Red Velvet",[0,0,1016,715,false]],
+["Copper Koi",[0,0,1016,766,false]],
+["Solar Ember",[0,0,1016,732,false]],
+["Candy Prism",[0,0,1016,742,false]],
+["Ice Armour",[0,0,1016,644,false]],
+["Cotton Candy",[0,0,1016,708,true]],
+["Festival Koi",[0,0,1016,723,true]],
+["Lemon Reef",[0,0,1016,712,true]],
+["Blazing Tide",[0,0,1016,728,true]],
+["Azure Knight",[0,0,1016,721,true]],
+["Snow Pearl",[0,0,1016,737,true]],
+["Maple Koi",[0,0,1016,757,false]],
+["Rose Galaxy",[0,0,1016,718,true]],
+["Honey Panda",[0,0,1016,705,true]],
+["Sunset Peach",[0,0,1016,768,false]],
+["Ghost Ray",[0,0,1016,761,true]],
+["Golden Night",[0,0,1016,828,true]],
+["Scarlet Silk",[0,0,1016,952,false]],
+["Rainbow Blaze",[0,0,1016,791,true]],
+["Mint Mosaic",[0,0,1016,717,false]],
+["Champagne",[0,0,1016,802,true]],
+["Aqua Shadow",[0,0,1016,739,true]],
+["Rosy Tide",[0,0,1016,733,true]],
+["Electric Ember",[0,0,1016,782,true]],
+["Lemon Pearl",[0,0,1016,776,true]],
+["Silver Flame",[0,0,1016,764,true]],
+["Cobalt Ribbon",[0,0,1016,905,true]],
+["Midnight Spark",[0,0,1016,709,false]],
+["Ruby Mosaic",[0,0,1016,724,true]],
+["Golden Iris",[0,0,1016,814,true]],
+["Pastel Rainbow",[0,0,1016,739,true]],
+["Blue Fiesta",[0,0,1016,757,true]],
+["Prism Knight",[0,0,1016,781,true]],
+["Bumblebee",[0,0,1016,778,true]],
+["Black Moon",[0,0,1016,931,false]],
+["Sapphire Trim",[0,0,1016,728,true]],
+["Glacier Koi",[0,0,1016,890,true]],
+["Crimson Lagoon",[0,0,1016,942,true]],
+["Mosaic Petal",[0,0,1016,671,true]],
+["Neon Inferno",[0,0,1016,854,false]],
+["Snow Canvas",[0,0,1016,914,true]],
+["Sakura Storm",[0,0,1016,991,false]],
+["Sapphire Blaze",[0,0,1016,971,false]],
+["Royal Crimson",[0,0,1016,887,true]],
+["Candy Nebula",[0,0,1016,795,false]],
+["Rainbow Jewel",[0,0,1016,775,true]],
+["Emerald Phoenix",[0,0,1016,932,true]],
+["Silver Mist",[0,0,1016,999,false]],
+["Crystal Flare",[0,0,1016,937,true]],
+["Sunlit Lagoon",[0,0,1016,796,true]],
+["Tangerine Tide",[0,0,1016,758,true]],
+["Ruby Frost",[0,0,1016,778,true]],
+["Cobalt Sun",[0,0,1016,835,true]],
+["Scarlet Crown",[0,0,1016,899,true]],
+["Obsidian Gold",[0,0,1016,1015,false]],
+["Coral Aurora",[0,0,1013,1016,true]],
+["Peach Veil",[0,0,1016,947,false]],
+["Velvet Pearl",[0,0,1016,780,false]],
+["Silver Willow",[0,0,1016,748,false]]];
+for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
+const original=document.createElement('canvas'),source=original.getContext('2d');
+original.width=original.height=1000;
+let active=-1,requested=0,seq=0,started=false,tilt=0;
+const menu=$('menu');
+catalog.forEach((name,i)=>menu.add(new Option(name,i)));
+function choose(i){
+ const id=requested=(i+catalog.length)%catalog.length,token=++seq,img=new Image();
+ menu.value=id;
+ img.onload=()=>{
+  if(token!==seq)return;
+  const [x,y,w,h,mirror]=bounds[id],k=Math.min(840/w,862/h);
+  source.clearRect(0,0,1000,1000);source.save();source.translate(500,500);
+  if(mirror)source.scale(-1,1);
+  source.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);source.restore();
+  active=id;phase=0;pan=py=0;blend=+focus;
+  tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][id]??0;
+  $('name').textContent=catalog[id];$('name').className=catalog[id].length>16?'long':'';
+  $('number').textContent='Betta　·　'+String(id+1).padStart(2,'0')+' / '+catalog.length;
+  cv.setAttribute('aria-label','Ikan laga '+catalog[id]);
+  $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
+  syncLobby();
+  if(!started){started=true;requestAnimationFrame(render)}
+ };
+ img.onerror=()=>{if(token===seq)$('hint').textContent=notify("Gagal memuatkan ikan. Pilih semula.")};
+ img.src='fish/'+(id+1)+'.webp';
+}
+$('prev').onclick=()=>choose(requested-1);$('next').onclick=()=>choose(requested+1);
+menu.onchange=()=>choose(+menu.value);

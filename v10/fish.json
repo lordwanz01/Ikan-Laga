@@ -1,0 +1,560 @@
+[
+  {
+    "number": 1,
+    "name": "Gold Eclipse",
+    "rarity": "Epic",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 2,
+    "name": "Aqua Galaxy",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 3,
+    "name": "Sakura Pearl",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 4,
+    "name": "Sunburst Koi",
+    "rarity": "Epic",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 5,
+    "name": "Blue Lemon Koi",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 6,
+    "name": "Strawberry Cream Koi",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 7,
+    "name": "Red Crown",
+    "rarity": "Rare",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 8,
+    "name": "Blue Marble",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 9,
+    "name": "Peach Galaxy",
+    "rarity": "Epic",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 10,
+    "name": "Blue Ember",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 11,
+    "name": "Multicolor Koi",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 12,
+    "name": "Copper Blossom",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 13,
+    "name": "Coral Mask",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 14,
+    "name": "Galaxy Flare",
+    "rarity": "Epic",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 15,
+    "name": "Ruby Glass",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 16,
+    "name": "Black Phantom Gold",
+    "rarity": "Legendary",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 17,
+    "name": "Arctic Koi",
+    "rarity": "Rare",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 18,
+    "name": "Midnight Blush",
+    "rarity": "Epic",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 19,
+    "name": "Crimson Sunset",
+    "rarity": "Epic",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 20,
+    "name": "Black Sakura",
+    "rarity": "Legendary",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 21,
+    "name": "Silver Dragon",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 22,
+    "name": "Rose Midnight",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 23,
+    "name": "Peach Koi",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 24,
+    "name": "Mango Bloom",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 25,
+    "name": "Blue Butterfly",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 26,
+    "name": "Lavender Frost",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 27,
+    "name": "Ivory Confetti",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 28,
+    "name": "Golden Mosaic",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 29,
+    "name": "Ruby Spikes",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 30,
+    "name": "Neon Thorn",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 31,
+    "name": "Scarlet Thorn",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 32,
+    "name": "Moon Silk",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 33,
+    "name": "Turquoise Wave",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 34,
+    "name": "Coral Sun",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 35,
+    "name": "Red Velvet",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 36,
+    "name": "Copper Koi",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 37,
+    "name": "Solar Ember",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 38,
+    "name": "Candy Prism",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 39,
+    "name": "Ice Armour",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 40,
+    "name": "Cotton Candy",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 41,
+    "name": "Festival Koi",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 42,
+    "name": "Lemon Reef",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 43,
+    "name": "Blazing Tide",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 44,
+    "name": "Azure Knight",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 45,
+    "name": "Snow Pearl",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 46,
+    "name": "Maple Koi",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 47,
+    "name": "Rose Galaxy",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 48,
+    "name": "Honey Panda",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 49,
+    "name": "Sunset Peach",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 50,
+    "name": "Ghost Ray",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 51,
+    "name": "Golden Night",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 52,
+    "name": "Scarlet Silk",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 53,
+    "name": "Rainbow Blaze",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 54,
+    "name": "Mint Mosaic",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 55,
+    "name": "Champagne",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 56,
+    "name": "Aqua Shadow",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 57,
+    "name": "Rosy Tide",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 58,
+    "name": "Electric Ember",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 59,
+    "name": "Lemon Pearl",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 60,
+    "name": "Silver Flame",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 61,
+    "name": "Cobalt Ribbon",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 62,
+    "name": "Midnight Spark",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 63,
+    "name": "Ruby Mosaic",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 64,
+    "name": "Golden Iris",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 65,
+    "name": "Pastel Rainbow",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 66,
+    "name": "Blue Fiesta",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 67,
+    "name": "Prism Knight",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 68,
+    "name": "Bumblebee",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 69,
+    "name": "Black Moon",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 70,
+    "name": "Sapphire Trim",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 71,
+    "name": "Glacier Koi",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 72,
+    "name": "Crimson Lagoon",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 73,
+    "name": "Mosaic Petal",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 74,
+    "name": "Neon Inferno",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 75,
+    "name": "Snow Canvas",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 76,
+    "name": "Sakura Storm",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 77,
+    "name": "Sapphire Blaze",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 78,
+    "name": "Royal Crimson",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 79,
+    "name": "Candy Nebula",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 80,
+    "name": "Rainbow Jewel",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 81,
+    "name": "Emerald Phoenix",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 82,
+    "name": "Silver Mist",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 83,
+    "name": "Crystal Flare",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 84,
+    "name": "Sunlit Lagoon",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 85,
+    "name": "Tangerine Tide",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 86,
+    "name": "Ruby Frost",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 87,
+    "name": "Cobalt Sun",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 88,
+    "name": "Scarlet Crown",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 89,
+    "name": "Obsidian Gold",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 90,
+    "name": "Coral Aurora",
+    "rarity": "Common",
+    "head_direction": "kanan"
+  },
+  {
+    "number": 91,
+    "name": "Peach Veil",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 92,
+    "name": "Velvet Pearl",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  },
+  {
+    "number": 93,
+    "name": "Silver Willow",
+    "rarity": "Common",
+    "head_direction": "kiri"
+  }
+]
