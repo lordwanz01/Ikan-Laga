@@ -103,7 +103,7 @@ function scoopAt(T,rnd=Math.random){
  T.events.push(['lift',what])
 }
 // A stroke pushes everything it touches the way the finger moves. Basket units: 1 is the rim.
-function sweep(T,x,y,dx,dy,most=9){
+function sweep(T,x,y,dx,dy,most=99){
  const B=T.basket;if(!B||B.open)return 0;
  const d=Math.hypot(dx,dy);if(d<.012)return 0;
  let hit=0;
