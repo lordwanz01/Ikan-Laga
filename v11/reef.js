@@ -44,11 +44,14 @@ function pose(src=original,ctx=c,time=t,step=4){
   const sway=3.5*flex*(1-u)*sin(phase+.7);
   return [x+sway-17*v*v*(1+cos(beat-2)),y,1-.041*v*v*(1+cos(beat-2))+.025*u*u*sin(beat-4*u)]
  }
+ // Strips meet without overlap and are added, so see-through fins show no seams.
+ ctx.globalCompositeOperation='lighter';
  for(let x=neck;x<968;x+=step){
   const [a,y,z]=joint(x),[b,yy]=joint(x+step);
   ctx.save();ctx.translate(a,500+y);ctx.transform((b-a)/step,(yy-y)/step,0,z,0,0);
-  ctx.drawImage(src,x,0,step+.55,1000,0,-500,step+.55,1000);ctx.restore()
+  ctx.drawImage(src,x,0,step,1000,0,-500,step,1000);ctx.restore()
  }
+ ctx.globalCompositeOperation='source-over'
 }
 let arenaOn=false,tripOn=false;
 function render(now){
