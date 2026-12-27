@@ -57,6 +57,12 @@ const sounds={
  wade:()=>slosh(.85,.2,850),
  wadeFast:()=>slosh(.6,.28,1150),
  rustle:()=>slosh(.35,.022,2600),
+ snake:()=>{hiss(5200,4300,.95,.07);hiss(7000,6000,.8,.035,.1)},
+ danger:()=>{tone(70,52,1.3,.34,'triangle');hiss(5000,4000,1.2,.1,.15)},
+ strike:()=>{hiss(3000,500,.35,.6);tone(150,38,.45,.6,'sawtooth')},
+ leech:()=>slosh(.3,.22,900),
+ leechOff:()=>{slosh(.2,.3,1400);tone(260,620,.09,.16,'sine',.1)},
+ eel:()=>slosh(.18,.32,1450),
  swipe:()=>hiss(1500,3200,.14,.17),
  pop:()=>{for(let i=0;i<3;i++)tone(420+i*130,760+i*130,.06,.07,'sine',i*.07)},
  sign1:()=>chord([587,880],.12,.35,.13,'triangle'),
@@ -74,7 +80,7 @@ const sounds={
  win:()=>chord([523,659,784,1047],.13,.5,.17,'triangle'),
  lose:()=>chord([392,330,262],.18,.45,.15,'triangle')
 };
-const buzzes={sign2:[30,50,30],sign3:[90,60,90,60,180],found4:[60,40,60,40,60,40,200],swipe:8,scoop:18,found2:[25,40,25],found3:[30,40,30,40,90],hit:25,hitBig:70,win:[30,50,30,50,80],lose:120,dodge:12,rage:40};
+const buzzes={danger:[60,50,60],strike:[130,40,170],leech:30,eel:18,sign2:[30,50,30],sign3:[90,60,90,60,180],found4:[60,40,60,40,60,40,200],swipe:8,scoop:18,found2:[25,40,25],found3:[30,40,30,40,90],hit:25,hitBig:70,win:[30,50,30,50,80],lose:120,dodge:12,rage:40};
 function sfx(name){
  if(buzzOn&&buzzes[name]&&navigator.vibrate){try{navigator.vibrate(buzzes[name])}catch{}}
  if(!soundOn||!audio||audio.state!=='running')return;

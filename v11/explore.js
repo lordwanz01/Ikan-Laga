@@ -119,6 +119,7 @@ function scoopAt(T,rnd=Math.random){
 function fillBasket(T,what,fish,rnd=Math.random){
  const B=T.basket={what,items:[],x:(rnd()-.5)*.5,y:(rnd()-.5)*.44,t:0,open:0,wiggle:.9+rnd()*1.4};
  if(what==='fish')B.fish=fish;
+ if(what==='eel')B.eel=newEel(rnd);
  if(what==='useful')B.gift=rnd()<.6?['coins',20+Math.floor(rnd()*5)*10]:['food',2];
  const add=(kind,x,y,s,over=false)=>B.items.push({kind,x,y,s,over,a:rnd()*2*PI,vx:0,vy:0,spin:0});
  // Nine wide covers in a ring, a middle one on top, so the catch is well hidden.
@@ -149,6 +150,7 @@ function basketStep(T,dt){
  B.t+=dt;
  for(const i of B.items)if(i.off){i.x+=i.vx*dt;i.y+=i.vy*dt;i.a+=i.spin*dt}
  if(!B.open&&uncovered(B)){B.open=.001;T.events.push(['open',B])}
+ else if(B.open&&B.eel)eelStep(T,B,dt);
  else if(B.open){B.open+=dt;if(B.open>(B.what==='fish'?.75:1.25)&&!B.done){B.done=true;T.events.push(['done',B])}}
 }
 
@@ -163,7 +165,7 @@ function tripMenu(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Berhenti diam bila dia dekat. Tunggu dia pergi, atau sodok masa dia di sebelah belakang (bulatan kuning, bukan merah).</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu
 }
 const art={};
@@ -172,7 +174,7 @@ const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i){
  if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
+ loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snake1','snake2','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  user.trip.nets--;save();
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
@@ -230,6 +232,15 @@ function tripEvent([name,x]){
  const T=trip;
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
+ if(name==='snake'){say('Ssss... ULAR! Berhenti, jangan bergerak',4);sfx('danger')}
+ if(name==='hiss')sfx('snake');
+ if(name==='snakeGone')say('Ular dah pergi! Cepat sodok!',3);
+ if(name==='bite'){T.shake=2.4;sfx('strike');$('scoop').hidden=true;stick=look=null;const b=user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);save();tripHud();say(f?'Kena patuk! '+catalog[f.look]+' terlepas':'Kena patuk! Nasib baik baldi kosong',3)}
+ if(name==='freed'){const tip=$('tripTip').textContent;nextScoop();if(trip===T)say(tip,1.6)}
+ if(name==='leech'){say('Lintah! Leret jari untuk buang',4);sfx('leech')}
+ if(name==='leechOff'){sfx(x?'leechOff':'leech');say(x?'Eee! Dah buang':'Lintah dah kenyang, dia jatuh sendiri',1.6)}
+ if(name==='eelGrab'){sfx(x.won?'coin':'eel');say(x.won?'Dapat belut! +'+EEL_COINS+' syiling':'Licin! Lagi '+x.eel.hp+' kali',1.2)}
+ if(name==='eelLost'){sfx('miss');say('Belut terlepas!',1.2)}
  if(name==='step'){sfx(x?'splash':'step');if(x)spray(T,5,T.x,T.y,.45)}
  if(name==='rustle'||name==='brush')sfx('rustle');
  if(name==='wade'){sfx(x?'wadeFast':'wade');if(x)spray(T,6,T.x+cos(T.a)*.6,T.y+sin(T.a)*.6,.5)}
@@ -246,6 +257,7 @@ function tripEvent([name,x]){
  if(name==='open'){
   $('sweepAll').hidden=true;
   if(x.what==='fish')say('Ada ikan!',1);
+  if(x.what==='eel'){say('BELUT! Tekan dia 3 kali cepat!',2.2);sfx('eel')}
   if(x.what==='trash'){if(T.slipped){T.slipped=false;say('Aduh, ikan terlepas celah padi!',1.6)}else say(['Sampah je...','Kosong. Cuba tempat lain','Rumput dan lumpur je'][Math.floor(Math.random()*3)],1.3);sfx('miss')}
   if(x.what==='useful'){const [k,n]=x.gift;if(k==='coins')T.got.coins+=n;else{user.items.food+=n;save()}say(k==='coins'?'Jumpa '+n+' syiling!':'Jumpa '+n+' makanan ikan!',1.3);sfx('coin')}
  }
@@ -427,7 +439,8 @@ function drawBasket(T,W,H){
  if(B.what==='fish'){
   if(B.open)glow(x,y,r*.9,['#cfeee6','#4fb3ff','#c98bff','#ffd24a','#ff5a4a'][B.fish.rank],Math.min(.9,B.open*2));
   if(loaded(B.pic)){const w=r*.68,h=w*B.pic.naturalHeight/B.pic.naturalWidth,k=Math.min(1,r*.56/h);pc.save();pc.translate(x,y);pc.rotate(sin(t*(B.open?22:9))*(B.open?.16:.05));pc.drawImage(B.pic,-w*k/2,-h*k/2,w*k,h*k);pc.restore()}
- }else if(B.what==='useful'){const coin=B.gift[0]==='coins',s=r*.5;if(coin){if(loaded(art.coin))pc.drawImage(art.coin,x-s/2,y-s/2,s,s)}else for(let i=0;i<16;i++){pc.fillStyle=i%2?'#c9702e':'#e39a4b';pc.beginPath();pc.arc(x+cos(i*2.4)*s*.09*Math.sqrt(i),y+sin(i*2.4)*s*.09*Math.sqrt(i),r*.032,0,2*PI);pc.fill()}}
+ }else if(B.eel)drawEel(T,B,r);
+ else if(B.what==='useful'){const coin=B.gift[0]==='coins',s=r*.5;if(coin){if(loaded(art.coin))pc.drawImage(art.coin,x-s/2,y-s/2,s,s)}else for(let i=0;i<16;i++){pc.fillStyle=i%2?'#c9702e':'#e39a4b';pc.beginPath();pc.arc(x+cos(i*2.4)*s*.09*Math.sqrt(i),y+sin(i*2.4)*s*.09*Math.sqrt(i),r*.032,0,2*PI);pc.fill()}}
  // Water still pooled in the bottom.
  const pool=Math.max(0,.5-B.t*.16);if(pool){pc.globalAlpha=pool;pc.fillStyle=mood[T.place].tint;pc.beginPath();pc.arc(0,0,r*.92,0,2*PI);pc.fill();pc.globalAlpha=1}
  for(const [n,i] of B.items.entries()){
@@ -478,7 +491,7 @@ function drawTrip(now){
 
 // ---- Controls ----
 const held={},STICK=58;
-let stick=null,brush=null,look=null;
+let stick=null,brush=null,look=null,peel=null;
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
 const doScoop=()=>{if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
@@ -486,7 +499,8 @@ const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;
  const p=spot(e);area.setPointerCapture(e.pointerId);
- if(trip.mode==='basket')brush={id:e.pointerId,...p,left:3};
+ if(trip.mode==='basket'){brush={id:e.pointerId,...p,left:3};if(trip.basket.eel){const o=basketBox(pond.clientWidth,pond.clientHeight);grabEel(trip,(p.x-o.x)/o.r,(p.y-o.y)/o.r)}}
+ else if(trip.leech&&trip.mode==='walk'&&!peel&&(q=>Math.hypot(q.x-p.x,q.y-p.y)<pond.clientHeight*.13)(leechSpot(pond.clientWidth,pond.clientHeight)))peel={id:e.pointerId,...p};
  else if(trip.fp&&(stick||p.x>pond.clientWidth*.5)){if(!look)look={id:e.pointerId,...p}}
  else if(trip.mode==='walk'&&!stick)stick={id:e.pointerId,...p,dx:0,dy:0}
 };
@@ -494,6 +508,7 @@ area.onpointermove=e=>{
  if(!trip||panel.open)return;
  const p=spot(e);
  if(stick&&e.pointerId===stick.id){stick.dx=(p.x-stick.x)/STICK;stick.dy=(p.y-stick.y)/STICK}
+ if(peel&&e.pointerId===peel.id){const l=trip.leech;if(!l)peel=null;else{l.dx=p.x-peel.x;l.dy=p.y-peel.y;l.pull=Math.min(1,Math.hypot(l.dx,l.dy)/pond.clientHeight/PEEL);if(l.pull>=1){dropLeech(trip,true);peel=null}}}
  if(look&&e.pointerId===look.id){trip.turn=(trip.turn||0)+(p.x-look.x)/pond.clientHeight*1.9;look.x=p.x}
  if(brush&&e.pointerId===brush.id&&trip.mode==='basket'){
   const o=basketBox(pond.clientWidth,pond.clientHeight),dx=(p.x-brush.x)/o.r,dy=(p.y-brush.y)/o.r,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));
@@ -503,10 +518,10 @@ area.onpointermove=e=>{
   brush.x=p.x;brush.y=p.y
  }
 };
-area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null;if(look?.id===e.pointerId)look=null};
+area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null;if(look?.id===e.pointerId)look=null;if(peel?.id===e.pointerId){peel=null;if(trip?.leech)Object.assign(trip.leech,{dx:0,dy:0,pull:0})}};
 function sweepAll(){if(trip?.mode!=='basket')return;for(const i of trip.basket.items)if(!i.off)sweep(trip,i.x,i.y,i.x-trip.basket.x||.1,i.y-trip.basket.y||.1)}
 $('sweepAll').onclick=sweepAll;
-addEventListener('keydown',e=>{if(!tripOn||panel.open)return;held[e.code]=1;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();trip.mode==='basket'?sweepAll():doScoop()}});
+addEventListener('keydown',e=>{if(!tripOn||panel.open)return;held[e.code]=1;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();trip.mode==='basket'?trip.basket.open&&trip.basket.eel?grabEel(trip,trip.basket.eel.x,trip.basket.eel.y):sweepAll():doScoop()}});
 addEventListener('keyup',e=>held[e.code]=0);addEventListener('blur',()=>{for(const c in held)held[c]=0;stick=null});
 $('scoop').onpointerdown=e=>{e.preventDefault();doScoop()};
 $('scoop').onclick=e=>{if(e.detail===0)doScoop()};
