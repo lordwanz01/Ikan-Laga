@@ -29,9 +29,9 @@ hero.onload=()=>{
 };
 hero.src='fish/1.webp';requestAnimationFrame(titleFrame);
 $('settings').onclick=()=>{
- show('Tetapan','<p>Animasi ikan pada menu utama</p><button id="motion"></button>');
+ show('Tetapan','<button id="motion"></button>');
  const btn=$('motion');
- const label=()=>btn.textContent=moving?'Jeda animasi':'Hidupkan animasi';
+ const label=()=>{btn.innerHTML=icon('pause')+'Animasi menu';btn.classList.toggle('off',!moving)};
  soundSettings();
- label();btn.onclick=()=>{moving=!moving;label();try{localStorage.setItem('intro-motion',moving?'on':'off')}catch{}}
+ label();btn.classList.add('switch');btn.onclick=()=>{moving=!moving;label();try{localStorage.setItem('intro-motion',moving?'on':'off')}catch{}}
 };

@@ -251,7 +251,7 @@ function drawFarm(now){
  if(K.room){const m=K.room.meter(K);if(m!==K.shown){K.shown=m;gauges()}}else if(K.kind!=='tank'&&K.shown!==Math.ceil(K.time)+K.got*100){K.shown=Math.ceil(K.time)+K.got*100;gauges()}
  yc.setTransform(q,0,0,q,0,0);yc.clearRect(0,0,W,H);
  if(K.room)K.room.draw(K,W,H);else ({tank:drawTank,kutu:drawPondside,jentik:drawJar,cacing:drawDrain})[K.kind](K,W,H);
- farmPops=farmPops.filter(p=>(p.t+=dt)<1);yc.textAlign='center';yc.font='800 '+Math.round(H*.045)+'px system-ui';yc.lineJoin='round';
+ farmPops=farmPops.filter(p=>(p.t+=dt)<1);yc.textAlign='center';yc.font='800 '+Math.round(H*.045)+'px Nunito,system-ui';yc.lineJoin='round';
  for(const p of farmPops){yc.globalAlpha=1-p.t;yc.lineWidth=4;yc.strokeStyle='#00161b';yc.fillStyle='#ffe28a';yc.strokeText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03);yc.fillText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03)}
  yc.globalAlpha=1
 }
@@ -266,7 +266,7 @@ function drawTank(K,W,H){
  for(const o of K.items)if(o.y>=FLOOR)draw(o);
  if(K.murk>0){yc.fillStyle='rgba(94,92,34,'+K.murk*.6+')';yc.fillRect(0,0,W,H)}
 }
-function drawWord(text,x,y,size,color){yc.textAlign='center';yc.lineJoin='round';yc.font='900 '+Math.round(size)+'px system-ui';yc.lineWidth=Math.max(4,size*.14);yc.strokeStyle='#00161be8';yc.fillStyle=color;yc.strokeText(text,x,y);yc.fillText(text,x,y)}
+function drawWord(text,x,y,size,color){yc.textAlign='center';yc.lineJoin='round';yc.font='900 '+Math.round(size)+'px Nunito,system-ui';yc.lineWidth=Math.max(4,size*.14);yc.strokeStyle='#00161be8';yc.fillStyle=color;yc.strokeText(text,x,y);yc.fillText(text,x,y)}
 function drawPondside(K,W,H){
  scene('kolam',W,H);
  for(const o of K.items){yc.fillStyle='#22301455';yc.beginPath();yc.ellipse(o.x*H+3,o.y*H+H*.022,H*.012,H*.005,0,0,2*PI);yc.fill();yc.save();yc.translate(o.x*H,o.y*H);yc.scale(1.15+o.in,1.15+o.in);drawBite('kutu',H,o.s*3+o.hop,t);yc.restore()}

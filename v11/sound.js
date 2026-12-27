@@ -97,7 +97,7 @@ addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.close
 document.addEventListener('visibilitychange',()=>{if(!audio)return;document.hidden?audio.suspend().catch(()=>{}):wakeAudio()});
 function soundSettings(){
  const box=document.createElement('div');
- const row=(on,label,flip)=>{const b=document.createElement('button'),name=()=>b.textContent=label+': '+(on()?'Hidup':'Mati');name();b.onclick=()=>{flip();name()};box.append(b)};
+ const row=(on,label,flip)=>{const b=document.createElement('button'),name=()=>{b.innerHTML=icon(label==='Bunyi'?'sound':'buzz')+label;b.className='switch'+(on()?'':' off');b.setAttribute('aria-pressed',on())};name();b.onclick=()=>{flip();name()};box.append(b)};
  row(()=>soundOn,'Bunyi',()=>{soundOn=!soundOn;try{localStorage.setItem('ikan-laga-sound',soundOn?'on':'off')}catch{}soundOn?wakeAudio():audio?.suspend().catch(()=>{})});
  row(()=>buzzOn,'Getaran',()=>{buzzOn=!buzzOn;try{localStorage.setItem('ikan-laga-buzz',buzzOn?'on':'off')}catch{}if(buzzOn)sfx('hit')});
  $('inside').append(box)

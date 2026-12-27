@@ -15,7 +15,7 @@
 .nest.fry i:after{content:'';display:block;margin-left:21px;border:5px solid transparent;border-right-color:#ffd48acc}
 @keyframes bob{to{transform:translateY(-7px)}}
 @media(prefers-reduced-motion:reduce){.nest i{animation:none}}
-#tiles .ready:after{content:'!';position:absolute;top:0;left:62%;width:20px;height:20px;border-radius:50%;background:#e8483b;color:#fff;font:800 14px/20px system-ui;text-align:center}
+#tiles .ready:after{content:'!';position:absolute;top:0;left:62%;width:20px;height:20px;border-radius:50%;background:#e8483b;color:#fff;font:800 14px/20px Nunito,system-ui;text-align:center}
 #inside .babies button{padding:9px 2px;margin-top:4px}.babies img{height:min(56px,15vh)}.babies em{margin:2px 0}
 .babies article{display:grid;grid-template-columns:1fr 1fr;gap:0 5px;align-content:space-between}.babies article>:not(button){grid-column:1/-1}
 #panel h2{margin:2px 0 12px}

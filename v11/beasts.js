@@ -192,7 +192,7 @@ function sceneView(T,see,S,hz){
 function drawScene(T,W,H){
  const q=T.scene,bar=H*.115*clamp(q/.35,0,1)*clamp((SCENE-q)/.35,0,1);pc.fillStyle='#000';pc.fillRect(0,0,W,bar);pc.fillRect(0,H-bar,W,bar);
  const a=clamp((q-1.35)/.18,0,1)*clamp((2.95-q)/.3,0,1);
- if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.78);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
+ if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.78);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Lilita,Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px Nunito,system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
 }
 // A bite: a small lunge from where it lies, then the screen goes dark with the news. No face in the player's face.
 function drawStrike(T,W,H,see,S,hz){
@@ -200,7 +200,7 @@ function drawStrike(T,W,H,see,S,hz){
  if(s&&q<.75&&loaded(im)){const [X,Z]=see(s.x,s.y);if(Z>.3){const k=sin(clamp(q/.6,0,1)*PI),w=.5*LENS*S/Z*(1+.45*k),x=W/2+X*LENS*S/Z,y=hz+EYE*S/Z;pc.drawImage(im,x-w*.6,y-w*.86-k*w*.12,w,w*.94)}}
  if(dark>0){pc.fillStyle='rgba(6,3,2,'+dark*.94+')';pc.fillRect(0,0,W,H)}
  const a=clamp((q-.6)/.2,0,1)*clamp((1.95-q)/.25,0,1);
- if(a>0){pc.save();pc.globalAlpha=a;pc.textAlign='center';pc.fillStyle='#ff8a6b';pc.font='800 '+Math.round(H*.11)+'px Georgia,serif';pc.fillText('KENA PATUK!',W/2,H*.49);pc.fillStyle='#fff1dc';pc.font='600 '+Math.round(H*.05)+'px system-ui';pc.fillText((T.biteNews||'Baldi kosong')+'  ·  −15 saat',W/2,H*.6);pc.restore()}
+ if(a>0){pc.save();pc.globalAlpha=a;pc.textAlign='center';pc.fillStyle='#ff8a6b';pc.font='800 '+Math.round(H*.11)+'px Lilita,Georgia,serif';pc.fillText('KENA PATUK!',W/2,H*.49);pc.fillStyle='#fff1dc';pc.font='600 '+Math.round(H*.05)+'px Nunito,system-ui';pc.fillText((T.biteNews||'Baldi kosong')+'  ·  −15 saat',W/2,H*.6);pc.restore()}
 }
 // While the basket sneaks down: how far, and when to let go.
 // The state of danger near the python: '' none, 'warn' about to look, 'look' looking.
@@ -211,7 +211,7 @@ function drawBeware(T,W,H){
  const red=state==='look',moving=T.v>.08,word=T.held?'LEPAS!':moving?'BERHENTI!':red?'DIAM!':'JANGAN GERAK',under=red?'Dia tengok kau':'Dia nak toleh',ink=red?'#fff':'#231600',base=red?'#d3200f':'#ffc22e',w=H*.78,h=H*.165,x=W/2-w/2,y=H*.02,beat=red?1+.02*sin(t*14):1;
  pc.save();pc.translate(W/2,y+h/2);pc.scale(beat,beat);pc.translate(-W/2,-y-h/2);
  pc.fillStyle=base;pc.strokeStyle=red?'#fff':'#231600';pc.lineWidth=3;pc.beginPath();pc.roundRect?pc.roundRect(x,y,w,h,h*.2):pc.rect(x,y,w,h);pc.fill();pc.stroke();
- pc.textAlign='center';pc.fillStyle=ink;pc.font='900 '+Math.round(H*.085)+'px system-ui';pc.fillText(word,W/2,y+h*.53);pc.font='700 '+Math.round(H*.04)+'px system-ui';pc.fillText(under,W/2,y+h*.79);
+ pc.textAlign='center';pc.fillStyle=ink;pc.font='900 '+Math.round(H*.085)+'px Nunito,system-ui';pc.fillText(word,W/2,y+h*.53);pc.font='700 '+Math.round(H*.04)+'px Nunito,system-ui';pc.fillText(under,W/2,y+h*.79);
  if(!red){const q=clamp(s.wait/nerve[s.prize.kind][7],0,1);pc.fillStyle='#23160055';pc.fillRect(x+h*.2,y+h*.86,w-h*.4,h*.07);pc.fillStyle='#231600';pc.fillRect(x+h*.2,y+h*.86,(w-h*.4)*q,h*.07)}
  pc.restore();
  // Footprints under a bar, at the walking thumb.
@@ -219,14 +219,14 @@ function drawBeware(T,W,H){
  pc.fillStyle='#fffbe9';pc.beginPath();pc.arc(0,0,R,0,2*PI);pc.fill();
  pc.fillStyle='#2a2116';for(const [a,b] of [[-.27,.18],[.27,-.2]]){pc.save();pc.translate(a*R,b*R);pc.beginPath();pc.ellipse(0,-.08*R,.17*R,.27*R,0,0,2*PI);pc.fill();pc.beginPath();pc.ellipse(0,.3*R,.12*R,.14*R,0,0,2*PI);pc.fill();pc.restore()}
  pc.strokeStyle=red?'#e0210f':'#f0a400';pc.lineWidth=R*.2;pc.beginPath();pc.arc(0,0,R*.94,0,2*PI);pc.stroke();pc.beginPath();pc.moveTo(-R*.62,-R*.62);pc.lineTo(R*.62,R*.62);pc.stroke();
- pc.textAlign='center';pc.font='900 '+Math.round(H*.048)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140ce0';pc.fillStyle='#fff';pc.strokeText('JANGAN GERAK',0,R+H*.062);pc.fillText('JANGAN GERAK',0,R+H*.062);pc.restore()
+ pc.textAlign='center';pc.font='900 '+Math.round(H*.048)+'px Nunito,system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140ce0';pc.fillStyle='#fff';pc.strokeText('JANGAN GERAK',0,R+H*.062);pc.fillText('JANGAN GERAK',0,R+H*.062);pc.restore()
 }
 function drawSneak(T,W,H,x,y,R){
  const s=T.snake,over=guarded(T);if(!over&&!(s?.phase==='circle'&&s.fill>0))return false;if(!over)return false;
  const red=s.gaze==='look',warn=s.gaze==='warn',col=red?'#ff4b33':warn?'#ffb03a':'#8dff9a';
  pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
  pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
- if(!peril(T)){const text=T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';pc.textAlign='center';pc.font='800 '+Math.round(H*.062)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;pc.strokeText(text,W/2,H*.235);pc.fillText(text,W/2,H*.235)}
+ if(!peril(T)){const text=T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';pc.textAlign='center';pc.font='800 '+Math.round(H*.062)+'px Nunito,system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;pc.strokeText(text,W/2,H*.235);pc.fillText(text,W/2,H*.235)}
  pc.restore();return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});

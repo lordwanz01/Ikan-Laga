@@ -36,13 +36,13 @@ main.wide{width:100vw;height:100dvh}
 #board #account{left:2.6%;top:1.3%;height:13.5%;width:27%;display:flex;align-items:center;gap:1.1cqw;text-align:left}
 #portrait{height:91%;aspect-ratio:1;border-radius:50%;background:url(fish/1.webp) center/112% auto no-repeat,radial-gradient(#156164,#001419);box-shadow:0 0 0 1px #ffdf8e,0 0 0 3px #332913,0 0 0 4px #c39247,0 3px 9px #0009;flex:none}
 #stats{display:flex;flex-direction:column;justify-content:center;gap:.6cqh;width:17.5cqw;min-width:0;text-shadow:0 2px 4px #001010}
-#nick{color:#fff1c9;font:bold min(2.4cqw,5.2cqh) Georgia;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nick{color:#fff1c9;font:bold min(2.4cqw,5.2cqh) Lilita,Georgia;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #track{display:flex;align-items:center;gap:.8cqw}
-#rank{color:#ffdb83;letter-spacing:.03em;font:600 min(1.55cqw,3.5cqh) Georgia;white-space:nowrap}
+#rank{color:#ffdb83;letter-spacing:.03em;font:600 min(1.55cqw,3.5cqh) Lilita,Georgia;white-space:nowrap}
 #xp{height:1.65cqh;flex:1;border:1px solid #c59b52;border-radius:20px;background:#001317;box-shadow:0 1px 2px #000a inset;overflow:hidden}
 #progress{display:block;height:100%;background:linear-gradient(#fff5a3,#f5b947 65%,#c17914);border-radius:20px;transition:width .4s}
 #board :is(#balance,#full,#prefs){top:8%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;height:9.6%;border:1px solid #f4c979;border-radius:50px;background:linear-gradient(#0e3839,#001416);box-shadow:0 2px 6px #0008,inset 0 0 5px #d49c412b;color:#ffe9af}
-#board #balance{right:16.5%;width:14.6%;font:bold min(2.35cqw,5cqh) Georgia;gap:1cqw}
+#board #balance{right:16.5%;width:14.6%;font:bold min(2.35cqw,5cqh) Lilita,Georgia;gap:1cqw}
 #balance:before{content:'✦';display:grid;place-items:center;width:min(3cqw,6cqh);aspect-ratio:1;border-radius:100%;font-size:min(2cqw,4cqh);color:#945008;background:linear-gradient(145deg,#fff8b0,#e3a02c);border:1px solid #ffe28d;box-shadow:0 2px #986310,inset 0 0 0 2px #c48e32}
 #full,#prefs{aspect-ratio:1;width:auto}#full{right:9.1%}#prefs{right:2.2%}
 #board svg{width:56%;height:56%;margin:0}

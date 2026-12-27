@@ -7,20 +7,20 @@ main.live{background:#003138 url(lagoon.webp) center/100% 100%}
 #board:before{inset:0;background:linear-gradient(#00191c99,transparent 19%,transparent 72%,#0012197a)}
 #board #account{left:1.6%;top:2%;height:10%;background:#021e24cb;border-radius:50px;gap:.95cqw;width:23%}
 #portrait{height:96%;box-shadow:0 0 0 2px #edbf68}
-#nick{font:700 min(2cqw,3.8cqh) system-ui;color:#fff}
-#stats{gap:0;width:14cqw}#rank{font:600 min(1.55cqw,3cqh) system-ui}
+#nick{font:700 min(2cqw,3.8cqh) Nunito,system-ui;color:#fff}
+#stats{gap:0;width:14cqw}#rank{font:600 min(1.55cqw,3cqh) Nunito,system-ui}
 #board :is(#balance,#prefs,#full){top:7%;height:8.4%}
-#board #balance{right:15%;font:700 2cqw system-ui;color:white}
+#board #balance{right:15%;font:700 2cqw Nunito,system-ui;color:white}
 #tiles{display:contents}
-#board #tiles button{position:absolute;width:15%;height:19%;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:start;background:none;gap:.45cqh;text-shadow:0 2px 3px #001214,0 0 5px #000;color:white;font:700 min(1.55cqw,3.1cqh)/1.03 system-ui}
+#board #tiles button{position:absolute;width:15%;height:19%;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:start;background:none;gap:.45cqh;text-shadow:0 2px 3px #001214,0 0 5px #000;color:white;font:700 min(1.55cqw,3.1cqh)/1.03 Nunito,system-ui}
 #tiles i{display:block;flex:none;height:12.2cqh;aspect-ratio:1;border-radius:50%;border:1px solid #ffdc89;background-image:url(icons.webp);background-size:var(--size);background-position:var(--pos);box-shadow:0 3px 8px #00161985}
 #board #tiles button:active i{filter:brightness(1.35);transform:scale(.9)}
 #bottom,#switcher{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:0}
 #bottom{bottom:3%;height:11.4%;width:min(45cqw,84cqh);border-radius:40px;border:1px solid #d7b97799;background:linear-gradient(#123937ec,#02191bea);box-shadow:0 3px 9px #0015168a}
 #switcher{bottom:15%;height:9%;width:63%}
-#board :is(#bottom,#switcher) button{position:relative;width:auto;font:bold min(2.1cqw,4cqh) system-ui;text-shadow:0 2px 4px black;color:#fff;max-width:none;height:100%}
+#board :is(#bottom,#switcher) button{position:relative;width:auto;font:bold min(2.1cqw,4cqh) Nunito,system-ui;text-shadow:0 2px 4px black;color:#fff;max-width:none;height:100%}
 #board #switcher button{flex:none;padding:0 1.5cqw}
-#board #switcher button:not(#pet){font:6cqh Georgia}
+#board #switcher button:not(#pet){font:6cqh Lilita,Georgia}
 #board #pet{max-width:47cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #board #bottom button{font-size:min(1.55cqw,3cqh);display:grid;place-content:center;justify-items:center}
 #board #bottom #look{border:1px solid #f7cc6f;background:linear-gradient(#bc943111,#ac771058);border-radius:3cqh}

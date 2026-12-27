@@ -54,7 +54,7 @@ $('account').onclick=()=>$('profile').click();
 $('balance').onclick=()=>list(true);
 $('prefs').onclick=()=>{
  $('settings').click();
- const back=document.createElement('button');back.textContent='Kembali ke skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
+ const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=100;
@@ -103,7 +103,7 @@ $('pet').onclick=()=>user.owned.length?care():confirmFish(requested);
 $('album').onclick=()=>list(false);
 $('look').onclick=()=>enterTank();
 function slots(){
- show('Akuarium & Ladang','<p>'+user.owned.length+' daripada '+user.slots+' slot digunakan. Tiga slot pertama percuma.</p><p>Baki '+user.coins+' syiling</p><button id="upgrade">Tambah 1 slot · 250 syiling</button><button id="inspect">Lihat akuarium</button><button id="mine">Koleksi</button>');
+ show('Akuarium & Ladang',purse()+'<div class="hero">'+icon('tank')+'<div><h3>'+user.owned.length+' / '+user.slots+' slot</h3><div class="meter"><i style="width:'+100*user.owned.length/user.slots+'%"></i></div><p>Tiga slot pertama percuma. Setiap ikan guna satu slot.</p></div></div><button id="upgrade" class="gold">Tambah 1 slot · 250'+icon('coin')+'</button><button id="inspect">Lihat akuarium</button><button id="mine">Koleksi</button>');
  $('upgrade').disabled=user.slots>=MAX_SLOTS||user.coins<250;
  if(user.slots>=MAX_SLOTS)$('upgrade').textContent='Slot maksimum';
  $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
@@ -111,7 +111,8 @@ function slots(){
 }
 const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
 function inventory(){
- show('Inventori','<p>Baki '+user.coins+' syiling</p>'+supplies.map(([key,title,n,price])=>'<p>'+title+' · '+user.items[key]+' unit</p><button id="buy'+key+'">Beli '+n+' · '+price+' syiling</button>').join('')+'<button id="free">Bekalan harian + 100 syiling</button>');
+ const goods=[['bowl','Pelet','Makanan asas, 5 biji sebungkus'],['medicine','Ubat','Kesihatan +25%'],['mirror','Cermin','Gembira +25%']];
+ show('Inventori',purse()+'<div class="shelf">'+supplies.map(([key,,n,price],i)=>'<article>'+icon(goods[i][0])+'<b>'+goods[i][1]+'</b><u>'+user.items[key]+'</u><small>'+goods[i][2]+'</small><button id="buy'+key+'">+'+n+' · '+price+icon('coin')+'</button></article>').join('')+'<article>'+icon('gift')+'<b>Harian</b><small>Bekalan percuma dan 100 syiling</small><button id="free" class="gold">Ambil</button></article></div>');
  for(const [key,,n,price] of supplies){
   const btn=$('buy'+key);btn.disabled=user.coins<price;
   btn.onclick=()=>{if(user.coins<price)return;user.items[key]+=n;user.coins-=price;save();inventory()}
@@ -142,14 +143,15 @@ function care(){
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);
  const growth=Math.min(age,60);
- const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Warna',Math.round(r.shine||0)+'%'],['Tenaga laga',Math.round(r.vigor||0)+'%'],['Sedia biak',Math.round(r.ripe||0)+'%'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],['Nilai jual',fishValue(id)+' syiling']];
- show('Penjagaan · '+catalog[designOf(id)],'<button id="feed" class="gold">Beri makan</button><button id="wildFood">Cari makanan hidup</button><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
+ const bars=[['bowl','Kenyang',r.food],['health','Kesihatan',r.health],['joy','Gembira',r.joy],['shine','Warna',r.shine||0],['vigor','Tenaga laga',r.vigor||0],['ripe','Sedia biak',r.ripe||0]];
+ const data=[['Umur',age+' hari'],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],['Nilai jual',fishValue(id)+' syiling']];
+ show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+types[designOf(id)]+'</em></figcaption></figure><div class="bars">'+bars.map(([i,n,v])=>'<div>'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div></div><div class="acts"><button id="feed" class="gold">'+icon('bowl')+'Beri makan</button><button id="wildFood">Makanan hidup</button><button id="heal"></button><button id="playpet"></button></div><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===catalog[designOf(id)]?'':name;save();panel.close()};
  $('stock').onclick=inventory;
  $('feed').onclick=feedRoom;$('wildFood').onclick=foodMenu;
- for(const [btn,key,stat,label] of [['heal','medicine','health','Rawat'],['playpet','toy','joy','Bermain']]){
-  $(btn).textContent=label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;
+ for(const [btn,key,stat,label] of [['heal','medicine','health','Rawat'],['playpet','toy','joy','Cermin']]){
+  $(btn).innerHTML=icon(key==='toy'?'mirror':'medicine')+label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;
   $(btn).onclick=()=>{if(!user.items[key]||r[stat]>=100)return;user.items[key]--;r[stat]=Math.min(100,r[stat]+25);save();care()}
  }
 }

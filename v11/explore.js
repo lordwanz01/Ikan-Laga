@@ -280,7 +280,7 @@ function drawBubble(b,S,X,Y){
   pc.beginPath();pc.arc(px,py,r,0,2*PI);pc.fillStyle=k?c+'99':'#eaffff88';pc.fill();pc.lineWidth=1.2;pc.strokeStyle='#ffffffee';pc.stroke();pc.fillStyle='#fff';pc.fillRect(px-r*.45,py-r*.5,1.6,1.6)
  }
  pc.globalAlpha=1;
- if(b.fear>.3){pc.font='800 '+Math.round(S*.075)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=b.fear>.65?'#ff7a5c':'#ffd766';pc.strokeText('!',x,y-R*1.3);pc.fillText('!',x,y-R*1.3)}
+ if(b.fear>.3){pc.font='800 '+Math.round(S*.075)+'px Nunito,system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=b.fear>.65?'#ff7a5c':'#ffd766';pc.strokeText('!',x,y-R*1.3);pc.fillText('!',x,y-R*1.3)}
 }
 // Bubbles off the screen get an arrow at the edge; white ones only a small pale one.
 function drawPointer(b,W,H,X,Y){
@@ -424,7 +424,7 @@ function drawSwamp(T,W,H){
  drawPlayer(T,S,X,Y);
  if(near){pc.strokeStyle='#ffe16b';pc.lineWidth=3.5;pc.setLineDash([9,7]);pc.lineDashOffset=-t*30;pc.beginPath();pc.arc(X(p.x),Y(p.y),S*.1,0,2*PI);pc.stroke();pc.setLineDash([])}
  for(const g of tall)if(g.y>T.y+.1)drawTuft(T,g,S,X,Y);
- for(const b of T.bubbles)if(b.tuft&&b.fear>.3){pc.font='800 '+Math.round(S*.06)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle='#ffd766';pc.strokeText('!',X(b.x),Y(b.y-.2));pc.fillText('!',X(b.x),Y(b.y-.2))}
+ for(const b of T.bubbles)if(b.tuft&&b.fear>.3){pc.font='800 '+Math.round(S*.06)+'px Nunito,system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle='#ffd766';pc.strokeText('!',X(b.x),Y(b.y-.2));pc.fillText('!',X(b.x),Y(b.y-.2))}
  $('scoop').classList.toggle('near',near);
  drawAbove(T,W,H,S,X,Y);
  for(const b of T.bubbles)drawPointer(b,W,H,X,Y)
@@ -454,7 +454,7 @@ function drawBasket(T,W,H){
   const land=1+Math.max(0,.45-B.t+n*.012)*.9;pc.save();pc.globalAlpha=.32;pc.translate(3,5);const dark=copyOf(i.kind,'#000',1);if(!i.off&&dark)pc.drawImage(dark,-s/2,-s/2,s,s);pc.restore();
   pc.drawImage(im,-s*land/2,-s*land/2,s*land,s*land);pc.restore()
  }
- for(const f of T.floats||[]){pc.globalAlpha=clamp(1.2-f.t,0,1);pc.font='800 24px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161b';pc.fillStyle='#ffd766';pc.strokeText(f.text,f.x*r,f.y*r-f.t*40);pc.fillText(f.text,f.x*r,f.y*r-f.t*40)}
+ for(const f of T.floats||[]){pc.globalAlpha=clamp(1.2-f.t,0,1);pc.font='800 24px Nunito,system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161b';pc.fillStyle='#ffd766';pc.strokeText(f.text,f.x*r,f.y*r-f.t*40);pc.fillText(f.text,f.x*r,f.y*r-f.t*40)}
  pc.globalAlpha=1;pc.restore()
 }
 function drawStick(){

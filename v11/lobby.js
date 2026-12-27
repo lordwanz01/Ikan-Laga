@@ -1,5 +1,5 @@
 const saveKey='ikan-laga-v10',panel=$('panel');
-let user={name:'Safwan',coins:1000,owned:[],fish:0,claimed:[]};
+let user={name:'Pemain',coins:1000,owned:[],fish:0,claimed:[]};
 try{Object.assign(user,JSON.parse(localStorage.getItem(saveKey)))}catch{}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
@@ -13,6 +13,8 @@ function syncLobby(){
  $('starter').hidden=owned;$('actions').hidden=!owned;$('zoom').hidden=!owned||!focus;
  if(!owned){$('hint').textContent='Pilih 1 daripada '+catalog.length+' ikan secara percuma';$('start').disabled=active!==requested}
 }
+// Pictures for the panels.
+const icon=n=>'<img class="ic" alt="" src="ui/'+n+'.webp">',sexIcon=r=>icon(r.sex==='Jantan'?'male':'female'),purse=()=>'<p class="purse">'+icon('coin')+user.coins.toLocaleString('en-US')+'</p>';
 function show(title,html){$('heading').textContent=title;$('inside').innerHTML=html;if(!panel.open)panel.showModal()}
 $('close').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel&&e.clientY<panel.getBoundingClientRect().top)panel.close()};
@@ -32,25 +34,26 @@ function acquire(id){
 }
 function confirmFish(id){
  const price=fishPrice(id);
- if(wildOnly(id))return show(catalog[id],'<img style="width:100%;height:28dvh;object-fit:contain" src="fish/'+(id+1)+'.webp"><p><b class="r4">Mythic</b> · Tidak dijual. Cari buih merah dalam Eksplorasi.</p>');
+ if(wildOnly(id))return show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r4">Mythic</b> · Tidak dijual. Cari buih merah dalam Eksplorasi.</p>');
  if(user.owned.length>=user.slots)return slots();
- show(catalog[id],'<img style="width:100%;height:28dvh;object-fit:contain" src="fish/'+(id+1)+'.webp"><p>'+(price?types[id]+' · Harga '+price+' syiling · Baki '+user.coins:types[id]+' · Ikan pertama percuma. Pilihan ini akan disimpan pada peranti ini.')+'</p><button id="confirm">'+(!price?'Pilih ikan ini':price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
+ show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p>'+(price?types[id]+' · Harga '+price+' syiling · Baki '+user.coins:types[id]+' · Ikan pertama percuma. Pilihan ini akan disimpan pada peranti ini.')+'</p><button id="confirm">'+(!price?'Pilih ikan ini':price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
  $('confirm').disabled=user.coins<price;$('confirm').onclick=()=>acquire(id)
 }
 $('start').onclick=()=>{if(active===requested)confirmFish(active)};
+const tag=(cls,text)=>'<em class="'+cls+'">'+text+'</em>';
 function homeBred(){
  const ids=user.owned.filter(id=>id>=100);
- return ids.length?'<h3>Ternakan & liar</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'"><img loading="lazy" src="'+thumbImg(id)+'">'+esc(fishName(id))+'<em>'+(id===user.fish?'Dalam akuarium':record(id).wild?'Ikan liar':'Generasi '+record(id).gen)+'</em></button>').join('')+'</section><h3>Katalog</h3>':''
+ return ids.length?'<h3>Ternakan & liar</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'" class="q'+rarity(id)+(id===user.fish?' on':'')+'">'+sexIcon(record(id))+'<img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b>'+tag('',id===user.fish?'Dalam akuarium':record(id).wild?'Ikan liar':'Generasi '+record(id).gen)+'</button>').join('')+'</section><h3>Katalog</h3>':''
 }
 function list(shop){
- const seen=new Set(user.owned.map(designOf));
- show(shop?'Kedai ikan':'Koleksi · '+new Set(user.owned.map(designOf)).size+'/'+catalog.length,'<p>'+(shop?'Baki '+user.coins+' syiling':'Pilih ikan untuk dipamerkan dalam akuarium.')+'</p>'+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>'<button data-id="'+i+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small>'+name+'<em>'+(user.owned.includes(i)?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':wildOnly(i)?'Hanya di paya':!user.owned.length?'Percuma':shop?fishPrice(i)+' syiling':'Belum dimiliki')+'</em></button>').join('')+'</section>');
+ const seen=new Set(user.owned.map(designOf)),n=seen.size;
+ show(shop?'Kedai ikan':'Koleksi · '+n+'/'+catalog.length,(shop?purse():'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>')+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>{const mine=user.owned.includes(i),far=!mine&&!shop&&!seen.has(i);return '<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">'+(mine?sexIcon(record(i)):far||wildOnly(i)?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small><b>'+name+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':wildOnly(i)?'Hanya di paya':!user.owned.length?'Percuma':shop?icon('coin')+fishPrice(i).toLocaleString('en-US'):'Belum dimiliki')+'</button>'}).join('')+'</section>');
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{const i=+b.dataset.id;if(user.owned.includes(i))viewFish(i);else confirmFish(i)}
 }
 $('shop').onclick=$('cash').onclick=()=>list(true);$('collection').onclick=()=>list(false);
 $('home').onclick=()=>{mode(false);if(stop)$('pause').click();syncLobby()};
 $('profile').onclick=()=>{
- show('Profil pemain','<label>Nama pemain<input type="text" maxlength="18" id="nickname"></label><button id="store">Simpan</button><p>Progres disimpan dalam pelayar ini sahaja.</p><button id="backTitle">Menu utama</button>');
+ show('Profil pemain','<div class="hero">'+(user.owned.length?'<img alt="" src="'+thumbImg(user.fish)+'">':icon('medal'))+'<div><h3>Tahap '+(1+Math.floor(xp()/100))+'</h3><div class="meter"><i style="width:'+xp()%100+'%"></i></div><p>'+xp()%100+' / 100 XP · '+user.coins.toLocaleString('en-US')+' syiling</p></div></div><label>Nama pemain<input type="text" maxlength="18" id="nickname"></label><button id="store">Simpan</button><p>Progres disimpan dalam pelayar ini sahaja.</p><button id="backTitle">Menu utama</button>');
  $("backTitle").onclick=()=>location.reload();
  $('nickname').value=user.name;$('store').onclick=()=>{user.name=$('nickname').value.trim()||user.name;panel.close();save()}
 };
@@ -58,7 +61,9 @@ $('profile').onclick=()=>{
 const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?300:1000;
 $('missions').onclick=()=>{
  const goals=[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,catalog.length],have=kinds();
- show('Misi koleksi',goals.map(n=>'<p>Kumpul '+n+' jenis ikan · +25 XP</p><button data-goal="'+n+'" '+(user.claimed.includes(n)||have<n?'disabled':'')+'>'+(user.claimed.includes(n)?'Sudah dituntut':have<n?have+' / '+n:'Tuntut '+goalPrize(n)+' syiling')+'</button>').join(''));
+ // Rewards that wait come first, then what is next, then what is done.
+ const rank=n=>user.claimed.includes(n)?2:have>=n?0:1;
+ show('Misi koleksi','<div class="goals">'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
  for(const b of $('inside').querySelectorAll('[data-goal]'))b.onclick=()=>{const n=+b.dataset.goal,y=panel.scrollTop;if(kinds()>=n&&!user.claimed.includes(n)){user.claimed.push(n);user.coins+=goalPrize(n);save();$('missions').click();panel.scrollTop=y}}
 };
 syncLobby();
