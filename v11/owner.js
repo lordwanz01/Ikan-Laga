@@ -22,6 +22,7 @@
   done('tNet',()=>user.trip.nets=NETS,'Trip penuh');
   done('tSlot',()=>user.slots=100,'100 slot dibuka');
   done('tArena',()=>{user.arena.rung=9;window.allPlaces=true},'Semua lawan dibuka');
+  {const b=document.createElement('button');b.className='gold';b.textContent='Cuba tutorial dari mula';b.onclick=()=>restart(blank());$('tBack').after(b)}
   $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
  };
  const row=document.createElement('div');row.style.cssText='position:absolute;left:3%;top:62px;display:flex;gap:7px;z-index:1';

@@ -40,6 +40,7 @@ function eatFood(K,o){
   if(++r.worms===BELLY+1){r.health=Math.max(15,r.health-15);K.events.push(['belly'])}
  }
  K.events.push(['eat',o]);
+ window.coachEat?.(o.k);
  for(const what of growFish(r,o.k))K.events.push(['grow',what]);
  if(r.grow){const n=Math.floor((r.grow.hue+.01)/6);if(K.look!==undefined&&K.look!==n)K.events.push(['look']);K.look=n;K.fish.goal=.62*sizeOf(K.id)}
 }
@@ -183,7 +184,7 @@ function buyPellets(){
 function gauges(){
  if(!farm)return;
  if(farm.room)$('farmMeter').innerHTML='<strong>'+farm.room.meter(farm)+'</strong>';
- else if(farm.kind==='tank'){const r=record(farm.id);$('farmMeter').innerHTML=[['Kenyang',r.food,'#ffc46b'],['Sihat',r.health,'#7fe08d'],...growOf(farm.id)?[['Badan',growOf(farm.id).size,'#ff8d6e'],['Warna',growOf(farm.id).hue,'#7cc8ff']]:Object.entries(gifts).map(([k,n],i)=>[n,Math.round(r[k]||0),['#7cc8ff','#ff8d6e','#ff9fd0'][i]])].map(([n,v,c])=>'<span>'+n+'<em><i style="width:'+v+'%;background:'+c+'"></i></em></span>').join('')}
+ else if(farm.kind==='tank'){const r=record(farm.id);$('farmMeter').innerHTML=[['Kenyang',r.food,'#ffc46b'],...growOf(farm.id)?[['Membesar',growing(growOf(farm.id)),'#7fe08d']]:Object.entries(gifts).map(([k,n],i)=>[n,Math.round(r[k]||0),['#7cc8ff','#ff8d6e','#ff9fd0'][i]])].map(([n,v,c])=>'<span>'+n+'<em><i style="width:'+v+'%;background:'+c+'"></i></em></span>').join('')}
  else $('farmMeter').innerHTML='<strong>'+Math.max(0,Math.ceil(farm.time))+' saat · Dapat '+farm.got+'</strong>'
 }
 function leaveFarm(next){
@@ -242,7 +243,7 @@ function drawFarm(now){
  if(!panel.open)K.room?K.room.step(K,dt):K.kind==='tank'?tankStep(K,dt):catchStep(K,dt);
  for(const [name,a,b,n] of K.events.splice(0)){
   if(K.room){K.room.event(K,name,a,b,n);if(farm!==K)return;continue}
-  if(name==='eat'){sfx('gulp');const f=foods[a.k];const g=growOf(K.id),[body,hue]=growth[a.k];farmPops.push({x:a.x,y:a.y,text:g?body>=hue?'+Badan':'+Warna':f.gift?'+'+gifts[f.gift]:'Ngap!',t:0});gauges();if(record(K.id).food>=100)farmTip('Dia dah kenyang. Jangan tambah lagi',3)}
+  if(name==='eat'){sfx('gulp');const f=foods[a.k];const g=growOf(K.id),[body,hue]=growth[a.k];farmPops.push({x:a.x,y:a.y,text:g?'+'+(body+hue>2?'Besar!':'Kenyang'):f.gift?'+'+gifts[f.gift]:'Ngap!',t:0});gauges();if(record(K.id).food>=100)farmTip('Dia dah kenyang. Jangan tambah lagi',3)}
   if(name==='look')loadFighter(fighters[0],K.id).catch(()=>{});
   if(name==='grow'){
    if(a==='mid'){sfx('found2');farmPops.push({x:K.fish.x,y:K.fish.y-.2,text:'DAH SEDERHANA!',t:-.8});farmTip('Bentuk sebenar dia dah nampak! Boleh cuba 3 lawan pertama',5);loadFighter(fighters[0],K.id).catch(()=>{})}

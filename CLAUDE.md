@@ -14,3 +14,9 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - The beauty contest is closed: `SHOW_OPEN=false` in stage.js. `window.allPlaces` (owner test menu) opens it.
 - Resetting one account on the server: move `data` to `old`, write a blank save with a new `wipe` value and `rev+1`. A phone already on that account takes it without asking.
 - `eyeAt` in grow.js holds eye positions the search cannot find; check new Common fish.
+
+## Tutorial, shop and bag (v207)
+- `guide.js`: tutorial. `user.tut` 0-5 is the step, 9 (`DONE`) is finished; saves that already have fish count as finished. `plan[step]()` looks at the screen and returns [element, text]; the hand (`.hand`) and bar (`#coach`) follow it. `opens`/`shutTile` lock main menu buttons; Pembiakan opens with the first adult. Skip: gear, "Langkau tutorial". Owner test: UJIAN, "Cuba tutorial dari mula".
+- `shop.js`: `SHELF` = six youngsters a day (2 Common, 2 Uncommon, 2 Rare; one male, one female each), design secret and preferably one the player lacks. Epic and better are never sold. `inventory()` is Beg Barang with use buttons; supplies are bought in the shop; the daily gift is in Misi & Ganjaran.
+- New players start with `START` = 300 coins, so a grown fish cannot be bought at once.
+- Care shows two bars; health (<60) and joy (<40) only when low.

@@ -39,4 +39,4 @@ window.limitedTop=()=>{
  if(!limitedOpen())return;const b=document.createElement('button');b.id='limitedCard';b.className='gold';b.innerHTML='LIMITED · '+timeLeft()+' lagi · Tengok 5 ikan khas';b.onclick=gachaView;$('inside').querySelector('.purse').after(b)
 };
 {const b=document.createElement('button');b.id='limited';b.onclick=gachaView;$('board').append(b);
- const tick=()=>{b.hidden=!limitedOpen();b.textContent='LIMITED · '+timeLeft().replace(/( hari| jam) .*/,'$1')};tick();setInterval(tick,30000)}
+ const tick=()=>{b.hidden=!limitedOpen()||user.tut<9;b.textContent='LIMITED · '+timeLeft().replace(/( hari| jam) .*/,'$1')};tick();setInterval(tick,2000)}

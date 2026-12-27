@@ -91,7 +91,7 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
  const tired=young&&young.size<MID?'Ikan masih kecil. Beri makan sampai sederhana dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
+ show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+Math.round(r.food)+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
  $('arenaHelp').onclick=arenaHelp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
@@ -122,7 +122,7 @@ async function startDuel(rung){
  catch{notify('Gagal memuatkan ikan. Cuba lagi.');loading=0;return}
  loading=0;
  r.food=Math.max(0,r.food-15);
- duel=newDuel(id,rung);r.vigor=Math.max(0,(r.vigor||0)-20);save();floats=[];duelLast=0;
+ duel=newDuel(id,rung);if(user.tut===4){duel.it.hp=duel.it.max=45;duel.it.atk*=.4}r.vigor=Math.max(0,(r.vigor||0)-20);save();floats=[];duelLast=0;
  for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
  $('myName').textContent='Awak · '+fishName(id);$('foeName').textContent=rivals[rung][0];
  if(panel.open)panel.close();

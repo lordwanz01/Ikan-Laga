@@ -4,7 +4,7 @@
 // While it grows designOf() answers BABY, so its name, rarity and place in the collection stay secret. record.look is the secret.
 // The Common fish a youngster can become, as fish numbers. Empty means every Common fish.
 const FRY_FISH=[];
-const MID=40,FRY_PRICE=200,GROWN_PRIZE=200,VITAMIN=25,HUNGRY=10;
+const MID=40,GROWN_PRIZE=200,VITAMIN=25,HUNGRY=10;
 // Minutes from nothing to full grown when only waiting, and belly used each minute.
 const pace=g=>g.fast?[30,1.6]:[180,.55];
 // What one bite adds at once: [body, colour].
@@ -41,7 +41,7 @@ function growNote(id){
 }
 function useVitamin(id){
  const r=record(id);if(!r.grow||user.items.vitamin<1)return;
- user.items.vitamin--;const got=addGrow(r.grow,VITAMIN,VITAMIN);sfx('found2');save();
+ user.items.vitamin--;const got=addGrow(r.grow,user.tut===3?Math.max(VITAMIN,MID+4-r.grow.size):VITAMIN,VITAMIN);if(user.tut===3)nextTut(4);sfx('found2');save();
  if(got.includes('full'))return grownNow(id);
  growRedraw(id);care()
 }
@@ -59,7 +59,7 @@ function growTick(){
   if(r.food>HUNGRY+.5)g.told=false;else if(!g.told&&!panel.open){g.told=true;notify('Anak ikan lapar! Beri makan')}
   if(got.includes('mid')&&!panel.open){sfx('found2');notify('Anak ikan dah sederhana! Bentuk dia dah nampak')}
   if(growSeen[id]!==key){growSeen[id]=key;growRedraw(id)}
-  if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Badan',g.size],['Warna',g.hue]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
+  if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Membesar',growing(g)]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
  }
 }
 function adoptFry(extra){
@@ -71,14 +71,7 @@ const babyPic='<img class="big q0 young" alt="" src="fish/'+(BABY+1)+'.webp">';
 // The first fish of every new player.
 function starterView(){
  show('Ikan pertama awak',babyPic+'<p>Anak ikan ini masih kecil dan belum ada warna. Beri makan, dia membesar dan warna sebenar dia keluar sikit-sikit. <b>Tiada siapa tahu dia jadi ikan apa.</b></p><button id="confirm" class="gold">Bela ikan ini</button>');
- $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());notify('Tekan Penjagaan Ikan untuk beri makan')}
-}
-function buyFry(){
- if(!user.owned.length)return starterView();
- if(user.owned.length>=user.slots)return slots();
- show('Anak ikan',babyPic+'<p>Warna rahsia. Siap membesar dalam 2 hingga 3 jam, lebih cepat kalau rajin. Baki '+user.coins+' syiling.</p><button id="confirm" class="gold">Beli · '+FRY_PRICE+icon('coin')+'</button>');
- $('confirm').disabled=user.coins<FRY_PRICE;
- $('confirm').onclick=()=>{if(user.coins<FRY_PRICE||user.owned.length>=user.slots)return;user.coins-=FRY_PRICE;viewFish(adoptFry());notify('Anak ikan baru sampai')}
+ $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());coach()}
 }
 function grownView(id){
  sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+GROWN_PRIZE+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
@@ -96,7 +89,7 @@ function soft(ctx,n,out){
  out.imageSmoothingQuality='high';out.clearRect(0,0,1000,1000);out.drawImage(s,0,0,1000,1000);return out.getImageData(0,0,1000,1000).data
 }
 // Eyes the search below cannot find by itself.
-const eyeAt={14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
+const eyeAt={9:[158,464],13:[134,461],19:[140,508],20:[149,477],22:[151,454],42:[152,469],43:[154,451],50:[143,479],52:[147,442],55:[147,461],61:[145,487],62:[159,477],68:[125,493],74:[146,501],88:[127,509],14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
 async function growPicture(id){
  const g=growOf(id),look=user.records[id].look,small=g.size<MID,[own,base]=await Promise.all([picture(look),picture(BABY)]);
  paper??=sheet();normalise(small?base:own,small?BABY:look,paper);

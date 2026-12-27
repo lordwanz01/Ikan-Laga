@@ -29,7 +29,7 @@ async function logout(){
  try{await sb.auth.signOut({scope:'local'})}catch{}
  window.saveOff=true;localStorage.removeItem(saveKey);localStorage.removeItem(META);location.replace(home())
 }
-const blank=()=>({name:user.name,coins:1000,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid,wipe:user.wipe});
+const blank=()=>({name:user.name,coins:START,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid,wipe:user.wipe});
 function restart(data){window.saveOff=true;if(data)localStorage.setItem(saveKey,JSON.stringify(data));else localStorage.removeItem(saveKey);location.replace(home())}
 async function begin(){
  const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
@@ -43,7 +43,7 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=206';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=207';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.

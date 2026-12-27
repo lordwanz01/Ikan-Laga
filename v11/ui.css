@@ -114,3 +114,21 @@ main #farmBack,main #goHome,main #retreat,.wide #goHome{background:none!importan
 #board #tiles .later i{filter:grayscale(1) brightness(.6)}#board #tiles .later{color:#b9c9c8}#board #tiles .later:after{content:'Akan datang';position:absolute;top:4.2cqh;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:8px;background:#06211fe6;font:900 max(9px,1.1cqw) Nunito,system-ui;color:#ffe28a}
 #board #todo{left:50%;top:12.4%;transform:translateX(-50%);max-width:38%;height:7cqh;min-height:24px;padding:0 14px;border:1px solid #ffe9a8;border-radius:20px;background:linear-gradient(#ffe48af2,#d9962af2);color:#3a1c02;font:900 max(11px,1.4cqw) Nunito,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live #notice{top:21%}@media(prefers-reduced-motion:reduce){.todo button{animation:none!important}}
+
+/* Shop, bag, tutorial */
+.shelf.four{grid-template-columns:repeat(4,minmax(0,1fr))}.shelf u.none{background:#46605f}#panel .lead{margin:2px 0 6px;color:#cfe6e4}#panel h3 small{display:inline;letter-spacing:0;font:700 12px Nunito,system-ui;color:#cfe3e2;margin-left:8px}
+#panel #inside .fry button{border:2px solid;border-radius:12px;position:relative}#panel #inside .fry img:not(.ic){filter:brightness(.55) saturate(.4) drop-shadow(0 0 5px var(--glow))}#panel #inside .fry button:disabled{opacity:.45}
+#panel #inside .big.dark{filter:brightness(.13)}.goals article small{display:block}
+.unlocked{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.unlocked b{display:block;font:400 16px Lilita,Georgia;color:#ffe3a0}#panel .unlocked small{display:block;letter-spacing:0;font:700 12px/1.25 Nunito,system-ui;color:#cfe3e2}#panel #inside .unlocked .ic{width:52px;height:52px;margin:0}
+#board #tiles .shut i,#board #bottom .shut{filter:grayscale(1) brightness(.5)}#board #tiles .shut{color:#9db0af}#board .shut:not(.later):before{content:'';position:absolute;z-index:1;top:3.4cqh;left:50%;width:5cqh;height:5cqh;margin-left:-2.5cqh;background:url(ui/lock.webp) center/contain no-repeat}#board #bottom .shut:before{display:none}
+.learning #todo,.learning #farmTip,.learning #limited{display:none!important}
+#coach{z-index:9;padding:8px 18px;border:2px solid #fff3c4;border-radius:22px;background:linear-gradient(#ffe48a,#e0a035);color:#3a1c02;font:900 15px/1.25 Nunito,system-ui;text-align:center;box-shadow:0 4px 14px #000a;pointer-events:none}#coach b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:10px;background:#3a1c02;color:#ffe48a}#coach u{text-decoration:none;color:#a01708}
+#board>#coach,#farm>#coach,#arena>#coach{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:max-content;max-width:60%}#panel>#coach{width:fit-content;max-width:calc(100% - 70px);margin:0 auto 8px 0}
+.hand{position:absolute!important;z-index:30;left:50%;top:62%;font:400 38px/1 system-ui!important;width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px #000c)!important;pointer-events:none;animation:tap3 .8s infinite alternate ease-in-out}
+#farm>.hand{left:50%;top:52%;font-size:56px!important}@keyframes tap3{from{transform:translate(-50%,14px)}to{transform:translate(-50%,-4px) scale(.9)}}
+.pointed.still{position:relative!important}.pointed:not(#farm){animation:glow3 .8s infinite alternate;overflow:visible!important}@keyframes glow3{from{filter:brightness(1)}to{filter:brightness(1.28) drop-shadow(0 0 9px #ffe28a)}}
+.todo[hidden]{display:none}#panel:has(>#coach) #heading{display:none}#panel>#coach{position:sticky;top:2px;margin-top:6px}
+#panel .hand{top:42%}#panel #close .hand{top:62%}#panel #inside #limitedCard{margin-left:10px}
+#panel .pointed{scroll-margin:48px 0 34px}#panel .goals article small{letter-spacing:0;font:700 12px/1.3 Nunito,system-ui}
+#panel #inside .fry{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#panel #inside .fry button{padding:18px 3px 6px;border-color:#aebfc0}#panel #inside .fry .q5{border-color:#6fcf6f}#panel #inside .fry .q1{border-color:#5aa9f0}#panel #inside .fry img:not(.ic){width:100%;height:46px;object-fit:contain}#panel #inside .fry small{display:block;letter-spacing:0;font:900 12px Nunito,system-ui}#panel #inside .fry b{font-size:12px}
+#arena>#coach{top:auto;bottom:21%}

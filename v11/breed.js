@@ -32,8 +32,8 @@ function breedMenu(){
  }
  const missing=['Jantan','Betina'].find(sex=>!of(sex).length);
  if(missing){
-  show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Ikan seterusnya yang awak beli di kedai pasti '+missing.toLowerCase()+'.</p><button id="toShop">Pergi ke kedai</button>');
-  $('toShop').onclick=()=>list(true);return
+  show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.</p><button id="toShop">Pergi ke kedai</button>');
+  $('toShop').onclick=shopView;return
  }
  const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
