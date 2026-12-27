@@ -255,10 +255,11 @@ function drawSawah(T,W,H){
  $('scoop').classList.toggle('near',near);
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
+ if(T.mode==='walk')drawGaze(T,W,H);
  if(sneaky&&T.mode==='walk')drawSneak(T,W,H,tx,ty,GRAB*F/AHEAD);
  if(T.mode==='bite')drawStrike(T,W,H,see,S,hz);
  if(T.mode==='scene')drawScene(T,W,H);
- const word=sneaky?'Tahan':'Sodok';if($('scoop').textContent!==word)$('scoop').textContent=word;
+ const mood=sneaky&&T.mode==='walk'?T.snake.gaze:'',word=!sneaky?'Sodok':mood==='look'?(T.held?'Lepas':'Jangan'):'Tahan';if($('scoop').textContent!==word)$('scoop').textContent=word;if($('scoop').dataset.gaze!==mood)$('scoop').dataset.gaze=mood;
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
 }
 function drawDragonflies(T,at,S,F){

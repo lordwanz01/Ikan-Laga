@@ -17,3 +17,4 @@ V11 lives in v11/. The repository root contains the earlier V6 game. Work inside
 Run node --check on each JS file. Test portrait to landscape, first free fish, collection switching, care, inventory, slots, purchases and reload. In close-up compare two frames of all 95 fish. Heads should stay stable while bodies and tails move.
 
 Based on the deployed Sites source 6ed40e19310c428c9f59aa9ba3e2726125188305. GitHub changes need a separate deployment to the original Site. Keep player data and credentials out of Git.
+- Snake gaze: drawGaze() in beasts.js shows an eye over its head (green shut, yellow half, red open), and #scoop takes the same colour through data-gaze. Never show its face while it looks away.

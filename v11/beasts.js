@@ -109,14 +109,39 @@ function drawSnakePart(o,X,Z,S,hz,W,see){
  }
  if(up>.3&&Math.round(i*2)%7===0){pc.globalAlpha=Math.min(1,fade)*.5;pc.strokeStyle='#f0fff0';pc.lineWidth=Math.max(1,r*.09);pc.beginPath();pc.ellipse(x,y+r*.1,r*1.5,r*.4,0,.3,PI-.3);pc.stroke()}
  if(!i){
-  // Looking away: only the crown shows above the water. Looking: the whole head comes up and faces the player.
-  const p=spotFace,im=art.snake1,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0,l=s.look;if(!loaded(im))return;
-  const w=r*(5.4+1.5*l),h=w*im.naturalHeight/im.naturalWidth,show=.5+.5*l,top=y-h*show*(.92+.28*l)+sin(s.t*3)*h*.02;
-  pc.save();pc.globalAlpha=Math.min(1,fade);pc.translate(x,0);pc.scale(right?1:-1,1);pc.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*show,-w*.62,top,w,h*show);pc.restore();
-  if(l>.6&&s.phase!=='leave')for(const e of [.37,.883])glow(x+(right?1:-1)*(e-.62)*w,top+h*.574,w*.12,'#ffcf3a',(l-.6)*2*(.7+.3*sin(t*14)));
+  // Looking away: a plain head from above, nose along its path, no eyes. Looking: the whole face rises towards the player.
+  const p=spotFace,im=art.snake1,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0,l=clamp((s.look-.38)/.5,0,1);if(!loaded(im)||!loaded(skin))return;
+  const w=r*(5.2+3.2*l),h=w*im.naturalHeight/im.naturalWidth,rise=l*(2-l),top=y-h*rise*.99+sin(s.t*3)*h*.02;
+  if(l<1){
+   const [HX,HZ]=see(s.x+cos(s.a)*.2,s.y+sin(s.a)*.2),hx=W/2+HX*F/HZ-x,hy=hz+EYE*S/HZ-y,L=Math.max(r*2.3,Math.hypot(hx,hy)),q=r*1.3;
+   pc.save();pc.globalAlpha=Math.min(1,fade)*(1-l);pc.translate(x,y-r*.85);pc.rotate(Math.atan2(hy,hx));
+   pc.beginPath();pc.moveTo(-r*.9,-r*.8);pc.bezierCurveTo(0,-q*1.25,L*.45,-q*1.1,L*.9,-q*.42);pc.quadraticCurveTo(L*1.08,0,L*.9,q*.42);pc.bezierCurveTo(L*.45,q*1.1,0,q*1.25,-r*.9,r*.8);pc.closePath();pc.save();pc.clip();
+   pc.drawImage(skin,300,0,150,skin.naturalHeight,-r,-q*1.2,L+r*1.4,q*2.4);const g=pc.createLinearGradient(0,-q,0,q);g.addColorStop(0,'#1a100066');g.addColorStop(.4,'#ffe9b022');g.addColorStop(1,'#1a100099');pc.fillStyle=g;pc.fillRect(-r,-q*1.3,L+r*1.6,q*2.6);pc.restore();
+   pc.strokeStyle='#1c1206aa';pc.lineWidth=Math.max(1,r*.1);pc.stroke();pc.restore()
+  }
+  if(l>0){
+   pc.save();pc.globalAlpha=Math.min(1,fade)*Math.min(1,l*2.5);pc.translate(x,0);pc.scale(right?1:-1,1);pc.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*rise,-w*.62,top,w,h*rise);pc.restore();
+   if(l>.6&&s.phase!=='leave')for(const e of [.37,.883])glow(x+(right?1:-1)*(e-.62)*w,top+h*.574,w*.11,'#ffb02a',(l-.6)*2.4*(.7+.3*sin(t*14)))
+  }
+  s.sx=x;s.sy=y-Math.max(r*2.6,h*rise*.99);s.sat=t;
   pc.globalAlpha=Math.min(1,fade)*.6;pc.strokeStyle='#f2fff2';pc.lineWidth=Math.max(1.4,r*.12);pc.beginPath();pc.ellipse(x,y+h*.02,w*.34,h*.07,0,.1,PI-.1);pc.stroke()
  }
  pc.globalAlpha=1
+}
+// The eye over its head: green and shut, yellow and half open, red and wide open.
+const gazes={away:['#7dff8e',0],feint:['#ffc22e',.45],warn:['#ffc22e',.45],look:['#ff3b26',1]};
+function drawGaze(T,W,H){
+ const s=T.snake;if(s?.phase!=='circle')return;const [col,open]=gazes[s.gaze],red=open===1;
+ s.lid=(s.lid||0)+(open-(s.lid||0))*.35;
+ if(red){const g=pc.createRadialGradient(W/2,H/2,H*.46,W/2,H/2,W*.6);g.addColorStop(0,'#ff200000');g.addColorStop(1,'#ff2000a8');pc.fillStyle=g;pc.globalAlpha=.75+.25*sin(t*12);pc.fillRect(0,0,W,H);pc.globalAlpha=1}
+ if(s.sat!==t)return;
+ const R=H*(red?.066:open?.056:.044),x=clamp(s.sx,R*2,W-R*2),y=clamp(s.sy-R*1.15,H*.385,H*.8),o=Math.max(.05,s.lid)*R*1.05;
+ pc.save();pc.translate(x,y);pc.lineJoin=pc.lineCap='round';
+ const lens=()=>{pc.beginPath();pc.moveTo(-R*1.3,0);pc.quadraticCurveTo(0,-o*1.7,R*1.3,0);pc.quadraticCurveTo(0,o*1.7,-R*1.3,0);pc.closePath()};
+ pc.fillStyle='#04120ecc';pc.beginPath();pc.ellipse(0,0,R*1.75,R*1.12,0,0,2*PI);pc.fill();pc.strokeStyle=col;pc.lineWidth=R*.12;pc.stroke();
+ if(s.lid<.12){pc.lineWidth=R*.2;pc.beginPath();pc.moveTo(-R*1.05,-R*.1);pc.quadraticCurveTo(0,R*.62,R*1.05,-R*.1);for(const a of [-.6,0,.6]){pc.moveTo(a*R,R*.24-Math.abs(a)*R*.12);pc.lineTo(a*R*1.25,R*.6-Math.abs(a)*R*.14)}pc.stroke()}
+ else{lens();pc.fillStyle=col;pc.fill();pc.save();pc.clip();pc.fillStyle='#120503';pc.beginPath();pc.ellipse(0,0,R*.2,R*.8,0,0,2*PI);pc.fill();pc.restore()}
+ pc.restore()
 }
 let spotFace={x:0,y:0,a:0};
 // Where the scene is looking, and how close: 1 is the ordinary view.
@@ -143,7 +168,7 @@ function drawSneak(T,W,H,x,y,R){
  const red=s.gaze==='look',warn=s.gaze==='warn',col=red?'#ff4b33':warn?'#ffb03a':'#8dff9a';
  pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
  pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
- const text=red?(T.held?'LEPAS!':'DIAM... DIA TENGOK'):warn?(T.held?'SEDIA LEPAS':'Dia nak toleh'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
+ const text=red?(T.held?'LEPAS!':'DIA TENGOK! JANGAN TEKAN'):warn?(T.held?'SEDIA LEPAS':'Dia nak toleh'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
  pc.textAlign='center';pc.font='800 '+Math.round(H*(red?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.3;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});

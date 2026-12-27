@@ -31,3 +31,5 @@
 #trip.scene #tripTop,#trip.scene #scoop,#trip.scene #tripTip{opacity:0;pointer-events:none}
 #tripTop,#scoop{transition:opacity .25s}
 #scoop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+#scoop[data-gaze=away]{background:#7dff8e}#scoop[data-gaze=warn],#scoop[data-gaze=feint]{background:#ffc22e}#scoop[data-gaze=look]{background:#ff3b26;color:#fff}
