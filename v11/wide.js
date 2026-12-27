@@ -59,7 +59,7 @@ $('prefs').onclick=()=>{
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=100;
 user.records??={};user.items??={food:10,medicine:3,toy:5};
-const types='ERRERCRCERRCCERLREELCCECCECCRRRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCREE'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMM'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 const ranks=['Common','Rare','Epic','Legendary','Mythic'];
 // Shop price by rarity. Selling always pays less than buying. Mythic is never sold; it only lives in the swamps.
 const wildOnly=id=>types[id]==='Mythic';
