@@ -66,23 +66,23 @@ function grabEel(T,x,y){
 }
 
 // ---- Drawing ----
-const skin=['#6a4a1c','#7d5a24','#93702f','#7d5a24','#2c1c0a','#2c1c0a','#a98238'];
-function snakeParts(T){const s=T.snake;if(!s)return [];const o=[];s.trail.forEach((p,i)=>{const q=s.trail[i+1];o.push({x:p.x,y:p.y,i,s});if(q)for(const k of [.33,.67])o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,i:i+k,s})});return o}
-function drawSnakePart(o,X,Z,S,hz,W){
- const F=LENS*S,x=W/2+X*F/Z,y=hz+EYE*S/Z,{i,s}=o,thick=.062*Math.min(1,.45+i*.09)*(1-Math.max(0,i/54-.55)/.45*.8),r=thick*F/Z,fade=clamp((5-s.t)/1.5,0,s.phase==='leave'?1:9);
- const up=i<4?1:.45+.55*sin(i*.42-s.t*3.2);
- pc.globalAlpha=Math.min(1,fade)*(up<.05?.22:clamp(.35+up,0,1));
- pc.fillStyle='#0c1006';pc.beginPath();pc.ellipse(x,y+r*.15,r*1.5,r*.55,0,0,2*PI);pc.fill();
- if(up>.05){
-  const h=r*(.35+up*.75);pc.fillStyle=skin[Math.floor(i*1.5+.4)%skin.length];pc.beginPath();pc.ellipse(x,y-h*.35,r*1.32,h,0,0,2*PI);pc.fill();
-  pc.fillStyle='rgba(255,236,170,.13)';pc.beginPath();pc.ellipse(x-r*.2,y-h*.78,r*.62,h*.28,0,0,2*PI);pc.fill();
-  if(i%5===0){pc.strokeStyle='rgba(240,255,240,.55)';pc.lineWidth=1.4;pc.beginPath();pc.ellipse(x,y+r*.12,r*1.7,r*.5,0,.2,PI-.2);pc.stroke()}
+function snakeParts(T){const s=T.snake;if(!s)return [];const o=[];s.trail.forEach((p,i)=>{const q=s.trail[i+1];if(q)for(const k of [0,.5])o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,nx:p.x+(q.x-p.x)*(k+.5),ny:p.y+(q.y-p.y)*(k+.5),i:i+k,s})});return o}
+// The body is one long photographed skin, laid along the path in short slices. It rises and dips in the water.
+function drawSnakePart(o,X,Z,S,hz,W,see){
+ const F=LENS*S,x=W/2+X*F/Z,y=hz+EYE*S/Z,{i,s}=o,[NX,NZ]=see(o.nx,o.ny);if(NZ<.2)return;
+ const thick=.068*Math.min(1,.62+i*.07)*(1-Math.max(0,i/54-.5)/.5*.86),r=thick*F/Z,x2=W/2+NX*F/NZ,y2=hz+EYE*S/NZ,dx=x2-x,dy=y2-y,len=Math.hypot(dx,dy),fade=clamp((5-s.t)/1.5,0,s.phase==='leave'?1:9),skin=art.snakeskin;
+ const up=i<5?1:clamp(.56+.56*sin(i*.36-s.t*2.6),0,1);
+ pc.globalAlpha=Math.min(1,fade)*.1;pc.fillStyle='#0b0f05';pc.beginPath();pc.ellipse(x+dx/2,y+r*.12,Math.abs(dx)/2+r*.9,r*.5,0,0,2*PI);pc.fill();
+ if(loaded(skin)){
+  // Under the surface only a dim shape is left.
+  const show=.34+.66*up,flip=dx<0?-1:1,left=dx<0,tw=2*r*show,src=(i*28)%(skin.naturalWidth-20);
+  pc.save();pc.globalAlpha=Math.min(1,fade)*(.3+.7*Math.min(1,up*2.2));pc.translate(x,y-tw*.42);pc.rotate(Math.atan2(dy,dx));pc.scale(1,flip);pc.drawImage(skin,src,0,14,skin.naturalHeight*show,-len*.12-r*.12,-tw/2,len*1.24+r*.24,tw);pc.restore()
  }
+ if(up>.3&&Math.round(i*2)%7===0){pc.globalAlpha=Math.min(1,fade)*.5;pc.strokeStyle='#f0fff0';pc.lineWidth=Math.max(1,r*.09);pc.beginPath();pc.ellipse(x,y+r*.1,r*1.5,r*.4,0,.3,PI-.3);pc.stroke()}
  if(!i){
-  // Head: from the front when it comes this way, otherwise a long wedge pointing where it swims.
+  // Head: the photo looks at the player. Swimming away, the thick neck alone is what one sees.
   const p=spotFace,toward=cos(s.a-Math.atan2(p.y-s.y,p.x-s.x)),im=art.snake1;
-  if(toward>.45&&loaded(im)){const w=.21*F/Z,h=w*im.naturalHeight/im.naturalWidth;pc.save();pc.beginPath();pc.rect(x-w,y-h*2,w*2,h*2);pc.clip();pc.drawImage(im,x-w/2,y-h*.78+sin(s.t*3)*h*.04,w,h);pc.restore()}
-  else{const side=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a),L=r*(1.7+Math.abs(side)*1.4),k=side<0?-1:1;pc.save();pc.translate(x+k*L*.35,y-r*1.15);pc.scale(k,1);const m=pc.createLinearGradient(0,-r,0,r);m.addColorStop(0,'#b08a3e');m.addColorStop(1,'#4a3210');pc.fillStyle=m;pc.beginPath();pc.ellipse(0,0,L,r*1.05,0,0,2*PI);pc.fill();pc.strokeStyle='#1c1206';pc.lineWidth=r*.22;pc.beginPath();pc.moveTo(-L*.7,-r*.1);pc.lineTo(L*.8,r*.05);pc.stroke();pc.fillStyle='#ffb52e';pc.beginPath();pc.arc(L*.42,-r*.35,r*.24,0,2*PI);pc.fill();pc.fillStyle='#000';pc.fillRect(L*.42-r*.05,-r*.55,r*.1,r*.4);if(sin(s.t*7)>.4){pc.strokeStyle='#8f1420';pc.lineWidth=Math.max(1.2,r*.12);pc.beginPath();pc.moveTo(L,0);pc.lineTo(L+r*1.1,r*.1);pc.lineTo(L+r*1.5,-r*.15);pc.moveTo(L+r*1.1,r*.1);pc.lineTo(L+r*1.5,r*.35);pc.stroke()}pc.restore()}
+  if(toward>-.55&&loaded(im)){const w=r*6.2,h=w*im.naturalHeight/im.naturalWidth,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0;pc.globalAlpha=Math.min(1,fade);pc.save();pc.translate(x,y-h*.9+sin(s.t*3)*h*.03);pc.scale(right?1:-1,1);pc.drawImage(im,-w*.62,0,w,h*.97);pc.restore();pc.globalAlpha=Math.min(1,fade)*.6;pc.strokeStyle='#f2fff2';pc.lineWidth=Math.max(1.4,r*.12);pc.beginPath();pc.ellipse(x,y+h*.03,w*.34,h*.07,0,.1,PI-.1);pc.stroke()}
  }
  pc.globalAlpha=1
 }
@@ -90,11 +90,11 @@ let spotFace={x:0,y:0,a:0};
 function drawStrike(T,W,H){
  const q=T.bite,k=clamp(q/.28,0,1),out=clamp((q-.55)/.5,0,1),im=art.snake2;
  pc.fillStyle='rgba(8,4,0,'+.62*k*(1-out)+')';pc.fillRect(0,0,W,H);
- if(loaded(im)&&out<1){const s=H*(.12+1.25*k**2.2)*(1+out*.25);pc.globalAlpha=1-out;pc.save();pc.translate(W/2+sin(q*70)*6*(1-out),H*.52);pc.rotate(sin(q*30)*.05);pc.drawImage(im,-s/2,-s/2,s,s);pc.restore();pc.globalAlpha=1}
+ if(loaded(im)&&out<1){const s=H*(.14+1.5*k**2.2)*(1+out*.25);pc.globalAlpha=1-out;pc.save();pc.translate(W/2-s*.1+sin(q*70)*6*(1-out),H*.5);pc.rotate(sin(q*30)*.05);pc.drawImage(im,-s/2,-s*.47,s,s*.94);pc.restore();pc.globalAlpha=1}
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});
 function drawLeech(T,W,H){
- const im=art.leech,p=leechSpot(W,H);if(!loaded(im))return;const s=H*.17,peel=T.leech.pull||0;pc.save();pc.translate(p.x+(T.leech.dx||0),p.y+(T.leech.dy||0));pc.rotate(-.5+sin(t*5)*.08);pc.scale(1+.09*sin(t*6)+peel*.8,1-.07*sin(t*6)-peel*.25);pc.drawImage(im,-s/2,-s/3,s,s*2/3);pc.restore();
+ const im=art.leech,p=leechSpot(W,H);if(!loaded(im))return;const s=H*.15,peel=T.leech.pull||0;pc.save();pc.translate(p.x+(T.leech.dx||0),p.y+(T.leech.dy||0));pc.rotate(-.5+sin(t*5)*.08);pc.scale(1+.09*sin(t*6)+peel*.8,1-.07*sin(t*6)-peel*.25);pc.drawImage(im,-s/2,-s*.2,s,s*.4);pc.restore();
  const R=H*(.105+.008*sin(t*7));pc.strokeStyle='#ffe16b';pc.lineWidth=3;pc.setLineDash([8,7]);pc.lineDashOffset=-t*26;pc.beginPath();pc.arc(p.x,p.y,R,0,2*PI);pc.stroke();pc.setLineDash([])
 }
 function drawEel(T,B,r){

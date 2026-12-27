@@ -229,7 +229,7 @@ function drawSawah(T,W,H){
  for(const [Z,X,o,kind] of all){
   if(!kind)drawClump(T,o,X,Z,S,W,H,hz);
   else if(kind===1){const im=art['bank'+o.pic],[x,y]=at(X,Z),s=o.s*F/Z*1.25;if(loaded(im)){pc.save();pc.translate(x,y);pc.scale(o.flip?-1:1,1);pc.globalAlpha=clamp((Z-.3)/.3,0,1);pc.drawImage(im,-s/2,-s*.36,s,s*.5);const w=art['tuft'+(1+o.pic%3)];if(o.pic!==4&&Z<6&&loaded(w)){const h=s*(.5+o.pic*.06);pc.transform(1,0,-sin(t*1.3+o.x*2)*.06,1,0,0);pc.drawImage(w,-h*.5+s*(o.pic-2)*.14,-s*.2-h*.9,h,h)}pc.restore();pc.globalAlpha=1}}
-  else if(kind===3)drawSnakePart(o,X,Z,S,hz,W);
+  else if(kind===3)drawSnakePart(o,X,Z,S,hz,W,see);
   else{const [x,y]=at(X,Z);drawFoam(o,x,y,Z,S)}
  }
  for(const d of T.life.drops){const [X,Z]=see(d.x,d.y);if(Z<.25)continue;const [x,y]=at(X,Z);pc.fillStyle='#f2fffbe0';pc.beginPath();pc.arc(x,y-d.z*F/Z,(1.4+d.r*2)/Math.max(.6,Z),0,2*PI);pc.fill()}
