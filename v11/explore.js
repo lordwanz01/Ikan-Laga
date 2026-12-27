@@ -165,7 +165,7 @@ function tripMenu(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia tak pandang. Keluar <b>mata kuning</b>: sedia lepas. <b>Mata merah</b>: dia tengok, jangan tekan. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia tak pandang. Keluar <b>mata kuning</b>: lepas atau berhenti berjalan sebelum bar kuning habis. <b>Mata merah</b>: diam, jangan tekan, jangan berjalan. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu
 }
 const art={};
@@ -233,9 +233,9 @@ function tripEvent([name,x]){
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
- if(name==='hiss'||name==='warn')sfx('snake');
+ if(name==='hiss')sfx('snake');if(name==='warn')sfx('beware');
  if(name==='look')sfx('stare');
- if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Mata merah, lepas!',4)}
+ if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Keluar kuning, lepas!',4)}
  if(name==='sneaked'){$('scoop').hidden=true;sfx('scoop');say('Senyap gila! Dapat!',1.4)}
  if(name==='snakeGone')say('Ular dah pergi, ikan pun lari',2.4);
  if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?catalog[f.look]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}
@@ -498,7 +498,9 @@ const held={},STICK=58;
 let stick=null,brush=null,look=null,peel=null;
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
-const doScoop=()=>{if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
+const doScoop=()=>{if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){
+ // Pressing under its eyes does nothing; only holding on does harm.
+ if(trip.snake.gaze==='look'||trip.snake.gaze==='warn'){sfx('no');return}trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
 const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;

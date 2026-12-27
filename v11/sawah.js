@@ -121,7 +121,8 @@ function sawahScoop(T,rnd=Math.random){
  for(const o of T.fish)if(o!==f&&!o.hidden&&!o.guard&&hop(o.x,o.y,p.x,p.y)<.8){o.fear+=.5;if(o.fear>=1)bolt(T,o,rnd)}
  T.used.push({...p,t:0});
  // The python's fish only comes up after a full, quiet hold.
- if(f?.guard){const s=T.snake;if(!s||s.fill<1)return snakeStrikes(T,s);f.guard=false;T.fish=T.fish.filter(o=>o!==f);snakeLeaves(T,s);return fillBasket(T,'fish',f.data,rnd)}
+ if(f?.guard&&!(T.snake?.fill>=1))return fillBasket(T,'trash',null,rnd);
+ if(f?.guard){const s=T.snake;f.guard=false;T.fish=T.fish.filter(o=>o!==f);snakeLeaves(T,s);return fillBasket(T,'fish',f.data,rnd)}
  // In the rice there is room to slip away: about half the time it shoots out again.
  if(f&&f.hidden&&rnd()<.5){f.hidden=0;f.home=null;f.dash=0;bolt(T,f,rnd);T.events.push(['slip']);return fillBasket(T,'trash',null,rnd)}
  if(f){T.fish.splice(T.fish.indexOf(f),1);return fillBasket(T,f.gas==='trash'&&rnd()<.14?'eel':f.gas||'fish',f.data,rnd)}
@@ -265,10 +266,11 @@ function drawSawah(T,W,H){
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
  if(T.mode==='walk')drawGaze(T,W,H);
+ if(!sneaky&&T.mode==='walk')drawBeware(T,W,H);
  if(sneaky&&T.mode==='walk')drawSneak(T,W,H,tx,ty,GRAB*F/AHEAD);
  if(T.mode==='bite')drawStrike(T,W,H,see,S,hz);
  if(T.mode==='scene')drawScene(T,W,H);
- const mood=sneaky&&T.mode==='walk'?T.snake.gaze:'',word=!sneaky?'Sodok':mood==='look'?(T.held?'Lepas':'Jangan'):'Tahan';if($('scoop').textContent!==word)$('scoop').textContent=word;if($('scoop').dataset.gaze!==mood)$('scoop').dataset.gaze=mood;
+ const mood=sneaky&&T.mode==='walk'?T.snake.gaze:'',word=!sneaky?'Sodok':mood==='look'||mood==='warn'?(T.held?'Lepas':'Jangan'):'Tahan';if($('scoop').textContent!==word)$('scoop').textContent=word;if($('scoop').dataset.gaze!==mood)$('scoop').dataset.gaze=mood;
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
 }
 function drawDragonflies(T,at,S,F){

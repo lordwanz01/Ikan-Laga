@@ -5,7 +5,7 @@
 const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],PEEL=.1,EEL_COINS=120;
 const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.4?165-rnd()*110:-1;T.leechDue=rnd()<.5?160-rnd()*120:-1};
 // By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
-const nerve=[null,[3,1.9,1.4,1.1,.5,0,24,.5],[4.5,1.3,1.2,1,.7,.15,29,.4],[6,.95,1.1,.9,1,.35,36,.32]],SCENE=3.6;
+const nerve=[null,[3,1.9,1.4,1.1,.5,0,30,1.25],[4.5,1.3,1.2,1,.7,.15,36,1.05],[6,.95,1.1,.9,1,.35,44,.9]],SCENE=3.6;
 // The python swims a long, flat loop behind its fish: q runs round the loop, LANE is half its width, DEEP half its depth.
 const LANE=.66,DEEP=.3,FARTHER=.9,LONG=1.5;
 const loopAt=(x,y,away,dir,q)=>{const side=dir*LANE*sin(q),deep=FARTHER+DEEP*cos(q);return [x+cos(away)*deep-sin(away)*side,y+sin(away)*deep+cos(away)*side]};
@@ -68,11 +68,13 @@ function beastStep(T,dt,rnd=Math.random){
    }
    const over=guarded(T);if(!over)T.held=false;
    if(T.held){
-    if(s.gaze==='look'){if((s.seen+=dt)>.2)return snakeStrikes(T,s)}
+    if(s.gaze==='look'){if((s.seen+=dt)>.35)return snakeStrikes(T,s)}
     else if((s.fill+=dt/n[0])>=1){s.fill=1;T.held=false;startScoop(T);T.events.push(['sneaked',s]);return}
    }
-   // It also strikes at someone who wades about under its eyes, or splashes close by.
-   s.anger=clamp(s.anger+(d<2.3&&T.v>CREEP*1.08?1.1:d<2&&T.v>.1&&s.gaze==='look'?1.3:-.5)*dt,0,1);
+   // Fair play: it only ever strikes while its red eye is open, always after the yellow one.
+   // Splashing close by makes it turn sooner. Wading on under its eyes for a second makes it strike.
+   s.fuss=d<2.3&&T.v>CREEP*1.08?(s.fuss||0)+dt:0;if(s.fuss>.35&&s.gaze==='away'){s.fuss=0;s.gaze='warn';s.wait=n[7];T.events.push(['warn'])}
+   s.anger=clamp(s.anger+(d<2.1&&T.v>.1&&s.gaze==='look'?1:-2.5)*dt,0,1);
    if(s.anger>=1)return snakeStrikes(T,s);
    if(s.t>s.stay&&!T.held||d>4)snakeLeaves(T,s)
   }
@@ -174,7 +176,7 @@ function drawSnake(T,s,X,Z,S,hz,W,see){
 const gazes={feint:['eye2','#ffc22e',.125],warn:['eye2','#ffc22e',.125],look:['eye3','#ff2a14',.155]};
 function drawGaze(T,W,H){
  const s=T.snake;if(s?.phase!=='circle'||s.gaze==='away'){if(s)s.eye=0;return}const [pic,col,size]=gazes[s.gaze],im=art[pic],red=s.gaze==='look';
- if(red){const g=pc.createRadialGradient(W/2,H/2,H*.46,W/2,H/2,W*.6);g.addColorStop(0,'#ff200000');g.addColorStop(1,'#ff2000a8');pc.fillStyle=g;pc.globalAlpha=.75+.25*sin(t*12);pc.fillRect(0,0,W,H);pc.globalAlpha=1}
+ if(s.gaze!=='feint'){const g=pc.createRadialGradient(W/2,H/2,H*.46,W/2,H/2,W*.6);g.addColorStop(0,red?'#ff200000':'#ffb40000');g.addColorStop(1,red?'#ff2000a8':'#ffb40088');pc.fillStyle=g;pc.globalAlpha=.75+.25*sin(t*12);pc.fillRect(0,0,W,H);pc.globalAlpha=1}
  if(s.sat!==t||!loaded(im))return;
  s.eye=(s.eye||size*.4)+(size-(s.eye||size))*.3;const w=H*s.eye*(red?1+.05*sin(t*12):1),h=w*im.naturalHeight/im.naturalWidth,beside=s.pose==='stare',way=beside?(s.sx>W/2?-1:1):0,
   // Beside a raised head, never over its face.
@@ -201,13 +203,20 @@ function drawStrike(T,W,H,see,S,hz){
  if(a>0){pc.save();pc.globalAlpha=a;pc.textAlign='center';pc.fillStyle='#ff8a6b';pc.font='800 '+Math.round(H*.11)+'px Georgia,serif';pc.fillText('KENA PATUK!',W/2,H*.49);pc.fillStyle='#fff1dc';pc.font='600 '+Math.round(H*.05)+'px system-ui';pc.fillText((T.biteNews||'Baldi kosong')+'  ·  −15 saat',W/2,H*.6);pc.restore()}
 }
 // While the basket sneaks down: how far, and when to let go.
+// How much of the yellow warning is left.
+function drawFuse(s,W,H){const q=clamp(s.wait/nerve[s.prize.kind][7],0,1),w=H*.5;pc.fillStyle='#00140cc0';pc.fillRect(W/2-w/2-3,H*.262-3,w+6,H*.02+6);pc.fillStyle='#ffc22e';pc.fillRect(W/2-w/2,H*.262,w*q,H*.02)}
+// The same warning for someone who is walking near the python.
+function drawBeware(T,W,H){
+ const s=T.snake;if(s?.phase!=='circle'||s.gaze!=='warn'&&s.gaze!=='look'||hop(s.cx,s.cy,T.x,T.y)>2.3)return;const red=s.gaze==='look',text=red?(T.v>.08?'BERHENTI!':'DIAM... DIA TENGOK'):'Dia nak toleh, berhenti';
+ pc.save();pc.textAlign='center';pc.font='800 '+Math.round(H*.074)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=red?'#ff4b33':'#ffb03a';pc.strokeText(text,W/2,H*.235);pc.fillText(text,W/2,H*.235);pc.restore();if(!red)drawFuse(s,W,H)
+}
 function drawSneak(T,W,H,x,y,R){
  const s=T.snake,over=guarded(T);if(!over&&!(s?.phase==='circle'&&s.fill>0))return false;if(!over)return false;
  const red=s.gaze==='look',warn=s.gaze==='warn',col=red?'#ff4b33':warn?'#ffb03a':'#8dff9a';
  pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
  pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
- const text=red?(T.held?'LEPAS!':'DIA TENGOK! JANGAN TEKAN'):warn?(T.held?'SEDIA LEPAS':'Dia nak toleh'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
- pc.textAlign='center';pc.font='800 '+Math.round(H*(red?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.235;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();return true
+ const text=red?(T.held?'LEPAS!':'DIA TENGOK! JANGAN TEKAN'):warn?(T.held?'LEPAS SEKARANG':'Dia nak toleh, jangan tekan'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
+ pc.textAlign='center';pc.font='800 '+Math.round(H*(red||warn?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.235;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();if(warn)drawFuse(s,W,H);return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});
 function drawLeech(T,W,H){
