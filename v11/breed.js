@@ -12,7 +12,7 @@ function broodStage(){
 }
 // What each child can become, in percent. The menu shows exactly this and makeBaby() draws from it.
 // Parents of one rarity: 45 each. Otherwise the plainer parent 65, the rarer 25. Always 10 for a surprise.
-const LUCKY=10,LUCKY_ODDS=[20,30,15,5,0,30]; // surprise by rarity, in the order of ranks
+const LUCKY=10,LUCKY_ODDS=[30,30,0,0,0,40]; // surprise by rarity, in the order of ranks. Epic and Legendary have to be found in the rice field.
 function breedOdds(a,b){
  const [x,y]=[a,b].map(designOf);if(x===y)return [[x,100-LUCKY]];
  const d=step(rarity(a))-step(rarity(b));return d?[[x,d<0?65:25],[y,d<0?25:65]]:[[x,45],[y,45]]

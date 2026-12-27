@@ -35,6 +35,13 @@ function slosh(len,vol,top){
  s.connect(f);f.connect(v);v.connect(master);s.start(n,Math.random()*1.2);s.stop(n+len+.05);
  if(top<1500)for(let i=0;i<2;i++){const p=300+Math.random()*260;tone(p,p*1.35,.07,vol*.09,'sine',len*(.55+Math.random()*.5))}
 }
+// Rain over everything, while a wet trip lasts.
+let rainBus=null;
+function rainSound(kind){
+ if(rainBus){const b=rainBus;rainBus=null;try{b.v.gain.setTargetAtTime(0,audio.currentTime,.3);b.s.stop(audio.currentTime+1.5)}catch{}}
+ if(!audio||!soundOn||kind!=='hujan'&&kind!=='ribut')return;
+ const s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();s.buffer=noise;s.loop=true;f.type='highpass';f.frequency.value=1100;v.gain.setValueAtTime(0,audio.currentTime);v.gain.setTargetAtTime(kind==='ribut'?.1:.06,audio.currentTime,.8);s.connect(f);f.connect(v);v.connect(master);s.start();rainBus={s,v}
+}
 const chord=(notes,gap,len,vol,type)=>notes.forEach((f,i)=>tone(f,f,len,vol,type,i*gap));
 const sounds={
  tap:()=>tone(520,340,.06,.09),
@@ -66,6 +73,7 @@ const sounds={
  danger:()=>{tone(70,52,1.3,.34,'triangle');hiss(5000,4000,1.2,.1,.15)},
  bitten:()=>{slosh(.4,.35,1200);tone(105,48,.3,.32,'sine',.06)},
  stare:()=>tone(196,185,.32,.13,'triangle'),
+ thunder:()=>{slosh(2.4,.55,260);tone(62,34,1.8,.3,'triangle',.05);slosh(1.2,.25,700)},
  leech:()=>slosh(.3,.22,900),
  leechOff:()=>{slosh(.2,.3,1400);tone(260,620,.09,.16,'sine',.1)},
  eel:()=>slosh(.18,.32,1450),

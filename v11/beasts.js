@@ -2,15 +2,15 @@
 // The python enters in a short scene that turns the view to it. Its fish is taken by holding Sodok while it looks away.
 // Rules first (no page), then drawing. Loaded after sawah.js.
 // The python guards Epic, Legendary or Mythic by place: chances in that order.
-const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],PEEL=.1,EEL_COINS=120;
-const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.4?165-rnd()*110:-1;T.leechDue=rnd()<.5?160-rnd()*120:-1};
+const guards=[[100,0,0],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],PEEL=.1,EEL_COINS=120;
+const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.35?300-rnd()*210:-1;T.leechDue=rnd()<.55?320-rnd()*260:-1};
 // By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
 const nerve=[null,[3,1.9,1.4,1.1,.5,0,30,1.25],[4.5,1.3,1.2,1,.7,.15,36,1.05],[6,.95,1.1,.9,1,.35,44,.9]],SCENE=3.6;
 // The python swims a long, flat loop behind its fish: q runs round the loop, LANE is half its width, DEEP half its depth.
 const LANE=.66,DEEP=.3,FARTHER=.9,LONG=1.5;
 const loopAt=(x,y,away,dir,q)=>{const side=dir*LANE*sin(q),deep=FARTHER+DEEP*cos(q);return [x+cos(away)*deep-sin(away)*side,y+sin(away)*deep+cos(away)*side]};
 const enter=(x,y,away,dir)=>{const [a,b]=loopAt(x,y,away,dir,0);return [a+sin(away)*dir*1.45,b-cos(away)*dir*1.45]};
-function callSnake(T,rnd=Math.random){
+function callSnake(T,rnd=Math.random,force=0){
  if(T.snake||T.mode!=='walk')return false;
  for(let i=0;i<2000;i++){
   const a=T.a+(rnd()-.5)*(i<300?1.2:6),d=(i<450?1.85:1.2)+rnd()*.8,x=T.x+cos(a)*d,y=T.y+sin(a)*d;
@@ -20,7 +20,7 @@ function callSnake(T,rnd=Math.random){
   const dir=[1,-1].sort(()=>rnd()-.5).find(q=>{const [p,o]=enter(x,y,away,q);return i>=1700||!onBank(T,p,o,.15)&&clearWay(T,p,o,...on(0))&&clearWay(T,T.x,T.y,p,o)});
   if(!dir)continue;const [sx,sy]=enter(x,y,away,dir);
   const odds=[...guards[T.place]];if(!looksOf(4).length)odds[2]=0;
-  const kind=1+pick(odds,rnd),prize={x,y,kind,guard:true,life:98,full:99,fear:0,scares:0,seed:rnd()*9,a:0,v:0,turn:9,stir:9,gas:'',data:wildFish(T.place,kind+1,rnd)};
+  const kind=force||1+pick(odds,rnd),prize={x,y,kind,guard:true,life:98,full:99,fear:0,scares:0,seed:rnd()*9,a:0,v:0,turn:9,stir:9,gas:'',data:wildFish(T.place,kind+1,rnd,T.sky)};
   T.fish=T.fish.filter(f=>f.kind<0||hop(f.x,f.y,x,y)>1);T.fish.push(prize);
   T.snake={x:sx,y:sy,cx:x,cy:y,ang:away,dir,phase:'come',t:0,anger:0,stay:nerve[kind][6],hiss:.1,ring:0,trail:[],a:0,prize,fill:0,look:0,gaze:'away',wait:1.6};
   // Rice between the player and the python lies down until it has gone.

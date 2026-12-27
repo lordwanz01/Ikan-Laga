@@ -23,6 +23,9 @@
   done('tSlot',()=>user.slots=100,'100 slot dibuka');
   done('tArena',()=>{user.arena.rung=9;window.allPlaces=true},'Semua lawan dibuka');
   {const b=document.createElement('button');b.className='gold';b.textContent='Cuba tutorial dari mula';b.onclick=()=>restart(blank());$('tBack').after(b)}
+  {const b=document.createElement('button'),ks=['auto','subuh','siang','senja','malam'],ws=['auto','cerah','hujan','ribut'],c=document.createElement('button'),d=document.createElement('button');const f=window.skyForce??={};
+   const name=()=>{b.textContent='Waktu sawah: '+(f.slot||'auto');c.textContent='Cuaca sawah: '+(f.wet||'auto');d.textContent='Legendary pasti keluar: '+(f.sure?'YA':'TIDAK')};name();
+   b.onclick=()=>{const v=ks[(ks.indexOf(f.slot||'auto')+1)%5];f.slot=v==='auto'?'':v;name()};c.onclick=()=>{const v=ws[(ws.indexOf(f.wet||'auto')+1)%4];f.wet=v==='auto'?'':v;name()};d.onclick=()=>{f.sure=!f.sure;name()};$('tBack').after(b,c,d)}
   $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
  };
  const row=document.createElement('div');row.style.cssText='position:absolute;left:3%;top:62px;display:flex;gap:7px;z-index:1';

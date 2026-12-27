@@ -25,3 +25,12 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - `shop.js`: `SHELF` = six youngsters a day (2 Common, 2 Uncommon, 2 Rare; one male, one female each), design secret and preferably one the player lacks. Epic and better are never sold. `inventory()` is Beg Barang with use buttons; supplies are bought in the shop; the daily gift is in Misi & Ganjaran.
 - New players start with `START` = 300 coins, so a grown fish cannot be bought at once.
 - Care shows two bars; health (<60) and joy (<40) only when low.
+
+## Sky, schedule and the large field (v210)
+- `sky.js`: Malaysian time and one weather for all. `loadSky()` reads MET Malaysia's forecast for Kuala Lumpur (api.data.gov.my, no key; credit it in the game). `showers(day)` turns morning/afternoon/night into showers at hours drawn from the date; a storm is 40 minutes, two a day at most. Without the forecast the date alone decides.
+- `epicBy`, `wildBy`, `legends`, `zones`: which fish at which hour, weather and kind of place. Every Epic except the limited one must be in `epicBy`. Players see hours; the place shows only after they meet one (`user.met`).
+- Epic and Legendary come from the rice field (and from breeding a parent, or the limited pack), never from the shop or the breeding surprise.
+- Field: `COLS` x `ROWS` plots, 6 minutes, 18 scoops. `inZone()` decides what kind of place a spot is. Purple 1.6% of bubbles in the right place; the python guards Epic. A Legendary is decided when the trip starts (`LEGEND_ODDS` 5% while its hour and weather last) and comes up once the player is in its place.
+- Measured with a perfect player: Epic in about half the trips, Legendary 3 to 5%.
+- Owner test menu: hour, weather and "Legendary pasti keluar" (`window.skyForce`).
+- Top-level names are shared by all scripts: concatenate the files and `node --check` them to catch clashes.
