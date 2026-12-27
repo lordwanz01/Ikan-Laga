@@ -144,14 +144,54 @@ function sell(id){
   viewFish(user.owned[0]);notify('Ikan dijual　+'+price+' syiling')
  }
 }
+// The one thing worth doing for this fish now: [why, button, action].
+function nextCare(id){
+ const r=record(id),g=growOf(id),live=liveKinds.find(k=>foodLeft(k)>0),feed=()=>{if(live)farmFood=live;feedRoom()},heal=()=>{if(user.items.medicine)$('heal').click();else inventory()};
+ if(r.food<=25)return ['Dia lapar!','Beri makan',feed];
+ if(r.health<55)return ['Dia kurang sihat.',user.items.medicine?'Rawat':'Beli ubat',heal];
+ if(g){
+  if(r.food<70)return [live?'Beri makanan hidup, dia cepat besar.':'Beri makan supaya dia terus membesar.','Beri makan',feed];
+  if(live&&r.food<96)return ['Beri makanan hidup, dia cepat besar.','Beri makan',feed];
+  if(user.items.vitamin>0)return ['Guna vitamin, terus membesar +25%.','Guna',()=>useVitamin(id)];
+  return ['Dia kenyang dan sedang membesar. Sambil tunggu:','Cari makanan hidup',foodMenu]
+ }
+ if(r.food<70)return ['Beri makan supaya dia kuat.','Beri makan',feed];
+ if(r.joy<40&&user.items.toy)return ['Dia bosan. Tunjuk cermin.','Main',()=>$('playpet').click()];
+ return ['Dia sihat dan kuat!','Pergi berlaga',arenaMenu]
+}
+// The same for the whole game, shown on the main menu.
+function nextStep(){
+ if(!user.owned.length)return ['Ambil ikan pertama awak',()=>confirmFish(requested)];
+ if(user.trip?.bucket.length)return ['Simpan ikan dalam baldi',()=>tripMenu()];
+ if(broodStage()?.key==='ready')return ['Anak ikan sudah besar',breedMenu];
+ const id=user.fish,r=record(id),g=growOf(id);
+ if(r.food<=(g?50:25))return ['Beri makan ikan',care];
+ if(user.claimed.length<goalsReady())return ['Ambil ganjaran misi',()=>$('missions').click()];
+ if(user.day!==new Date().toDateString())return ['Ambil hadiah harian percuma',inventory];
+ if(g)return [g.size<MID?'Besarkan anak ikan':'Besarkan ikan sampai warna penuh',care];
+ if(!user.arena.rung)return ['Cuba Laga Ikan pertama',()=>arenaMenu()];
+ if(kinds()<5)return ['Cari ikan baru di Sawah Padi',()=>tripMenu()];
+ return ['Kalahkan lawan seterusnya',()=>arenaMenu()]
+}
+function guide(){const b=$('todo');if(!b||typeof broodStage!=='function'||typeof growth==='undefined'||$('hub').hidden)return;const [t,f]=nextStep();b.textContent='Seterusnya: '+t;b.onclick=f}
+setInterval(guide,1000);
 function care(){
  if(!user.owned.length)return confirmFish(requested);
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);growTime(r);if(r.grow&&r.grow.size>=100&&r.grow.hue>=100)return grownNow(id);
  const older=Math.min(age,60);
- const g=growOf(id),big=sizeOf(id),bars=[['bowl','Kenyang',r.food],['health','Kesihatan',r.health],['joy','Gembira',r.joy],...g?[['vigor','Membesar',g.size],['shine','Warna badan',g.hue]]:[['shine','Warna',r.shine||0],['vigor','Tenaga laga',r.vigor||0],['ripe','Sedia biak',r.ripe||0]]];
+ const g=growOf(id),big=sizeOf(id),low=[r.health<60&&['health','Kesihatan',r.health],r.joy<40&&['joy','Gembira',r.joy]].filter(Boolean);
+ const bars=g?[['bowl','Kenyang',r.food],['vigor','Badan',g.size],['shine','Warna',g.hue],...low]:[['bowl','Kenyang',r.food],['health','Kesihatan',r.health],['joy','Gembira',r.joy]];
+ const extra=g?[]:[['shine','Warna cantik',r.shine||0,'Kutu air'],['vigor','Tenaga laga',r.vigor||0,'Jentik-jentik'],['ripe','Sedia biak',r.ripe||0,'Cacing sutera']];
  const data=[['Umur',age+' hari'],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',((r.weight+older*.018)*big**2).toFixed(2)+' g'],['Panjang',((r.length+older*.03)*big).toFixed(1)+' cm'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],['Nilai jual',fishValue(id)+' syiling']];
- show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+big+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?growStage(id):types[designOf(id)])+'</em></figcaption></figure><div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div></div><div class="acts"><button id="feed" class="gold">'+icon('bowl')+'Beri makan</button><button id="wildFood">Makanan hidup</button><button id="heal"></button><button id="playpet"></button></div>'+(g?'<div class="growtip"><button id="vitamin" class="gold">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button><p id="growNote">'+growNote(id)+'</p></div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
+ const [say,label,act]=nextCare(id),at=g?g.size<MID?0:1:2;
+ show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+big+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?'':types[designOf(id)])+'</em></figcaption></figure><div>'
+  +(g?'<ol class="steps">'+['Kecil','Sederhana','Dewasa'].map((n,k)=>'<li class="'+(k<at?'done':k===at?'now':'')+'">'+n+'</li>').join('')+'</ol>':'')
+  +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')+'</div></div>'
+  +'<div class="todo"><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'
+  +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'<button id="playpet"></button>')+'<button id="heal"></button></div>'
+  +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+(g?'<div class="acts"><button id="playpet"></button></div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':'')+'</details>');
+ $('todoGo').onclick=act;
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===plainName(id)?'':name;save();panel.close()};
  $('stock').onclick=inventory;if(g)$('vitamin').onclick=()=>user.items.vitamin?useVitamin(id):inventory();
@@ -167,6 +207,6 @@ const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,54
  const b=document.createElement('button'),title=labels[i],ic=document.createElement('i'),[x,y]=coords[k];
  b.style[k<4?'left':'right']='.4%';b.style.top=(14.5+(k%4)*20.4)+'%';
  ic.style.setProperty('--size','1520% 855.45%');ic.style.setProperty('--pos',100*(x-55)/1562+'% '+100*(y-55)/831+'%');
- b.append(ic,title);b.onclick=shortcuts[i]||(()=>show(title,'<em>Dalam pembangunan</em><p>'+previews[i]+'</p>'));$('tiles').append(b)
+ b.append(ic,title);b.onclick=shortcuts[i]||(()=>show(title,'<em>Dalam pembangunan</em><p>'+previews[i]+'</p>'));if(i===3)b.classList.add('later');$('tiles').append(b)
 });
 save()

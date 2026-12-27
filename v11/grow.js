@@ -37,7 +37,7 @@ function growBoost(n){const l=user.owned.map(growOf).filter(Boolean);l.forEach(g
 const spell=m=>m<1?'kurang seminit':m<60?Math.ceil(m)+' minit':Math.floor(m/60)+' jam'+(Math.round(m%60)?' '+Math.round(m%60)+' minit':'');
 function growNote(id){
  const r=record(id),g=r.grow,[total,belly]=pace(g),left=(100-Math.min(g.size,g.hue))*total/100,fed=Math.max(0,(r.food-HUNGRY)/belly);
- return fed<.5?'<b>Dia lapar.</b> Beri makan supaya dia terus membesar.':'Siap dalam <b>'+spell(left)+'</b>'+(fed<left?', makanan cukup untuk '+spell(fed):'')+'. Makanan hidup, menang laga dan trip buat dia lebih cepat.'
+ return fed<.5?'<b>Dia lapar.</b> Beri makan supaya dia terus membesar.':'Siap dalam <b>'+spell(left)+'</b>'+(fed<left?', makanan cukup untuk '+spell(fed):'')+'.'
 }
 function useVitamin(id){
  const r=record(id);if(!r.grow||user.items.vitamin<1)return;
@@ -59,7 +59,7 @@ function growTick(){
   if(r.food>HUNGRY+.5)g.told=false;else if(!g.told&&!panel.open){g.told=true;notify('Anak ikan lapar! Beri makan')}
   if(got.includes('mid')&&!panel.open){sfx('found2');notify('Anak ikan dah sederhana! Bentuk dia dah nampak')}
   if(growSeen[id]!==key){growSeen[id]=key;growRedraw(id)}
-  if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Membesar',g.size],['Warna badan',g.hue]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
+  if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Badan',g.size],['Warna',g.hue]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
  }
 }
 function adoptFry(extra){
@@ -81,7 +81,7 @@ function buyFry(){
  $('confirm').onclick=()=>{if(user.coins<FRY_PRICE||user.owned.length>=user.slots)return;user.coins-=FRY_PRICE;viewFish(adoptFry());notify('Anak ikan baru sampai')}
 }
 function grownView(id){
- sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+GROWN_PRIZE+' syiling. Sekarang dia boleh berlaga, bertanding dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
+ sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+GROWN_PRIZE+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
  $('grownOk').onclick=()=>viewFish(id)
 }
 
@@ -95,6 +95,8 @@ function soft(ctx,n,out){
  const s=document.createElement('canvas');s.width=s.height=n;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(ctx.canvas,0,0,n,n);
  out.imageSmoothingQuality='high';out.clearRect(0,0,1000,1000);out.drawImage(s,0,0,1000,1000);return out.getImageData(0,0,1000,1000).data
 }
+// Eyes the search below cannot find by itself.
+const eyeAt={14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
 async function growPicture(id){
  const g=growOf(id),look=user.records[id].look,small=g.size<MID,[own,base]=await Promise.all([picture(look),picture(BABY)]);
  paper??=sheet();normalise(small?base:own,small?BABY:look,paper);
@@ -105,6 +107,14 @@ async function growPicture(id){
  let sy=0,sn=0;for(let y=0;y<1000;y+=2)for(let x=100;x<170;x+=6)if(d[(y*1000+x)*4+3]>128){sy+=y;sn++}
  const cy=sn?sy/sn:500;let top=0;while(top<cy-40&&d[(top*1000+250)*4+3]<128)top++;
  const high=clamp((cy-top)*1.12+14,70,200);
+ // The eye: the disc near the snout that is darkest next to the ring around it. It keeps its own look.
+ let [ex,ey]=eyeAt[look]||[0,0];if(!small&&!ex){
+  const L=(x,y)=>{const i=(Math.round(y)*1000+Math.round(x))*4;return d[i+3]<200?-1:d[i]*.3+d[i+1]*.55+d[i+2]*.15};let best=-1e9;
+  for(let y=cy-110;y<cy+50;y+=4)for(let x=108;x<250;x+=4){
+   let a=0,b=0,ok=true;for(let k=0;k<12&&ok;k++){const t=k*PI/6,p=L(x+9*cos(t),y+9*sin(t)),q=L(x+31*cos(t),y+31*sin(t));if(p<0||q<0)ok=false;a+=p;b+=q}
+   if(!ok)continue;const c=L(x,y),v=b/12-a/12*.8-c*.2-Math.abs(y-cy+22)*.12;if(v>best){best=v;ex=x;ey=y}
+  }
+ }
  for(let y=0,i=0;y<1000;y++)for(let x=0;x<1000;x++,i+=4){
   const a=d[i+3];if(!a)continue;
   // Colour arrives at the tail first and at the head last, in uneven patches.
@@ -117,10 +127,10 @@ async function growPicture(id){
   if(shown>=1)continue;
   // Pale: a pearly fish with see-through fins, keeping the scales, rays and eye of the real picture.
   const l=d[i]*.3+d[i+1]*.55+d[i+2]*.15,m=tint[i]*.3+tint[i+1]*.55+tint[i+2]*.15,e=clamp(1+(l-m)/210,.72,1.12);
-  const u=(x-350)/330,v=(y-cy-high*.12)/high,body=1-ease(.35,1.3,u*u+v*v),eye=x<300?ease(95,35,l)*body:0;
+  const u=(x-350)/330,v=(y-cy-high*.12)/high,body=1-ease(.35,1.3,u*u+v*v),eye=ex&&!small?ease(27,19,Math.hypot(x-ex,y-ey)):0;
   const tone=(168+62*l/255+22*body)*e,f=[tone*(1.02+.06*body),tone*(1.03-.05*body),tone*(1.03-.1*body)],k=shown*(.6+.4*q);
-  for(let c=0;c<3;c++){const pale=Math.min(255,f[c])*(1-eye*.92);d[i+c]=pale+(d[i+c]-pale)*k}
-  const clear=a*clamp(.5+.48*body+(l-m)/300,.35,1);d[i+3]=clear+(a-clear)*shown
+  for(let c=0;c<3;c++){const p0=Math.min(255,f[c]),pale=p0+(d[i+c]*.9-p0)*eye;d[i+c]=pale+(d[i+c]-pale)*k}
+  const clear=a*Math.max(eye,clamp(.5+.48*body+(l-m)/300,.35,1));d[i+3]=clear+(a-clear)*shown
  }
  paper.putImageData(img,0,0);return paper.canvas
 }

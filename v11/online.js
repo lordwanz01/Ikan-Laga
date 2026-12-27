@@ -29,7 +29,7 @@ async function logout(){
  try{await sb.auth.signOut({scope:'local'})}catch{}
  window.saveOff=true;localStorage.removeItem(saveKey);localStorage.removeItem(META);location.replace(home())
 }
-const blank=()=>({name:user.name,coins:1000,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid});
+const blank=()=>({name:user.name,coins:1000,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid,wipe:user.wipe});
 function restart(data){window.saveOff=true;if(data)localStorage.setItem(saveKey,JSON.stringify(data));else localStorage.removeItem(saveKey);location.replace(home())}
 async function begin(){
  const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
@@ -43,9 +43,11 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=205';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=206';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
+ // The owner's reset on the server wins over whatever this phone holds.
+ if(user.by===uid&&d.data?.wipe&&d.data.wipe!==user.wipe)return pull(d);
  const own=user.owned.length>0;
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);
@@ -70,6 +72,7 @@ async function push(keep=false){
  try{
   const body={p_data:{...user,by:me.uid,sid},p_rev:m.rev},d=await call('save',body,keep&&JSON.stringify(user).length<50000);
   if(d.conflict&&sent.includes(d.data.sid)){setMeta({rev:d.rev,dirty:true});again=!keep}
+  else if(d.conflict&&d.data.wipe&&d.data.wipe!==user.wipe)return pull(d);
   else if(d.conflict){choice=d;setMeta({dirty:true});cloud='Pilih progres dahulu.';if(!opening&&!panel.open)choose2()}
   else{setMeta({rev:d.rev});cloud='Progres disimpan online.'}
  }catch{setMeta({dirty:true});cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.'}
@@ -85,7 +88,7 @@ function choose2(){
  const d=choice;if(!d)return;
  show('Ada dua progres','<p>Pilih yang awak nak teruskan. Yang satu lagi akan digantikan.</p><div class="two"><article>'+icon('album')+'Telefon ini'+tally(user)+'<button id="useHere">Guna ini</button></article><article>'+icon('chest')+'Akaun Google'+tally(d.data)+'<button id="useCloud">Guna ini</button></article></div>');
  $('useCloud').onclick=()=>pull(d);
- $('useHere').onclick=async()=>{choice=null;setMeta({uid:me.uid,rev:d.rev,dirty:true});panel.close();await nameSync({named:true});await push();notify(cloud)}
+ $('useHere').onclick=async()=>{choice=null;if(d.data.wipe)user.wipe=d.data.wipe;setMeta({uid:me.uid,rev:d.rev,dirty:true});panel.close();await nameSync({named:true});await push();notify(cloud)}
 }
 document.addEventListener('visibilitychange',()=>{if(behind){if(!document.hidden)location.reload();return}if(document.hidden)push(true);else if(NET)poll()});
 
@@ -148,7 +151,7 @@ function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';
  box.innerHTML=feed.length?feed.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="'+(f.tag===me?.tag?'mine':'')+'"><b class="'+(f.owner?'boss':'')+'">'+esc(f.name)+(f.owner?' ★':'')+'</b>'+esc(f.body)+'<time>'+clock(f.at)+'</time></div>'
-  :f.kind==='news'?'<div class="news">'+icon('gift')+esc(f.body)+'</div>':'<div class="find r'+(+f.rank)+'"><img alt="" src="thumb/'+(+f.fish+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+  :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>':'<div class="find r'+(+f.rank)+'"><img alt="" src="thumb/'+(+f.fish+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}
 }

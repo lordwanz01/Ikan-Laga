@@ -128,7 +128,10 @@ const showRoom={
   if(ok)drawWord('TEKAN!',F.x*H,(F.y+.24)*H,H*.055,'#8dff9a')
  }
 };
+// Closed to players for now; the owner's test menu sets allPlaces.
+const SHOW_OPEN=false;
 function showMenu(){
+ if(!SHOW_OPEN&&!window.allPlaces)return show('Pertandingan Kecantikan','<div class="soon"><img alt="" src="farm/emas.webp"><b>Akan datang</b><p>Pentas sedang disiapkan. Besarkan dan kumpul ikan cantik dahulu!</p></div>');
  if(!user.owned.length)return confirmFish(requested);
  const id=user.fish,r=record(id);decay(r);const m=looksMarks(id),wait=(r.showAt||0)+SHOW_REST-Date.now(),bad=growOf(id)?'Ikan belum dewasa. Beri makan sampai warna penuh dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<50?'Ikan kurang sihat. Rawat dahulu.':wait>0?'Ikan berehat '+minutes(wait)+'.':'';
  show('Pertandingan Kecantikan','<div class="hero"><img alt="" src="'+fishImg(id)+'"><div><h3>'+esc(fishName(id))+' · '+sum(m)+' markah</h3><p class="chips">'+[['medal','Rarity'],['shine','Warna'],['health','Kesihatan'],['joy','Gembira']].map(([i,k])=>'<span>'+icon(i)+k+' '+m[k]+'</span>').join('')+'</p></div></div><p>'+(bad||'Tekan 5 kali bila ikan kena lampu, sampai 30 markah lagi.')+'</p><div class="stages">'+stages.map(([n,fee,prize],i)=>{const shut=i>user.show.open;return '<button data-stage="'+i+'" '+(shut||bad||user.coins<fee?'disabled':'')+'><img alt="" src="farm/'+cups[2-i]+'.webp"><b>'+n+'</b><em>'+(shut?'Menang '+stages[i-1][0]+' dahulu':'Yuran '+fee)+'</em>Emas +'+prize[0]+'</button>'}).join('')+'</div><p class="chips">'+cups.map((c,i)=>'<span><img class="ic" alt="" src="farm/'+c+'.webp">'+user.show.cups[i]+'</span>').join('')+'</p>'+(bad?'<button id="showCare">Jaga ikan</button>':''));
