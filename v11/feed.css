@@ -13,9 +13,22 @@
 #farmTray{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
 #farmTray button{height:46px;margin:0;padding:0 13px;border-radius:23px;background:#04191ee6;border:2px solid #ffffff33;color:#fff;font:700 13px system-ui;display:flex;align-items:center;gap:7px;white-space:nowrap}
 #farmTray button[aria-pressed=true]{border-color:#ffdc89;background:#2b4a35f2}
-#farmTray i,.yards i{display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:inset -2px -2px 3px #0006}
+#farmTray img{width:24px;height:26px;object-fit:contain}
 #farmTray b{color:#ffe1a4}
 .yards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-#inside .yards button{margin:0;height:auto;border-radius:14px;padding:10px;text-align:left;display:block;line-height:1.35}
-.yards b{margin-left:7px;font-size:15px}.yards span{display:block;font-size:13px}.yards em{margin:3px 0}.yards small{display:block;letter-spacing:0;font-weight:500;color:#cfe3e2;font-size:11px}
+#inside .yards button{margin:0;height:auto;border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;min-height:140px;line-height:1.35;background-size:cover;background-position:center;text-shadow:0 1px 4px #000}
+.yards b{font-size:16px}.yards span{display:block;font-size:13px}.yards em{margin:3px 0}.yards small{display:block;letter-spacing:0;font-weight:500;color:#cfe3e2;font-size:11px}
 @media(max-height:520px){.yards small{display:block}}
+/* Breeding and the beauty contest share the same full screen. */
+.nest{background:url(farm/biak.webp) center/cover!important}
+.nest i{background:url(farm/telur.webp) center/contain no-repeat!important;border-radius:0}
+.nest.fry i{width:54px;height:16px;background-image:url(farm/burayak.webp)!important}.nest.fry i:after{display:none}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#inside .stages button{margin:0;height:auto;border-radius:14px;padding:10px;text-align:center;line-height:1.35}
+.stages img{height:52px;display:block;margin:0 auto 4px}.stages em{margin:2px 0}
+.podium{display:grid;gap:6px;margin:0 0 12px}
+.podium div{display:grid;grid-template-columns:30px 54px 1fr 44px;gap:8px;align-items:center;background:#00191f8c;border-radius:12px;padding:5px 10px;font-size:13px}
+.podium .mine{background:#5a4212;outline:2px solid #ffd978}.podium img{width:54px;height:36px;object-fit:contain}.podium img.cup{width:28px;height:32px}
+.podium u{display:block;height:7px;border-radius:5px;background:#ffffff22;overflow:hidden;margin-top:4px}.podium u i{display:block;height:100%;background:linear-gradient(90deg,#ffb84a,#ffe9a0);animation:grow 1s both}
+.podium strong{font:800 18px system-ui;color:#ffe9af;text-align:right}@keyframes grow{from{width:0}}
+#farmTip.low{top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}

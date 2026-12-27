@@ -142,7 +142,7 @@ function care(){
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);
  const growth=Math.min(age,60);
- const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Warna',Math.round(r.shine||0)+'%'],['Tenaga laga',Math.round(r.vigor||0)+'%'],['Sedia biak',Math.round(r.ripe||0)+'%'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
+ const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Warna',Math.round(r.shine||0)+'%'],['Tenaga laga',Math.round(r.vigor||0)+'%'],['Sedia biak',Math.round(r.ripe||0)+'%'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],['Nilai jual',fishValue(id)+' syiling']];
  show('Penjagaan · '+catalog[designOf(id)],'<button id="feed" class="gold">Beri makan</button><button id="wildFood">Cari makanan hidup</button><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===catalog[designOf(id)]?'':name;save();panel.close()};
@@ -153,7 +153,7 @@ function care(){
   $(btn).onclick=()=>{if(!user.items[key]||r[stat]>=100)return;user.items[key]--;r[stat]=Math.min(100,r[stat]+25);save();care()}
  }
 }
-const shortcuts=[care,()=>breedMenu(),()=>list(true),null,slots,()=>$('missions').click(),()=>tripMenu(),()=>arenaMenu()];
+const shortcuts=[care,()=>breedMenu(),()=>list(true),()=>showMenu(),slots,()=>$('missions').click(),()=>tripMenu(),()=>arenaMenu()];
 const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
 [0,1,2,4,3,5,6,7].forEach((i,k)=>{
  const b=document.createElement('button'),title=labels[i],ic=document.createElement('i'),[x,y]=coords[k];

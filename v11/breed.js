@@ -12,7 +12,7 @@ function broodStage(){
 }
 // One child: average of both parents plus luck. One in ten gets a surprise design.
 function makeBaby(a,b,rnd=Math.random){
- const ga=genes(a),gb=genes(b),mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5),30,100);
+ const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3,mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
  return {look:rnd()<.1?randomLook([45,35,15,5],rnd):designOf(rnd()<.5?a:b),sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
@@ -35,19 +35,21 @@ function breedMenu(){
  }
  const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
- show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Dapat '+(ready?litterSize(mate.Jantan,mate.Betina):3)+' anak dalam 5 minit. Setiap induk yang Sedia biak '+RIPE+'% tambah seekor lagi: beri cacing sutera. Induk guna 25% kenyang dan berehat 10 minit.</p>');
+ show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Selamatkan telur untuk 1 hingga 3 anak'+(ready&&extraYoung(mate.Jantan,mate.Betina)?', tambah '+extraYoung(mate.Jantan,mate.Betina)+' sebab induk Sedia biak':'. Induk yang Sedia biak '+RIPE+'% tambah seekor lagi: beri cacing sutera')+'. Besar dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
  for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[record(id).sex]=id;breedMenu();panel.scrollTop=y}
 }
-// Three young, and one more for each parent fed well on silk worms.
-const RIPE=50,litterSize=(...ids)=>3+ids.filter(id=>(record(id).ripe||0)>=RIPE).length;
+// One to three young by the eggs saved, and one more for each parent fed well on silk worms.
+const RIPE=50,extraYoung=(...ids)=>ids.filter(id=>(record(id).ripe||0)>=RIPE).length;
 function mateNow(){
  const a=mate.Jantan,b=mate.Betina;
  if(user.brood||user.coins<BREED_COST||![a,b].every(id=>user.owned.includes(id)&&!mateProblem(id)))return breedMenu();
  user.coins-=BREED_COST;
- user.brood={at:Date.now(),babies:Array.from({length:litterSize(a,b)},()=>makeBaby(a,b)),names:[fishName(a),fishName(b)]};
+ // Five are drawn now; how many hatch depends on the eggs saved. Leaving early still gives one.
+ const pool=Array.from({length:5},()=>makeBaby(a,b)),extra=extraYoung(a,b);
+ user.brood={at:Date.now(),babies:pool.slice(0,1),names:[fishName(a),fishName(b)]};
  for(const id of [a,b]){const r=record(id);r.food-=25;if(r.ripe>=RIPE)r.ripe=0;r.rest=Date.now()+REST}
- save();broodView()
+ save();spawnOpen(a,b,pool,extra)
 }
 function broodView(){
  const s=broodStage();if(!s)return breedMenu();
