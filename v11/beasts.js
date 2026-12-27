@@ -82,8 +82,13 @@ function beastStep(T,dt,rnd=Math.random){
   s.q=(s.q||0)+dt*1.15*(1-s.look);[tx,ty]=loopAt(s.cx,s.cy,s.ang,s.dir,s.q);speed=1.1
  }
  if(s.phase==='leave'){tx=s.x+cos(s.a+s.dir*.5*Math.max(0,1-s.t))*1;ty=s.y+sin(s.a+s.dir*.5*Math.max(0,1-s.t))*1;speed=.75;if(s.t>5){T.snake=null;return}}
+ if(s.phase==='circle'){
+  // It glides along the loop itself. Steering at a moving point made it overshoot and curl up.
+  const g=Math.min(1,dt*7)*(1-s.look),mx=(tx-s.x)*g,my=(ty-s.y)*g;s.x+=mx;s.y+=my;if(Math.hypot(mx,my)>1e-5)s.a=Math.atan2(my,mx)
+ }else{
  const to=Math.atan2(ty-s.y,tx-s.x),turn=Math.atan2(sin(to-s.a),cos(to-s.a));s.a=s.trail.length?s.a+turn*Math.min(1,dt*6):to;
  const step=Math.min(speed*dt,s.phase==='circle'?hop(s.x,s.y,tx,ty):9),wave=s.phase==='circle'?.05*(1-s.look):.05;s.x+=cos(s.a)*step+(-sin(s.a))*sin(s.t*5)*wave*dt;s.y+=sin(s.a)*step+cos(s.a)*sin(s.t*5)*wave*dt;
+ }
  const h=s.trail[0];if(!h||hop(h.x,h.y,s.x,s.y)>.036){s.trail.unshift({x:s.x,y:s.y});s.run=(s.run||0)+.036;if(s.trail.length>54)s.trail.pop()}
  if((s.ring-=dt)<0){s.ring=.22;if(s.look<.5)T.rings.push({x:s.x,y:s.y,t:.2,fast:true})}
  if(s.phase==='come'&&(s.hiss-=dt)<0){s.hiss=1.5;T.events.push(['hiss'])}
