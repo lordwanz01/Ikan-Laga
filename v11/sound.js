@@ -33,7 +33,7 @@ function slosh(len,vol,top){
  s.buffer=noise;s.playbackRate.value=.7*k;f.type='lowpass';f.Q.value=.4;f.frequency.setValueAtTime(top*.45*k,n);f.frequency.linearRampToValueAtTime(top*1.35*k,n+len*.42);f.frequency.linearRampToValueAtTime(top*.4*k,n+len);
  v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(vol*k,n+len*.4);v.gain.linearRampToValueAtTime(vol*.35,n+len*.7);v.gain.linearRampToValueAtTime(0,n+len);
  s.connect(f);f.connect(v);v.connect(master);s.start(n,Math.random()*1.2);s.stop(n+len+.05);
- if(top<1000)for(let i=0;i<2;i++){const p=300+Math.random()*260;tone(p,p*1.35,.07,vol*.09,'sine',len*(.55+Math.random()*.5))}
+ if(top<1500)for(let i=0;i<2;i++){const p=300+Math.random()*260;tone(p,p*1.35,.07,vol*.09,'sine',len*(.55+Math.random()*.5))}
 }
 const chord=(notes,gap,len,vol,type)=>notes.forEach((f,i)=>tone(f,f,len,vol,type,i*gap));
 const sounds={
@@ -52,10 +52,10 @@ const sounds={
  frog:()=>{const f=95+Math.random()*50,n=2+Math.floor(Math.random()*3),v=.018+Math.random()*.03;for(let i=0;i<n;i++){tone(f*1.25,f,.13,v,'sawtooth',i*.21);tone(f*2.6,f*2.1,.11,v*.6,'square',i*.21)}},
  cricket:()=>{const f=3900+Math.random()*900,v=.006+Math.random()*.01;for(let i=0;i<9;i++)tone(f,f,.035,v,'sine',i*.062)},
  // Wading: a slow, low push of water that swells and fades, then a few soft drips. No sharp start.
- step:()=>slosh(.5,.07,420),
- splash:()=>slosh(.42,.12,620),
- wade:()=>slosh(.85,.12,380),
- wadeFast:()=>slosh(.6,.2,560),
+ step:()=>slosh(.5,.13,800),
+ splash:()=>slosh(.42,.19,1050),
+ wade:()=>slosh(.85,.2,850),
+ wadeFast:()=>slosh(.6,.28,1150),
  rustle:()=>slosh(.35,.022,2600),
  swipe:()=>hiss(1500,3200,.14,.17),
  pop:()=>{for(let i=0;i<3;i++)tone(420+i*130,760+i*130,.06,.07,'sine',i*.07)},
