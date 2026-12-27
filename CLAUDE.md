@@ -34,3 +34,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Measured with a perfect player: Epic in about half the trips, Legendary 3 to 5%.
 - Owner test menu: hour, weather and "Legendary pasti keluar" (`window.skyForce`).
 - Top-level names are shared by all scripts: concatenate the files and `node --check` them to catch clashes.
+
+## Practice, talk and prices (v211)
+- `train.js`: practice walks (`T.train` 'cedok' or 'ular'), offered before the first trip and in "Cara mencari ikan". They use no trip and lose nothing; 100 coins once each, and the first scooped fish is kept. `trainStep`/`snakeCoach` say what to do; guide.js draws it. The first real pythons are coached too until one is beaten (`user.trained.ular`).
+- Talk: `ikan_find` also takes Epic finds, Rare fish raised from the shop ('besar'), rivals from the 4th up ('laga') and newcomers ('baru'), 6 an hour, apart from the 8 for Legendary/Mythic. Only Legendary, Mythic and notices slide in as announcements. Weather and hour lines are made on the phone from the shared schedule (`skyLines`), never stored. Never invent players.

@@ -36,8 +36,8 @@ function showers(key){
   else{const n=.8+r()*.6,a=at+r()*(6-n);out.push([a,a+n,'hujan'])}});
  return out
 }
-function skyNow(ms=Date.now()){
- const {key,h}=mytDay(ms),f=window.skyForce||{},slot=f.slot||(h>=5&&h<8?'subuh':h>=8&&h<18?'siang':h>=18&&h<20?'senja':'malam'),now=showers(key).find(([a,b])=>h>=a&&h<b),wet=f.wet||now?.[2]||'cerah';
+function skyNow(ms=Date.now(),real=false){
+ const {key,h}=mytDay(ms),f=!real&&window.skyForce||{},slot=f.slot||(h>=5&&h<8?'subuh':h>=8&&h<18?'siang':h>=18&&h<20?'senja':'malam'),now=showers(key).find(([a,b])=>h>=a&&h<b),wet=f.wet||now?.[2]||'cerah';
  return {slot,wet,h:f.slot?({subuh:7,siang:12,senja:19,malam:22})[f.slot]:h,key,left:Math.max(1,Math.ceil(((now?now[1]:hoursOf[slot][2]-(slot==='malam'&&h<5?24:0))-h)*60)),wetNow:!!now}
 }
 function nextShower(ms=Date.now(),kind=''){

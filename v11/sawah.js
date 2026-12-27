@@ -110,6 +110,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
    if(T.mode==='walk')f.life-=dt;
    const near=clamp(1-d/.95,0,1);
    if(!f.hidden)f.fear=clamp(f.fear+(clamp((T.v-CREEP)/(WADE-CREEP),0,1)*near*3.4*senseOf(f)-.2)*dt,0,1);
+   if(f.still)f.fear=Math.min(f.fear,.8);
    if(f.fear>=1)bolt(T,f,rnd);
    if(f.dash>0){
     f.dash-=dt;const to=f.home?Math.atan2(f.home.y-f.y,f.home.x-f.x):f.away,s=1.05*Math.min(1,f.dash+.35)*dt;

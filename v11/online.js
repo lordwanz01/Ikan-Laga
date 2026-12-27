@@ -43,12 +43,13 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=210';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=211';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
  if(user.by===uid&&d.data?.wipe&&d.data.wipe!==user.wipe)return pull(d);
  const own=user.owned.length>0;
+ if(!d.data)setTimeout(()=>tell(0,0,'baru'),1500);
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);
  // Our own save arrived although the answer got lost: this phone is still the newest.
@@ -114,9 +115,21 @@ window.renameMe=async name=>{
 function badge(){const b=$('google');b.hidden=!NET||!!me||!!cloud;$('talk').hidden=!NET||shut}
 
 // ---- Feed: chat, finds and notices ----
-const ways={liar:'jumpa',biak:'ternak',beli:'dapat'};
-const rankOf=f=>f.rank>3?'MYTHIC':'LEGENDARY',line=f=>f.kind==='find'?f.name+' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+(catalog[f.fish]||'ikan misteri')+'!':f.body;
-window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);if(me&&(n===3||n===4))call('find',{p_fish:look,p_rank:n,p_how:how}).then(poll,()=>{})};
+const ways={liar:'jumpa',biak:'ternak',beli:'dapat',besar:'berjaya besarkan'},big=f=>f.rank>2&&f.rank<5&&f.kind==='find'&&f.how!=='laga'&&f.how!=='baru';
+const rankOf=f=>(ranks[f.rank]||'').toUpperCase(),line=f=>f.kind!=='find'?f.body:f.how==='baru'?f.name+' baru masuk. Selamat datang!':f.how==='laga'?f.name+' kalahkan '+(rivals[f.fish]?.[0]||'lawan')+'!':f.name+' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+(catalog[f.fish]||'ikan misteri')+'!';
+const tell=(fish,rank,how)=>{if(me)call('find',{p_fish:fish,p_rank:rank,p_how:how}).then(poll,()=>{})};
+// Epic and better from the wild or bred, and Rare or better raised from the shop. Common catches stay private.
+window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);if(n===3||n===4)tell(look,n,how);else if(n===2&&how!=='beli'||n===1&&how==='beli')tell(look,n,how==='beli'?'besar':how)};
+window.onRival=rung=>{if(rung>=3)tell(rung,0,'laga')};
+// What the sky does goes into the talk too. Every phone works it out for itself from the same schedule.
+function skyLines(){
+ const out=[],step=300000,now=Math.floor(Date.now()/step)*step;let was=null;
+ for(let at=now-6*3600000;at<=now;at+=step){const s=skyNow(at,true),l=legendNow(s);
+  if(was){if(l&&l.id!==was.l?.id)out.push([at,'Legendary '+(l.wet==='ribut'?'ribut':'waktu '+hoursOf[s.slot][0].toLowerCase())+' dah keluar di Sawah Padi!',1]);if(s.wet!==was.s.wet)out.push([at,s.wet==='ribut'?'Ribut petir di sawah!':s.wet==='hujan'?'Hujan turun di sawah. Epic hujan keluar!':'Hujan dah berhenti']);if(s.slot!==was.s.slot)out.push([at,'Dah masuk waktu '+hoursOf[s.slot][0].toLowerCase()+'. Ikan sawah bertukar'])}
+  was={s,l}}
+ return out.map(([at,body,gold])=>({kind:'sky',body,at:new Date(at).toISOString(),gold}))
+}
+const talkList=()=>[...feed,...skyLines().slice(-8)].sort((a,b)=>new Date(a.at)-new Date(b.at));
 let polling=false,nextPoll=0;
 async function poll(){
  if(!NET||polling||document.hidden)return;polling=true;
@@ -126,16 +139,20 @@ async function poll(){
   shut=!!d.closed;if(!shut){
    const gone=new Set(d.gone),fresh=d.list.filter(f=>f.id>lastId);onlineNow=d.online;
    feed=[...feed,...fresh].filter(f=>!gone.has(f.id)).slice(-80);if(fresh.length||first)lastId=Math.max(0,lastId,...fresh.map(f=>f.id));
-   if(!first)for(const f of fresh){if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else shouts.push(f)}
-   ticker();if(panel.open&&$('chatList'))chatRows()
+   if(!first)for(const f of fresh){if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else if(f.kind==='news'||big(f))shouts.push(f)}
+   ticker(fresh.length&&!first?false:null);if(panel.open&&$('chatList'))chatRows()
   }
  }catch{}
  polling=false;badge()
 }
-function ticker(){
- const f=feed[feed.length-1];$('talkText').textContent=f?(f.kind==='chat'?f.name+': ':f.kind==='news'?'📢 ':'')+line(f):'Chat global';
- $('talkNew').textContent=unread>99?'99+':unread;$('talkNew').hidden=!unread
+// The strip on the main menu turns over: newest talk first, then what is going on in the field, then a tip.
+let turn=0;const hints=['Buih ungu pasti Epic','Jentik-jentik buat anak ikan cepat besar','Ikan sawah bertukar ikut waktu dan cuaca','Tekan sini untuk sembang dengan semua'];
+function ticker(next=false){
+ const say=f=>(f.kind==='chat'?f.name+': ':f.kind==='news'?'📢 ':f.kind==='sky'?'🌾 ':'🎉 ')+line(f),day=Date.now()-86400000,recent=feed.filter(f=>new Date(f.at)>day).slice(-3).reverse(),s=skyNow(),list=[...recent.map(say),...skyLines().slice(-1).map(say),'🌾 Sawah: '+hoursOf[s.slot][0].toLowerCase()+', '+wets[s.wet].toLowerCase(),'💡 '+hints[Math.floor(Date.now()/60000)%hints.length]];
+ if(next)turn++;else if(next===false)turn=0;const e=$('talkText'),text=list[turn%list.length]||'Chat global';if(e.textContent!==text){e.classList.add('swap');setTimeout(()=>{e.textContent=text;e.classList.remove('swap')},e.textContent?240:0)}
+ $('talkOn').textContent=onlineNow||1;$('talkNew').textContent=unread>99?'99+':unread;$('talkNew').hidden=!unread
 }
+setInterval(()=>{if(NET&&!document.hidden&&!opening&&!$('hub').hidden&&!panel.open)ticker(true)},6000);
 // Announcements slide in one at a time, never over the python.
 const shouts=[];let shouting=0;
 function shoutNext(){
@@ -150,15 +167,22 @@ const clock=at=>new Date(at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'
 function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';
- box.innerHTML=feed.length?feed.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="'+(f.tag===me?.tag?'mine':'')+'"><b class="'+(f.owner?'boss':'')+'">'+esc(f.name)+(f.owner?' ★':'')+'</b>'+esc(f.body)+'<time>'+clock(f.at)+'</time></div>'
-  :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>':'<div class="find r'+(+f.rank)+'"><img alt="" src="thumb/'+(+f.fish+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+ const hue=f=>(+f.tag*137)%360,list=talkList();
+ box.innerHTML=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p><b class="'+(f.owner?'boss':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(f.name)+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
+  :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
+  :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>'
+  :f.how==='baru'||f.how==='laga'?'<div class="deed" data-cheer="'+f.id+'">'+esc(line(f))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+(+f.fish+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+ for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f&&me&&f.tag!==me.tag)sendTalk((f.how==='baru'?'Selamat datang ':'Tahniah ')+f.name+'! 🎉')};
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}
 }
+const quick=['Hi semua! 👋','Jom masuk sawah! 🌾','Tahniah! 🎉','Cantiknya ikan tu 😍','Siapa dapat Legendary?','Nasib baik! 😂','Good luck! 🍀'];
+async function sendTalk(v){const d=await ask('chat',{p_body:v});if(!d)return false;sfx('pop');const b=$('chatList');if(b)delete b.dataset.seen;poll();return true}
 function chatView(){
  unread=0;ticker();
- show('Chat global','<div id="chatList"></div>'+(me?me.banned?'<p>Akaun ini tidak boleh berbual.</p>':'<button id="write" class="gold">Tulis mesej</button>':'<button id="login" class="gold">Masuk dengan Google untuk berbual</button>'));
- chatRows();if($('write'))$('write').onclick=()=>typeBox('Tulis mesej',160,async v=>{const d=await ask('chat',{p_body:v});if(!d)return false;poll();return true});
+ show('Chat global','<div id="chatList"></div>'+(me?me.banned?'<p>Akaun ini tidak boleh berbual.</p>':'<div class="quick">'+quick.map((q,i)=>'<button data-quick="'+i+'">'+q+'</button>').join('')+'</div><button id="write" class="gold">Tulis mesej</button>':'<button id="login" class="gold">Masuk dengan Google untuk berbual</button>'));
+ chatRows();if($('write'))$('write').onclick=()=>typeBox('Tulis mesej',160,sendTalk);
+ for(const b of $('inside').querySelectorAll('[data-quick]'))b.onclick=()=>sendTalk(quick[+b.dataset.quick]);
  if($('login'))$('login').onclick=login;poll()
 }
 function sayMenu(f){

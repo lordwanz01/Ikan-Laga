@@ -115,7 +115,7 @@ function slots(){
  $('inspect').onclick=()=>enterTank();$('mine').onclick=list
 }
 const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15],['vitamin','Vitamin',1,150]];
-const goods=[['bowl','Pelet','5 bungkus, 25 biji'],['medicine','Ubat','Bila ikan sakit'],['mirror','Cermin','Bila ikan bosan'],['vitamin','Vitamin','Anak ikan membesar +25%']];
+const goods=[['bowl','Pelet','Makanan ikan','bungkus'],['medicine','Ubat','Untuk ikan sakit','botol'],['mirror','Cermin','Untuk ikan bosan','keping'],['vitamin','Vitamin','Anak ikan cepat besar','botol']];
 function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
  if(hours){if(!r.grow)r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25&&!r.grow?2:0));r.last+=hours*3600000;save()}

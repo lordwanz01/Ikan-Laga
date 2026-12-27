@@ -15,15 +15,16 @@ const bar3=document.createElement('div');bar3.id='coach';const hand=document.cre
 const inn=s=>$('inside').querySelector(s),tileOf=i=>$('tiles').querySelector('[data-tile="'+i+'"]');
 function unpoint(){pointed?.classList.remove('pointed','still');pointed=null;hand.remove()}
 function pointAt(el){
+ if(typeof el==='string'){const at='hand at-'+el;if(pointed===$('trip')&&hand.className===at&&hand.parentElement)return;unpoint();hand.className=at;pointed=$('trip');pointed.append(hand);return}hand.className='hand';
  if(el===pointed&&(!el||hand.parentElement===el))return;unpoint();if(!el)return;
  pointed=el;el.classList.add('pointed');if(el!==$('farm')&&getComputedStyle(el).position==='static')el.classList.add('still');
  el.append(hand);if(panel.contains(el)&&el!==$('close'))el.scrollIntoView({block:'nearest'})
 }
-function say3(text){
+function say3(text,mark=user.tut&&learning()?user.tut+'/'+STEPS:''){
  if(!text)return bar3.remove();
- const home=farmOn?$('farm'):arenaOn?$('arena'):panel.open?panel:$('board');
+ const home=tripOn?$('trip'):farmOn?$('farm'):arenaOn?$('arena'):panel.open?panel:$('board');
  if(bar3.parentElement!==home||panel.open&&bar3.nextSibling!==$('inside'))home===panel?panel.insertBefore(bar3,$('inside')):home.append(bar3);
- const full=(user.tut?'<b>'+user.tut+'/'+STEPS+'</b>':'')+text;if(bar3.dataset.t!==full){bar3.dataset.t=full;bar3.innerHTML=full}
+ const full=(mark?'<b>'+mark+'</b>':'')+text;if(bar3.dataset.t!==full){bar3.dataset.t=full;bar3.innerHTML=full}
 }
 function nextTut(n){
  user.tut=n;user.tutN=0;const r=user.owned.length&&record(user.fish);
@@ -88,6 +89,8 @@ function coach(){
  for(const b of $('tiles').children)b.classList.toggle('shut',!!shutTile(+b.dataset.tile));
  for(const id of ['album','look','bag'])$(id).classList.toggle('shut',shutId(id));
  app.classList.toggle('learning',learning());
+ if(tripOn&&trip&&!panel.open&&(trip.train||trip.snake&&!user.trained.ular)){const s=trip.train?trainStep(trip):snakeCoach(trip);app.classList.toggle('training',!!s);say3(s?.[1]||'',trip.train?'Latihan':'Ular');pointAt(s?.[0]||null);return}
+ app.classList.remove('training');
  if(!learning()||opening||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
  const s=plan[user.tut]?.();if(!s)return;
  const el=typeof s[0]==='function'?s[0]():s[0];say3(s[1]);pointAt(el)

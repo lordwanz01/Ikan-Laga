@@ -132,7 +132,7 @@ function closeArena(){duel=null;arenaOn=false;$('arena').hidden=true;mainMenu()}
 function finishDuel(){
  const d=duel,r=record(d.id),win=d.result==='win',first=win&&d.rung===user.arena.rung,prize=win?(first?rivals[d.rung][7]:repeatPrize(d.rung)):0;
  r.health=Math.max(15,r.health-(win?4:12));
- if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first)user.arena.rung++}
+ if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first){window.onRival?.(d.rung);user.arena.rung++}}
  else{user.arena.losses++;r.joy=Math.max(0,r.joy-6)}
  const help=win?growBoost(6):'';
  save();closeArena();

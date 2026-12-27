@@ -185,13 +185,17 @@ begin
   return jsonb_build_object('id', v);
 end $$;
 
--- A Legendary (3) or Mythic (4) was found. The text is made by the game from these numbers, so nothing can be written here.
+-- The text is made by the game from these numbers, so nothing can be written here.
+-- Adds quieter lines to the shared talk: Epic finds, raised fish, rivals beaten and newcomers. Legendary (3) and Mythic (4) keep their own allowance.
 create function public.ikan_find(p_fish int, p_rank int, p_how text) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare p public.ikan_players := public.ikan_h_me();
+declare p public.ikan_players := public.ikan_h_me(); big boolean := p_rank in (3, 4);
 begin
-  if p.banned or p_rank not in (3, 4) or p_fish not between 0 and 999 or p_how not in ('liar', 'biak', 'beli') then return '{}'; end if;
+  if p.banned or p_fish is null or p_fish not between 0 and 999 or p_rank is null or p_how is null then return '{}'; end if;
+  if not ((p_how in ('liar', 'biak', 'beli') and p_rank in (2, 3, 4)) or (p_how = 'besar' and p_rank = 1)
+     or (p_how = 'laga' and p_rank = 0 and p_fish <= 9) or (p_how = 'baru' and p_rank = 0 and p_fish = 0 and p.created_at > now() - interval '1 day')) then return '{}'; end if;
   perform 1 from public.ikan_players where user_id = p.user_id for update;
-  if (select count(*) from public.ikan_feed where user_id = p.user_id and kind = 'find' and at > now() - interval '1 hour') >= 8 then return '{}'; end if;
+  if p_how = 'baru' and exists (select 1 from public.ikan_feed where user_id = p.user_id and how = 'baru') then return '{}'; end if;
+  if (select count(*) from public.ikan_feed where user_id = p.user_id and kind = 'find' and (rank in (3, 4)) = big and at > now() - interval '1 hour') >= (case when big then 8 else 6 end) then return '{}'; end if;
   insert into public.ikan_feed (kind, user_id, fish, rank, how) values ('find', p.user_id, p_fish, p_rank, p_how);
   return '{"ok":true}';
 end $$;
