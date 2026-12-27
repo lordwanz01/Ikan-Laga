@@ -1,33 +1,71 @@
 // Membesar. A young fish looks like fish 50 (see-through) and hides the design it will become.
-// record.grow = {size, hue, day, ds, dh}: body and colour from 0 to 100, and what today added. It is deleted when the fish is full grown.
+// record.grow = {size, hue, at, fast}: body and colour from 0 to 100, when time was last counted, and fast for a player's first fish.
+// It grows by the clock while it is fed, also with the game closed; bites, wins, trips and vitamins speed it up. grow is deleted when it is full grown.
 // While it grows designOf() answers BABY, so its name, rarity and place in the collection stay secret. record.look is the secret.
 // The Common fish a youngster can become, as fish numbers. Empty means every Common fish.
 const FRY_FISH=[];
-const MID=40,DAY_MAX=50,FRY_PRICE=200,GROWN_PRIZE=200;
-// What one bite adds: [body, colour]. Pellets alone take 4 to 5 days, live food 2.
-const growth={pellet:[1.9,1.7],kutu:[.3,3],jentik:[5,.5],cacing:[3,3]};
+const MID=40,FRY_PRICE=200,GROWN_PRIZE=200,VITAMIN=25,HUNGRY=10;
+// Minutes from nothing to full grown when only waiting, and belly used each minute.
+const pace=g=>g.fast?[30,1.6]:[180,.55];
+// What one bite adds at once: [body, colour].
+const growth={pellet:[.5,.5],kutu:[.2,1.6],jentik:[2.6,.3],cacing:[2,2]};
 const fryPool=()=>FRY_FISH.length?FRY_FISH.map(n=>n-1):types.map((v,i)=>v==='Common'&&i!==BABY?i:-1).filter(i=>i>=0);
 const randomFry=(rnd=Math.random)=>{const l=fryPool();return l[Math.floor(rnd()*l.length)]};
-const newGrow=()=>({size:0,hue:0,day:'',ds:0,dh:0});
+const newGrow=()=>({size:0,hue:0,at:Date.now()});
 const growStage=id=>{const g=growOf(id);return !g?'Dewasa':g.size<MID?'Kecil':g.size<100?'Sederhana':'Besar, warna belum penuh'};
 const growProblem=id=>growOf(id)?'Belum dewasa':'';
-// One bite. Answers what changed: 'mid', 'grown', 'cap' (enough for today).
-function growFish(r,food){
- const g=r.grow,[a,b]=growth[food],out=[];if(!g)return out;
- const day=new Date().toDateString();if(g.day!==day){g.day=day;g.ds=g.dh=0;g.told=false}
- const old=g.size,s=Math.min(a,DAY_MAX-g.ds,100-g.size),h=Math.min(b,DAY_MAX-g.dh,100-g.hue);
- g.size+=s;g.ds+=s;g.hue+=h;g.dh+=h;
- // Many small steps: 99.99 counts as full.
+// Add to body and colour. Answers what changed: 'mid' or 'full'.
+function addGrow(g,a,b){
+ const old=g.size;g.size=Math.min(100,g.size+a);g.hue=Math.min(100,g.hue+b);
  for(const k of ['size','hue'])if(g[k]>99.98)g[k]=100;
- if(old<MID&&g.size>=MID)out.push('mid');
- if(g.size>=100&&g.hue>=100){delete r.grow;user.coins+=GROWN_PRIZE;out.push('grown')}
- else if(!g.told&&(g.ds>=DAY_MAX-.01||g.size>=100)&&(g.dh>=DAY_MAX-.01||g.hue>=100)){g.told=true;out.push('cap')}
- return out
+ return [...old<MID&&g.size>=MID?['mid']:[],...g.size>=100&&g.hue>=100?['full']:[]]
+}
+// Count the time since the last look. A hungry fish waits; it never shrinks.
+function growTime(r,now=Date.now()){
+ const g=r.grow;if(!g)return [];g.at??=now;
+ const [total,belly]=pace(g),fed=Math.max(0,Math.min((now-g.at)/60000,(r.food-HUNGRY)/belly));g.at=now;
+ if(!fed)return [];r.food-=belly*fed;return addGrow(g,100/total*fed,100/total*fed)
+}
+function finishGrow(r){delete r.grow;user.coins+=GROWN_PRIZE}
+// One bite. Answers 'mid' or 'grown'.
+function growFish(r,food){
+ const g=r.grow;if(!g)return [];
+ return addGrow(g,...growth[food]).map(v=>{if(v!=='full')return v;finishGrow(r);return 'grown'})
+}
+// A win or a trip helps every youngster at home.
+function growBoost(n){const l=user.owned.map(growOf).filter(Boolean);l.forEach(g=>addGrow(g,n,n));return l.length?' Anak ikan membesar +'+n+'%.':''}
+const spell=m=>m<1?'kurang seminit':m<60?Math.ceil(m)+' minit':Math.floor(m/60)+' jam'+(Math.round(m%60)?' '+Math.round(m%60)+' minit':'');
+function growNote(id){
+ const r=record(id),g=r.grow,[total,belly]=pace(g),left=(100-Math.min(g.size,g.hue))*total/100,fed=Math.max(0,(r.food-HUNGRY)/belly);
+ return fed<.5?'<b>Dia lapar.</b> Beri makan supaya dia terus membesar.':'Siap dalam <b>'+spell(left)+'</b>'+(fed<left?', makanan cukup untuk '+spell(fed):'')+'. Makanan hidup, menang laga dan trip buat dia lebih cepat.'
+}
+function useVitamin(id){
+ const r=record(id);if(!r.grow||user.items.vitamin<1)return;
+ user.items.vitamin--;const got=addGrow(r.grow,VITAMIN,VITAMIN);sfx('found2');save();
+ if(got.includes('full'))return grownNow(id);
+ growRedraw(id);care()
+}
+function grownNow(id){finishGrow(record(id));save();choose(user.fish);grownView(id)}
+// Swap in the new picture without disturbing how it swims.
+async function growRedraw(id){try{await shoot(id);if(growOf(id)&&active===id){source.clearRect(0,0,1000,1000);source.drawImage(await growPicture(id),0,0)}}catch{}updateHeader()}
+const growSeen={};
+function growTick(){
+ if(opening||farmOn||arenaOn||tripOn)return;
+ const watching=panel.open&&$('growNote');
+ for(const id of user.owned){
+  const r=record(id),g=r.grow;if(!g)continue;
+  const got=growTime(r),key=(g.size>=MID)+'/'+Math.floor(g.hue/4);
+  if(g.size>=100&&g.hue>=100){if(!panel.open||watching){grownNow(id);return}continue}
+  if(r.food>HUNGRY+.5)g.told=false;else if(!g.told&&!panel.open){g.told=true;notify('Anak ikan lapar! Beri makan')}
+  if(got.includes('mid')&&!panel.open){sfx('found2');notify('Anak ikan dah sederhana! Bentuk dia dah nampak')}
+  if(growSeen[id]!==key){growSeen[id]=key;growRedraw(id)}
+  if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Membesar',g.size],['Warna badan',g.hue]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
+ }
 }
 function adoptFry(extra){
  const gene=()=>50+Math.floor(Math.random()*9),sexes=user.owned.map(n=>record(n).sex),lone=sexes.length&&new Set(sexes).size===1;
  const id=adopt({look:randomFry(),sex:lone?sexes[0]==='Jantan'?'Betina':'Jantan':Math.random()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,grow:true,...extra});
- record(id).food=40;save();return id
+ record(id).food=40;if(user.owned.length===1)record(id).grow.fast=true;save();return id
 }
 const babyPic='<img class="big q0 young" alt="" src="fish/'+(BABY+1)+'.webp">';
 // The first fish of every new player.
@@ -38,7 +76,7 @@ function starterView(){
 function buyFry(){
  if(!user.owned.length)return starterView();
  if(user.owned.length>=user.slots)return slots();
- show('Anak ikan',babyPic+'<p>Warna rahsia. Bela sampai dewasa untuk tahu dia ikan apa. Baki '+user.coins+' syiling.</p><button id="confirm" class="gold">Beli · '+FRY_PRICE+icon('coin')+'</button>');
+ show('Anak ikan',babyPic+'<p>Warna rahsia. Siap membesar dalam 2 hingga 3 jam, lebih cepat kalau rajin. Baki '+user.coins+' syiling.</p><button id="confirm" class="gold">Beli · '+FRY_PRICE+icon('coin')+'</button>');
  $('confirm').disabled=user.coins<FRY_PRICE;
  $('confirm').onclick=()=>{if(user.coins<FRY_PRICE||user.owned.length>=user.slots)return;user.coins-=FRY_PRICE;viewFish(adoptFry());notify('Anak ikan baru sampai')}
 }
@@ -97,4 +135,4 @@ async function growShots(){
  for(const id of user.owned){const g=growOf(id);if(g&&shotOf[id]!==g.size+'/'+g.hue)try{await shoot(id)}catch{}}
  updateHeader()
 }
-setTimeout(growShots,400);
+setTimeout(growShots,400);setInterval(growTick,2000);setInterval(()=>{if(user.owned.some(growOf))save()},30000);

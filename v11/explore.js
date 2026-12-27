@@ -190,11 +190,12 @@ function tripHud(){
 }
 function endTrip(why=''){
  const T=trip;if(!T)return;
+ const help=T.got.fish||T.got.coins?growBoost(8):'';
  user.coins+=T.got.coins;
  const sum=[T.got.fish+' ikan'];if(T.got.coins)sum.push('+'+T.got.coins+' syiling');
  if(T.got.coins)sfx('coin');
  trip=null;stick=null;tripOn=false;$('trip').classList.remove('scene');$('trip').hidden=true;save();mainMenu();
- const note=(why?why+' ':'')+(T.got.fish||T.got.coins?'Dapat '+sum.join(', '):'Baldi kosong');
+ const note=(why?why+' ':'')+(T.got.fish||T.got.coins?'Dapat '+sum.join(', '):'Baldi kosong')+(help?'.'+help:'');
  if(user.trip.bucket.length)sortView(note);else notify(note)
 }
 // Back to walking, or home when the trip is over.

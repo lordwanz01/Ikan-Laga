@@ -134,8 +134,9 @@ function finishDuel(){
  r.health=Math.max(15,r.health-(win?4:12));
  if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first)user.arena.rung++}
  else{user.arena.losses++;r.joy=Math.max(0,r.joy-6)}
+ const help=win?growBoost(6):'';
  save();closeArena();
- show(win?'Menang!':'Ikan awak mengalah','<p>'+(win?rivals[d.rung][0]+' mengalah. +'+prize+' syiling'+(first?' · +25 XP':''):'Rawat dan beri makan, kemudian cuba lagi. Perhatikan gelung sebelum tekan Elak.')+'</p>'+(first&&d.rung+1<rivals.length?'<p>Lawan baharu dibuka: '+rivals[d.rung+1][0]+'</p>':first?'<p>Awak sudah menewaskan semua lawan!</p>':'')+'<button id="again">Pilih lawan</button><button id="tend">Jaga ikan</button>');
+ show(win?'Menang!':'Ikan awak mengalah','<p>'+(win?rivals[d.rung][0]+' mengalah. +'+prize+' syiling'+(first?' · +25 XP':'')+'.'+help:'Rawat dan beri makan, kemudian cuba lagi. Perhatikan gelung sebelum tekan Elak.')+'</p>'+(first&&d.rung+1<rivals.length?'<p>Lawan baharu dibuka: '+rivals[d.rung+1][0]+'</p>':first?'<p>Awak sudah menewaskan semua lawan!</p>':'')+'<button id="again">Pilih lawan</button><button id="tend">Jaga ikan</button>');
  $('again').onclick=arenaMenu;$('tend').onclick=care
 }
 function bar(id,v,max){$(id).style.transform='scaleX('+clamp(v/max,0,1)+')'}

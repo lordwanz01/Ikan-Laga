@@ -245,7 +245,6 @@ function drawFarm(now){
   if(name==='eat'){sfx('gulp');const f=foods[a.k];const g=growOf(K.id),[body,hue]=growth[a.k];farmPops.push({x:a.x,y:a.y,text:g?body>=hue?'+Badan':'+Warna':f.gift?'+'+gifts[f.gift]:'Ngap!',t:0});gauges();if(record(K.id).food>=100)farmTip('Dia dah kenyang. Jangan tambah lagi',3)}
   if(name==='look')loadFighter(fighters[0],K.id).catch(()=>{});
   if(name==='grow'){
-   if(a==='cap')farmTip('Cukup untuk hari ini. Esok dia membesar lagi!',5);
    if(a==='mid'){sfx('found2');farmPops.push({x:K.fish.x,y:K.fish.y-.2,text:'DAH SEDERHANA!',t:-.8});farmTip('Bentuk sebenar dia dah nampak! Boleh cuba 3 lawan pertama',5);loadFighter(fighters[0],K.id).catch(()=>{})}
    if(a==='grown'){farmTip('');closeTank(K);closeFarm();grownView(K.id);return}
   }

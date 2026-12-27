@@ -58,7 +58,7 @@ $('prefs').onclick=()=>{
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=200;
-user.records??={};user.items??={food:10,medicine:3,toy:5};
+user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
 const types='ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCCRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMMELEMRLLEEMLLELERRMEELMELLELM'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 const ranks=['Common','Rare','Epic','Legendary','Mythic'];
 // Shop price by rarity. Selling always pays less than buying. Mythic and these Legendary fish are never sold; they only live in the swamps.
@@ -111,9 +111,9 @@ function slots(){
  $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
  $('inspect').onclick=()=>enterTank();$('mine').onclick=()=>list(false)
 }
-const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
+const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15],['vitamin','Vitamin',1,150]];
 function inventory(){
- const goods=[['bowl','Pelet','Makanan asas, 5 biji sebungkus'],['medicine','Ubat','Kesihatan +25%'],['mirror','Cermin','Gembira +25%']];
+ const goods=[['bowl','Pelet','Makanan asas, 5 biji sebungkus'],['medicine','Ubat','Kesihatan +25%'],['mirror','Cermin','Gembira +25%'],['vigor','Vitamin','Anak ikan membesar +25%']];
  show('Inventori',purse()+'<div class="shelf">'+supplies.map(([key,,n,price],i)=>'<article>'+icon(goods[i][0])+'<b>'+goods[i][1]+'</b><u>'+user.items[key]+'</u><small>'+goods[i][2]+'</small><button id="buy'+key+'">+'+n+' · '+price+icon('coin')+'</button></article>').join('')+'<article>'+icon('gift')+'<b>Harian</b><small>Bekalan percuma dan 100 syiling</small><button id="free" class="gold">Ambil</button></article></div>');
  for(const [key,,n,price] of supplies){
   const btn=$('buy'+key);btn.disabled=user.coins<price;
@@ -126,7 +126,7 @@ function inventory(){
 $('bag').onclick=inventory;
 function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
- if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
+ if(hours){if(!r.grow)r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25&&!r.grow?2:0));r.last+=hours*3600000;save()}
 }
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+ranks.indexOf(types[x.look])*15);
 const fishValue=id=>Math.round((id<BRED?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
@@ -143,14 +143,14 @@ function sell(id){
 function care(){
  if(!user.owned.length)return confirmFish(requested);
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
- decay(r);
+ decay(r);growTime(r);if(r.grow&&r.grow.size>=100&&r.grow.hue>=100)return grownNow(id);
  const older=Math.min(age,60);
  const g=growOf(id),big=sizeOf(id),bars=[['bowl','Kenyang',r.food],['health','Kesihatan',r.health],['joy','Gembira',r.joy],...g?[['vigor','Membesar',g.size],['shine','Warna badan',g.hue]]:[['shine','Warna',r.shine||0],['vigor','Tenaga laga',r.vigor||0],['ripe','Sedia biak',r.ripe||0]]];
  const data=[['Umur',age+' hari'],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',((r.weight+older*.018)*big**2).toFixed(2)+' g'],['Panjang',((r.length+older*.03)*big).toFixed(1)+' cm'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],['Nilai jual',fishValue(id)+' syiling']];
- show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+big+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?growStage(id):types[designOf(id)])+'</em></figcaption></figure><div class="bars">'+bars.map(([i,n,v])=>'<div>'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div></div><div class="acts"><button id="feed" class="gold">'+icon('bowl')+'Beri makan</button><button id="wildFood">Makanan hidup</button><button id="heal"></button><button id="playpet"></button></div>'+(g?'<p class="growtip">Jentik-jentik besarkan badan. Kutu air keluarkan warna. Cacing bagi dua-dua. Pelet pun boleh, cuma lambat.</p>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
+ show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+big+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?growStage(id):types[designOf(id)])+'</em></figcaption></figure><div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div></div><div class="acts"><button id="feed" class="gold">'+icon('bowl')+'Beri makan</button><button id="wildFood">Makanan hidup</button><button id="heal"></button><button id="playpet"></button></div>'+(g?'<div class="growtip"><button id="vitamin" class="gold">'+icon('vigor')+'Vitamin · '+user.items.vitamin+'</button><p id="growNote">'+growNote(id)+'</p></div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===plainName(id)?'':name;save();panel.close()};
- $('stock').onclick=inventory;
+ $('stock').onclick=inventory;if(g)$('vitamin').onclick=()=>user.items.vitamin?useVitamin(id):inventory();
  $('feed').onclick=feedRoom;$('wildFood').onclick=foodMenu;
  for(const [btn,key,stat,label] of [['heal','medicine','health','Rawat'],['playpet','toy','joy','Cermin']]){
   $(btn).innerHTML=icon(key==='toy'?'mirror':'medicine')+label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;
