@@ -6,21 +6,23 @@ const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],COIL=.7,PEEL=.
 const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.4?165-rnd()*110:-1;T.leechDue=rnd()<.5?160-rnd()*120:-1};
 // By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
 const nerve=[null,[3,1.9,1.4,1.1,.5,0,24,.5],[4.5,1.3,1.2,1,.7,.15,29,.4],[6,.95,1.1,.9,1,.35,36,.32]],SCENE=3.6;
+const ARC=.8,enter=(x,y,away,q)=>[x+cos(away)*COIL+sin(away)*q*1.45,y+sin(away)*COIL-cos(away)*q*1.45];
 function callSnake(T,rnd=Math.random){
  if(T.snake||T.mode!=='walk')return false;
- for(let i=0;i<260;i++){
-  const a=T.a+(rnd()-.5)*(i<120?1.2:6),d=1.85+rnd()*.8,x=T.x+cos(a)*d,y=T.y+sin(a)*d;
-  if(onBank(T,x,y,COIL-.1)||!clearWay(T,T.x,T.y,x,y))continue;
-  // It must swim in over open water, in plain sight the whole way.
-  const from=[1.25,-1.25,.8,-.8,1.7,-1.7].map(v=>a+(i%2?v:-v)).find(v=>{const p=x+cos(v)*1.95,q=y+sin(v)*1.95;return !onBank(T,p,q,.1)&&clearWay(T,p,q,x,y)&&clearWay(T,T.x,T.y,p,q)});
-  if(from===undefined)continue;
+ for(let i=0;i<700;i++){
+  const a=T.a+(rnd()-.5)*(i<300?1.2:6),d=(i<450?1.85:1.2)+rnd()*.8,x=T.x+cos(a)*d,y=T.y+sin(a)*d;
+  if(onBank(T,x,y,i<300?.5:.25)||!clearWay(T,T.x,T.y,x,y))continue;
+  // It keeps to the far side of its fish, so that side must be open water too, and it swims in along it, never across the bubbles.
+  const away=Math.atan2(y-T.y,x-T.x),on=(v,r=COIL)=>[x+cos(away+v)*r,y+sin(away+v)*r];const room=i<300?.4:i<500?.25:.1;if([-ARC,-.4,0,.4,ARC].some(v=>onBank(T,...on(v),room)))continue;
+  const dir=[1,-1].sort(()=>rnd()-.5).find(q=>{const [p,o]=enter(x,y,away,q);return i>=500||!onBank(T,p,o,.15)&&clearWay(T,p,o,...on(0))&&clearWay(T,T.x,T.y,p,o)});
+  if(!dir)continue;const [sx,sy]=enter(x,y,away,dir);
   const odds=[...guards[T.place]];if(!looksOf(4).length)odds[2]=0;
   const kind=1+pick(odds,rnd),prize={x,y,kind,guard:true,life:98,full:99,fear:0,scares:0,seed:rnd()*9,a:0,v:0,turn:9,stir:9,gas:'',data:wildFish(T.place,kind+1,rnd)};
   T.fish=T.fish.filter(f=>f.kind<0||hop(f.x,f.y,x,y)>1);T.fish.push(prize);
-  T.snake={x:x+cos(from)*1.95,y:y+sin(from)*1.95,cx:x,cy:y,ang:from,dir:rnd()<.5?1:-1,phase:'come',t:0,anger:0,stay:nerve[kind][6],hiss:.1,ring:0,trail:[],a:0,prize,fill:0,look:0,gaze:'away',wait:1.6};
+  T.snake={x:sx,y:sy,cx:x,cy:y,ang:away,dir,phase:'come',t:0,anger:0,stay:nerve[kind][6],hiss:.1,ring:0,trail:[],a:0,prize,fill:0,look:0,gaze:'away',wait:1.6};
   // Rice between the player and the python lies down until it has gone.
   const q=T.snake,off=(g,ax,ay,bx,by)=>{const l=hop(ax,ay,bx,by),k=clamp(((g.x-ax)*(bx-ax)+(g.y-ay)*(by-ay))/l/l,0,1);return hop(g.x,g.y,ax+(bx-ax)*k,ay+(by-ay)*k)};
-  for(const g of T.tufts)if(hop(g.x,g.y,x,y)<1||off(g,T.x,T.y,x,y)<.5||off(g,T.x,T.y,q.x,q.y)<.55||off(g,q.x,q.y,x,y)<.4)g.down=true;
+  for(const g of T.tufts)if(hop(g.x,g.y,x,y)<1||hop(g.x,g.y,...on(0))<1.15||off(g,T.x,T.y,x,y)<.5||off(g,T.x,T.y,q.x,q.y)<.55||off(g,q.x,q.y,x,y)<.4)g.down=true;
   T.mode='scene';T.scene=0;T.v=0;T.held=false;T.events.push(['snake',T.snake]);return true
  }
  return false
@@ -72,7 +74,9 @@ function beastStep(T,dt,rnd=Math.random){
    if(s.t>s.stay&&!T.held||d>4)snakeLeaves(T,s)
   }
   const want=s.gaze==='look'?1:s.gaze==='away'?0:.85;if(T.mode!=='scene')s.look+=(want-s.look)*Math.min(1,dt*(s.gaze==='look'?11:6));
-  s.ang+=s.dir*dt*(s.rush?1.5:.55)*(1-s.look);tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;speed=.9
+  // Back and forth on the side away from the player, wherever the player goes.
+  const off=Math.atan2(sin(s.ang-Math.atan2(s.cy-T.y,s.cx-T.x)),cos(s.ang-Math.atan2(s.cy-T.y,s.cx-T.x)));if(Math.abs(off)>ARC)s.dir=off>0?-1:1;
+  s.ang+=s.dir*dt*(s.rush?1.5:.5)*(1-s.look);tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;speed=.9
  }
  if(s.phase==='leave'){tx=s.x+cos(s.a+s.dir*.5*Math.max(0,1-s.t))*1;ty=s.y+sin(s.a+s.dir*.5*Math.max(0,1-s.t))*1;speed=.75;if(s.t>5){T.snake=null;return}}
  const to=Math.atan2(ty-s.y,tx-s.x),turn=Math.atan2(sin(to-s.a),cos(to-s.a));s.a=s.trail.length?s.a+turn*Math.min(1,dt*6):to;
@@ -100,45 +104,58 @@ function grabEel(T,x,y){
 // ---- Drawing ----
 // Four photographs of the whole python: swimming sideways, swimming away, half turned, and reared up facing the player.
 // Each: width in the world, how far its lower edge reaches below the point it lies on, where the head is.
-const poses={side:['snakeside',1.5,.55,.93],back:['snakeback',.46,.36,.58],turn:['snaketurn',1,.2,.84],stare:['snakestare',1.02,.2,.46]};
+const poses={side:['snakeside',1.45,.5,.93],back:['snakeback',.44,.36,.58],turn:['snaketurn',.92,.2,.84],stare:['snakestare',.94,.2,.46]};
 function poseOf(T,s){
  if(T.mode==='scene'?rearing(T):s.phase==='circle'&&s.gaze==='look')return 'stare';
  if(T.mode!=='scene'&&s.phase==='circle'&&s.gaze!=='away')return 'turn';
- return cos(s.a-spotFace.a)>(s.pose==='back'?.6:.8)?'back':'side'
+ return s.phase==='leave'&&cos(s.a-spotFace.a)>(s.pose==='back'?.6:.8)?'back':'side'
 }
+// Its movement is drawn, not only its place: a wave runs down the swimming body, and the raised neck rises and sways.
 function drawPose(s,name,flip,x,y,k,alpha,tilt){
  const [pic,w0,sink,head]=poses[name],im=art[pic];if(!loaded(im)||alpha<=0)return;
- const iw=im.naturalWidth,ih=im.naturalHeight,w=w0*k,h=w*ih/iw,top=y+h*sink-h;pc.save();pc.globalAlpha=alpha;
+ const iw=im.naturalWidth,ih=im.naturalHeight,w=w0*k,h=name==='side'?w*.115:w*ih/iw,ph=s.ph||0;
+ pc.save();pc.globalAlpha=alpha;
  // A dark, soft patch keeps it in the water.
- pc.save();pc.translate(x,y+h*sink*.55);pc.scale(1,name==='back'?.5:.2);const g=pc.createRadialGradient(0,0,w*.1,0,0,w*.6);g.addColorStop(0,'#0a1006a0');g.addColorStop(1,'#0a100600');pc.fillStyle=g;pc.fillRect(-w*.6,-w*.6,w*1.2,w*1.2);pc.restore();
- pc.translate(x,y);if(name==='side')pc.rotate(tilt);pc.scale(flip,1);pc.translate(-w/2,top-y);
- if(name==='side'){const n=40;for(let i=0;i<n;i++){const u=i/n,b=sin(s.t*7+u*8)*h*.13*(1-u*.75);pc.drawImage(im,u*iw,0,iw/n+1,ih,u*w,b,w/n+.8,h)}}
- else if(name==='back'){const n=40;for(let i=0;i<n;i++){const v=i/n,b=sin(s.t*7-v*9)*w*.05*(.25+v);pc.drawImage(im,0,v*ih,iw,ih/n+1,b,v*h,w,h/n+.8)}}
- else{const q=1+.014*sin(s.t*3.2);pc.translate(0,h);pc.scale(1,q);pc.drawImage(im,0,-h,w,h)}
- pc.restore();return [x+flip*(head-.5)*w,top]
+ pc.save();pc.translate(x,y+h*sink*.55);pc.scale(1,name==='back'?.5:.16);const g=pc.createRadialGradient(0,0,w*.1,0,0,w*.56);g.addColorStop(0,'#0a100666');g.addColorStop(1,'#0a100600');pc.fillStyle=g;pc.fillRect(-w*.6,-w*.6,w*1.2,w*1.2);pc.restore();
+ let hx,hy;pc.translate(x,y);
+ if(name==='side'){
+  // The picture is the body laid straight. u runs from tail to head; each slice follows the slope of the wave, so nothing tears.
+  pc.rotate(tilt);pc.scale(flip,1);const n=56,amp=u=>w*(.052*(1-u)**.7+.012),mid=u=>amp(u)*sin(ph+u*11.5)-w*.01*sin(ph*.5)*u;
+  for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,a=mid(u),b=mid(v),d=w/n,m=(b-a)/d,q=h*Math.sqrt(1+m*m);pc.save();pc.transform(1,m,0,1,(u-.5)*w,a);pc.drawImage(im,u*iw,0,iw/n+1.5,ih,0,-q/2,d+.7,q);pc.restore()}
+  hx=(head-.5)*w;hy=mid(head)-h*.6
+ }else{
+  pc.scale(flip,1);const n=48,back=name==='back',rise=name==='stare'?1-(1-(s.up||0))**3:1,neck=name==='stare'?.5:.42,top=h*neck*(.3+.7*rise),low=h-h*neck,y0=h*sink-low-top;
+  for(let i=0;i<n;i++){
+   const v=i/n,e=(i+1)/n,at=q=>q<neck?q/neck*top:top+(q-neck)*h,bend=back?sin(ph-v*10)*w*.13*(.3+v*.8):v<neck?(sin(s.t*1.5)*.022+sin(s.t*2.7+v*3)*.008)*w*((neck-v)/neck)**1.4*(name==='turn'?.6:1.3):0;
+   pc.drawImage(im,0,v*ih,iw,ih/n+1.5,-w/2+bend,y0+at(v),w,at(e)-at(v)+.8)
+  }
+  hx=(head-.5)*w;hy=y0
+ }
+ pc.restore();const c=cos(name==='side'?tilt:0),z=sin(name==='side'?tilt:0);return [x+hx*flip*c-hy*z,y+hx*flip*z+hy*c]
 }
 function drawSnake(T,s,X,Z,S,hz,W){
  const F=LENS*S,k=F/Z,x=W/2+X*k,y=hz+EYE*S/Z,fade=s.phase==='leave'?clamp((5-s.t)/1.5,0,1):1,p=spotFace,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a),want=poseOf(T,s);
  if(T.mode==='bite'&&T.bite<.75)return;
  if(want!==s.pose){s.old=s.pose;s.oldFlip=s.flip;s.pose=want;s.mix=s.old?0:1}
- if(want==='side'){if(Math.abs(right)>.18||!s.flip)s.flip=right<0?-1:1}else if(s.mix===0)s.flip=X>0?-1:1;
+ if(want==='side'){const f=Math.abs(right)>.18?(right<0?-1:1):s.flip||1;if(f!==s.flip){if(s.flip&&s.mix>=1){s.old='side';s.oldFlip=s.flip;s.mix=0}s.flip=f}}else if(s.mix===0)s.flip=X>0?-1:1;
+ // Swims harder when it moves; the neck comes up smoothly.
+ const dt=clamp(t-(s.pt??t),0,.1);s.pt=t;s.ph=(s.ph||0)+dt*(s.phase==='circle'?4.6:7.5);s.up=want==='stare'?Math.min(1,(s.up||0)+dt*4.5):0;
  s.mix=Math.min(1,s.mix+(want==='stare'?.34:.16));
  // Coming nearer it slants down the screen.
- const tilt=s.flip*clamp(-cos(s.a-p.a),-.5,1)*.32,rip=art.ripple;
- if(loaded(rip))for(let i=0;i<2;i++){const q=(s.t*.55+i/2)%1,w=k*poses[s.pose][1]*(s.pose==='side'?.62:.8)*(.8+q*.6);pc.globalAlpha=(1-q)*.55*fade;pc.drawImage(rip,x-w/2,y-w*.1,w,w*.24)}
+ const tilt=s.flip*clamp(-cos(s.a-p.a),-.5,1)*.2;
  pc.globalAlpha=1;if(s.mix<1&&s.old)drawPose(s,s.old,s.oldFlip||1,x,y,k,fade*(1-s.mix),tilt);
  const at=drawPose(s,s.pose,s.flip,x,y,k,fade*Math.min(1,.35+s.mix),tilt);if(at){s.sx=at[0];s.sy=at[1];s.sat=t;s.head=k*.1}
 }
-// The eye over its head: shut and green, half open and yellow, wide open and red.
-const gazes={away:['eye1','#58ff6e',.105],feint:['eye2','#ffc22e',.125],warn:['eye2','#ffc22e',.125],look:['eye3','#ff2a14',.155]};
+// The eye by its head: none while it looks away, half open and yellow, wide open and red.
+const gazes={feint:['eye2','#ffc22e',.125],warn:['eye2','#ffc22e',.125],look:['eye3','#ff2a14',.155]};
 function drawGaze(T,W,H){
- const s=T.snake;if(s?.phase!=='circle')return;const [pic,col,size]=gazes[s.gaze],im=art[pic],red=s.gaze==='look';
+ const s=T.snake;if(s?.phase!=='circle'||s.gaze==='away'){if(s)s.eye=0;return}const [pic,col,size]=gazes[s.gaze],im=art[pic],red=s.gaze==='look';
  if(red){const g=pc.createRadialGradient(W/2,H/2,H*.46,W/2,H/2,W*.6);g.addColorStop(0,'#ff200000');g.addColorStop(1,'#ff2000a8');pc.fillStyle=g;pc.globalAlpha=.75+.25*sin(t*12);pc.fillRect(0,0,W,H);pc.globalAlpha=1}
  if(s.sat!==t||!loaded(im))return;
- s.eye=(s.eye||size)+(size-(s.eye||size))*.3;const w=H*s.eye*(red?1+.05*sin(t*12):1),h=w*im.naturalHeight/im.naturalWidth,beside=s.pose==='stare'||s.pose==='turn',way=beside?(s.sx>W/2?-1:1):0,
+ s.eye=(s.eye||size*.4)+(size-(s.eye||size))*.3;const w=H*s.eye*(red?1+.05*sin(t*12):1),h=w*im.naturalHeight/im.naturalWidth,beside=s.pose==='stare',way=beside?(s.sx>W/2?-1:1):0,
   // Beside a raised head, never over its face.
   x=clamp(s.sx+way*(w*.55+s.head),w,W-w),y=clamp(beside?s.sy+s.head*.8:s.sy-h*.85,H*.33,H*.8);
- pc.save();pc.translate(x,y);pc.scale(1,.72);glow(0,0,w*.95,col,.95);pc.restore();pc.drawImage(im,x-w/2,y-h/2,w,h)
+ pc.save();pc.translate(x,y);pc.scale(1,.72);glow(0,0,w*.72,col,.7);pc.restore();pc.drawImage(im,x-w/2,y-h/2,w,h)
 }
 let spotFace={x:0,y:0,a:0};
 // Where the scene is looking, and how close: 1 is the ordinary view.
@@ -149,7 +166,7 @@ function sceneView(T,see,S,hz){
 function drawScene(T,W,H){
  const q=T.scene,bar=H*.115*clamp(q/.35,0,1)*clamp((SCENE-q)/.35,0,1);pc.fillStyle='#000';pc.fillRect(0,0,W,bar);pc.fillRect(0,H-bar,W,bar);
  const a=clamp((q-1.35)/.18,0,1)*clamp((2.95-q)/.3,0,1);
- if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.765);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
+ if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.78);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
 }
 // A bite: a small lunge from where it lies, then the screen goes dark with the news. No face in the player's face.
 function drawStrike(T,W,H,see,S,hz){

@@ -165,7 +165,7 @@ function tripMenu(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian tengok <b>mata</b> atas kepala dia. <b>Hijau</b>: tahan Sodok. <b>Kuning</b>: sedia lepas. <b>Merah</b>: dia tengok, jangan tekan. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia tak pandang. Keluar <b>mata kuning</b>: sedia lepas. <b>Mata merah</b>: dia tengok, jangan tekan. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu
 }
 const art={};
@@ -174,7 +174,7 @@ const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i){
  if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snakeside','snakeback','snaketurn','snakestare','snake2','eye1','eye2','eye3','foam','lay1','lay2','dragonfly','splash','ripple','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
+ loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snakeside','snakeback','snaketurn','snakestare','snake2','eye2','eye3','foam','lay1','lay2','dragonfly','splash','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  user.trip.nets--;save();
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
@@ -235,7 +235,7 @@ function tripEvent([name,x]){
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
  if(name==='hiss'||name==='warn')sfx('snake');
  if(name==='look')sfx('stare');
- if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Mata hijau, tahan Sodok. Merah, lepas!',4)}
+ if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Mata merah, lepas!',4)}
  if(name==='sneaked'){$('scoop').hidden=true;sfx('scoop');say('Senyap gila! Dapat!',1.4)}
  if(name==='snakeGone')say('Ular dah pergi, ikan pun lari',2.4);
  if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?catalog[f.look]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}

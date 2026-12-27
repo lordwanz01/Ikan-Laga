@@ -196,7 +196,7 @@ function drawClump(T,g,X,Z,S,W,H,hz){
  if(!g.side||g.part<.05)g.side=X<0?-1:1;
  if(!g.far)g.flat=(g.flat||0)+((g.down?1:0)-(g.flat||0))*.07;const flat=g.flat||0,side=g.side,part=g.part,x=W/2+(X+side*part*.2)*F/Z,y=hz+EYE*S/Z;if(x<-w*1.6||x>W+w*1.6)return;
  const im=set[h>520?0:h>250?1:h>120?2:3],lean=sin(t*1.25+g.x*1.1+g.sway*.3)*.035+shake+side*part*(.8+.1*sin(t*2+g.sway)),low=1-part*.3,lay=art[g.pic%2?'lay1':'lay2'];
- if(flat>.02&&loaded(lay)){const q=h*(g.pic%2?.62:.8),v=q*lay.naturalHeight/lay.naturalWidth*.62,c=lay.naturalWidth*.07;pc.save();pc.globalAlpha=Math.min(1,flat*1.3)*clamp((Z-.42)/.28,0,1);pc.translate(x-side*q*.12,y+sin(t*1.4+g.sway)*h*.004);pc.scale(side,1);pc.drawImage(lay,c,0,lay.naturalWidth-c,lay.naturalHeight,0,-v*.72,q,v);pc.restore()}
+ if(flat>.02&&loaded(lay)&&Math.floor(g.sway*97)%3===0){const q=h*(g.pic%2?.5:.62),v=q*lay.naturalHeight/lay.naturalWidth*.62,c=lay.naturalWidth*.07;pc.save();pc.globalAlpha=Math.min(1,flat*1.3)*clamp((Z-.42)/.28,0,1);pc.translate(x-side*q*.12,y+sin(t*1.4+g.sway)*h*.004);pc.scale(side,1);pc.drawImage(lay,c,0,lay.naturalWidth-c,lay.naturalHeight,0,-v*.72,q,v);pc.restore()}
  const stand=clamp(1-flat*1.5,0,1);if(stand<=0){pc.globalAlpha=1;return}
  if(Z<4.5*quality&&!g.far){pc.save();pc.globalAlpha=.26*(1-part*.6)*stand;pc.translate(x,y-h*.012);pc.transform(g.flip?-1:1,0,-lean*.8,-.42,0,0);pc.drawImage(set[2],-w/2,-h,w,h);pc.restore()}
  if(fish&&Z<4){pc.strokeStyle='#eafff4';pc.lineWidth=2;for(let i=0;i<2;i++){const q=(t*.9+i/2)%1;pc.globalAlpha=(1-q)*.6;pc.beginPath();pc.ellipse(x,y,h*(.07+q*.2),h*(.02+q*.06),0,0,2*PI);pc.stroke()}}
@@ -217,7 +217,7 @@ function drawFoam(f,x,y,Z,S){
  pc.strokeStyle=c;pc.lineWidth=k?2.6:1.9;
  for(let i=0;i<2+k;i++){const q=(t*(.45+k*.12)+i/(2+k)+f.seed)%1;pc.globalAlpha=(1-q)*.75*fade;pc.beginPath();for(let j=0;j<=30;j++){const a=j/30*2*PI,r=R*(.6+q*1.7)*(1+(k>2?.09:k?.04:0)*sin(a*5+t*7+i));pc.lineTo(x+cos(a)*r,y+sin(a)*r*.36)}pc.stroke()}
  const nest=foamOf(k);if(nest){const w=R*(1.75+.05*sin(t*3+f.seed)),h=w*.5;pc.globalAlpha=fade*.95;pc.drawImage(nest,x-w/2,y-h/2-R*.04,w,h)}
- for(let i=0;i<5+k*2;i++){const q=(t*(.7+.3*sin(i*5+f.seed))+i*.618)%1,a=i*2.4+f.seed,d=R*.85*Math.sqrt((i*.37)%1),r=F*(.008+.012*((i*.53)%1))*(.4+q),px=x+cos(a)*d,py=y+sin(a)*d*.4-r*.5;pc.globalAlpha=fade*(q>.85?(1-q)/.15:.95);pc.beginPath();pc.arc(px,py,r,0,2*PI);pc.fillStyle=k?c+'99':'#eaffff88';pc.fill();pc.lineWidth=1.2;pc.strokeStyle='#ffffffee';pc.stroke();pc.fillStyle='#fff';pc.fillRect(px-r*.45,py-r*.5,Math.max(1.5,r*.3),Math.max(1.5,r*.3))}
+ for(let i=0;i<4+k;i++){const q=(t*(.7+.3*sin(i*5+f.seed))+i*.618)%1,a=i*2.4+f.seed,d=R*.85*Math.sqrt((i*.37)%1),r=F*(.005+.007*((i*.53)%1))*(.4+q),px=x+cos(a)*d,py=y+sin(a)*d*.4-r*.5;pc.globalAlpha=fade*(q>.85?(1-q)/.15:.95);pc.beginPath();pc.arc(px,py,r,0,2*PI);pc.fillStyle=k?c+'99':'#eaffff88';pc.fill();pc.lineWidth=1.2;pc.strokeStyle='#ffffffee';pc.stroke();pc.fillStyle='#fff';pc.fillRect(px-r*.45,py-r*.5,Math.max(1.5,r*.3),Math.max(1.5,r*.3))}
  pc.globalAlpha=1;
  if(f.fear>.3){pc.font='800 '+Math.round(S*.075)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=f.fear>.65?'#ff7a5c':'#ffd766';pc.strokeText('!',x,y-R-S*.03);pc.fillText('!',x,y-R-S*.03)}
 }
@@ -272,9 +272,10 @@ function drawSawah(T,W,H){
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
 }
 function drawDragonflies(T,at,S,F){
+ if(T.snake)return;
  for(let i=0;i<2;i++){const X=sin(t*.31+i*2.6)*1.1,Z=2.1+.7*sin(t*.23+i*4),[x,y]=at(X,Z),up=(.55+.12*sin(t*1.7+i))*F/Z,s=F*.03/Z,b=sin(t*70+i)*.3,dir=cos(t*.31+i*2.6)>0?1:-1;
   // Still body, blurred wings: the picture is squeezed quickly between its two wing beats.
-  const im=art.dragonfly;if(!loaded(im))continue;const w=s*3.6,h=w*im.naturalHeight/im.naturalWidth;pc.save();pc.translate(x,y-up);pc.scale(dir,.62+.38*Math.abs(b)/.3);pc.drawImage(im,-w/2,-h*.55,w,h);pc.restore()}
+  const im=art.dragonfly;if(!loaded(im))continue;const w=s*2.7,h=w*im.naturalHeight/im.naturalWidth;pc.save();pc.translate(x,y-up);pc.scale(dir,.86+.14*Math.abs(b)/.3);pc.drawImage(im,-w/2,-h*.55,w,h);pc.restore()}
 }
 // An arrow for bubbles outside the view: at the side to turn to.
 function drawSideSign(f,[X,Z],W,H){
