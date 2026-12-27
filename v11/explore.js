@@ -339,6 +339,7 @@ function drawTuft(T,g,S,X,Y){
  const name='tuft'+g.pic,im=T.place===4?copyOf(name,'#06100ca0'):T.place?copyOf(name,'#12281c4d'):art[name],dark=copyOf(name,'#000',1);if(!dark||!im)return;
  const hides=T.bubbles.find(b=>b.tuft===g),shake=hides&&(t+hides.seed)%1.1<.5?sin(t*38)*.11:0,s=g.size*S,x=X(g.x),y=Y(g.y);
  if(hides)for(let i=0;i<3;i++){const q=(t*.8+i/3)%1;pc.globalAlpha=(1-q)*.5*Math.min(1,hides.life/2);pc.strokeStyle='#eafff4';pc.lineWidth=1.6;pc.beginPath();pc.ellipse(x,y,s*(.12+q*.28),s*(.08+q*.2),0,0,2*PI);pc.stroke()}
+ pc.globalAlpha=1;
  const lean=sin(t*1.5+g.x*5)*.06+g.bend*.5+shake;
  pc.save();pc.translate(x,y);pc.globalAlpha=.28;pc.transform(1,0,lean-.5,.55,0,0);pc.drawImage(dark,-s/2,-s*.96,s,s);pc.restore();
  pc.save();pc.translate(x,y);pc.transform(1,0,-lean,1-Math.abs(g.bend)*.25,0,0);pc.drawImage(im,-s/2,-s*.96,s,s);pc.restore();pc.globalAlpha=1
@@ -440,7 +441,7 @@ function drawStick(){
 }
 function drawTrip(now){
  const T=trip;if(!T)return;
- const dt=T.last?Math.min(.05,(now-T.last)/1000):0;T.last=now;
+ const dt=T.last?clamp((now-T.last)/1000,0,.05):0;T.last=now;
  const W=pond.clientWidth,H=pond.clientHeight,k=Math.min(2,devicePixelRatio);if(!W||!H)return;
  if(pond.width!==Math.round(W*k)||pond.height!==Math.round(H*k)){pond.width=Math.round(W*k);pond.height=Math.round(H*k)}
  if(!panel.open){
