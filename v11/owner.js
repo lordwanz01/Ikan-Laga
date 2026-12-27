@@ -1,0 +1,44 @@
+// Tools for the owner. Loaded by online.js only when the server says this account is the owner.
+{
+ const COPY='ikan-owner-copy',ROW='ikan-owner-row',rowOn=()=>!!localStorage.getItem(ROW),showRow=()=>{};
+ window.testMenu=()=>{
+  // Keep the progress from before the first test, so it can be put back.
+  if(!localStorage.getItem(COPY))localStorage.setItem(COPY,JSON.stringify(user));
+  show('Ujian','<p>Hanya owner nampak menu ini. Progres sebelum ujian disimpan.</p><button id="tBack">Pulihkan progres sebelum ujian</button><button id="tRow">Butang ujian dalam sawah: '+(rowOn()?'ADA':'TIADA')+'</button><button id="tNew" class="gold">Cuba 28 ikan baru</button><button id="tAll" class="gold">Cuba semua '+catalog.length+' ikan</button><button id="tFry" class="gold">Anak ikan baru</button><button id="tGrow" class="gold">Besarkan +20%</button><button id="tDay">30 minit berlalu</button><button id="tCoin">+5,000 syiling</button><button id="tFeed">Semua ikan kenyang, sihat dan tak perlu rehat</button><button id="tTime">Siapkan telur sekarang</button><button id="tNet">Isi semula trip</button><button id="tSlot">Buka 100 slot</button><button id="tFood">Laparkan ikan · penuhkan tempat makanan</button><button id="tArena">Buka semua lawan dan tempat</button>');
+  $('tTime').disabled=broodStage()?.key==='ready'||!user.brood;$('tArena').disabled=user.arena.rung>=9;$('tSlot').disabled=user.slots>=100;
+  const done=(id,f,msg)=>$(id).onclick=()=>{f();save();panel.close();notify(msg)};
+  // Try every fish: put them all in the tank and start swimming at the first one asked for.
+  const every=from=>{user.slots=Math.max(user.slots,catalog.length+30);catalog.forEach((_,i)=>{if(!user.owned.includes(i))user.owned.push(i);record(i)});user.owned.sort((a,b)=>a-b);save();panel.close();viewFish(from);notify('Tekan anak panah untuk tukar ikan')};
+  $('tBack').onclick=()=>{const old=JSON.parse(localStorage.getItem(COPY));localStorage.removeItem(COPY);window.saveOff=true;localStorage.setItem(saveKey,JSON.stringify(old));window.onSaved?.();location.reload()};
+  $('tRow').onclick=()=>{localStorage.setItem(ROW,rowOn()?'':'1');showRow();testMenu()};
+  $('tNew').onclick=()=>every(95);$('tAll').onclick=()=>every(0);
+  $('tFry').onclick=()=>{user.slots=Math.max(user.slots,user.owned.length+1);viewFish(adoptFry());notify('Anak ikan baru')};
+  $('tGrow').disabled=!growOf(user.fish);$('tDay').disabled=!growOf(user.fish);
+  $('tGrow').onclick=()=>{const id=user.fish,r=record(id);let g=r.grow;if(!g)return;if(g.size>=80&&g.hue>=80){delete r.grow;save();panel.close();choose(id);return grownView(id)}g.size=Math.min(100,g.size+20);g.hue=Math.min(100,g.hue+20);save();growShots();viewFish(id);notify('Badan '+Math.round(g.size)+'% · Warna '+Math.round(g.hue)+'%')};
+  done('tDay',()=>{const r=record(user.fish);r.grow.at-=1800000},'30 minit berlalu');
+  done('tCoin',()=>user.coins+=5000,'+5,000 syiling');
+  done('tFeed',()=>user.owned.forEach(id=>Object.assign(record(id),{food:100,health:100,joy:100,rest:0,showAt:0,last:Date.now()})),'Semua ikan sedia');
+  done('tFood',()=>{user.wild={};user.owned.forEach(id=>record(id).food=15)},'Ikan lapar, tempat makanan penuh');
+  done('tNet',()=>user.trip.nets=NETS,'Trip penuh');
+  done('tSlot',()=>user.slots=100,'100 slot dibuka');
+  done('tArena',()=>user.arena.rung=9,'Semua lawan dibuka');
+  $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
+ };
+ const row=document.createElement('div');row.style.cssText='position:absolute;left:3%;top:62px;display:flex;gap:7px;z-index:1';
+ ['Putih','Ungu','Emas','Merah'].forEach((n,k)=>{const e=document.createElement('button');e.setAttribute('aria-label','Ujian buih '+n);e.style.cssText='width:30px;height:30px;min-width:0;padding:0;border:2px dashed '+signs[k][2]+';border-radius:50%;background:#04191e99';e.onclick=()=>{if(trip?.mode==='walk')spawnBubble(trip,Math.random,k)};row.append(e)});
+ // Rice field only: snake, eel, leech.
+ [['Ular',()=>{for(let i=0;i<20&&!callSnake(trip);i++);}],['Belut',()=>{trip.mode='dip';trip.dip=.8;trip.checked=true;trip.basket=null;$('scoop').hidden=true;fillBasket(trip,'eel',null)}],['Lintah',()=>callLeech(trip)]].forEach(([n,f])=>{const e=document.createElement('button');e.textContent=n;e.style.cssText='height:30px;padding:0 9px;border:1px dashed #ffdc89;border-radius:15px;background:#04191e99;color:#ffe1a4;font:700 11px system-ui';e.onclick=()=>{if(trip?.fp&&trip.mode==='walk')f()};row.append(e)});
+ $('trip').insertBefore(row,$('reveal'))
+ // Out of the way while the snake is here.
+ setInterval(()=>{row.style.display=trip?.snake||!rowOn()?'none':'flex'},120)
+
+ const panelView=async()=>{
+  const d=await ask('admin',{p_action:'info'});if(!d)return;const run=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args||{}})){notify(msg);poll();panelView()}};
+  show('Panel owner','<p class="chips"><span>Online '+d.online+'</span><span>Hari ini '+d.today+'</span><span>Semua pemain '+d.players+'</span></p><button id="oSay" class="gold">Buat pengumuman</button><button id="oTest">UJIAN</button><button id="oClear">Kosongkan chat</button><button id="oOpen">'+(d.open?'Tutup chat dan online':'Buka semula online')+'</button><h3>Laporan</h3>'+(d.reports.length?d.reports.map((r,i)=>'<div class="case"><span><b>'+esc(r.name)+'</b> · '+r.n+' laporan'+(r.hidden?' · disembunyikan':'')+'<br>'+esc(r.body||'')+'</span><button data-ok="'+i+'">Biarkan</button><button data-hide="'+i+'">Padam</button><button data-ban="'+i+'">Ban</button></div>').join(''):'<p>Tiada laporan.</p>')+(d.banned.length?'<h3>Diban</h3>'+d.banned.map((r,i)=>'<div class="case"><span>'+esc(r.name)+'</span><button data-free="'+i+'">Buka ban</button></div>').join(''):''));
+  $('oSay').onclick=()=>typeBox('Pengumuman kepada semua pemain',160,async v=>{const ok=await ask('admin',{p_action:'say',p_args:{text:v}});if(ok)poll();return !!ok});
+  $('oTest').onclick=testMenu;$('oClear').onclick=()=>{feed=feed.filter(f=>f.kind!=='chat');run('clear',{},'Chat dikosongkan')()};$('oOpen').onclick=run('open',{on:!d.open},d.open?'Online ditutup':'Online dibuka');
+  for(const [k,a,m] of [['ok','show','Dibiarkan'],['hide','hide','Dipadam'],['ban','ban','Pemain diban']])for(const b of $('inside').querySelectorAll('[data-'+k+']')){const r=d.reports[+b.dataset[k]];b.onclick=run(a,{id:r.id,tag:r.tag},m)}
+  for(const b of $('inside').querySelectorAll('[data-free]'))b.onclick=run('unban',{tag:d.banned[+b.dataset.free].tag},'Ban dibuka')
+ };
+ window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
+}

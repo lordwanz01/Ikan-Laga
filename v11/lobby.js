@@ -10,7 +10,10 @@ if(!user.ids){
 }
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
-function save(){user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}syncLobby()}
+function save(){
+ if(window.saveOff)return;user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}
+ window.onSaved?.();syncLobby()
+}
 const xp=()=>Math.max(user.peak||0,user.owned.length)*25+user.claimed.length*25+(user.arena?.rung||0)*25+(user.show?.open||0)*25;
 function syncLobby(){
  if(typeof updateHeader==="function")updateHeader();
@@ -38,7 +41,7 @@ function acquire(id){
  if(user.coins<price)return notify('Syiling tak cukup');
  user.coins-=price;user.owned.push(id);const r=record(id),others=user.owned.filter(n=>n!==id).map(n=>record(n).sex);
  if(others.length&&new Set(others).size===1)r.sex=others[0]==='Jantan'?'Betina':'Jantan';
- viewFish(id);notify(catalog[id]+'　+25 XP')
+ viewFish(id);notify(catalog[id]+'　+25 XP');window.onFound?.(id,'beli')
 }
 function confirmFish(id){
  if(!user.owned.length)return starterView();
@@ -63,9 +66,9 @@ function list(shop){
 $('shop').onclick=$('cash').onclick=()=>list(true);$('collection').onclick=()=>list(false);
 $('home').onclick=()=>{mode(false);if(stop)$('pause').click();syncLobby()};
 $('profile').onclick=()=>{
- show('Profil pemain','<div class="hero">'+(user.owned.length?'<img alt="" src="'+thumbImg(user.fish)+'">':icon('medal'))+'<div><h3>Tahap '+(1+Math.floor(xp()/100))+'</h3><div class="meter"><i style="width:'+xp()%100+'%"></i></div><p>'+xp()%100+' / 100 XP · '+user.coins.toLocaleString('en-US')+' syiling</p></div></div><label>Nama pemain<input type="text" maxlength="18" id="nickname"></label><button id="store">Simpan</button><p>Progres disimpan dalam pelayar ini sahaja.</p><button id="backTitle">Menu utama</button>');
+ show('Profil pemain','<div class="hero">'+(user.owned.length?'<img alt="" src="'+thumbImg(user.fish)+'">':icon('medal'))+'<div><h3>Tahap '+(1+Math.floor(xp()/100))+'</h3><div class="meter"><i style="width:'+xp()%100+'%"></i></div><p>'+xp()%100+' / 100 XP · '+user.coins.toLocaleString('en-US')+' syiling</p></div></div><label>Nama pemain<input type="text" maxlength="18" id="nickname"></label><button id="store">Simpan</button><div id="cloud"></div><button id="backTitle">Menu utama</button>');
  $("backTitle").onclick=()=>location.reload();
- $('nickname').value=user.name;$('store').onclick=()=>{user.name=$('nickname').value.trim()||user.name;panel.close();save()}
+ $('nickname').value=user.name;cloudView();$('store').onclick=()=>renameMe($('nickname').value.trim()||user.name)
 };
 // Missions count different designs, so free wild fish cannot be repeated for coins.
 const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?300:1000;

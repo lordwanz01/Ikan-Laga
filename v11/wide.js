@@ -54,7 +54,7 @@ $('account').onclick=()=>$('profile').click();
 $('balance').onclick=()=>list(true);
 $('prefs').onclick=()=>{
  $('settings').click();
- const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
+ const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back);window.ownerButtons?.()
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=200;
