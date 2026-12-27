@@ -345,26 +345,27 @@ function drawTuft(T,g,S,X,Y){
  pc.save();pc.translate(x,y);pc.transform(1,0,-lean,1-Math.abs(g.bend)*.25,0,0);pc.drawImage(im,-s/2,-s*.96,s,s);pc.restore();pc.globalAlpha=1
 }
 // The player stands in the water: legs fade under it, the body breaks the surface, the basket stays above.
-const body=document.createElement('canvas');body.width=body.height=512;const bc=body.getContext('2d');
+const body=document.createElement('canvas');body.width=body.height=640;const bc=body.getContext('2d');
 function drawPlayer(T,S,X,Y){
- const walking=T.mode==='walk',go=walking&&T.v>.04,pic=art[walking?'walk'+(1+(go?Math.floor(T.step*2)%4:0)):'scoop'],z=S*.42,x=X(T.x),y=Y(T.y),bob=go?sin(T.step*PI*2)*.045:sin(t*1.6)*.012,dive=T.mode==='dip'?sin(Math.min(1,T.dip/.62)*PI):0;
+ const walking=T.mode==='walk',go=walking&&T.v>.04,pic=art[walking?'walk'+(1+(go?Math.floor(T.step*2)%4:0)):'scoop'],z=S*.48,x=X(T.x),y=Y(T.y),bob=go?sin(T.step*PI*2)*.045:sin(t*1.6)*.012,dive=T.mode==='dip'?sin(Math.min(1,T.dip/.62)*PI):0;
  // Wake: a soft V of foam behind the waist.
  pc.save();pc.translate(x,y);pc.rotate(T.a+PI/2);
  const wake=clamp(T.v/RUN,0,1);
- for(const sd of [-1,1])for(let i=0;i<3;i++){pc.globalAlpha=wake*(.34-.1*i);pc.strokeStyle='#f3fff6';pc.lineWidth=2.4-i*.6;pc.beginPath();pc.moveTo(sd*z*.2,z*(.02+i*.03));pc.bezierCurveTo(sd*z*(.27+i*.04),z*.12,sd*z*(.24+i*.06),z*.22,sd*z*(.31+i*.09+.02*sin(t*9+i)),z*(.3+i*.1*wake));pc.stroke()}
+ for(const sd of [-1,1])for(let i=0;i<3;i++){pc.globalAlpha=wake*(.34-.1*i);pc.strokeStyle='#f3fff6';pc.lineWidth=2.4-i*.6;pc.beginPath();pc.moveTo(sd*z*.16,z*(.18+i*.03));pc.bezierCurveTo(sd*z*(.23+i*.04),z*.26,sd*z*(.2+i*.06),z*.36,sd*z*(.27+i*.08+.02*sin(t*9+i)),z*(.44+i*.1*wake));pc.stroke()}
  pc.globalAlpha=1;
  // Shadow of the body on the bottom, off to one side.
- pc.save();pc.rotate(-T.a-PI/2);pc.translate(S*.03,S*.04);pc.rotate(T.a+PI/2);pc.save();pc.scale(1,.7);glow(0,0,z*.36,'#00100c',.75);pc.restore();glow(0,-z*.33,z*.22,'#00100c',.6);pc.restore();
+ pc.save();pc.rotate(-T.a-PI/2);pc.translate(S*.03,S*.04);pc.rotate(T.a+PI/2);glow(0,z*.07,z*.38,'#00100c',.8);glow(0,-z*.29,z*.22,'#00100c',.6);pc.restore();
  if(loaded(pic)){
-  bc.globalCompositeOperation='source-over';bc.clearRect(0,0,512,512);bc.drawImage(pic,0,0,512,512);
-  // Tint, then thin out, everything behind the shoulders.
-  bc.globalCompositeOperation='source-atop';let m=bc.createLinearGradient(0,300,0,345);m.addColorStop(0,mood[T.place].tint+'00');m.addColorStop(1,mood[T.place].tint+'e6');bc.fillStyle=m;bc.fillRect(0,290,512,222);
-  bc.globalCompositeOperation='destination-out';m=bc.createLinearGradient(0,316,0,440);m.addColorStop(0,'#0000');m.addColorStop(1,'#000e');bc.fillStyle=m;bc.fillRect(0,300,512,212);
-  pc.rotate(bob);pc.translate(0,-dive*z*.12);pc.drawImage(body,-z/2,-z*.57,z,z)
+  bc.globalCompositeOperation='source-over';bc.clearRect(0,0,640,640);bc.drawImage(pic,0,0,640,640);
+  // Tint, then thin out, everything below the waist.
+  bc.globalCompositeOperation='source-atop';let m=bc.createLinearGradient(0,425,0,505);m.addColorStop(0,mood[T.place].tint+'00');m.addColorStop(1,mood[T.place].tint+'e6');bc.fillStyle=m;bc.fillRect(0,420,640,220);if(T.place===4){bc.fillStyle='#04100f73';bc.fillRect(0,0,640,640)}
+  bc.globalCompositeOperation='destination-out';m=bc.createLinearGradient(0,455,0,560);m.addColorStop(0,'#0000');m.addColorStop(1,'#000e');bc.fillStyle=m;bc.fillRect(0,450,640,190);
+  pc.rotate(bob);pc.translate(0,-dive*z*.12);pc.drawImage(body,-z/2,-z*.492,z,z)
  }
  // Broken waterline around the waist.
  pc.lineCap='round';
- for(let i=0;i<9;i++){const a=.25+i/9*(PI-.5)+.06*sin(t*3+i*2),r=1+.05*sin(t*4+i*1.7);pc.globalAlpha=.5+.3*sin(t*5+i*2.1);pc.strokeStyle='#f6fff8';pc.lineWidth=1.8;pc.beginPath();pc.ellipse(0,z*.015,z*.215*r,z*.135*r,0,a,a+.2);pc.stroke()}
+ for(const [wide,alpha] of [[S*.012,.13],[S*.005,.3]]){pc.globalAlpha=alpha+.05*sin(t*3);pc.strokeStyle='#f3fff6';pc.lineWidth=wide;pc.beginPath();for(let i=0;i<=24;i++){const a=.12+i/24*(PI-.24),r=1+.035*sin(t*4+i*.9);pc.lineTo(cos(a)*z*.165*r,z*.2+sin(a)*z*.085*r)}pc.stroke()}
+ for(let i=0;i<4;i++){const a=.4+((i*.61+t*.07)%1)*(PI-.8);pc.globalAlpha=.45*Math.max(0,sin(t*2.6+i*2.1));pc.lineWidth=2;pc.beginPath();pc.ellipse(0,z*.2,z*.168,z*.088,0,a,a+.16);pc.stroke()}
  pc.restore();pc.globalAlpha=1
 }
 function drawAbove(T,W,H,S,X,Y){
@@ -396,10 +397,10 @@ function drawSwamp(T,W,H){
  for(const f of T.life.leaves){const im=art[f.pic];if(!loaded(im))continue;const s=f.s*S;pc.save();pc.translate(X(f.x),Y(f.y));pc.globalAlpha=.3;pc.fillStyle='#000';pc.beginPath();pc.ellipse(3,4,s*.42,s*.24,f.a,0,2*PI);pc.fill();pc.globalAlpha=1;pc.rotate(f.a+.08*sin(t*1.4+f.p));pc.drawImage(im,-s/2,-s/2,s,s);pc.restore()}
  for(const b of T.bubbles)if(!b.tuft)drawBubble(b,S,X,Y);
  const p=tip(T),near=T.mode==='walk'&&T.bubbles.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<.2),tall=[...T.tufts].sort((a,b)=>a.y-b.y);
- for(const g of tall)if(g.y<=T.y+.02)drawTuft(T,g,S,X,Y);
+ for(const g of tall)if(g.y<=T.y+.1)drawTuft(T,g,S,X,Y);
  drawPlayer(T,S,X,Y);
  if(near){pc.strokeStyle='#ffe16b';pc.lineWidth=3.5;pc.setLineDash([9,7]);pc.lineDashOffset=-t*30;pc.beginPath();pc.arc(X(p.x),Y(p.y),S*.1,0,2*PI);pc.stroke();pc.setLineDash([])}
- for(const g of tall)if(g.y>T.y+.02)drawTuft(T,g,S,X,Y);
+ for(const g of tall)if(g.y>T.y+.1)drawTuft(T,g,S,X,Y);
  for(const b of T.bubbles)if(b.tuft&&b.fear>.3){pc.font='800 '+Math.round(S*.06)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle='#ffd766';pc.strokeText('!',X(b.x),Y(b.y-.2));pc.fillText('!',X(b.x),Y(b.y-.2))}
  $('scoop').classList.toggle('near',near);
  drawAbove(T,W,H,S,X,Y);
