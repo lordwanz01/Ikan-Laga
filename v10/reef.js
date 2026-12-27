@@ -153,7 +153,9 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],
 ["Coral Aurora",[0,0,1013,1016,true]],
 ["Peach Veil",[0,0,1016,947,false]],
 ["Velvet Pearl",[0,0,1016,780,false]],
-["Silver Willow",[0,0,1016,748,false]]];
+["Silver Willow",[0,0,1016,748,false]],
+["Ruby Confetti",[0,0,1016,839,true]],
+["Sapphire Sunrise",[0,0,1016,850,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 const original=document.createElement('canvas'),source=original.getContext('2d');
 original.width=original.height=1000;

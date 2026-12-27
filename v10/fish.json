@@ -556,5 +556,17 @@
     "name": "Silver Willow",
     "rarity": "Common",
     "head_direction": "kiri"
+  },
+  {
+    "number": 94,
+    "name": "Ruby Confetti",
+    "head_direction": "kanan",
+    "rarity": "Common"
+  },
+  {
+    "number": 95,
+    "name": "Sapphire Sunrise",
+    "head_direction": "kiri",
+    "rarity": "Common"
   }
 ]
