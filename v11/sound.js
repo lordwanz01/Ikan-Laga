@@ -45,6 +45,7 @@ const sounds={
  alert:()=>tone(880,1180,.09,.12,'triangle'),
  flee:()=>hiss(900,2600,.24,.2),
  found0:()=>chord([523,659],.1,.3,.13,'triangle'),
+ found5:()=>chord([523,659],.1,.3,.13,'triangle'),
  found1:()=>chord([523,659,784],.1,.34,.14,'triangle'),
  found2:()=>chord([523,659,784,1047],.1,.45,.15,'triangle'),
  found3:()=>{chord([523,659,784,1047,1319,1568],.1,.7,.15,'triangle');hiss(3000,7000,1.1,.05,.3)},

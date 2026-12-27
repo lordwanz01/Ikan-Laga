@@ -50,12 +50,13 @@ function nets(){
 
 // ---- Rules ----
 const pick=(odds,rnd)=>{let roll=rnd()*odds.reduce((a,b)=>a+b,0);const i=odds.findIndex(n=>(roll-=n)<0);return i<0?0:i};
-const looksOf=rank=>types.map((v,i)=>v===ranks[rank]&&i!==BABY?i:-1).filter(i=>i>=0);
-// Pick a rarity by odds (Common, Rare, Epic, Legendary, Mythic), then any design of that rarity.
+const looksOf=rank=>types.map((v,i)=>v===ranks[rank]&&i!==BABY&&!limitedFish.has(i)?i:-1).filter(i=>i>=0);
+// Pick a rarity by odds (in the order of ranks: Common, Rare, Epic, Legendary, Mythic, Uncommon), then any design of that rarity.
 function randomLook(odds,rnd=Math.random){let r=pick(odds,rnd);while(r&&!looksOf(r).length)r--;const l=looksOf(r);return l[Math.floor(rnd()*l.length)]}
 function wildFish(place,rank,rnd=Math.random){
- const odds=[0,0,0,0,0];odds[rank]=1;
- const look=randomLook(odds,rnd),r=ranks.indexOf(types[look]),gene=()=>clamp(Math.round(42+r*6+places[place][5]+rnd()*14),30,85);
+ // Of the plain ones more than half are Uncommon.
+ const odds=[0,0,0,0,0,0];odds[rank===0&&rnd()<.55?5:rank]=1;
+ const look=randomLook(odds,rnd),r=ranks.indexOf(types[look]),gene=()=>clamp(Math.round(42+step(r)*6+places[place][5]+rnd()*14),30,85);
  return {rank:r,look,sex:rnd()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
 }
 function newTrip(place,rnd=Math.random){
@@ -441,7 +442,7 @@ function drawBasket(T,W,H){
  if(T.fp)drawHands(0,0,r*1.06);else if(loaded(art.basket))pc.drawImage(art.basket,-r*1.1,-r*1.1,r*2.2,r*2.2);
  const x=B.x*r,y=B.y*r;
  if(B.what==='fish'){
-  if(B.open)glow(x,y,r*.9,['#cfeee6','#4fb3ff','#c98bff','#ffd24a','#ff5a4a'][B.fish.rank],Math.min(.9,B.open*2));
+  if(B.open)glow(x,y,r*.9,['#cfeee6','#4fb3ff','#c98bff','#ffd24a','#ff5a4a','#7fe08d'][B.fish.rank],Math.min(.9,B.open*2));
   if(loaded(B.pic)){const w=r*.68,h=w*B.pic.naturalHeight/B.pic.naturalWidth,k=Math.min(1,r*.56/h);pc.save();pc.translate(x,y);pc.rotate(sin(t*(B.open?22:9))*(B.open?.16:.05));pc.drawImage(B.pic,-w*k/2,-h*k/2,w*k,h*k);pc.restore()}
  }else if(B.eel)drawEel(T,B,r);
  else if(B.what==='useful'){const coin=B.gift[0]==='coins',s=r*.5;if(coin){if(loaded(art.coin))pc.drawImage(art.coin,x-s/2,y-s/2,s,s)}else for(let i=0;i<16;i++){pc.fillStyle=i%2?'#c9702e':'#e39a4b';pc.beginPath();pc.arc(x+cos(i*2.4)*s*.09*Math.sqrt(i),y+sin(i*2.4)*s*.09*Math.sqrt(i),r*.032,0,2*PI);pc.fill()}}

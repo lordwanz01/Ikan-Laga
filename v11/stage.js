@@ -97,7 +97,7 @@ const stages=[
  ['Kampung',50,[150,60,20],[32,58]],['Negeri',150,[400,160,50],[60,88]],['Kebangsaan',400,[900,400,120],[80,106]]];
 const cups=['emas','perak','gangsa'],POSES=5,SHOW_REST=600000;
 user.show=Object.assign({open:0,cups:[0,0,0]},user.show);
-function looksMarks(id){const r=record(id);return {Rarity:[8,12,17,23,28][rarity(id)],Warna:Math.round((r.shine||0)*.25),Kesihatan:Math.round(r.health*.15),Gembira:Math.round(r.joy*.12)}}
+function looksMarks(id){const r=record(id);return {Rarity:[8,12,17,23,28,10][rarity(id)],Warna:Math.round((r.shine||0)*.25),Kesihatan:Math.round(r.health*.15),Gembira:Math.round(r.joy*.12)}}
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const newShow=(id,tier,w)=>({kind:'show',id,tier,w,time:0,left:30,tries:POSES,marks:0,cool:1.2,events:[],beam:w*.35,bp:0,flare:0,fish:{x:w*.6,y:.5,dir:-1,face:-1,vx:0,vy:0,p:2}});
 function showStep(K,dt){
@@ -143,7 +143,7 @@ async function showOpen(tier){
 // Three rivals, better on the bigger stages.
 function judge(id,tier,marks,rnd=Math.random){
  const mine=sum(looksMarks(id))+marks,[lo,hi]=stages[tier][3],used=[designOf(id)],rows=[{me:true,look:designOf(id),name:fishName(id),score:mine}];
- for(let i=0;i<3;i++){let look;do look=randomLook([[60,30,10,0],[25,40,28,7],[5,25,45,25]][tier],rnd);while(used.includes(look));used.push(look);rows.push({look,name:catalog[look],score:Math.round(lo+(hi-lo)*rnd())})}
+ for(let i=0;i<3;i++){let look;do look=randomLook([[45,20,5,0,0,30],[10,35,28,7,0,20],[0,25,45,25,0,5]][tier],rnd);while(used.includes(look));used.push(look);rows.push({look,name:catalog[look],score:Math.round(lo+(hi-lo)*rnd())})}
  rows.sort((a,b)=>b.score-a.score||(b.me?1:0)-(a.me?1:0));return {rows,place:rows.findIndex(o=>o.me)}
 }
 function showDone(K){

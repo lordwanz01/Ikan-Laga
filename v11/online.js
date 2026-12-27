@@ -35,7 +35,7 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=202';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=203';document.head.append(s)}
  const own=user.owned.length>0;
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);
@@ -85,9 +85,9 @@ window.renameMe=async name=>{
 function badge(){const b=$('google');b.hidden=!NET||!!me||!!cloud;$('talk').hidden=!NET||shut}
 
 // ---- Feed: chat, finds and notices ----
-const ways={liar:'jumpa',biak:'ternak',beli:'beli'};
+const ways={liar:'jumpa',biak:'ternak',beli:'dapat'};
 const rankOf=f=>f.rank>3?'MYTHIC':'LEGENDARY',line=f=>f.kind==='find'?f.name+' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+(catalog[f.fish]||'ikan misteri')+'!':f.body;
-window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);if(me&&n>2)call('find',{p_fish:look,p_rank:n,p_how:how}).then(poll,()=>{})};
+window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);if(me&&(n===3||n===4))call('find',{p_fish:look,p_rank:n,p_how:how}).then(poll,()=>{})};
 let polling=false,nextPoll=0;
 async function poll(){
  if(!NET||polling||document.hidden)return;polling=true;

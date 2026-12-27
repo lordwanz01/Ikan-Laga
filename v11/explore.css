@@ -10,7 +10,7 @@
 #tripTop,#scoop,#sweepAll,#reveal{z-index:1}
 #tripMid{text-align:center}#tripMid b{display:block}#tripTime{font:800 17px Nunito,system-ui}#tripTime.low{color:#ff9b86}
 #reveal{position:absolute;inset:0;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:18px;padding:64px 6% 14px;background:radial-gradient(ellipse at 32% 55%,var(--g),#001014e8 62%)}
-.glow0{--g:#3a7774}.glow1{--g:#1f6ea6}.glow2{--g:#7440a8}.glow3{--g:#b98518}.glow4{--g:#c02a1c}
+.glow0{--g:#3a7774}.glow1{--g:#1f6ea6}.glow2{--g:#7440a8}.glow3{--g:#b98518}.glow4{--g:#c02a1c}.glow5{--g:#2a8a45}
 #reveal img{width:100%;max-height:64dvh;object-fit:contain;animation:show 1.15s ease-out both}
 @keyframes show{0%,45%{filter:brightness(0);transform:scale(.8)}60%{filter:brightness(2.2);transform:scale(1.07)}100%{filter:none;transform:none}}
 #reveal>div{animation:rise .4s .7s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -26,7 +26,7 @@
 #panel .places{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #inside .places button{margin:0;height:88px;border-radius:14px;padding:9px;background-size:cover;background-position:center 30%;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;text-shadow:0 1px 4px #000}
 .places em{margin:2px 0 0}
-.r1{color:#8fd6ff}.r2{color:#d8a8ff}.r3{color:#ffd766}.r4{color:#ff8a76}
+.r5{color:#8ff09d}.r1{color:#8fd6ff}.r2{color:#d8a8ff}.r3{color:#ffd766}.r4{color:#ff8a76}
 
 #trip.scene #tripTop,#trip.scene #scoop,#trip.scene #tripTip{opacity:0;pointer-events:none}
 #tripTop,#scoop{transition:opacity .25s}

@@ -3,7 +3,7 @@
 const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);
 const minutes=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const genes=id=>{const r=record(id),base=50+rarity(id)*5;return {hpG:r.hpG??base,atkG:r.atkG??base,gen:r.gen||1}};
+const genes=id=>{const r=record(id),base=Math.round(50+step(rarity(id))*5);return {hpG:r.hpG??base,atkG:r.atkG??base,gen:r.gen||1}};
 let mate={};
 function broodStage(){
  const b=user.brood;if(!b)return null;
@@ -14,7 +14,7 @@ function broodStage(){
 function makeBaby(a,b,rnd=Math.random){
  const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3,mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
  // Two Common parents have young from the Common list. They hatch see-through and must be raised, like the first fish.
- const plain=[a,b].every(id=>rarity(id)===0),lucky=rnd()<.1,look=lucky?randomLook([45,35,15,5],rnd):plain?randomFry(rnd):designOf(rnd()<.5?a:b);
+ const plain=[a,b].every(id=>rarity(id)===0),lucky=rnd()<.1,look=lucky?randomLook([20,30,15,5,0,30],rnd):plain?randomFry(rnd):designOf(rnd()<.5?a:b);
  return {look,...plain&&!lucky?{grow:true}:{},sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
@@ -74,7 +74,7 @@ function adopt(x){
  if(x.grow)user.records[id].grow=newGrow();
  if(x.wild)user.records[id].wild=x.wild;
  if(!user.owned.length)user.fish=id;
- user.owned.push(id);if(!x.grow)window.onFound?.(x.look,x.wild?'liar':'biak');return id
+ user.owned.push(id);if(!x.grow&&!x.quiet)window.onFound?.(x.look,x.wild?'liar':'biak');return id
 }
 function takeBaby(i,keep){
  const b=user.brood;if(!b||broodStage().key!=='ready'||!b.babies[i])return;

@@ -59,17 +59,21 @@ $('prefs').onclick=()=>{
 user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=200;
 user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
-const types='ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCCRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMMELEMRLLEEMLLELERRMEELMELLELM'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
-const ranks=['Common','Rare','Epic','Legendary','Mythic'];
-// Shop price by rarity. Selling always pays less than buying. Mythic and these Legendary fish are never sold; they only live in the swamps.
-const swampFish=new Set([96,100,101,105,106,108,115,118,119,121]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
-const fishPrice=id=>id===BABY?FRY_PRICE:({Common:500,Rare:800,Epic:1500,Legendary:3000})[types[id]];
+// Chosen by the owner, one letter for each fish. Nobody is Mythic for now; the game copes with an empty rarity.
+const types='LLCUEERREURUUUCCCERRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCEUUUUUURU'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+// Numbers in saves, styles, sounds and on the server follow this list, so Uncommon came last. step() puts it between Common and Rare.
+const ranks=['Common','Rare','Epic','Legendary','Mythic','Uncommon'],step=r=>r===5?.5:r;
+// Shop price by rarity. Selling always pays less than buying. Mythic and swampFish only live in the swamps; limitedFish only come from gacha.js.
+const limitedFish=new Set([17,31,94,95,114]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
+const fishPrice=id=>id===BABY?FRY_PRICE:({Common:500,Uncommon:650,Rare:800,Epic:1500,Legendary:3000})[types[id]];
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }
 user.owned=user.owned.filter(id=>id>=0&&id<catalog.length||id>=BRED&&user.records[id]);
 if(user.owned.length&&!user.owned.includes(user.fish))user.fish=user.owned[0];
 user.owned.forEach(record);
+// Rarities changed on 27 December 2026. Fish bought before that keep the strength they had.
+if(!user.rv){for(const id of user.owned){const r=user.records[id];if(id<BRED&&id!==BABY&&r.hpG==null)r.hpG=r.atkG=50+5*'CRELM'.indexOf('ERRERCRCERRCCERLREELCCECCECCRMRLRCCCRCRCCCCRCCCCCCRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCRMMELEMRLLEEMLLELERRMEELMELLELM'[id])}user.rv=1}
 // Fish 50 used to be Legendary. Players who had one keep its strength.
 if(user.records[BABY]&&user.records[BABY].hpG==null)user.records[BABY].hpG=user.records[BABY].atkG=65;
 function refreshPet(){
@@ -128,8 +132,8 @@ function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
  if(hours){if(!r.grow)r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25&&!r.grow?2:0));r.last+=hours*3600000;save()}
 }
-const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+ranks.indexOf(types[x.look])*15);
-const fishValue=id=>Math.round((id<BRED?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
+const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.look]))*15);
+const fishValue=id=>Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 function sell(id){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
