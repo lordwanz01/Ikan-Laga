@@ -18,7 +18,7 @@ function syncLobby(){
  $('cash').textContent=user.coins.toLocaleString('en-US');$('level').textContent='Lv. '+(1+Math.floor(xp()/100))+'　·　'+xp()%100+'/100 XP';
  const owned=user.owned.length>0;
  $('starter').hidden=owned;$('actions').hidden=!owned;$('zoom').hidden=!owned||!focus;
- if(!owned){$('hint').textContent='Pilih 1 daripada '+catalog.length+' ikan secara percuma';$('start').disabled=active!==requested}
+ if(!owned){$('prev').hidden=$('next').hidden=true;$('hint').textContent='Ikan pertama awak menunggu';$('start').disabled=active!==requested}
 }
 // Pictures for the panels.
 const icon=n=>'<img class="ic" alt="" src="ui/'+n+'.webp">',sexIcon=r=>icon(r.sex==='Jantan'?'male':'female'),purse=()=>'<p class="purse">'+icon('coin')+user.coins.toLocaleString('en-US')+'</p>';
@@ -32,7 +32,8 @@ function viewFish(id){
 function acquire(id){
  if(user.owned.includes(id))return viewFish(id);
  if(wildOnly(id))return notify('Ikan ini hanya ada dalam Eksplorasi');
- const price=fishPrice(id);
+ if(id===BABY)return buyFry();
+ const price=user.owned.length?fishPrice(id):0;
  if(user.owned.length>=user.slots)return slots();
  if(user.coins<price)return notify('Syiling tak cukup');
  user.coins-=price;user.owned.push(id);const r=record(id),others=user.owned.filter(n=>n!==id).map(n=>record(n).sex);
@@ -40,21 +41,23 @@ function acquire(id){
  viewFish(id);notify(catalog[id]+'　+25 XP')
 }
 function confirmFish(id){
+ if(!user.owned.length)return starterView();
+ if(id===BABY)return buyFry();
  const price=fishPrice(id);
  if(wildOnly(id))return show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+rarity(id)+'">'+types[id]+'</b> · Tidak dijual. Cari buih '+(rarity(id)>3?'merah':'emas')+' dalam Eksplorasi.</p>');
  if(user.owned.length>=user.slots)return slots();
- show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p>'+(price?types[id]+' · Harga '+price+' syiling · Baki '+user.coins:types[id]+' · Ikan pertama percuma. Pilihan ini akan disimpan pada peranti ini.')+'</p><button id="confirm">'+(!price?'Pilih ikan ini':price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
+ show(catalog[id],'<img class="big q'+rarity(id)+'" alt="" src="fish/'+(id+1)+'.webp"><p>'+types[id]+' · Harga '+price+' syiling · Baki '+user.coins+'</p><button id="confirm">'+(price<=user.coins?'Beli · '+price:'Syiling tak cukup')+'</button>');
  $('confirm').disabled=user.coins<price;$('confirm').onclick=()=>acquire(id)
 }
 $('start').onclick=()=>{if(active===requested)confirmFish(active)};
 const tag=(cls,text)=>'<em class="'+cls+'">'+text+'</em>';
 function homeBred(){
  const ids=user.owned.filter(id=>id>=BRED);
- return ids.length?'<h3>Ternakan & liar</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'" class="q'+rarity(id)+(id===user.fish?' on':'')+'">'+sexIcon(record(id))+'<img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b>'+tag('',id===user.fish?'Dalam akuarium':record(id).wild?'Ikan liar':'Generasi '+record(id).gen)+'</button>').join('')+'</section><h3>Katalog</h3>':''
+ return ids.length?'<h3>Ternakan & liar</h3><section class="grid">'+ids.map(id=>'<button data-id="'+id+'" class="q'+rarity(id)+(id===user.fish?' on':'')+'">'+sexIcon(record(id))+'<img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b>'+tag('',id===user.fish?'Dalam akuarium':growOf(id)?growStage(id):record(id).wild?'Ikan liar':'Generasi '+record(id).gen)+'</button>').join('')+'</section><h3>Katalog</h3>':''
 }
 function list(shop){
  const seen=new Set(user.owned.map(designOf)),n=seen.size;
- show(shop?'Kedai ikan':'Koleksi · '+n+'/'+catalog.length,(shop?purse():'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>')+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>{const mine=user.owned.includes(i),far=!mine&&!shop&&!seen.has(i);return '<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">'+(mine?sexIcon(record(i)):far||wildOnly(i)?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small><b>'+name+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':wildOnly(i)?'Hanya di paya':!user.owned.length?'Percuma':shop?icon('coin')+fishPrice(i).toLocaleString('en-US'):'Belum dimiliki')+'</button>'}).join('')+'</section>');
+ show(shop?'Kedai ikan':'Koleksi · '+n+'/'+catalog.length,(shop?purse():'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>')+(shop?'':homeBred())+'<section class="grid">'+catalog.map((name,i)=>{const mine=user.owned.includes(i),far=!mine&&!shop&&!seen.has(i);return '<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">'+(mine?sexIcon(record(i)):far||wildOnly(i)?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+' · <span class="r'+rarity(i)+'">'+types[i]+'</span></small><b>'+name+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':!shop&&seen.has(i)?'Ada dalam Ternakan & liar':wildOnly(i)?'Hanya di paya':shop?icon('coin')+fishPrice(i).toLocaleString('en-US'):'Belum dimiliki')+'</button>'}).join('')+'</section>');
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{const i=+b.dataset.id;if(user.owned.includes(i))viewFish(i);else confirmFish(i)}
 }
 $('shop').onclick=$('cash').onclick=()=>list(true);$('collection').onclick=()=>list(false);

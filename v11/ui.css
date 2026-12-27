@@ -69,6 +69,7 @@ body,button,input{font-family:Nunito,system-ui}
 .babies article{padding:8px 10px}#panel .rows div,#panel .podium div{border-radius:12px}
 #inside{container-type:inline-size}
 @container (max-width:560px){#panel #inside .acts button:not([data-id],[data-mate]){font-size:12px;border-width:0 9px;border-image-width:0 9px}#panel #inside .acts .ic{width:17px;height:17px;margin:0 3px 0 0}#panel #inside .shelf button{font-size:12px;border-width:0 14px;border-image-width:0 14px}#panel .shelf small{font-size:11px}#panel #inside .shelf article>.ic{width:50px;height:50px}.goals article{grid-template-columns:36px minmax(0,1fr) 130px}}
+#panel .growtip{margin:10px 0 0;color:#ffe9af}#panel #inside .young{padding:6vh 0}
 /* Lobby */
 #board #nick,#board #pet{font-family:Lilita,Georgia;font-weight:400}#board #balance{font-family:Lilita,Georgia;font-weight:400;color:#fff3cf}
 #board #balance:before{content:'';width:max(24px,3.2cqw);height:max(24px,3.2cqw);background:url(ui/coin.webp) center/contain no-repeat;border:0;box-shadow:none}

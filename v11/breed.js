@@ -13,11 +13,13 @@ function broodStage(){
 // One child: average of both parents plus luck. One in ten gets a surprise design.
 function makeBaby(a,b,rnd=Math.random){
  const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3,mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
- return {look:rnd()<.1?randomLook([45,35,15,5],rnd):designOf(rnd()<.5?a:b),sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
+ // Two Common parents have young from the Common list. They hatch see-through and must be raised, like the first fish.
+ const plain=[a,b].every(id=>rarity(id)===0),lucky=rnd()<.1,look=lucky?randomLook([45,35,15,5],rnd):plain?randomFry(rnd):designOf(rnd()<.5?a:b);
+ return {look,...plain&&!lucky?{grow:true}:{},sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
  const r=record(id);
- return r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':''
+ return growProblem(id)||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
 }
 function breedMenu(){
  if(!user.owned.length)return confirmFish(requested);
@@ -60,7 +62,7 @@ function broodView(){
  }
  b.told=true;updateBadge();
  const full=user.owned.length>=user.slots;
- show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
+ show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+(x.grow?'Warna rahsia':catalog[x.look])+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
  if(full)$('moreSlots').onclick=slots;
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
@@ -69,6 +71,7 @@ function broodView(){
 function adopt(x){
  const id=user.nextId=Math.max(BRED,(user.nextId||BRED-1)+1,...user.owned.map(n=>n+1));
  user.records[id]={nickname:'',sex:x.sex,born:x.born||Date.now(),last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen||1};
+ if(x.grow)user.records[id].grow=newGrow();
  if(x.wild)user.records[id].wild=x.wild;
  if(!user.owned.length)user.fish=id;
  user.owned.push(id);return id
@@ -78,7 +81,7 @@ function takeBaby(i,keep){
  if(keep&&user.owned.length>=user.slots)return slots();
  const [x]=b.babies.splice(i,1);
  if(keep){
-  adopt({...x,born:b.at});
+  adopt({...x,born:b.at});setTimeout(growShots,50);
  }else user.coins+=BABY_COINS;
  if(!b.babies.length)delete user.brood;
  save();

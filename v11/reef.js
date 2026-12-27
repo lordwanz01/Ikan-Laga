@@ -61,7 +61,7 @@ function render(now){
  if(typeof farmOn!=='undefined'&&farmOn){last=now;drawFarm(now);requestAnimationFrame(render);return}
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
- const size=Math.min(w*.85,h*(h<520?.59:.53));
+ const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
  if(!stop&&!focus)phase+=dt/(8+3*w/size);
  water();pose();
  // Change direction outside the glass to preserve the exact side profile.
@@ -116,13 +116,16 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Garnet Lace",[0,0,1016,834,true]],["Koi Confetti",[0,0,1016,666,true]],["Silver Phantom",[0,0,1016,656,true]],["Obsidian Mint",[0,0,1016,647,true]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
-const BRED=1000,designOf=id=>id<BRED?id:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
-const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>'thumb/'+(designOf(id)+1)+'.webp';
-const fishName=id=>user.records?.[id]?.nickname||catalog[designOf(id)];
+const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
+const designOf=id=>id<BRED?id:growOf(id)?BABY:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
+// A growing fish: which picture its shape comes from, and how big it is next to a grown one.
+const picOf=id=>{const g=growOf(id);return g&&g.size>=MID?user.records[id].look:designOf(id)},sizeOf=id=>{const g=growOf(id);return g?.5+.5*g.size/100:user.owned.length?1:.5};
+const fishImg=id=>shots[id]&&growOf(id)?shots[id]:'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>shots[id]&&growOf(id)?shots[id]:'thumb/'+(designOf(id)+1)+'.webp';
+const plainName=id=>growOf(id)?'Anak ikan':catalog[designOf(id)],fishName=id=>user.records?.[id]?.nickname||plainName(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const original=document.createElement('canvas'),source=original.getContext('2d');
 original.width=original.height=1000;
-let active=-1,requested=0,seq=0,started=false,tilt=0;
+let active=-1,requested=BABY,seq=0,started=false,tilt=0;
 const menu=$('menu');
 catalog.forEach((name,i)=>menu.add(new Option(name,i)));
 // Crop a fish photo to the shared 1000px canvas, head on the left.
@@ -133,11 +136,11 @@ function normalise(img,id,ctx){
  ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
 }
 function choose(i){
- const id=requested=i>=BRED&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=new Image();
+ const id=requested=i>=BRED&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=growOf(id)?{}:new Image();
  menu.value=designOf(id);
- img.onload=()=>{
+ const put=ready=>{
   if(token!==seq)return;
-  normalise(img,id,source);
+  if(ready){source.clearRect(0,0,1000,1000);source.drawImage(ready,0,0)}else normalise(img,id,source);
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
@@ -147,8 +150,9 @@ function choose(i){
   syncLobby();
   if(!started){started=true;requestAnimationFrame(render)}
  };
- img.onerror=()=>{if(token===seq)$('hint').textContent=notify("Gagal memuatkan ikan. Pilih semula.")};
- img.src=fishImg(id);
+ const fail=()=>{if(token===seq)$('hint').textContent=notify("Gagal memuatkan ikan. Pilih semula.")};
+ if(growOf(id)){growPicture(id).then(put,fail);return}
+ img.onload=()=>put();img.onerror=fail;img.src=fishImg(id);
 }
 $('prev').onclick=()=>choose(requested-1);$('next').onclick=()=>choose(requested+1);
 menu.onchange=()=>choose(+menu.value);

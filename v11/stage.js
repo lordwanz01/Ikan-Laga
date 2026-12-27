@@ -130,12 +130,12 @@ const showRoom={
 };
 function showMenu(){
  if(!user.owned.length)return confirmFish(requested);
- const id=user.fish,r=record(id);decay(r);const m=looksMarks(id),wait=(r.showAt||0)+SHOW_REST-Date.now(),bad=r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<50?'Ikan kurang sihat. Rawat dahulu.':wait>0?'Ikan berehat '+minutes(wait)+'.':'';
+ const id=user.fish,r=record(id);decay(r);const m=looksMarks(id),wait=(r.showAt||0)+SHOW_REST-Date.now(),bad=growOf(id)?'Ikan belum dewasa. Beri makan sampai warna penuh dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<50?'Ikan kurang sihat. Rawat dahulu.':wait>0?'Ikan berehat '+minutes(wait)+'.':'';
  show('Pertandingan Kecantikan','<div class="hero"><img alt="" src="'+fishImg(id)+'"><div><h3>'+esc(fishName(id))+' · '+sum(m)+' markah</h3><p class="chips">'+[['medal','Rarity'],['shine','Warna'],['health','Kesihatan'],['joy','Gembira']].map(([i,k])=>'<span>'+icon(i)+k+' '+m[k]+'</span>').join('')+'</p></div></div><p>'+(bad||'Tekan 5 kali bila ikan kena lampu, sampai 30 markah lagi.')+'</p><div class="stages">'+stages.map(([n,fee,prize],i)=>{const shut=i>user.show.open;return '<button data-stage="'+i+'" '+(shut||bad||user.coins<fee?'disabled':'')+'><img alt="" src="farm/'+cups[2-i]+'.webp"><b>'+n+'</b><em>'+(shut?'Menang '+stages[i-1][0]+' dahulu':'Yuran '+fee)+'</em>Emas +'+prize[0]+'</button>'}).join('')+'</div><p class="chips">'+cups.map((c,i)=>'<span><img class="ic" alt="" src="farm/'+c+'.webp">'+user.show.cups[i]+'</span>').join('')+'</p>'+(bad?'<button id="showCare">Jaga ikan</button>':''));
  if(bad)$('showCare').onclick=care;for(const b of $('inside').querySelectorAll('[data-stage]'))b.onclick=()=>showOpen(+b.dataset.stage)
 }
 async function showOpen(tier){
- const id=user.fish,r=record(id),fee=stages[tier][1];if(user.coins<fee||tier>user.show.open||farmOn)return;
+ const id=user.fish,r=record(id),fee=stages[tier][1];if(growOf(id)||user.coins<fee||tier>user.show.open||farmOn)return;
  try{await loadFighter(fighters[0],id)}catch{return notify('Gagal memuatkan ikan. Cuba lagi.')}
  if(farmOn)return;user.coins-=fee;r.showAt=Date.now();r.food=Math.max(0,r.food-10);save();
  openFarm();const {W,H}=yardSize();farm=Object.assign(newShow(id,tier,W/H),{room:showRoom});$('farmTray').hidden=true;$('farmName').textContent='Pentas '+stages[tier][0];gauges();farmTip('Tekan bila ikan masuk dalam lampu',3.5)

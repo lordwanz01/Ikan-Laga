@@ -87,16 +87,17 @@ function arenaStep(d,dt,rnd=Math.random){
 // ---- Lobby ----
 function arenaMenu(){
  if(!user.owned.length)return confirmFish(requested);
- const id=user.fish,r=record(id);
+ const id=user.fish,r=record(id),young=growOf(id);
  decay(r);
- const p=fishPower(id),top=Math.min(user.arena.rung,rivals.length-1);
- const tired=r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
+ const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
+ const tired=young&&young.size<MID?'Ikan masih kecil. Beri makan sampai sederhana dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
+ show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+r.food+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
  $('arenaHelp').onclick=arenaHelp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
 }
-const repeatPrize=i=>20+i*5;
+// A half-grown fish may only meet the first rivals.
+const YOUNG_RUNG=2,repeatPrize=i=>20+i*5;
 function arenaHelp(){
  show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga, tetapi ikan lebih mudah terkesan.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat. Gelung putus-putus cuma <b>acah</b>, serangan sebenar datang selepas itu.</p><p>Lawan yang ada perisai hanya boleh dipecahkan dengan <b>Libas</b>.</p><button id="arenaBack">Pilih lawan</button>');
  $('arenaBack').onclick=arenaMenu
@@ -110,11 +111,12 @@ const fighters=[0,1].map(()=>{
 const ring=$('ring'),rg=ring.getContext('2d');
 let floats=[],loading=0;
 function loadFighter(slot,id){
+ if(growOf(id))return growPicture(id).then(pic=>{slot.sc.clearRect(0,0,1000,1000);slot.sc.drawImage(pic,0,0)});
  return new Promise((ok,no)=>{const img=new Image;img.onload=()=>{normalise(img,id,slot.sc);ok()};img.onerror=no;img.src=fishImg(id)})
 }
 async function startDuel(rung){
  const id=user.fish,r=record(id);
- if(loading||duel||rung>user.arena.rung||r.food<20||r.health<40)return;
+ if(loading||duel||rung>user.arena.rung||r.food<20||r.health<40||growOf(id)&&(growOf(id).size<MID||rung>YOUNG_RUNG))return;
  loading=1;
  try{await Promise.all([loadFighter(fighters[0],id),loadFighter(fighters[1],foeFish(rung,id))])}
  catch{notify('Gagal memuatkan ikan. Cuba lagi.');loading=0;return}

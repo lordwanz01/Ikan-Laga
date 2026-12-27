@@ -50,7 +50,7 @@ function nets(){
 
 // ---- Rules ----
 const pick=(odds,rnd)=>{let roll=rnd()*odds.reduce((a,b)=>a+b,0);const i=odds.findIndex(n=>(roll-=n)<0);return i<0?0:i};
-const looksOf=rank=>types.map((v,i)=>v===ranks[rank]?i:-1).filter(i=>i>=0);
+const looksOf=rank=>types.map((v,i)=>v===ranks[rank]&&i!==BABY?i:-1).filter(i=>i>=0);
 // Pick a rarity by odds (Common, Rare, Epic, Legendary, Mythic), then any design of that rarity.
 function randomLook(odds,rnd=Math.random){let r=pick(odds,rnd);while(r&&!looksOf(r).length)r--;const l=looksOf(r);return l[Math.floor(rnd()*l.length)]}
 function wildFish(place,rank,rnd=Math.random){

@@ -25,7 +25,7 @@ function wildStock(k){
 }
 
 // ---- Feeding ----
-const newTank=(id,w)=>({kind:'tank',id,w,items:[],murk:0,time:0,events:[],eaten:0,wasted:0,fish:{x:w*.5,y:.5,vx:0,vy:0,dir:-1,gulp:0,wait:0,tx:w*.3,ty:.45,tilt:0,size:.62}});
+const newTank=(id,w)=>({kind:'tank',id,w,items:[],murk:0,time:0,events:[],eaten:0,wasted:0,fish:{x:w*.5,y:.5,vx:0,vy:0,dir:-1,gulp:0,wait:0,tx:w*.3,ty:.45,tilt:0,size:.62*sizeOf(id)}});
 const TOP=.15,FLOOR=.83;
 function dropFood(K,k,x,y,rnd=Math.random){
  K.items.push({k,x:clamp(x,.12,K.w-.12),y:Math.max(TOP,Math.min(y,k==='pellet'?TOP:FLOOR)),vx:(rnd()-.5)*.05,vy:0,t:0,seed:rnd()*9,rest:0,up:false})
@@ -39,7 +39,9 @@ function eatFood(K,o){
   if(Date.now()-(r.wormAt||0)>DAY/2){r.wormAt=Date.now();r.worms=0}
   if(++r.worms===BELLY+1){r.health=Math.max(15,r.health-15);K.events.push(['belly'])}
  }
- K.events.push(['eat',o])
+ K.events.push(['eat',o]);
+ for(const what of growFish(r,o.k))K.events.push(['grow',what]);
+ if(r.grow){const n=Math.floor((r.grow.hue+.01)/6);if(K.look!==undefined&&K.look!==n)K.events.push(['look']);K.look=n;K.fish.goal=.62*sizeOf(K.id)}
 }
 function tankStep(K,dt,rnd=Math.random){
  K.time+=dt;const F=K.fish,r=record(K.id),full=r.food>=100;
@@ -58,6 +60,7 @@ function tankStep(K,dt,rnd=Math.random){
  }
  K.murk=Math.max(0,K.murk-dt*.004);
  // The fish picks the nearest bite; anything on the bed counts as further away.
+ if(F.goal)F.size+=(F.goal-F.size)*Math.min(1,dt*1.5);
  F.gulp=Math.max(0,F.gulp-dt*4);F.wait-=dt;const m=mouthOf(F);let goal=null,best=9;
  if(!full&&F.wait<=0)for(const o of K.items){const d=hop(o.x,o.y,m.x,m.y)+(o.y>=FLOOR?.25:0)+((o.x-F.x)*F.dir<0?.12:0);if(d<best){best=d;goal=o}}
  let tx,ty,speed;
@@ -153,8 +156,8 @@ for(const n of ['kolam','tempayan','parit','biak','pentas','pelet','kutu','jenti
 const ready2=n=>yardArt[n].complete&&yardArt[n].naturalWidth>0;
 const farmTip=(text,time=2.2)=>{$('farmTip').textContent=text;$('farmTip').classList.toggle('low',!!farm?.room);if(farm)farm.tip=time};
 const yardSize=()=>({W:yard.clientWidth,H:yard.clientHeight});
-function openFarm(){if(panel.open)panel.close();$('hub').hidden=true;$('farm').hidden=false;farmOn=true;farmPops=[]}
-function closeFarm(){farm=null;farmOn=false;$('farm').hidden=true;save();mainMenu()}
+function openFarm(){if(panel.open)panel.close();$('hub').hidden=true;$('farm').hidden=false;farmOn=true;farmPops=[];$('notice').textContent=''}
+function closeFarm(){farm=null;farmOn=false;$('farm').hidden=true;save();growShots();mainMenu()}
 async function feedRoom(){
  if(!user.owned.length)return confirmFish(requested);
  const id=user.fish;decay(record(id));
@@ -180,7 +183,7 @@ function buyPellets(){
 function gauges(){
  if(!farm)return;
  if(farm.room)$('farmMeter').innerHTML='<strong>'+farm.room.meter(farm)+'</strong>';
- else if(farm.kind==='tank'){const r=record(farm.id);$('farmMeter').innerHTML=[['Kenyang',r.food,'#ffc46b'],['Sihat',r.health,'#7fe08d'],...Object.entries(gifts).map(([k,n],i)=>[n,Math.round(r[k]||0),['#7cc8ff','#ff8d6e','#ff9fd0'][i]])].map(([n,v,c])=>'<span>'+n+'<em><i style="width:'+v+'%;background:'+c+'"></i></em></span>').join('')}
+ else if(farm.kind==='tank'){const r=record(farm.id);$('farmMeter').innerHTML=[['Kenyang',r.food,'#ffc46b'],['Sihat',r.health,'#7fe08d'],...growOf(farm.id)?[['Badan',growOf(farm.id).size,'#ff8d6e'],['Warna',growOf(farm.id).hue,'#7cc8ff']]:Object.entries(gifts).map(([k,n],i)=>[n,Math.round(r[k]||0),['#7cc8ff','#ff8d6e','#ff9fd0'][i]])].map(([n,v,c])=>'<span>'+n+'<em><i style="width:'+v+'%;background:'+c+'"></i></em></span>').join('')}
  else $('farmMeter').innerHTML='<strong>'+Math.max(0,Math.ceil(farm.time))+' saat · Dapat '+farm.got+'</strong>'
 }
 function leaveFarm(next){
@@ -239,7 +242,13 @@ function drawFarm(now){
  if(!panel.open)K.room?K.room.step(K,dt):K.kind==='tank'?tankStep(K,dt):catchStep(K,dt);
  for(const [name,a,b,n] of K.events.splice(0)){
   if(K.room){K.room.event(K,name,a,b,n);if(farm!==K)return;continue}
-  if(name==='eat'){sfx('gulp');const f=foods[a.k];farmPops.push({x:a.x,y:a.y,text:f.gift?'+'+gifts[f.gift]:'Ngap!',t:0});gauges();if(record(K.id).food>=100)farmTip('Dia dah kenyang. Jangan tambah lagi',3)}
+  if(name==='eat'){sfx('gulp');const f=foods[a.k];const g=growOf(K.id),[body,hue]=growth[a.k];farmPops.push({x:a.x,y:a.y,text:g?body>=hue?'+Badan':'+Warna':f.gift?'+'+gifts[f.gift]:'Ngap!',t:0});gauges();if(record(K.id).food>=100)farmTip('Dia dah kenyang. Jangan tambah lagi',3)}
+  if(name==='look')loadFighter(fighters[0],K.id).catch(()=>{});
+  if(name==='grow'){
+   if(a==='cap')farmTip('Cukup untuk hari ini. Esok dia membesar lagi!',5);
+   if(a==='mid'){sfx('found2');farmPops.push({x:K.fish.x,y:K.fish.y-.2,text:'DAH SEDERHANA!',t:-.8});farmTip('Bentuk sebenar dia dah nampak! Boleh cuba 3 lawan pertama',5);loadFighter(fighters[0],K.id).catch(()=>{})}
+   if(a==='grown'){farmTip('');closeTank(K);closeFarm();grownView(K.id);return}
+  }
   if(name==='belly'){sfx('lose');farmTip('Terlebih cacing! Dia sakit perut. Kesihatan −15',4);gauges()}
   if(name==='got'){sfx('coin');farmPops.push({x:a,y:b,text:'+'+n,t:0})}
   if(name==='miss'){sfx('splash');farmTip('Terlepas! Tunggu dia berkumpul di permukaan')}
@@ -252,7 +261,7 @@ function drawFarm(now){
  yc.setTransform(q,0,0,q,0,0);yc.clearRect(0,0,W,H);
  if(K.room)K.room.draw(K,W,H);else ({tank:drawTank,kutu:drawPondside,jentik:drawJar,cacing:drawDrain})[K.kind](K,W,H);
  farmPops=farmPops.filter(p=>(p.t+=dt)<1);yc.textAlign='center';yc.font='800 '+Math.round(H*.045)+'px Nunito,system-ui';yc.lineJoin='round';
- for(const p of farmPops){yc.globalAlpha=1-p.t;yc.lineWidth=4;yc.strokeStyle='#00161b';yc.fillStyle='#ffe28a';yc.strokeText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03);yc.fillText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03)}
+ for(const p of farmPops){yc.globalAlpha=Math.min(1,1-p.t);yc.lineWidth=4;yc.strokeStyle='#00161b';yc.fillStyle='#ffe28a';yc.strokeText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03);yc.fillText(p.text,p.x*H,p.y*H-p.t*H*.1-H*.03)}
  yc.globalAlpha=1
 }
 function drawTank(K,W,H){
