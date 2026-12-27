@@ -32,7 +32,7 @@ const chord=(notes,gap,len,vol,type)=>notes.forEach((f,i)=>tone(f,f,len,vol,type
 const sounds={
  tap:()=>tone(520,340,.06,.09),
  coin:()=>chord([988,1319],.07,.16,.12,'triangle'),
- scoop:()=>{hiss(500,1900,.32,.4);tone(170,70,.22,.22)},
+ scoop:()=>{hiss(500,1900,.32,.45);tone(170,60,.26,.3);hiss(2400,900,.7,.16,.42);for(let i=0;i<7;i++)tone(900+Math.random()*900,600,.05,.035,'sine',.6+Math.random()*.7)},
  lift:()=>{hiss(1800,500,.5,.28);for(let i=0;i<5;i++)tone(700+Math.random()*700,500,.07,.06,'sine',.1+i*.07)},
  miss:()=>tone(240,120,.28,.2,'triangle'),
  alert:()=>tone(880,1180,.09,.12,'triangle'),
@@ -42,6 +42,8 @@ const sounds={
  found2:()=>chord([523,659,784,1047],.1,.45,.15,'triangle'),
  found3:()=>{chord([523,659,784,1047,1319,1568],.1,.7,.15,'triangle');hiss(3000,7000,1.1,.05,.3)},
  found4:()=>{chord([392,523,659,784,1047,1319,1568,2093],.1,.9,.16,'triangle');hiss(2500,8000,1.5,.07,.3);tone(70,45,1,.4)},
+ frog:()=>{const f=95+Math.random()*50,n=2+Math.floor(Math.random()*3),v=.018+Math.random()*.03;for(let i=0;i<n;i++){tone(f*1.25,f,.13,v,'sawtooth',i*.21);tone(f*2.6,f*2.1,.11,v*.6,'square',i*.21)}},
+ cricket:()=>{const f=3900+Math.random()*900,v=.006+Math.random()*.01;for(let i=0;i<9;i++)tone(f,f,.035,v,'sine',i*.062)},
  step:()=>hiss(420,700,.13,.09),
  splash:()=>hiss(500,1500,.2,.2),
  swipe:()=>hiss(1500,3200,.14,.17),

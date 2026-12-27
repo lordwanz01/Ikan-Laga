@@ -1,7 +1,7 @@
 // Eksplorasi: wade through a swamp seen from above, scoop with a basket, then brush the leaves aside.
 // newTrip(), walkStep(), scoopAt() and basketStep() hold the rules and never touch the page, so they can be tested alone.
-// World units: the map is 3 wide and 2 high. The screen shows about one unit from top to bottom.
-const MAP_W=3,MAP_H=2,REACH=.14;
+// World units: the map is 3 wide and 2 high. The screen shows VIEW units from top to bottom.
+const MAP_W=3,MAP_H=2,REACH=.14,VIEW=.8;
 const places=[
  // name, rivals beaten to open, menu picture, chance of white/purple/gold/red bubbles, Rare share of white, strength bonus, bubble time, ground note
  ['Sawah Padi',0,'place/sawah.webp',[95,5,0,0],12,0,1,'Mudah, air cetek'],
@@ -11,9 +11,9 @@ const places=[
  ['Paya Air Hitam',6,'place/3.webp',[78,14.5,5.7,1.8],28,9,1,'Ikan paling jarang']];
 // Open water on each map, as corners in fractions of the map. Bubbles and the player stay inside.
 const shores=[
- [.02,.04,.75,.04,.83,.2,.85,.42,.81,.58,.7,.68,.54,.76,.42,.92,.2,.95,.03,.95],
+ [.02,.04,.75,.04,.83,.2,.85,.42,.81,.58,.7,.68,.54,.76,.42,.92,.29,.88,.23,.74,.22,.62,.1,.58,.09,.45,.03,.4],
  [.37,.07,.97,.07,.97,.36,.88,.5,.72,.67,.56,.82,.5,.95,.05,.95,.05,.74,.16,.62,.21,.44,.31,.26],
- [.04,.04,.5,.04,.6,.3,.78,.42,.97,.42,.97,.95,.4,.95,.37,.78,.29,.5,.14,.4,.04,.4],
+ [.04,.04,.5,.04,.54,.16,.64,.32,.78,.42,.97,.42,.97,.95,.44,.95,.43,.86,.4,.72,.32,.5,.2,.4,.04,.38],
  [.03,.64,.2,.47,.45,.34,.64,.18,.8,.05,.97,.05,.97,.42,.78,.52,.7,.7,.58,.84,.4,.95,.03,.95],
  [.42,.06,.8,.06,.72,.3,.67,.5,.77,.66,.77,.85,.72,.95,.13,.95,.11,.8,.23,.62,.34,.44]].map(a=>a.reduce((l,v,i)=>(i%2?l[l.length-1].push(v*MAP_H):l.push([v*MAP_W]),l),[]));
 function wet(place,x,y){
@@ -21,6 +21,13 @@ function wet(place,x,y){
  for(let i=0,j=w.length-1;i<w.length;j=i++){const [a,b]=w[i],[c,d]=w[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)into=!into}
  return into
 }
+// Grass that sways and can hide a fish: x, y in fractions of the map, picture, size.
+const reeds=[
+ [[.34,.3,1,.27],[.47,.2,2,.27],[.62,.42,3,.22],[.3,.52,2,.24],[.71,.3,1,.26],[.44,.72,3,.22],[.58,.62,2,.24]],
+ [[.4,.32,3,.22],[.56,.2,2,.24],[.8,.2,1,.25],[.3,.62,2,.25],[.52,.74,3,.22],[.74,.5,2,.24]],
+ [[.2,.2,2,.24],[.42,.24,3,.22],[.62,.45,2,.25],[.8,.62,1,.26],[.56,.72,3,.22],[.72,.84,2,.25]],
+ [[.16,.66,2,.25],[.36,.52,3,.22],[.6,.34,2,.24],[.84,.2,1,.25],[.46,.78,1,.24],[.7,.5,3,.22]],
+ [[.5,.22,3,.21],[.66,.2,2,.23],[.4,.56,2,.24],[.6,.64,1,.24],[.28,.78,3,.22],[.7,.8,2,.24]]];
 const NETS=3,NET_MS=600000,BUCKET=10,TRIP_TIME=120,SCOOPS=10;
 const RUN=.62,CALM=.36;
 // Bubbles by kind: seconds on screen, how easily the fish is frightened, colour, sign.
@@ -52,13 +59,16 @@ function wildFish(place,rank,rnd=Math.random){
  return {rank:r,look,sex:rnd()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
 }
 function newTrip(place,rnd=Math.random){
- return {place,x:MAP_W/2,y:MAP_H/2,a:-PI/2,v:0,step:0,time:TRIP_TIME,scoops:SCOOPS,mode:'walk',dip:0,next:1.2,bubbles:[],used:[],mud:[],rings:[],events:[],basket:null,got:{fish:0,coins:0,litter:0}}
+ return {place,x:MAP_W/2,y:MAP_H/2,a:-PI/2,v:0,step:0,time:TRIP_TIME,scoops:SCOOPS,mode:'walk',dip:0,next:1.2,bubbles:[],used:[],mud:[],rings:[],events:[],basket:null,tufts:reeds[place].map(([x,y,pic,size])=>({x:x*MAP_W,y:y*MAP_H,pic,size,bend:0,near:0})),got:{fish:0,coins:0,litter:0}}
 }
 const tip=T=>({x:T.x+cos(T.a)*REACH,y:T.y+sin(T.a)*REACH});
 // Rare bubbles always open within reach of a calm walk.
 function spawnBubble(T,rnd=Math.random,force=-1){
  const odds=[...places[T.place][3]];if(!looksOf(4).length)odds[3]=0;
  const kind=force>=0?force:pick(odds,rnd),life=signs[kind][0]*places[T.place][6],far=Math.min(1.15,CALM*life*.6),p=tip(T);
+ // About a third of the plain ones hide in a clump of grass, which shakes.
+ const free=T.tufts.filter(g=>{const d=Math.hypot(g.x-p.x,g.y-p.y);return d>.3&&d<1.2&&!T.bubbles.some(b=>Math.hypot(b.x-g.x,b.y-g.y)<.3)});
+ if(!kind&&free.length&&rnd()<.35){const g=free[Math.floor(rnd()*free.length)],b={x:g.x,y:g.y,kind,life,full:life,fear:0,seed:rnd()*9,tuft:g};T.bubbles.push(b);T.events.push(['bubble',b]);return b}
  for(let i=0;i<150;i++){
   const a=rnd()*2*PI,d=.42+rnd()*Math.max(.08,far-.42),x=p.x+cos(a)*d,y=p.y+sin(a)*d*(kind?1:.75);
   if(!wet(T.place,x,y)||T.bubbles.some(b=>Math.hypot(b.x-x,b.y-y)<.32))continue;
@@ -79,6 +89,7 @@ function walkStep(T,dt,input,rnd=Math.random){
   if(T.v>.05&&Math.floor(T.step)!==was){T.events.push(['step',T.v>CALM]);T.rings.push({x:T.x,y:T.y,t:0,big:T.v>CALM});if(T.v>CALM)T.mud.push({x:T.x+(rnd()-.5)*.08,y:T.y+(rnd()-.5)*.08,t:0})}
   if((T.next-=dt)<=0){T.next=6+rnd()*9;if(T.bubbles.length<3)spawnBubble(T,rnd)}
   const p=tip(T);
+  for(const g of T.tufts){const n=Math.hypot(g.x-T.x,g.y-T.y)<.15&&T.v>.05;if(n&&!g.near)T.events.push(['rustle']);g.near=n;g.bend+=((n?clamp((g.x-T.x)*7,-1,1)||.6:0)-g.bend)*Math.min(1,dt*7)}
   for(const b of T.bubbles){
    b.life-=dt;
    const near=clamp(1-Math.hypot(b.x-p.x,b.y-p.y)/.8,0,1);
@@ -157,7 +168,7 @@ const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i){
  if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- loadArt(['map'+(i+1),'walk1','walk2','walk3','walk4','scoop','basket','coin',...covers,...litter]);
+ loadArt(['map'+(i+1),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  user.trip.nets--;save();
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
@@ -213,8 +224,9 @@ function sortView(note=''){
 // ---- Events from the rules ----
 function tripEvent([name,x]){
  const T=trip;
- if(name==='bubble'){if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
- if(name==='step')sfx(x?'splash':'step');
+ if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
+ if(name==='step'){sfx(x?'splash':'step');if(x)spray(T,5,T.x,T.y,.45)}
+ if(name==='rustle')sfx('swipe');
  if(name==='flee'){say(x.kind?'Alamak, ikan lari! Jalan perlahan bila dekat':'Ikan lari. Jalan perlahan sikit');sfx('flee');T.rings.push({x:x.x,y:x.y,t:0,big:true})}
  if(name==='late'){say('Terlambat, dia dah hilang');sfx('miss')}
  if(name==='lift'){
@@ -247,51 +259,174 @@ function drawBubble(b,S,X,Y){
  pc.globalAlpha=1;
  if(b.fear>.3){pc.font='800 '+Math.round(S*.075)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle=b.fear>.65?'#ff7a5c':'#ffd766';pc.strokeText('!',x,y-R*1.3);pc.fillText('!',x,y-R*1.3)}
 }
-// Rare bubbles off the screen get an arrow at the edge.
+// Bubbles off the screen get an arrow at the edge; white ones only a small pale one.
 function drawPointer(b,W,H,X,Y){
- const x=X(b.x),y=Y(b.y);if(!b.kind||x>10&&x<W-10&&y>10&&y<H-10)return;
+ const x=X(b.x),y=Y(b.y);if(b.tuft||x>10&&x<W-10&&y>10&&y<H-10)return;
  const px=clamp(x,38,W-38),py=clamp(y,70,H-38),a=Math.atan2(y-py,x-px);
- pc.save();pc.translate(px,py);pc.rotate(a);const s=17+2*sin(t*8);pc.fillStyle=signs[b.kind][2];pc.strokeStyle='#00161b';pc.lineWidth=3;pc.beginPath();pc.moveTo(s,0);pc.lineTo(-s*.7,-s*.8);pc.lineTo(-s*.3,0);pc.lineTo(-s*.7,s*.8);pc.closePath();pc.stroke();pc.fill();pc.restore()
+ pc.save();pc.translate(px,py);pc.rotate(a);const s=b.kind?17+2*sin(t*8):9;pc.globalAlpha=b.kind?1:.6;pc.fillStyle=signs[b.kind][2];pc.strokeStyle='#00161b';pc.lineWidth=3;pc.beginPath();pc.moveTo(s,0);pc.lineTo(-s*.7,-s*.8);pc.lineTo(-s*.3,0);pc.lineTo(-s*.7,s*.8);pc.closePath();pc.stroke();pc.fill();pc.restore()
+}
+// How each place feels: water colour over the legs, light strength, current x and y, drifting leaves, sounds.
+const mood=[
+ {tint:'#5d5a2b',light:.5,flow:[.012,.004],leaves:3,frog:.5,bug:.8},{tint:'#6b3a0c',light:.42,flow:[.01,.006],leaves:8,frog:.8,bug:.6},
+ {tint:'#0c5a50',light:.34,flow:[.008,.008],leaves:3,frog:.9,bug:.5},{tint:'#1c5742',light:.36,flow:[-.09,.045],leaves:6,frog:.3,bug:.7},
+ {tint:'#06181a',light:.26,flow:[.006,.003],leaves:5,frog:1,bug:1,fire:16}];
+// Sunlight on the bottom: one seamless tile, moved in two directions and kept inside the water.
+const sun=document.createElement('canvas'),lit=document.createElement('canvas'),lc=lit.getContext('2d'),banks=[];
+function makeSun(){
+ const n=sun.width=sun.height=256,c=sun.getContext('2d'),d=c.createImageData(n,n),q=2*PI/n;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=x*q,v=y*q,a=u+.9*sin(v*2+1)+.5*sin(u+v*3),b=v+.9*sin(u*2)+.5*sin(v-u*2+2);
+  const k=Math.max(0,1-Math.abs(sin(a*2+sin(b*2)))*1.9)**2+Math.max(0,1-Math.abs(sin(b*2+1.3*sin(a)))*1.9)**2,i=(y*n+x)*4;
+  d.data[i]=255;d.data[i+1]=250;d.data[i+2]=215;d.data[i+3]=Math.min(255,k*120)
+ }
+ c.putImageData(d,0,0)
+}
+function bankOf(i){
+ if(banks[i])return banks[i];
+ const m=document.createElement('canvas');m.width=48;m.height=32;const c=m.getContext('2d');c.fillStyle='#fff';c.beginPath();for(const [x,y] of shores[i])c.lineTo(x*16,y*16);c.fill();return banks[i]=m
+}
+function drawLight(T,W,H,S,X,Y){
+ if(!sun.width||sun.width!==256)makeSun();
+ const w=Math.ceil(W/4),h=Math.ceil(H/4),f=mood[T.place].flow;if(lit.width!==w||lit.height!==h){lit.width=w;lit.height=h}
+ lc.globalCompositeOperation='source-over';lc.clearRect(0,0,w,h);
+ const size=S*.5/4,fill=(dx,dy,alpha,z)=>{lc.globalAlpha=alpha;const g=size*z,ox=((X(dx)/4)%g+g)%g-g,oy=((Y(dy)/4)%g+g)%g-g;for(let y=oy;y<h;y+=g)for(let x=ox;x<w;x+=g)lc.drawImage(sun,x,y,g+.5,g+.5)};
+ fill(t*(.018+f[0]),t*(.012+f[1]),.75,1);fill(-t*.022+f[0]*t,t*.016+f[1]*t,.55,1.37);
+ lc.globalAlpha=1;lc.globalCompositeOperation='destination-in';lc.drawImage(bankOf(T.place),X(0)/4,Y(0)/4,MAP_W*S/4,MAP_H*S/4);
+ pc.globalCompositeOperation='lighter';pc.globalAlpha=mood[T.place].light*.42;pc.drawImage(lit,0,0,W,H);pc.globalCompositeOperation='source-over';pc.globalAlpha=1
+}
+// Small things that live in the swamp. None of them can be caught; they only make it feel alive.
+function makeLife(T){
+ const L=T.life={fry:[],leaves:[],drops:[],fly:null,wait:3,frog:2+Math.random()*3,bug:1};
+ const place=()=>{for(let i=0;i<60;i++){const x=Math.random()*MAP_W,y=Math.random()*MAP_H;if(wet(T.place,x,y))return [x,y]}return [MAP_W/2,MAP_H/2]};
+ for(let g=0;g<5;g++){const [x,y]=place(),a=Math.random()*2*PI;for(let i=0;i<6;i++)L.fry.push({g,x:x+(Math.random()-.5)*.14,y:y+(Math.random()-.5)*.14,a,v:.05,turn:Math.random()*3,s:.016+Math.random()*.012,p:Math.random()*9})}
+ for(let i=0;i<mood[T.place].leaves;i++){const [x,y]=place();L.leaves.push({x,y,a:Math.random()*6,pic:'leaf'+(1+i%3),s:.055+Math.random()*.03,vx:0,vy:0,p:Math.random()*9})}
+ L.place=place;return L
+}
+function lifeStep(T,dt){
+ const L=T.life||makeLife(T),m=mood[T.place];
+ for(const f of L.fry){
+  const d=Math.hypot(f.x-T.x,f.y-T.y),scare=.24+T.v*.35;
+  if(d<scare){f.a=Math.atan2(f.y-T.y,f.x-T.x)+sin(f.p)*.5;f.v=.75}
+  f.v+=((.04+.02*sin(t+f.p))-f.v)*Math.min(1,dt*2.2);
+  if((f.turn-=dt)<0){f.turn=.8+Math.random()*2.4;f.a+=(Math.random()-.5)*1.3}
+  const x=f.x+cos(f.a)*f.v*dt,y=f.y+sin(f.a)*f.v*dt;if(wet(T.place,x,y)){f.x=x;f.y=y}else f.a+=PI*.6+Math.random()
+ }
+ for(const l of L.leaves){
+  const dx=l.x-T.x,dy=l.y-T.y,d=Math.hypot(dx,dy)||1;if(d<.2){l.vx+=dx/d*(.25+T.v)*dt*3;l.vy+=dy/d*(.25+T.v)*dt*3}
+  l.vx*=1-dt*1.3;l.vy*=1-dt*1.3;l.a+=(.05+l.vx*2)*dt;const x=l.x+(m.flow[0]+l.vx)*dt,y=l.y+(m.flow[1]+l.vy)*dt;
+  if(wet(T.place,x,y)){l.x=x;l.y=y;l.out=0}else if((l.out=(l.out||0)+dt)>4)[l.x,l.y]=L.place(),l.out=0
+ }
+ for(const d of L.drops){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=2.6*dt}
+ L.drops=L.drops.filter(d=>d.z>0&&d.t<1.4);
+ if(L.fly){L.fly.t+=dt;if(L.fly.t>L.fly.end)L.fly=null}else if((L.wait-=dt)<0){L.wait=5+Math.random()*8;const a=Math.random()*2*PI;L.fly={t:0,end:7,x:T.x-cos(a)*1.3,y:T.y-sin(a)*1.3,a,p:Math.random()*9}}
+ if((L.frog-=dt)<0){L.frog=(2+Math.random()*6)/m.frog;sfx('frog')}
+ if((L.bug-=dt)<0){L.bug=(1.6+Math.random()*3)/m.bug;sfx('cricket')}
+}
+function spray(T,n,x,y,power){for(let i=0;i<n;i++){const a=Math.random()*2*PI,v=(.1+Math.random()*.4)*power;T.life?.drops.push({x:x+cos(a)*.05,y:y+sin(a)*.05,z:.01,vx:cos(a)*v,vy:sin(a)*v,vz:(.35+Math.random()*.7)*power,t:0,r:.4+Math.random()})}}
+function drawFry(T,S,X,Y){
+ pc.fillStyle='#0a1a14';
+ for(const f of T.life.fry){const s=f.s*S,x=X(f.x),y=Y(f.y);pc.save();pc.globalAlpha=.5;pc.translate(x,y);pc.rotate(f.a);const w=sin(t*(8+f.v*30)+f.p)*s*.3;pc.beginPath();pc.moveTo(s,0);pc.quadraticCurveTo(s*.2,-s*.42,-s*.7,w*.4);pc.lineTo(-s*1.25,w-s*.28);pc.lineTo(-s*1.25,w+s*.28);pc.lineTo(-s*.7,w*.4);pc.quadraticCurveTo(s*.2,s*.42,s,0);pc.fill();pc.restore()}
+ pc.globalAlpha=1
+}
+// Copies of a picture in one flat colour (shadows) or darkened, made once. Canvas filters are slow and missing on iPhones.
+const copies={};
+function copyOf(name,color,flat){
+ const key=name+color+flat;if(copies[key])return copies[key];
+ const im=art[name];if(!loaded(im))return null;
+ const c=document.createElement('canvas'),n=flat?96:256,x=c.getContext('2d');c.width=c.height=n;x.drawImage(im,0,0,n,n);x.globalCompositeOperation='source-atop';x.fillStyle=color;x.fillRect(0,0,n,n);return copies[key]=c
+}
+function drawTuft(T,g,S,X,Y){
+ const name='tuft'+g.pic,im=T.place===4?copyOf(name,'#06100ca0'):T.place?copyOf(name,'#12281c4d'):art[name],dark=copyOf(name,'#000',1);if(!dark||!im)return;
+ const hides=T.bubbles.find(b=>b.tuft===g),shake=hides&&(t+hides.seed)%1.1<.5?sin(t*38)*.11:0,s=g.size*S,x=X(g.x),y=Y(g.y);
+ if(hides)for(let i=0;i<3;i++){const q=(t*.8+i/3)%1;pc.globalAlpha=(1-q)*.5*Math.min(1,hides.life/2);pc.strokeStyle='#eafff4';pc.lineWidth=1.6;pc.beginPath();pc.ellipse(x,y,s*(.12+q*.28),s*(.08+q*.2),0,0,2*PI);pc.stroke()}
+ const lean=sin(t*1.5+g.x*5)*.06+g.bend*.5+shake;
+ pc.save();pc.translate(x,y);pc.globalAlpha=.28;pc.transform(1,0,lean-.5,.55,0,0);pc.drawImage(dark,-s/2,-s*.96,s,s);pc.restore();
+ pc.save();pc.translate(x,y);pc.transform(1,0,-lean,1-Math.abs(g.bend)*.25,0,0);pc.drawImage(im,-s/2,-s*.96,s,s);pc.restore();pc.globalAlpha=1
+}
+// The player stands in the water: legs fade under it, the body breaks the surface, the basket stays above.
+const body=document.createElement('canvas');body.width=body.height=512;const bc=body.getContext('2d');
+function drawPlayer(T,S,X,Y){
+ const walking=T.mode==='walk',go=walking&&T.v>.04,pic=art[walking?'walk'+(1+(go?Math.floor(T.step*2)%4:0)):'scoop'],z=S*.42,x=X(T.x),y=Y(T.y),bob=go?sin(T.step*PI*2)*.045:sin(t*1.6)*.012,dive=T.mode==='dip'?sin(Math.min(1,T.dip/.62)*PI):0;
+ // Wake: a soft V of foam behind the waist.
+ pc.save();pc.translate(x,y);pc.rotate(T.a+PI/2);
+ const wake=clamp(T.v/RUN,0,1);
+ for(const sd of [-1,1])for(let i=0;i<3;i++){pc.globalAlpha=wake*(.34-.1*i);pc.strokeStyle='#f3fff6';pc.lineWidth=2.4-i*.6;pc.beginPath();pc.moveTo(sd*z*.2,z*(.02+i*.03));pc.bezierCurveTo(sd*z*(.27+i*.04),z*.12,sd*z*(.24+i*.06),z*.22,sd*z*(.31+i*.09+.02*sin(t*9+i)),z*(.3+i*.1*wake));pc.stroke()}
+ pc.globalAlpha=1;
+ // Shadow of the body on the bottom, off to one side.
+ pc.save();pc.rotate(-T.a-PI/2);pc.translate(S*.03,S*.04);pc.rotate(T.a+PI/2);pc.save();pc.scale(1,.7);glow(0,0,z*.36,'#00100c',.75);pc.restore();glow(0,-z*.33,z*.22,'#00100c',.6);pc.restore();
+ if(loaded(pic)){
+  bc.globalCompositeOperation='source-over';bc.clearRect(0,0,512,512);bc.drawImage(pic,0,0,512,512);
+  // Tint, then thin out, everything behind the shoulders.
+  bc.globalCompositeOperation='source-atop';let m=bc.createLinearGradient(0,300,0,345);m.addColorStop(0,mood[T.place].tint+'00');m.addColorStop(1,mood[T.place].tint+'e6');bc.fillStyle=m;bc.fillRect(0,290,512,222);
+  bc.globalCompositeOperation='destination-out';m=bc.createLinearGradient(0,316,0,440);m.addColorStop(0,'#0000');m.addColorStop(1,'#000e');bc.fillStyle=m;bc.fillRect(0,300,512,212);
+  pc.rotate(bob);pc.translate(0,-dive*z*.12);pc.drawImage(body,-z/2,-z*.57,z,z)
+ }
+ // Broken waterline around the waist.
+ pc.lineCap='round';
+ for(let i=0;i<9;i++){const a=.25+i/9*(PI-.5)+.06*sin(t*3+i*2),r=1+.05*sin(t*4+i*1.7);pc.globalAlpha=.5+.3*sin(t*5+i*2.1);pc.strokeStyle='#f6fff8';pc.lineWidth=1.8;pc.beginPath();pc.ellipse(0,z*.015,z*.215*r,z*.135*r,0,a,a+.2);pc.stroke()}
+ pc.restore();pc.globalAlpha=1
+}
+function drawAbove(T,W,H,S,X,Y){
+ const L=T.life;
+ for(const d of L.drops){const x=X(d.x),y=Y(d.y)-d.z*S;pc.fillStyle='#0004';pc.fillRect(X(d.x)-1,Y(d.y),2,1);pc.fillStyle='#f2fffbe0';pc.beginPath();pc.arc(x,y,1.2+d.r*1.6,0,2*PI);pc.fill()}
+ const f=L.fly;
+ if(f){const x=X(f.x+cos(f.a)*f.t*.42+.1*sin(f.t*2+f.p)),y=Y(f.y+sin(f.a)*f.t*.42+.1*cos(f.t*1.7)),s=S*.034,b=sin(t*70)*.25;
+  for(const sh of [1,0]){pc.save();pc.translate(x+sh*S*.05,y+sh*S*.08);pc.rotate(f.a+PI/2+.4*sin(f.t*2));pc.globalAlpha=sh?.22:1;pc.fillStyle=sh?'#000':'#e9fbffa0';for(const sd of [-1,1])for(const k of [-.25,.3]){pc.save();pc.scale(sd,1);pc.rotate(k+b*(k>0?1:-1));pc.beginPath();pc.ellipse(s*.85,-s*.1,s*.85,s*.17,0,0,2*PI);pc.fill();pc.restore()}
+   pc.strokeStyle=sh?'#000':'#c22f22';pc.lineWidth=s*.17;pc.lineCap='round';pc.beginPath();pc.moveTo(0,-s*.3);pc.lineTo(0,s*1.35);pc.stroke();pc.fillStyle=sh?'#000':'#5b1712';pc.beginPath();pc.arc(0,-s*.42,s*.2,0,2*PI);pc.fill();pc.restore()}}
+ for(let i=0;i<(mood[T.place].fire||0);i++){const x=((i*.381+.02*sin(t*.5+i*3))%1)*MAP_W,y=((i*.617+.03*cos(t*.4+i*5))%1)*MAP_H;glow(X(x),Y(y),S*.045,'#e8ff7a',.75*Math.max(0,sin(t*1.3+i*2.3)))}
+ pc.globalAlpha=1;
+ const v=pc.createRadialGradient(W/2,H*.52,H*.42,W/2,H*.52,W*.66);v.addColorStop(0,'#000a0800');v.addColorStop(1,T.place===4?'#000806b8':'#00140f94');pc.fillStyle=v;pc.fillRect(0,0,W,H)
 }
 function drawSwamp(T,W,H){
- const S=Math.max(H/1.02,W/MAP_W,H/MAP_H),vw=W/S,vh=H/S,cx=clamp(T.x+cos(T.a)*.06,vw/2,MAP_W-vw/2),cy=clamp(T.y,vh/2,MAP_H-vh/2);
- T.cam??={x:cx,y:cy};T.cam.x+=(cx-T.cam.x)*.12;T.cam.y+=(cy-T.cam.y)*.12;
- const l=T.cam.x-vw/2,top=T.cam.y-vh/2,X=x=>(x-l)*S,Y=y=>(y-top)*S,map=art['map'+(T.place+1)];
+ // Lean in while the basket goes down.
+ const push=T.mode==='dip'?1+.3*clamp(T.dip/.8,0,1)**2:T.mode==='basket'?1.3:1,S=Math.max(H/VIEW,W/MAP_W,H/MAP_H)*push,vw=W/S,vh=H/S;
+ const cx=clamp(T.x+cos(T.a)*(.06+T.v*.16),vw/2,MAP_W-vw/2),cy=clamp(T.y+sin(T.a)*(.04+T.v*.1),vh/2,MAP_H-vh/2);
+ T.cam??={x:cx,y:cy};T.cam.x+=(cx-T.cam.x)*.09;T.cam.y+=(cy-T.cam.y)*.09;
+ T.shake=(T.shake||0)*.88;const l=T.cam.x-vw/2+T.shake*sin(t*61)*.012,top=T.cam.y-vh/2+T.shake*cos(t*53)*.012,X=x=>(x-l)*S,Y=y=>(y-top)*S,map=art['map'+(T.place+1)];
+ if(!T.life)makeLife(T);
  pc.fillStyle='#28413a';pc.fillRect(0,0,W,H);
  if(loaded(map))pc.drawImage(map,X(0),Y(0),MAP_W*S,MAP_H*S);
- pc.lineWidth=1.4;
- for(let i=0;i<46;i++){const x=(i*.379+t*.012*(1+i%3))%1*MAP_W,y=(i*.617)%1*MAP_H,q=.5+.5*sin(t*1.3+i*2);pc.strokeStyle='rgba(235,255,248,'+.16*q+')';pc.beginPath();pc.moveTo(X(x),Y(y));pc.quadraticCurveTo(X(x+.035),Y(y)-4*q,X(x+.075),Y(y));pc.stroke()}
- for(const m of T.mud)glow(X(m.x),Y(m.y),S*(.07+.04*m.t),'#6b4e2e',.5*(1-m.t/4));
- for(const u of T.used)glow(X(u.x),Y(u.y),S*.13,'#4a3620',.5*(1-u.t/40));
- for(const r of T.rings){pc.globalAlpha=(1-r.t/1.1)*(r.big?.6:.35);pc.strokeStyle='#f0fffa';pc.lineWidth=r.big?2.4:1.5;pc.beginPath();pc.arc(X(r.x),Y(r.y),S*(.03+r.t*(r.big?.16:.09)),0,2*PI);pc.stroke()}
+ drawFry(T,S,X,Y);
+ for(const m of T.mud)glow(X(m.x),Y(m.y),S*(.09+.05*m.t),'#5f4526',.62*(1-m.t/4));
+ for(const u of T.used)glow(X(u.x),Y(u.y),S*.14,'#4a3620',.55*(1-u.t/40));
+ drawLight(T,W,H,S,X,Y);
+ for(const r of T.rings)for(let i=0;i<2;i++){const q=r.t/1.1-i*.16;if(q<0)continue;pc.globalAlpha=(1-q)*(r.big?.36:.26)*(1-i*.4);pc.strokeStyle='#f0fffa';pc.lineWidth=(r.big?2.6:1.8)*(1-q*.6);pc.beginPath();pc.arc(X(r.x),Y(r.y),S*(.05+q*(r.big?.2:.13)),0,2*PI);pc.stroke()}
  pc.globalAlpha=1;
- for(const b of T.bubbles)drawBubble(b,S,X,Y);
- const p=tip(T),near=T.mode==='walk'&&T.bubbles.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<.2);
- const pic=art[T.mode==='walk'?'walk'+(1+(T.v>.04?Math.floor(T.step*2)%4:0)):'scoop'],z=S*.42;
- pc.save();pc.translate(X(T.x),Y(T.y));pc.rotate(T.a+PI/2);pc.fillStyle='#00130f55';pc.beginPath();pc.ellipse(0,S*.012,S*.095,S*.07,0,0,2*PI);pc.fill();
- if(T.mode==='dip')pc.translate(0,-sin(Math.min(1,T.dip/.6)*PI)*S*.05);
- if(loaded(pic))pc.drawImage(pic,-z/2,-z*.57,z,z);pc.restore();
- if(near){pc.strokeStyle='#ffe16b';pc.lineWidth=4;pc.setLineDash([9,7]);pc.lineDashOffset=-t*30;pc.beginPath();pc.arc(X(p.x),Y(p.y),S*.1,0,2*PI);pc.stroke();pc.setLineDash([])}
+ for(const f of T.life.leaves){const im=art[f.pic];if(!loaded(im))continue;const s=f.s*S;pc.save();pc.translate(X(f.x),Y(f.y));pc.globalAlpha=.3;pc.fillStyle='#000';pc.beginPath();pc.ellipse(3,4,s*.42,s*.24,f.a,0,2*PI);pc.fill();pc.globalAlpha=1;pc.rotate(f.a+.08*sin(t*1.4+f.p));pc.drawImage(im,-s/2,-s/2,s,s);pc.restore()}
+ for(const b of T.bubbles)if(!b.tuft)drawBubble(b,S,X,Y);
+ const p=tip(T),near=T.mode==='walk'&&T.bubbles.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<.2),tall=[...T.tufts].sort((a,b)=>a.y-b.y);
+ for(const g of tall)if(g.y<=T.y+.02)drawTuft(T,g,S,X,Y);
+ drawPlayer(T,S,X,Y);
+ if(near){pc.strokeStyle='#ffe16b';pc.lineWidth=3.5;pc.setLineDash([9,7]);pc.lineDashOffset=-t*30;pc.beginPath();pc.arc(X(p.x),Y(p.y),S*.1,0,2*PI);pc.stroke();pc.setLineDash([])}
+ for(const g of tall)if(g.y>T.y+.02)drawTuft(T,g,S,X,Y);
+ for(const b of T.bubbles)if(b.tuft&&b.fear>.3){pc.font='800 '+Math.round(S*.06)+'px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161bd0';pc.fillStyle='#ffd766';pc.strokeText('!',X(b.x),Y(b.y-.2));pc.fillText('!',X(b.x),Y(b.y-.2))}
  $('scoop').classList.toggle('near',near);
- if(T.mode==='dip'&&T.dip>.12)for(let i=0;i<22;i++){const a=i*2.4,q=clamp((T.dip-.12)/.6-.05*sin(i),0,1);pc.fillStyle='rgba(225,255,250,'+.85*(1-q)+')';pc.beginPath();pc.arc(X(p.x)+cos(a)*S*(.07+q*.12),Y(p.y)+sin(a)*S*(.07+q*.12),2.6,0,2*PI);pc.fill()}
+ drawAbove(T,W,H,S,X,Y);
  for(const b of T.bubbles)drawPointer(b,W,H,X,Y)
 }
 const basketBox=(W,H)=>({x:W/2,y:H*.55,r:Math.min(H*.4,W*.3)});
 function drawBasket(T,W,H){
  const B=T.basket,o=basketBox(W,H),zoom=Math.min(1,.55+B.t*2.2),r=o.r*(zoom<1?zoom:1);
  pc.fillStyle='rgba(0,14,16,'+Math.min(.72,B.t*3)+')';pc.fillRect(0,0,W,H);
- pc.save();pc.translate(o.x,o.y);
+ const sway=Math.exp(-B.t*2.6)*sin(B.t*17);
+ pc.save();pc.translate(o.x+sway*9,o.y);pc.rotate(sway*.035);
+ for(let i=0;i<46;i++){const q=(B.t*(1.1+i%5*.13)+i*.618)%1,k=Math.max(0,1-B.t/2.8)*(1-q),a=i*2.4;if(k>.02){pc.globalAlpha=k*.85;pc.fillStyle='#dffaf4';pc.beginPath();pc.ellipse(cos(a)*r*(1.02+q*.32),sin(a)*r*(1.02+q*.32),2.6*(1-q*.4),2.6*(1-q*.4)+q*4,a+PI/2,0,2*PI);pc.fill()}}
+ pc.globalAlpha=1;
  if(loaded(art.basket))pc.drawImage(art.basket,-r*1.1,-r*1.1,r*2.2,r*2.2);
  const x=B.x*r,y=B.y*r;
  if(B.what==='fish'){
   if(B.open)glow(x,y,r*.9,['#cfeee6','#4fb3ff','#c98bff','#ffd24a','#ff5a4a'][B.fish.rank],Math.min(.9,B.open*2));
   if(loaded(B.pic)){const w=r*.68,h=w*B.pic.naturalHeight/B.pic.naturalWidth,k=Math.min(1,r*.56/h);pc.save();pc.translate(x,y);pc.rotate(sin(t*(B.open?22:9))*(B.open?.16:.05));pc.drawImage(B.pic,-w*k/2,-h*k/2,w*k,h*k);pc.restore()}
  }else if(B.what==='useful'){const coin=B.gift[0]==='coins',s=r*.5;if(coin){if(loaded(art.coin))pc.drawImage(art.coin,x-s/2,y-s/2,s,s)}else for(let i=0;i<16;i++){pc.fillStyle=i%2?'#c9702e':'#e39a4b';pc.beginPath();pc.arc(x+cos(i*2.4)*s*.09*Math.sqrt(i),y+sin(i*2.4)*s*.09*Math.sqrt(i),r*.032,0,2*PI);pc.fill()}}
- for(const i of B.items){
+ // Water still pooled in the bottom.
+ const pool=Math.max(0,.5-B.t*.16);if(pool){pc.globalAlpha=pool;pc.fillStyle=mood[T.place].tint;pc.beginPath();pc.arc(0,0,r*.92,0,2*PI);pc.fill();pc.globalAlpha=1}
+ for(const [n,i] of B.items.entries()){
   const im=art[i.kind];if(!loaded(im)||i.off&&Math.hypot(i.x,i.y)>3.4)continue;
   // Something alive underneath nudges the leaves on top of it.
   const alive=B.what==='fish'&&!i.off&&B.t>B.wiggle&&Math.hypot(i.x-B.x,i.y-B.y)<.36&&(B.t-B.wiggle)%1.5<.35,s=i.s*r*1.12;
-  pc.save();pc.translate(i.x*r+(alive?sin(t*46)*3.5:0),i.y*r);pc.rotate(i.a);pc.drawImage(im,-s/2,-s/2,s,s);pc.restore()
+  pc.save();pc.translate(i.x*r+(alive?sin(t*46)*3.5:0),i.y*r);pc.rotate(i.a);
+  const land=1+Math.max(0,.45-B.t+n*.012)*.9;pc.save();pc.globalAlpha=.32;pc.translate(3,5);const dark=copyOf(i.kind,'#000',1);if(!i.off&&dark)pc.drawImage(dark,-s/2,-s/2,s,s);pc.restore();
+  pc.drawImage(im,-s*land/2,-s*land/2,s*land,s*land);pc.restore()
  }
  for(const f of T.floats||[]){pc.globalAlpha=clamp(1.2-f.t,0,1);pc.font='800 24px system-ui';pc.textAlign='center';pc.lineWidth=4;pc.strokeStyle='#00161b';pc.fillStyle='#ffd766';pc.strokeText(f.text,f.x*r,f.y*r-f.t*40);pc.fillText(f.text,f.x*r,f.y*r-f.t*40)}
  pc.globalAlpha=1;pc.restore()
@@ -312,6 +447,9 @@ function drawTrip(now){
   t+=dt;
   const kx=(held.KeyD||held.ArrowRight||0)-(held.KeyA||held.ArrowLeft||0),ky=(held.KeyS||held.ArrowDown||0)-(held.KeyW||held.ArrowUp||0),ks=(held.ShiftLeft||held.ShiftRight?1:CALM/RUN*.97)/(Math.hypot(kx,ky)||1);
   walkStep(T,dt,kx||ky?{x:kx*ks,y:ky*ks}:stick?{x:stick.dx,y:stick.dy}:{x:0,y:0});
+  lifeStep(T,dt);
+  // Water flies when the basket goes in and again when it comes out.
+  if(T.mode==='dip'){const p=tip(T);if(T.wetAt!==T.scoops&&T.dip>.16){T.wetAt=T.scoops;T.shake=1;spray(T,34,p.x,p.y,1);T.rings.push({...p,t:0,big:true})}else if(T.upAt!==T.scoops&&T.dip>.5){T.upAt=T.scoops;T.shake=.5;spray(T,18,p.x,p.y,.6);T.rings.push({...p,t:0,big:true})}}
   if(T.mode==='basket'){if(T.basket.t===0){say('Selak dengan jari!',2);$('sweepAll').hidden=false}basketStep(T,dt)}
   if(T.floats)T.floats=T.floats.filter(f=>(f.t+=dt)<1.2);
   if(T.tip>0&&(T.tip-=dt)<=0)$('tripTip').textContent='';
