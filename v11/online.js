@@ -35,7 +35,7 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=201';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=202';document.head.append(s)}
  const own=user.owned.length>0;
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);

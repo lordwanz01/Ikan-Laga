@@ -40,5 +40,7 @@
   for(const [k,a,m] of [['ok','show','Dibiarkan'],['hide','hide','Dipadam'],['ban','ban','Pemain diban']])for(const b of $('inside').querySelectorAll('[data-'+k+']')){const r=d.reports[+b.dataset[k]];b.onclick=run(a,{id:r.id,tag:r.tag},m)}
   for(const b of $('inside').querySelectorAll('[data-free]'))b.onclick=run('unban',{tag:d.banned[+b.dataset.free].tag},'Ban dibuka')
  };
+ // Always in reach on the main menu, between the profile and the chat.
+ if(window.ownerButtons!==null){const b=document.createElement('button');b.id='owner';b.textContent='OWNER';b.onclick=panelView;$('board').append(b)}
  window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
 }
