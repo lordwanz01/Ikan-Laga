@@ -22,7 +22,15 @@ async function login(){
  if(/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(navigator.userAgent))return show('Buka dalam Chrome','<p>Google tidak benarkan login dari dalam aplikasi ini. Tekan menu tiga titik, pilih <b>Buka dalam Chrome</b>, kemudian masuk semula.</p>');
  try{save();await client();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:home(),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{notify('Login tidak dapat dibuka. Semak internet.')}
 }
-async function logout(){await push();try{await sb.auth.signOut({scope:'local'})}catch{}localStorage.removeItem(META);location.replace(home())}
+// The progress belongs to the account, so it leaves the phone with it. Never before it is safely online.
+async function logout(){
+ while(pushing)await new Promise(r=>setTimeout(r,100));
+ await push();if(meta().dirty&&!choice)return notify('Progres belum naik. Semak internet dan cuba lagi.');
+ try{await sb.auth.signOut({scope:'local'})}catch{}
+ window.saveOff=true;localStorage.removeItem(saveKey);localStorage.removeItem(META);location.replace(home())
+}
+const blank=()=>({name:user.name,coins:1000,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid});
+function restart(data){window.saveOff=true;if(data)localStorage.setItem(saveKey,JSON.stringify(data));else localStorage.removeItem(saveKey);location.replace(home())}
 async function begin(){
  const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
  if(!back&&!localStorage.getItem(AUTH))return;
@@ -35,13 +43,17 @@ async function begin(){
 }
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=203';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=205';document.head.append(s)}
+ // Another account's progress never moves into this one.
+ if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  const own=user.owned.length>0;
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);
+ // Our own save arrived although the answer got lost: this phone is still the newest.
+ else if(m.uid===uid&&m.sent?.includes(d.data.sid))setMeta({rev:d.rev,dirty:true});
  else if(!own||m.uid===uid&&!m.dirty)return pull(d);
  else{choice=d;cloud='Pilih progres dahulu.';if(!opening)choose2();return}
- await nameSync(d);cloud='Progres disimpan online.';await push()
+ user.by=uid;await nameSync(d);cloud='Progres disimpan online.';await push()
 }
 async function nameSync(d){
  if(!d.named&&user.name!=='Pemain'){try{const r=await call('rename',{p_name:user.name});if(r.name)me.name=r.name}catch{}}
@@ -52,15 +64,20 @@ async function nameSync(d){
 let pushing=false,pushed=0;
 window.onSaved=()=>{if(me&&!choice)setMeta({dirty:true})};
 async function push(keep=false){
- const m=meta();if(!me||choice||pushing||!m.dirty||m.uid!==me.uid)return;
- pushing=true;pushed=Date.now();setMeta({dirty:false});
+ const m=meta();if(!me||choice||pushing||window.saveOff||!m.dirty||m.uid!==me.uid)return;
+ const sid=Math.random().toString(36).slice(2),sent=[...m.sent||[],sid].slice(-8);let again=false;
+ pushing=true;pushed=Date.now();setMeta({dirty:false,sent});
  try{
-  const body={p_data:user,p_rev:m.rev},d=await call('save',body,keep&&JSON.stringify(user).length<50000);
-  if(d.conflict){choice=d;setMeta({dirty:true});cloud='Pilih progres dahulu.';if(!opening&&!panel.open)choose2()}
+  const body={p_data:{...user,by:me.uid,sid},p_rev:m.rev},d=await call('save',body,keep&&JSON.stringify(user).length<50000);
+  if(d.conflict&&sent.includes(d.data.sid)){setMeta({rev:d.rev,dirty:true});again=!keep}
+  else if(d.conflict){choice=d;setMeta({dirty:true});cloud='Pilih progres dahulu.';if(!opening&&!panel.open)choose2()}
   else{setMeta({rev:d.rev});cloud='Progres disimpan online.'}
  }catch{setMeta({dirty:true});cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.'}
- pushing=false
+ pushing=false;if(again)await push()
 }
+// The same game in a tab left behind must not save over this one: it stops, and starts afresh when it is looked at again.
+let behind=false;
+addEventListener('storage',e=>{if(document.hidden&&(e.key===saveKey||e.key===null)){behind=true;window.saveOff=true}});
 // Take the save from the server and start again with it.
 function pull(d){window.saveOff=true;localStorage.setItem(saveKey,JSON.stringify(d.data));setMeta({uid:me.uid,rev:d.rev,dirty:false});location.replace(home())}
 const tally=o=>'<b>'+o.owned.length+' ikan</b><small>'+(+o.coins||0).toLocaleString('en-US')+' syiling</small>';
@@ -70,14 +87,23 @@ function choose2(){
  $('useCloud').onclick=()=>pull(d);
  $('useHere').onclick=async()=>{choice=null;setMeta({uid:me.uid,rev:d.rev,dirty:true});panel.close();await nameSync({named:true});await push();notify(cloud)}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);else if(NET)poll()});
+document.addEventListener('visibilitychange',()=>{if(behind){if(!document.hidden)location.reload();return}if(document.hidden)push(true);else if(NET)poll()});
 
 // ---- Profile ----
 window.cloudView=()=>{
- const e=$('cloud');if(!NET){e.innerHTML='<p>Progres disimpan dalam pelayar ini sahaja.</p>';return}
+ const e=$('cloud');if(!NET){e.innerHTML='<p>Progres disimpan dalam pelayar ini sahaja.</p>';freshButton();return}
  e.innerHTML=me?'<p>'+icon('tick')+cloud+' Email awak tidak ditunjuk kepada sesiapa.</p>'+(choice?'<button id="pick" class="gold">Pilih progres</button>':'')+'<button id="logout">Log keluar</button>':'<p>'+(cloud||'Masuk dengan Google supaya ikan tak hilang bila tukar telefon, dan boleh berbual.')+'</p><button id="login" class="gold">Masuk dengan Google</button>';
+ freshButton();
  if(me){$('logout').onclick=logout;if(choice)$('pick').onclick=choose2}else $('login').onclick=login
 };
+// Start over, after a second press.
+function freshButton(){
+ const b=document.createElement('button');b.id='fresh';b.textContent='Mula dari awal';$('cloud').append(b);
+ b.onclick=()=>{
+  show('Mula dari awal?','<p><b>Semua '+user.owned.length+' ikan dan '+user.coins.toLocaleString('en-US')+' syiling akan hilang'+(me?', dalam telefon dan akaun Google ini':'')+'.</b> Tidak boleh undur.</p><button id="freshNo" class="gold">Batal</button><button id="freshYes">Ya, padam dan mula semula</button>');
+  $('freshNo').onclick=()=>panel.close();$('freshYes').onclick=()=>{if(me)setMeta({dirty:true});restart(blank())}
+ }
+}
 window.renameMe=async name=>{
  if(!me){user.name=name;save();panel.close();return}
  const d=await ask('rename',{p_name:name});if(!d)return;me.name=user.name=d.name;save();panel.close();notify('Nama ditukar')

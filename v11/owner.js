@@ -5,7 +5,7 @@
   // Keep the progress from before the first test, so it can be put back.
   if(!localStorage.getItem(COPY))localStorage.setItem(COPY,JSON.stringify(user));
   show('Ujian','<p>Hanya owner nampak menu ini. Progres sebelum ujian disimpan.</p><button id="tBack">Pulihkan progres sebelum ujian</button><button id="tRow">Butang ujian dalam sawah: '+(rowOn()?'ADA':'TIADA')+'</button><button id="tNew" class="gold">Cuba 28 ikan baru</button><button id="tAll" class="gold">Cuba semua '+catalog.length+' ikan</button><button id="tFry" class="gold">Anak ikan baru</button><button id="tGrow" class="gold">Besarkan +20%</button><button id="tDay">30 minit berlalu</button><button id="tCoin">+5,000 syiling</button><button id="tFeed">Semua ikan kenyang, sihat dan tak perlu rehat</button><button id="tTime">Siapkan telur sekarang</button><button id="tNet">Isi semula trip</button><button id="tSlot">Buka 100 slot</button><button id="tFood">Laparkan ikan · penuhkan tempat makanan</button><button id="tArena">Buka semua lawan dan tempat</button>');
-  $('tTime').disabled=broodStage()?.key==='ready'||!user.brood;$('tArena').disabled=user.arena.rung>=9;$('tSlot').disabled=user.slots>=100;
+  $('tTime').disabled=broodStage()?.key==='ready'||!user.brood;$('tArena').disabled=user.arena.rung>=9&&!!window.allPlaces;$('tSlot').disabled=user.slots>=100;
   const done=(id,f,msg)=>$(id).onclick=()=>{f();save();panel.close();notify(msg)};
   // Try every fish: put them all in the tank and start swimming at the first one asked for.
   const every=from=>{user.slots=Math.max(user.slots,catalog.length+30);catalog.forEach((_,i)=>{if(!user.owned.includes(i))user.owned.push(i);record(i)});user.owned.sort((a,b)=>a-b);save();panel.close();viewFish(from);notify('Tekan anak panah untuk tukar ikan')};
@@ -21,7 +21,7 @@
   done('tFood',()=>{user.wild={};user.owned.forEach(id=>record(id).food=15)},'Ikan lapar, tempat makanan penuh');
   done('tNet',()=>user.trip.nets=NETS,'Trip penuh');
   done('tSlot',()=>user.slots=100,'100 slot dibuka');
-  done('tArena',()=>user.arena.rung=9,'Semua lawan dibuka');
+  done('tArena',()=>{user.arena.rung=9;window.allPlaces=true},'Semua lawan dibuka');
   $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
  };
  const row=document.createElement('div');row.style.cssText='position:absolute;left:3%;top:62px;display:flex;gap:7px;z-index:1';

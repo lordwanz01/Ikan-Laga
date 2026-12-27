@@ -4,7 +4,7 @@
 const MAP_W=3,MAP_H=2,REACH=.14,VIEW=.8;
 const places=[
  // name, rivals beaten to open, menu picture, chance of white/purple/gold/red bubbles, Rare share of white, strength bonus, bubble time, ground note
- ['Sawah Padi',0,'place/sawah.webp',[95,5,0,0],12,0,1,'Mudah, air cetek'],
+ ['Sawah Padi',0,'place/sawah.webp',[93.4,6,.6,0],12,0,1,'Mudah, air cetek'],
  ['Paya Ketapang',1,'place/0.webp',[91.5,8,.5,0],16,1,1,'Banyak daun kering'],
  ['Tasik Teratai',2,'place/1.webp',[88,10,2,0],20,3,1,'Buih emas ada di sini'],
  ['Sungai Buluh',4,'place/2.webp',[85,10.5,3.8,.7],24,6,.8,'Buih cepat hilang'],
@@ -37,7 +37,8 @@ const oldSave=!!user.trip&&user.trip.v!==2;
 user.trip=Object.assign({nets:NETS,at:Date.now(),bucket:[]},user.trip,{v:2});
 if(oldSave)user.trip.ketapang=true;
 user.trip.nets=Math.min(NETS,user.trip.nets);if(!Array.isArray(user.trip.bucket))user.trip.bucket=[];
-const placeOpen=i=>user.arena.rung>=places[i][1]||i===1&&!!user.trip.ketapang;
+// Only the first place is open to players for now; the others are being remade like it. The owner's test menu sets allPlaces.
+const OPEN_PLACES=1,placeOpen=i=>i<OPEN_PLACES||!!window.allPlaces;
 let trip=null;
 const pond=$('pond'),pc=pond.getContext('2d');
 function nets(){
@@ -160,7 +161,7 @@ function tripMenu(){
  if(!user.owned.length)return confirmFish(requested);
  if(user.trip.bucket.length)return sortView();
  const n=nets(),wait=n<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p><section class="places">'+places.map(([name,need,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Kalahkan lawan '+need+' dahulu':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p><section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
  $('tripHelp').onclick=tripHelp;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
