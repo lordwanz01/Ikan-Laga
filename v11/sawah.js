@@ -266,11 +266,12 @@ function drawSawah(T,W,H){
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
  if(T.mode==='walk')drawGaze(T,W,H);
- if(!sneaky&&T.mode==='walk')drawBeware(T,W,H);
  if(sneaky&&T.mode==='walk')drawSneak(T,W,H,tx,ty,GRAB*F/AHEAD);
+ drawBeware(T,W,H);
  if(T.mode==='bite')drawStrike(T,W,H,see,S,hz);
  if(T.mode==='scene')drawScene(T,W,H);
- const mood=sneaky&&T.mode==='walk'?T.snake.gaze:'',word=!sneaky?'Sodok':mood==='look'||mood==='warn'?(T.held?'Lepas':'Jangan'):'Tahan';if($('scoop').textContent!==word)$('scoop').textContent=word;if($('scoop').dataset.gaze!==mood)$('scoop').dataset.gaze=mood;
+ const risk=peril(T),mood=risk||(sneaky&&T.mode==='walk'?'away':''),word=risk?(T.held?'Lepas!':'Jangan tekan'):sneaky?'Tahan':'Sodok';if($('scoop').textContent!==word){$('scoop').textContent=word;$('scoop').dataset.say=word.toUpperCase()}if($('scoop').dataset.gaze!==mood){$('scoop').dataset.gaze=mood;$('trip').classList.toggle('peril',!!risk)}
+ if(risk&&$('tripTip').textContent)$('tripTip').textContent='';
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
 }
 function drawDragonflies(T,at,S,F){

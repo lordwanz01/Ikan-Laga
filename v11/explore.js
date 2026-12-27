@@ -498,9 +498,10 @@ const held={},STICK=58;
 let stick=null,brush=null,look=null,peel=null;
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
-const doScoop=()=>{if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){
+const doScoop=()=>{
  // Pressing under its eyes does nothing; only holding on does harm.
- if(trip.snake.gaze==='look'||trip.snake.gaze==='warn'){sfx('no');return}trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
+ if(trip?.fp&&!panel.open&&peril(trip)){sfx('no');return}
+ if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
 const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;

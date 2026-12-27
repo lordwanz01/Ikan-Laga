@@ -180,7 +180,7 @@ function drawGaze(T,W,H){
  if(s.sat!==t||!loaded(im))return;
  s.eye=(s.eye||size*.4)+(size-(s.eye||size))*.3;const w=H*s.eye*(red?1+.05*sin(t*12):1),h=w*im.naturalHeight/im.naturalWidth,beside=s.pose==='stare',way=beside?(s.sx>W/2?-1:1):0,
   // Beside a raised head, never over its face.
-  x=clamp(s.sx+way*(w*.55+s.head),w,W-w),y=clamp(beside?s.sy+s.head*.8:s.sy-h*.85,H*.33,H*.8);
+  x=clamp(s.sx+way*(w*.55+s.head),w,W-w),y=clamp(beside?s.sy+s.head*.8:s.sy-h*.85,H*.26,H*.8);
  pc.save();pc.translate(x,y);pc.scale(1,.72);glow(0,0,w*.72,col,.7);pc.restore();pc.drawImage(im,x-w/2,y-h/2,w,h)
 }
 let spotFace={x:0,y:0,a:0};
@@ -203,20 +203,31 @@ function drawStrike(T,W,H,see,S,hz){
  if(a>0){pc.save();pc.globalAlpha=a;pc.textAlign='center';pc.fillStyle='#ff8a6b';pc.font='800 '+Math.round(H*.11)+'px Georgia,serif';pc.fillText('KENA PATUK!',W/2,H*.49);pc.fillStyle='#fff1dc';pc.font='600 '+Math.round(H*.05)+'px system-ui';pc.fillText((T.biteNews||'Baldi kosong')+'  ·  −15 saat',W/2,H*.6);pc.restore()}
 }
 // While the basket sneaks down: how far, and when to let go.
-// How much of the yellow warning is left.
-function drawFuse(s,W,H){const q=clamp(s.wait/nerve[s.prize.kind][7],0,1),w=H*.5;pc.fillStyle='#00140cc0';pc.fillRect(W/2-w/2-3,H*.262-3,w+6,H*.02+6);pc.fillStyle='#ffc22e';pc.fillRect(W/2-w/2,H*.262,w*q,H*.02)}
-// The same warning for someone who is walking near the python.
+// The state of danger near the python: '' none, 'warn' about to look, 'look' looking.
+const peril=T=>{const s=T.snake;return T.mode==='walk'&&s?.phase==='circle'&&(s.gaze==='warn'||s.gaze==='look')&&hop(s.cx,s.cy,T.x,T.y)<2.3?s.gaze:''};
+// One solid board with the order on it, the time left, and a no-walking sign where the thumb rests.
 function drawBeware(T,W,H){
- const s=T.snake;if(s?.phase!=='circle'||s.gaze!=='warn'&&s.gaze!=='look'||hop(s.cx,s.cy,T.x,T.y)>2.3)return;const red=s.gaze==='look',text=red?(T.v>.08?'BERHENTI!':'DIAM... DIA TENGOK'):'Dia nak toleh, berhenti';
- pc.save();pc.textAlign='center';pc.font='800 '+Math.round(H*.074)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=red?'#ff4b33':'#ffb03a';pc.strokeText(text,W/2,H*.235);pc.fillText(text,W/2,H*.235);pc.restore();if(!red)drawFuse(s,W,H)
+ const state=peril(T),s=T.snake;if(!state)return;
+ const red=state==='look',moving=T.v>.08,word=T.held?'LEPAS!':moving?'BERHENTI!':red?'DIAM!':'JANGAN GERAK',under=red?'Dia tengok kau':'Dia nak toleh',ink=red?'#fff':'#231600',base=red?'#d3200f':'#ffc22e',w=H*.78,h=H*.165,x=W/2-w/2,y=H*.02,beat=red?1+.02*sin(t*14):1;
+ pc.save();pc.translate(W/2,y+h/2);pc.scale(beat,beat);pc.translate(-W/2,-y-h/2);
+ pc.fillStyle=base;pc.strokeStyle=red?'#fff':'#231600';pc.lineWidth=3;pc.beginPath();pc.roundRect?pc.roundRect(x,y,w,h,h*.2):pc.rect(x,y,w,h);pc.fill();pc.stroke();
+ pc.textAlign='center';pc.fillStyle=ink;pc.font='900 '+Math.round(H*.085)+'px system-ui';pc.fillText(word,W/2,y+h*.53);pc.font='700 '+Math.round(H*.04)+'px system-ui';pc.fillText(under,W/2,y+h*.79);
+ if(!red){const q=clamp(s.wait/nerve[s.prize.kind][7],0,1);pc.fillStyle='#23160055';pc.fillRect(x+h*.2,y+h*.86,w-h*.4,h*.07);pc.fillStyle='#231600';pc.fillRect(x+h*.2,y+h*.86,(w-h*.4)*q,h*.07)}
+ pc.restore();
+ // Footprints under a bar, at the walking thumb.
+ const R=H*.115*(red?1+.05*sin(t*14):1),cx=W*.15,cy=H*.7;pc.save();pc.translate(cx,cy);
+ pc.fillStyle='#fffbe9';pc.beginPath();pc.arc(0,0,R,0,2*PI);pc.fill();
+ pc.fillStyle='#2a2116';for(const [a,b] of [[-.27,.18],[.27,-.2]]){pc.save();pc.translate(a*R,b*R);pc.beginPath();pc.ellipse(0,-.08*R,.17*R,.27*R,0,0,2*PI);pc.fill();pc.beginPath();pc.ellipse(0,.3*R,.12*R,.14*R,0,0,2*PI);pc.fill();pc.restore()}
+ pc.strokeStyle=red?'#e0210f':'#f0a400';pc.lineWidth=R*.2;pc.beginPath();pc.arc(0,0,R*.94,0,2*PI);pc.stroke();pc.beginPath();pc.moveTo(-R*.62,-R*.62);pc.lineTo(R*.62,R*.62);pc.stroke();
+ pc.textAlign='center';pc.font='900 '+Math.round(H*.048)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140ce0';pc.fillStyle='#fff';pc.strokeText('JANGAN GERAK',0,R+H*.062);pc.fillText('JANGAN GERAK',0,R+H*.062);pc.restore()
 }
 function drawSneak(T,W,H,x,y,R){
  const s=T.snake,over=guarded(T);if(!over&&!(s?.phase==='circle'&&s.fill>0))return false;if(!over)return false;
  const red=s.gaze==='look',warn=s.gaze==='warn',col=red?'#ff4b33':warn?'#ffb03a':'#8dff9a';
  pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
  pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
- const text=red?(T.held?'LEPAS!':'DIA TENGOK! JANGAN TEKAN'):warn?(T.held?'LEPAS SEKARANG':'Dia nak toleh, jangan tekan'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
- pc.textAlign='center';pc.font='800 '+Math.round(H*(red||warn?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.235;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();if(warn)drawFuse(s,W,H);return true
+ if(!peril(T)){const text=T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';pc.textAlign='center';pc.font='800 '+Math.round(H*.062)+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;pc.strokeText(text,W/2,H*.235);pc.fillText(text,W/2,H*.235)}
+ pc.restore();return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});
 function drawLeech(T,W,H){
