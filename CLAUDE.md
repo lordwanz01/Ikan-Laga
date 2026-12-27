@@ -16,6 +16,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - `eyeAt` in grow.js holds eye positions the search cannot find; check new Common fish.
 
 ## Breeding odds (v208)
+- Limited fish (`limitedFish`) can never breed: `mateProblem`.
 - `breedOdds(a,b)` feeds both the menu and `makeBaby()`: same rarity 45/45, different 65 plainer / 25 rarer, always 10 surprise (`LUCKY_ODDS`). Every child hatches small and is raised; bred young pay 50 when grown (`grownPrize`), others 200.
 - `eyeAt` now covers every design whose eye the search missed, checked for all 123.
 

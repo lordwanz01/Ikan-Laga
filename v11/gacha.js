@@ -14,7 +14,7 @@ function gachaView(){
  if(!user.owned.length)return starterView();
  if(!limitedOpen())return show('Pakej Limited','<p>Pakej ini sudah tamat. Tunggu pakej seterusnya!</p>');
  const mine=new Set(user.owned.map(designOf));
- show('Pakej Limited',purse()+'<span class="ends">Tamat dalam '+timeLeft()+'</span><section class="limited">'+limitedPool.map(([id,p])=>'<div class="q'+rarity(id)+'">'+(mine.has(id)?icon('tick'):'')+'<img alt="" src="thumb/'+(id+1)+'.webp"><b>'+catalog[id]+'</b><em class="r'+rarity(id)+'">'+types[id]+' · '+p+'%</em></div>').join('')+'</section><p>Setiap bukaan dapat seekor, dan boleh dapat ikan yang sama. <b>Legendary atau Mythic pasti dalam '+(SURE-user.gacha.dry)+' bukaan lagi.</b></p><button id="pull" class="gold">Buka · '+PULL.toLocaleString('en-US')+icon('coin')+'</button>');
+ show('Pakej Limited',purse()+'<span class="ends">Tamat dalam '+timeLeft()+'</span><section class="limited">'+limitedPool.map(([id,p])=>'<div class="q'+rarity(id)+'">'+(mine.has(id)?icon('tick'):'')+'<img alt="" src="thumb/'+(id+1)+'.webp"><b>'+catalog[id]+'</b><em class="r'+rarity(id)+'">'+types[id]+' · '+p+'%</em></div>').join('')+'</section><p>Setiap bukaan dapat seekor, dan boleh dapat ikan yang sama. Ikan Limited eksklusif, tak boleh dibiakkan. <b>Legendary atau Mythic pasti dalam '+(SURE-user.gacha.dry)+' bukaan lagi.</b></p><button id="pull" class="gold">Buka · '+PULL.toLocaleString('en-US')+icon('coin')+'</button>');
  $('pull').disabled=user.coins<PULL;$('pull').onclick=openPack
 }
 let opening3=false;
