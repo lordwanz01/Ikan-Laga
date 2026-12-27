@@ -84,9 +84,29 @@ cv.onpointermove=e=>{const p=fingers.get(e.pointerId);if(!p)return;const d=finge
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
 const bounds=[[103,247,1060,720,false],[82,169,1067,892,true],[116,254,1009,728,true],[46,172,1163,868,true],[30,163,1184,870,true],[46,176,1112,843,true],[74,193,1115,803,false],[45,184,1163,868,true],[59,90,1132,1037,true],[46,207,1153,841,true],[47,172,1115,875,true],[69,177,1108,888,true],[42,196,1147,855,true],[37,184,1180,803,true],[34,254,1150,777,true],[40,218,1158,834,true],[67,199,1113,857,true],[39,177,1175,953,true],[25,197,1207,884,true],[36,198,1184,846,false]];
 const catalog='Gold Eclipse|Aqua Galaxy|Sakura Pearl|Sunburst Koi|Blue Lemon Koi|Strawberry Cream Koi|Red Crown|Blue Marble|Peach Galaxy|Blue Ember|Multicolor Koi|Copper Blossom|Coral Mask|Galaxy Flare|Ruby Glass|Black Phantom Gold|Arctic Koi|Midnight Blush|Crimson Sunset|Black Sakura'.split('|');
-// IDs 0-19 are catalog fish. Home-bred fish (100+) borrow a catalog design from their record.
-const designOf=id=>id<20?id:clamp(user.records?.[id]?.look??0,0,19);
-const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp';
+const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,1016,634,false]],["Peach Koi",[0,0,1016,955,false]],["Mango Bloom",[0,0,1016,752,false]],
+ ["Blue Butterfly",[0,0,1016,757,true]],["Lavender Frost",[0,0,1016,916,true]],["Ivory Confetti",[0,0,1016,725,false]],["Golden Mosaic",[0,0,1016,716,true]],
+ ["Ruby Spikes",[0,0,1016,832,false]],["Neon Thorn",[0,0,1016,788,false]],["Scarlet Thorn",[0,0,1016,801,false]],["Moon Silk",[0,0,1016,906,false]],
+ ["Turquoise Wave",[0,0,1016,733,true]],["Coral Sun",[0,0,1016,718,false]],["Red Velvet",[0,0,1016,715,false]],["Copper Koi",[0,0,1016,766,false]],
+ ["Solar Ember",[0,0,1016,732,false]],["Candy Prism",[0,0,1016,742,false]],["Ice Armour",[0,0,1016,644,false]],["Cotton Candy",[0,0,1016,708,true]],
+ ["Festival Koi",[0,0,1016,723,true]],["Lemon Reef",[0,0,1016,712,true]],["Blazing Tide",[0,0,1016,728,true]],["Azure Knight",[0,0,1016,721,true]],
+ ["Snow Pearl",[0,0,1016,737,true]],["Maple Koi",[0,0,1016,757,false]],["Rose Galaxy",[0,0,1016,718,true]],["Honey Panda",[0,0,1016,705,true]],
+ ["Sunset Peach",[0,0,1016,768,false]],["Ghost Ray",[0,0,1016,761,true]],["Golden Night",[0,0,1016,828,true]],["Scarlet Silk",[0,0,1016,952,false]],
+ ["Rainbow Blaze",[0,0,1016,791,true]],["Mint Mosaic",[0,0,1016,717,false]],["Champagne",[0,0,1016,802,true]],["Aqua Shadow",[0,0,1016,739,true]],
+ ["Rosy Tide",[0,0,1016,733,true]],["Electric Ember",[0,0,1016,782,true]],["Lemon Pearl",[0,0,1016,776,true]],["Silver Flame",[0,0,1016,764,true]],
+ ["Cobalt Ribbon",[0,0,1016,905,true]],["Midnight Spark",[0,0,1016,709,false]],["Ruby Mosaic",[0,0,1016,724,true]],["Golden Iris",[0,0,1016,814,true]],
+ ["Pastel Rainbow",[0,0,1016,739,true]],["Blue Fiesta",[0,0,1016,757,true]],["Prism Knight",[0,0,1016,781,true]],["Bumblebee",[0,0,1016,778,true]],
+ ["Black Moon",[0,0,1016,931,false]],["Sapphire Trim",[0,0,1016,728,true]],["Glacier Koi",[0,0,1016,890,true]],["Crimson Lagoon",[0,0,1016,942,true]],
+ ["Mosaic Petal",[0,0,1016,671,true]],["Neon Inferno",[0,0,1016,854,false]],["Snow Canvas",[0,0,1016,914,true]],["Sakura Storm",[0,0,1016,991,false]],
+ ["Sapphire Blaze",[0,0,1016,971,false]],["Royal Crimson",[0,0,1016,887,true]],["Candy Nebula",[0,0,1016,795,false]],["Rainbow Jewel",[0,0,1016,775,true]],
+ ["Emerald Phoenix",[0,0,1016,932,true]],["Silver Mist",[0,0,1016,999,false]],["Crystal Flare",[0,0,1016,937,true]],["Sunlit Lagoon",[0,0,1016,796,true]],
+ ["Tangerine Tide",[0,0,1016,758,true]],["Ruby Frost",[0,0,1016,778,true]],["Cobalt Sun",[0,0,1016,835,true]],["Scarlet Crown",[0,0,1016,899,true]],
+ ["Obsidian Gold",[0,0,1016,1015,false]],["Coral Aurora",[0,0,1013,1016,true]],["Peach Veil",[0,0,1016,947,false]],["Velvet Pearl",[0,0,1016,780,false]],
+ ["Silver Willow",[0,0,1016,748,false]]];
+for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
+// IDs 0-92 are catalog fish. Home-bred and wild fish (100+) borrow a catalog design from their record.
+const designOf=id=>id<100?id:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
+const fishImg=id=>'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>'thumb/'+(designOf(id)+1)+'.webp';
 const fishName=id=>user.records?.[id]?.nickname||catalog[designOf(id)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const original=document.createElement('canvas'),source=original.getContext('2d');
@@ -102,15 +122,15 @@ function normalise(img,id,ctx){
  ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
 }
 function choose(i){
- const id=requested=i>=20&&user.owned.includes(i)?i:(i+20)%20,token=++seq,img=new Image();
+ const id=requested=i>=100&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=new Image();
  menu.value=designOf(id);
  img.onload=()=>{
   if(token!==seq)return;
   normalise(img,id,source);
   active=id;phase=0;pan=py=0;blend=+focus;
-  tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)];
+  tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
-  $('number').textContent='HMPK　·　'+String(designOf(id)+1).padStart(2,'0')+' / 20';
+  $('number').textContent='Betta　·　'+String(designOf(id)+1).padStart(2,'0')+' / '+catalog.length;
   cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();

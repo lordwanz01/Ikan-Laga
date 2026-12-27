@@ -17,7 +17,7 @@ function updateHeader(){
  refreshPet();
  $('nick').textContent=user.name;
  $('rank').textContent='Lv. '+(1+Math.floor(xp()/100));
- $('progress').style.width=xp()%100+'%';$('xp').title=xp()%100+' / 100 XP';$('portrait').style.backgroundImage='url('+fishImg(user.fish)+'),radial-gradient(#156164,#001419)';
+ $('progress').style.width=xp()%100+'%';$('xp').title=xp()%100+' / 100 XP';$('portrait').style.backgroundImage='url('+thumbImg(user.fish)+'),radial-gradient(#156164,#001419)';
  $('balance').textContent=user.coins.toLocaleString('en-US')
 }
 function mainMenu(load=true){
@@ -57,12 +57,15 @@ $('prefs').onclick=()=>{
  const back=document.createElement('button');back.textContent='Kembali ke skrin mula';back.onclick=()=>location.reload();$('inside').append(back)
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
+const MAX_SLOTS=100;
 user.records??={};user.items??={food:10,medicine:3,toy:5};
-const types=['Epic','Rare','Rare','Epic','Rare','Common','Rare','Common','Epic','Rare','Rare','Common','Common','Epic','Rare','Legendary','Rare','Epic','Epic','Legendary'];
+const types='ERRERCRCERRCCERLREELCCECCECCRRRLRCCCRCRCCCCRCCCCCLRERRCRCRCCERCCRRRRLCEECEEEEERRLLERRCCCLELCR'.split('').map(k=>({C:'Common',R:'Rare',E:'Epic',L:'Legendary'})[k]);
+// Shop price by rarity. Selling always pays less than buying.
+const fishPrice=id=>user.owned.length?({Common:500,Rare:800,Epic:1500,Legendary:3000})[types[id]]:0;
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }
-user.owned=user.owned.filter(id=>id<20||user.records[id]);
+user.owned=user.owned.filter(id=>id>=0&&id<catalog.length||id>=100&&user.records[id]);
 if(user.owned.length&&!user.owned.includes(user.fish))user.fish=user.owned[0];
 user.owned.forEach(record);
 function refreshPet(){
@@ -83,7 +86,7 @@ function drawLive(now){
  }
  if(active!==requested)return;
  pose();
- const size=Math.min(w*.43,h*.69,h*.495*bounds[designOf(active)][2]/bounds[designOf(active)][3]);
+ const size=Math.min(w*.43,h*.69,h*.56*bounds[designOf(active)][2]/bounds[designOf(active)][3]);
  const side=size/.84;
  g.save();g.translate(w*(.5+.033*sin(t*.48)),h*(.44+.018*sin(t*.94)));g.rotate(tilt);
  g.shadowColor='#00171b77';g.shadowBlur=11;g.shadowOffsetY=6;g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
@@ -99,9 +102,9 @@ $('album').onclick=()=>list(false);
 $('look').onclick=()=>enterTank();
 function slots(){
  show('Akuarium & Ladang','<p>'+user.owned.length+' daripada '+user.slots+' slot digunakan. Tiga slot pertama percuma.</p><p>Baki '+user.coins+' syiling</p><button id="upgrade">Tambah 1 slot · 250 syiling</button><button id="inspect">Lihat akuarium</button><button id="mine">Koleksi</button>');
- $('upgrade').disabled=user.slots>=20||user.coins<250;
- if(user.slots>=20)$('upgrade').textContent='Slot maksimum';
- $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=20)return;user.slots++;user.coins-=250;save();slots()};
+ $('upgrade').disabled=user.slots>=MAX_SLOTS||user.coins<250;
+ if(user.slots>=MAX_SLOTS)$('upgrade').textContent='Slot maksimum';
+ $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
  $('inspect').onclick=()=>enterTank();$('mine').onclick=()=>list(false)
 }
 const supplies=[['food','Makanan',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
@@ -121,7 +124,7 @@ function decay(r){
  if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
 }
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+['Common','Rare','Epic','Legendary'].indexOf(types[x.look])*15);
-const fishValue=id=>Math.round((id<20?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
+const fishValue=id=>Math.round((id<100?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
 function sell(id){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
@@ -140,7 +143,7 @@ function care(){
  const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
  show('Penjagaan · '+catalog[designOf(id)],'<input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="feed"></button><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
- $('petname').value=fishName(id);$('rename').onclick=()=>{r.nickname=$('petname').value.trim().slice(0,20);save();panel.close()};
+ $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===catalog[designOf(id)]?'':name;save();panel.close()};
  $('stock').onclick=inventory;
  for(const [btn,key,stat,label] of [['feed','food','food','Beri makan'],['heal','medicine','health','Rawat'],['playpet','toy','joy','Bermain']]){
   $(btn).textContent=label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;

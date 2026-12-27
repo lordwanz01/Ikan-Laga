@@ -1,4 +1,4 @@
-// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-19).
+// Pembiakan. Home-bred and wild fish are owned IDs from 100 up; records[id].look is the catalog design (0-92).
 // user.brood = {at, babies:[{look,sex,hpG,atkG,gen}], names:[father, mother], told}. All times are clock times.
 const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);
@@ -13,7 +13,7 @@ function broodStage(){
 // One child: average of both parents plus luck. One in ten gets a surprise design.
 function makeBaby(a,b,rnd=Math.random){
  const ga=genes(a),gb=genes(b),mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5),30,100);
- return {look:rnd()<.1?Math.floor(rnd()*20):designOf(rnd()<.5?a:b),sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
+ return {look:rnd()<.1?randomLook([45,35,15,5],rnd):designOf(rnd()<.5?a:b),sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
  const r=record(id);
@@ -33,7 +33,7 @@ function breedMenu(){
   show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Ikan seterusnya yang awak beli di kedai pasti '+missing.toLowerCase()+'.</p><button id="toShop">Pergi ke kedai</button>');
   $('toShop').onclick=()=>list(true);return
  }
- const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+fishImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
+ const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
  show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Dapat 3 anak dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
@@ -56,7 +56,7 @@ function broodView(){
  }
  b.told=true;updateBadge();
  const full=user.owned.length>=user.slots;
- show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="fish/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
+ show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
  if(full)$('moreSlots').onclick=slots;
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)

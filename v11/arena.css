@@ -22,3 +22,5 @@
 /* Lobby fixes */
 #board #bottom button{flex:1}
 #rank{display:inline}
+.grid small{display:block;font-size:12px;letter-spacing:0;color:#cfe3e2}
+@media(max-height:520px){.grid small{display:block}}

@@ -20,12 +20,16 @@ function nets(){
 
 // ---- Rules ----
 // Each catch in a row moves some of the Common chance to better fish.
+// Pick a rarity by odds (Common, Rare, Epic, Legendary), then any design of that rarity.
+function randomLook(odds,rnd=Math.random){
+ let roll=rnd()*100,rank=odds.findIndex(n=>(roll-=n)<0);if(rank<0)rank=0;
+ const looks=types.map((v,i)=>v===ranks[rank]?i:-1).filter(i=>i>=0);return looks[Math.floor(rnd()*looks.length)]
+}
 function wildFish(place,streak=0,rnd=Math.random){
  const odds=[...places[place][2]],move=Math.min(odds[0]-8,streak*4);
  odds[0]-=move;odds[1]+=move*.45;odds[2]+=move*.4;odds[3]+=move*.15;
- let roll=rnd()*100,rank=odds.findIndex(n=>(roll-=n)<0);if(rank<0)rank=0;
- const looks=types.map((v,i)=>v===ranks[rank]?i:-1).filter(i=>i>=0),gene=()=>clamp(Math.round(42+rank*6+places[place][3]+rnd()*14),30,80);
- return {rank,look:looks[Math.floor(rnd()*looks.length)],sex:rnd()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
+ const look=randomLook(odds,rnd),rank=ranks.indexOf(types[look]),gene=()=>clamp(Math.round(42+rank*6+places[place][3]+rnd()*14),30,80);
+ return {rank,look,sex:rnd()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
 }
 const bonus=n=>5*n*(n+1)/2;
 function newTrip(place,w,rnd=Math.random){
@@ -156,11 +160,11 @@ const wildPrice=f=>Math.round(bredValue(f)*.4);
 function sortView(note=''){
  const b=user.trip.bucket,room=user.slots-user.owned.length;
  if(!b.length){panel.close();return}
- show('Baldi · '+b.length+' ikan','<p>'+(note?note+'. ':'')+(room>0?'Slot kosong: '+room:'Akuarium penuh')+'</p><section class="babies">'+b.map((x,i)=>'<article><img alt="" src="fish/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em><span class="r'+x.rank+'">'+ranks[x.rank]+'</span> · '+x.sex+'<br>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(room>0?'':'disabled')+'>Simpan</button><button data-sell="'+i+'">Jual '+wildPrice(x)+'</button></article>').join('')+'</section><button id="sellAll">Jual semua · '+b.reduce((n,x)=>n+wildPrice(x),0)+' syiling</button>'+(room>0||user.slots>=20?'':'<button id="wSlot" '+(user.coins<250?'disabled':'')+'>Tambah slot · 250</button>'));
+ show('Baldi · '+b.length+' ikan','<p>'+(note?note+'. ':'')+(room>0?'Slot kosong: '+room:'Akuarium penuh')+'</p><section class="babies">'+b.map((x,i)=>'<article><img alt="" src="thumb/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em><span class="r'+x.rank+'">'+ranks[x.rank]+'</span> · '+x.sex+'<br>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(room>0?'':'disabled')+'>Simpan</button><button data-sell="'+i+'">Jual '+wildPrice(x)+'</button></article>').join('')+'</section><button id="sellAll">Jual semua · '+b.reduce((n,x)=>n+wildPrice(x),0)+' syiling</button>'+(room>0||user.slots>=MAX_SLOTS?'':'<button id="wSlot" '+(user.coins<250?'disabled':'')+'>Tambah slot · 250</button>'));
  const each=(key,f)=>{for(const e of $('inside').querySelectorAll('[data-'+key+']'))e.onclick=()=>{const y=panel.scrollTop;f(b.splice(+e.dataset[key],1)[0]);save();sortView();panel.scrollTop=y}};
  each('keep',x=>adopt(x));each('sell',x=>user.coins+=wildPrice(x));
  $('sellAll').onclick=()=>{let n=0;for(const x of b.splice(0))n+=wildPrice(x);user.coins+=n;save();panel.close();notify('+'+n+' syiling')};
- if($('wSlot'))$('wSlot').onclick=()=>{if(user.coins<250||user.slots>=20)return;user.coins-=250;user.slots++;save();sortView()}
+ if($('wSlot'))$('wSlot').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.coins-=250;user.slots++;save();sortView()}
 }
 
 // ---- Drawing ----
