@@ -61,7 +61,7 @@ function wildFish(place,rank,rnd=Math.random){
 function newTrip(place,rnd=Math.random){
  return {place,x:MAP_W/2,y:MAP_H/2,a:-PI/2,v:0,step:0,time:TRIP_TIME,scoops:SCOOPS,mode:'walk',dip:0,next:1.2,bubbles:[],used:[],mud:[],rings:[],events:[],basket:null,tufts:reeds[place].map(([x,y,pic,size])=>({x:x*MAP_W,y:y*MAP_H,pic,size,bend:0,near:0})),got:{fish:0,coins:0,litter:0}}
 }
-const tip=T=>T.fp?{x:T.x,y:T.y}:({x:T.x+cos(T.a)*REACH,y:T.y+sin(T.a)*REACH});
+const tip=T=>T.fp?spotOf(T):({x:T.x+cos(T.a)*REACH,y:T.y+sin(T.a)*REACH});
 // Rare bubbles always open within reach of a calm walk.
 function spawnBubble(T,rnd=Math.random,force=-1){
  if(T.fp)return sawahBubble(T,rnd,force);
@@ -163,7 +163,7 @@ function tripMenu(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, ikan boleh nampak dalam air. Bila dia takut, dia lari menyorok dalam rumpun padi yang bergegar.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu
 }
 const art={};
@@ -172,13 +172,13 @@ const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i){
  if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
- loadArt([...(i?['map'+(i+1)]:['sawah','hands','bank1','bank2','bank3','bank4']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
+ loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  user.trip.nets--;save();
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
  stick=null;trip=i?newTrip(i):newSawah();trip.last=0;
- say(i?'Seret di kiri untuk berjalan. Cari buih!':'Seret untuk meredah. Dekati ikan perlahan-lahan!',5);tripHud()
+ say(i?'Seret di kiri untuk berjalan. Cari buih!':'Kiri: jalan. Kanan: pusing pandangan. Cari buih!',5);tripHud()
 }
 function say(text,time=1.8){$('tripTip').textContent=text;trip.tip=time}
 function tripHud(){
@@ -232,8 +232,9 @@ function tripEvent([name,x]){
  if(name==='slip')T.slipped=true;
  if(name==='step'){sfx(x?'splash':'step');if(x)spray(T,5,T.x,T.y,.45)}
  if(name==='rustle'||name==='brush')sfx('rustle');
- if(name==='wade'){sfx(x?'wadeFast':'wade');if(x)spray(T,4,T.x+(Math.random()-.5)*.3,T.y+.3,.6)}
- if(name==='dart'){sfx('flee');T.rings.push({x:x.x,y:x.y,t:0,big:true});if(x.kind>0||T.warned<3){T.warned++;say(x.home?'Ikan lari! Cari rumpun padi yang bergegar':'Ikan lari! Jalan perlahan bila dekat',2.2)}}
+ if(name==='wade'){sfx(x?'wadeFast':'wade');if(x)spray(T,6,T.x+cos(T.a)*.6,T.y+sin(T.a)*.6,.5)}
+ if(name==='stir')sfx('pop')
+ if(name==='dart'){sfx('flee');T.rings.push({x:x.x,y:x.y,t:0,big:true});if(x.kind>=0||T.warned<2){T.warned++;say(x.home?'Dia lari! Cari padi yang bergegar':'Dia dah lari! Jalan perlahan bila dekat',2.2)}}
  if(name==='flee'){say(x.kind?'Alamak, ikan lari! Jalan perlahan bila dekat':'Ikan lari. Jalan perlahan sikit');sfx('flee');T.rings.push({x:x.x,y:x.y,t:0,big:true})}
  if(name==='late'){say('Terlambat, dia dah hilang');sfx('miss')}
  if(name==='lift'){
@@ -450,11 +451,14 @@ function drawStick(){
 function drawTrip(now){
  const T=trip;if(!T)return;
  const dt=T.last?clamp((now-T.last)/1000,0,.05):0;T.last=now;
- const W=pond.clientWidth,H=pond.clientHeight,k=Math.min(2,devicePixelRatio);if(!W||!H)return;
+ const W=pond.clientWidth,H=pond.clientHeight;if(!W||!H)return;
+ if(T.fp&&dt){slow+=(dt-slow)*.03;if(slow>.034&&quality>.55&&T.time<SAWAH_TIME-2){quality-=.22;slow=.016}}
+ const k=Math.min(2,devicePixelRatio)*(T.fp?quality:1);
  if(pond.width!==Math.round(W*k)||pond.height!==Math.round(H*k)){pond.width=Math.round(W*k);pond.height=Math.round(H*k)}
  if(!panel.open){
   t+=dt;
   const kx=(held.KeyD||held.ArrowRight||0)-(held.KeyA||held.ArrowLeft||0),ky=(held.KeyS||held.ArrowDown||0)-(held.KeyW||held.ArrowUp||0),ks=(held.ShiftLeft||held.ShiftRight?1:CALM/RUN*.97)/(Math.hypot(kx,ky)||1);
+  if(T.fp&&(held.KeyQ||held.KeyE))T.turn=(T.turn||0)+((held.KeyE||0)-(held.KeyQ||0))*1.5*dt;
   (T.fp?sawahStep:walkStep)(T,dt,kx||ky?{x:kx*ks,y:ky*ks}:stick?{x:stick.dx,y:stick.dy}:{x:0,y:0});
   lifeStep(T,dt);
   // Water flies when the basket goes in and again when it comes out.
@@ -474,7 +478,7 @@ function drawTrip(now){
 
 // ---- Controls ----
 const held={},STICK=58;
-let stick=null,brush=null;
+let stick=null,brush=null,look=null;
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
 const doScoop=()=>{if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
@@ -483,12 +487,14 @@ area.onpointerdown=e=>{
  if(!trip||panel.open)return;
  const p=spot(e);area.setPointerCapture(e.pointerId);
  if(trip.mode==='basket')brush={id:e.pointerId,...p,left:3};
+ else if(trip.fp&&(stick||p.x>pond.clientWidth*.5)){if(!look)look={id:e.pointerId,...p}}
  else if(trip.mode==='walk'&&!stick)stick={id:e.pointerId,...p,dx:0,dy:0}
 };
 area.onpointermove=e=>{
  if(!trip||panel.open)return;
  const p=spot(e);
  if(stick&&e.pointerId===stick.id){stick.dx=(p.x-stick.x)/STICK;stick.dy=(p.y-stick.y)/STICK}
+ if(look&&e.pointerId===look.id){trip.turn=(trip.turn||0)+(p.x-look.x)/pond.clientHeight*1.9;look.x=p.x}
  if(brush&&e.pointerId===brush.id&&trip.mode==='basket'){
   const o=basketBox(pond.clientWidth,pond.clientHeight),dx=(p.x-brush.x)/o.r,dy=(p.y-brush.y)/o.r,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));
   if(Math.hypot(dx,dy)<.02)return;
@@ -497,7 +503,7 @@ area.onpointermove=e=>{
   brush.x=p.x;brush.y=p.y
  }
 };
-area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null};
+area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null;if(look?.id===e.pointerId)look=null};
 function sweepAll(){if(trip?.mode!=='basket')return;for(const i of trip.basket.items)if(!i.off)sweep(trip,i.x,i.y,i.x-trip.basket.x||.1,i.y-trip.basket.y||.1)}
 $('sweepAll').onclick=sweepAll;
 addEventListener('keydown',e=>{if(!tripOn||panel.open)return;held[e.code]=1;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();trip.mode==='basket'?sweepAll():doScoop()}});
