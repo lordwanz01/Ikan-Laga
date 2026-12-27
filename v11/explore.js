@@ -165,7 +165,7 @@ function tripMenu(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Berhenti diam bila dia dekat. Tunggu dia pergi, atau sodok masa dia di sebelah belakang (bulatan kuning, bukan merah).</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<p><b>Seret</b> di sebelah kiri untuk berjalan. Seret sikit untuk jalan perlahan, seret jauh untuk laju.</p><p>Cari <b>buih</b>, pergi dekat, kemudian tekan <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia paling. Bila dia mendesis dan toleh, <b>lepaskan cepat</b>. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu
 }
 const art={};
@@ -193,7 +193,7 @@ function endTrip(why=''){
  user.coins+=T.got.coins;
  const sum=[T.got.fish+' ikan'];if(T.got.coins)sum.push('+'+T.got.coins+' syiling');
  if(T.got.coins)sfx('coin');
- trip=null;stick=null;tripOn=false;$('trip').hidden=true;save();mainMenu();
+ trip=null;stick=null;tripOn=false;$('trip').classList.remove('scene');$('trip').hidden=true;save();mainMenu();
  const note=(why?why+' ':'')+(T.got.fish||T.got.coins?'Dapat '+sum.join(', '):'Baldi kosong');
  if(user.trip.bucket.length)sortView(note);else notify(note)
 }
@@ -232,11 +232,14 @@ function tripEvent([name,x]){
  const T=trip;
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
- if(name==='snake'){say('Ssss... ULAR! Berhenti, jangan bergerak',4);sfx('danger')}
- if(name==='hiss')sfx('snake');
- if(name==='snakeGone')say('Ular dah pergi! Cepat sodok!',3);
- if(name==='bite'){T.shake=2.4;sfx('strike');$('scoop').hidden=true;stick=look=null;const b=user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);save();tripHud();say(f?'Kena patuk! '+catalog[f.look]+' terlepas':'Kena patuk! Nasib baik baldi kosong',3)}
- if(name==='freed'){const tip=$('tripTip').textContent;nextScoop();if(trip===T)say(tip,1.6)}
+ if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
+ if(name==='hiss'||name==='warn')sfx('snake');
+ if(name==='look')sfx('stare');
+ if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok bila dia paling',4)}
+ if(name==='sneaked'){$('scoop').hidden=true;sfx('scoop');say('Senyap gila! Dapat!',1.4)}
+ if(name==='snakeGone')say('Ular dah pergi, ikan pun lari',2.4);
+ if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?catalog[f.look]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}
+ if(name==='freed')nextScoop();
  if(name==='leech'){say('Lintah! Leret jari untuk buang',4);sfx('leech')}
  if(name==='leechOff'){sfx(x?'leechOff':'leech');say(x?'Eee! Dah buang':'Lintah dah kenyang, dia jatuh sendiri',1.6)}
  if(name==='eelGrab'){sfx(x.won?'coin':'eel');say(x.won?'Dapat belut! +'+EEL_COINS+' syiling':'Licin! Lagi '+x.eel.hp+' kali',1.2)}
@@ -478,6 +481,7 @@ function drawTrip(now){
   if(T.mode==='dip'){const p=tip(T);if(T.wetAt!==T.scoops&&T.dip>.16){T.wetAt=T.scoops;T.shake=1;spray(T,T.fp?46:34,p.x,p.y,T.fp?1.5:1);T.rings.push({...p,t:0,big:true})}else if(T.upAt!==T.scoops&&T.dip>.5){T.upAt=T.scoops;T.shake=.5;spray(T,18,p.x,p.y,T.fp?1.1:.6);T.rings.push({...p,t:0,big:true})}}
   if(T.mode==='basket'){if(T.basket.t===0){say('Selak dengan jari!',2);$('sweepAll').hidden=false}basketStep(T,dt)}
   if(T.floats)T.floats=T.floats.filter(f=>(f.t+=dt)<1.2);
+  if(T.fp&&T.mode==='walk'&&guarded(T))T.tip=Math.min(T.tip,.001);
   if(T.tip>0&&(T.tip-=dt)<=0)$('tripTip').textContent='';
   for(const e of T.events.splice(0)){tripEvent(e);if(trip!==T)return}
   tripHud();
@@ -494,10 +498,11 @@ const held={},STICK=58;
 let stick=null,brush=null,look=null,peel=null;
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
-const doScoop=()=>{if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
+const doScoop=()=>{if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
 const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;
+ if(trip.mode==='scene'){if(trip.scene>.6)trip.scene=Math.max(trip.scene,SCENE-.75);return}
  const p=spot(e);area.setPointerCapture(e.pointerId);
  if(trip.mode==='basket'){brush={id:e.pointerId,...p,left:3};if(trip.basket.eel){const o=basketBox(pond.clientWidth,pond.clientHeight);grabEel(trip,(p.x-o.x)/o.r,(p.y-o.y)/o.r)}}
  else if(trip.leech&&trip.mode==='walk'&&!peel&&(q=>Math.hypot(q.x-p.x,q.y-p.y)<pond.clientHeight*.13)(leechSpot(pond.clientWidth,pond.clientHeight)))peel={id:e.pointerId,...p};
@@ -522,7 +527,8 @@ area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)st
 function sweepAll(){if(trip?.mode!=='basket')return;for(const i of trip.basket.items)if(!i.off)sweep(trip,i.x,i.y,i.x-trip.basket.x||.1,i.y-trip.basket.y||.1)}
 $('sweepAll').onclick=sweepAll;
 addEventListener('keydown',e=>{if(!tripOn||panel.open)return;held[e.code]=1;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();trip.mode==='basket'?trip.basket.open&&trip.basket.eel?grabEel(trip,trip.basket.eel.x,trip.basket.eel.y):sweepAll():doScoop()}});
-addEventListener('keyup',e=>held[e.code]=0);addEventListener('blur',()=>{for(const c in held)held[c]=0;stick=null});
-$('scoop').onpointerdown=e=>{e.preventDefault();doScoop()};
+addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&trip)trip.held=false});addEventListener('blur',()=>{for(const c in held)held[c]=0;stick=null;if(trip)trip.held=false});
+$('scoop').onpointerdown=e=>{e.preventDefault();doScoop();if(trip?.held)$('scoop').setPointerCapture(e.pointerId)};
+for(const n of ['pointerup','pointercancel','lostpointercapture'])$('scoop').addEventListener(n,()=>{if(trip)trip.held=false});
 $('scoop').onclick=e=>{if(e.detail===0)doScoop()};
 $('goHome').onclick=()=>{if(trip&&(trip.mode==='walk'||trip.mode==='show'))endTrip()};

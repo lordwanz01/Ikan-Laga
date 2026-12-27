@@ -64,6 +64,7 @@ function bolt(T,f,rnd){
 // input: x to the side, y forward (up is minus). turn: how far the view was dragged, in radians.
 function sawahStep(T,dt,input,rnd=Math.random){
  if(T.mode!=='basket'&&T.mode!=='show')beastStep(T,dt,rnd);
+ if(T.held){input={x:0,y:0};T.turn=0}
  if(T.mode==='walk'||T.mode==='dip'){
   if(T.mode==='walk'){
    T.time=Math.max(0,T.time-dt);
@@ -111,7 +112,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
  if(T.mode==='dip'){
   T.v*=.85;T.dip+=dt;
   if(!T.checked&&T.dip>=.36){T.checked=true;sawahScoop(T,rnd)}
-  if(T.dip>=1){T.mode='basket'}
+  if(T.dip>=1&&T.mode==='dip')T.mode='basket'
  }
  for(const [k,n] of [['mud',4],['rings',1.5],['used',40]])T[k]=T[k].filter(o=>(o.t+=dt)<n)
 }
@@ -119,7 +120,8 @@ function sawahScoop(T,rnd=Math.random){
  const p=spotOf(T),f=T.fish.filter(o=>hop(o.x,o.y,p.x,p.y)<GRAB).sort((a,b)=>b.kind-a.kind)[0],stale=T.used.some(o=>hop(o.x,o.y,p.x,p.y)<.3);
  for(const o of T.fish)if(o!==f&&!o.hidden&&!o.guard&&hop(o.x,o.y,p.x,p.y)<.8){o.fear+=.5;if(o.fear>=1)bolt(T,o,rnd)}
  T.used.push({...p,t:0});
- if(robSnake(T,f,rnd))return;
+ // The python's fish only comes up after a full, quiet hold.
+ if(f?.guard){const s=T.snake;if(!s||s.fill<1)return snakeStrikes(T,s);f.guard=false;T.fish=T.fish.filter(o=>o!==f);snakeLeaves(T,s);return fillBasket(T,'fish',f.data,rnd)}
  // In the rice there is room to slip away: about half the time it shoots out again.
  if(f&&f.hidden&&rnd()<.5){f.hidden=0;f.home=null;f.dash=0;bolt(T,f,rnd);T.events.push(['slip']);return fillBasket(T,'trash',null,rnd)}
  if(f){T.fish.splice(T.fish.indexOf(f),1);return fillBasket(T,f.gas==='trash'&&rnd()<.14?'eel':f.gas||'fish',f.data,rnd)}
@@ -192,8 +194,8 @@ function drawClump(T,g,X,Z,S,W,H,hz){
  const F=LENS*S,h=g.size*F/Z,w=h*.64,fish=!g.far&&T.fish.find(f=>f.hidden&&f.home===g),shake=(fish&&(t+fish.seed)%.95<.5?sin(t*38)*.07:0)+(T.snake&&!g.far&&hop(g.x,g.y,T.snake.x,T.snake.y)<.34?sin(t*30+g.x*9)*.1:0);
  if(!g.far){const want=openAt(X,Z);g.part+=(want-g.part)*.16}
  if(!g.side||g.part<.05)g.side=X<0?-1:1;
- const side=g.side,part=g.part,x=W/2+(X+side*part*.2)*F/Z,y=hz+EYE*S/Z;if(x<-w*1.6||x>W+w*1.6)return;
- const im=set[h>520?0:h>250?1:h>120?2:3],lean=sin(t*1.25+g.x*1.1+g.sway*.3)*.035+shake+side*part*(.8+.1*sin(t*2+g.sway)),low=1-part*.3;
+ if(!g.far)g.flat=(g.flat||0)+((g.down?1:0)-(g.flat||0))*.07;const flat=g.flat||0,side=g.side,part=g.part,x=W/2+(X+side*part*.2)*F/Z,y=hz+EYE*S/Z;if(x<-w*1.6||x>W+w*1.6)return;
+ const im=set[h>520?0:h>250?1:h>120?2:3],lean=sin(t*1.25+g.x*1.1+g.sway*.3)*.035+shake+side*part*(.8+.1*sin(t*2+g.sway))+side*flat*.9,low=(1-part*.3)*(1-flat*.72);
  if(Z<4.5*quality&&!g.far){pc.save();pc.globalAlpha=.26*(1-part*.6);pc.translate(x,y-h*.012);pc.transform(g.flip?-1:1,0,-lean*.8,-.42,0,0);pc.drawImage(set[2],-w/2,-h,w,h);pc.restore()}
  if(fish&&Z<4){pc.strokeStyle='#eafff4';pc.lineWidth=2;for(let i=0;i<2;i++){const q=(t*.9+i/2)%1;pc.globalAlpha=(1-q)*.6;pc.beginPath();pc.ellipse(x,y,h*(.07+q*.2),h*(.02+q*.06),0,0,2*PI);pc.stroke()}}
  pc.save();pc.globalAlpha=clamp((Z-.42)/.28,0,1);pc.translate(x,y);pc.transform(g.flip?-1:1,0,-lean,low,0,0);pc.drawImage(im,-w/2,-h*.985,w,h);pc.restore();pc.globalAlpha=1
@@ -217,6 +219,7 @@ function drawSawah(T,W,H){
  const ex=T.x-sa*swing*.012*walk,ey=T.y+ca*swing*.012*walk;
  const see=(x,y)=>{const a=x-ex,b=y-ey;return [-a*sa+b*ca,a*ca+b*sa]},at=(X,Z)=>[W/2+X*F/Z,hz+EYE*S/Z];
  // Hills, trees and the house: the house always lies the same way, so it helps to find north.
+ const cam=sceneView(T,see,S,hz);if(cam){pc.save();pc.translate(W/2,cam.y);pc.scale(cam.z,cam.z);pc.translate(-W/2,-cam.y)}
  pc.fillStyle='#93a35c';pc.fillRect(0,0,W,H);
  if(loaded(art.pano)){const pw=2*PI*F/1.03,ph=hz+3,x0=W/2-((T.a%(2*PI)+2*PI)%(2*PI))/(2*PI)*pw;for(let x=x0-pw;x<W;x+=pw)if(x+pw>0)pc.drawImage(art.pano,x,-S*.02,pw+1,ph+S*.02)}
  drawLake(T,W,H,hz,ex,ey);
@@ -224,8 +227,12 @@ function drawSawah(T,W,H){
  const all=[];
  const put=(o,kind,x,y,limit)=>{const [X,Z]=see(x,y);if(Z>.3&&Z<limit&&Math.abs(X)<Z*1.12+.9)all.push([Z,X,o,kind])};
  for(const g of T.far)put(g,0,g.x,g.y,quality<.8?8:13);for(const g of T.tufts)put(g,0,g.x,g.y,quality<.6?8:13);for(const c of T.clods)put(c,1,c.x,c.y,10);for(const f of T.fish)if(f.kind>=0&&!f.hidden&&!(f.dash>0))put(f,2,f.x,f.y,8);
- spotFace={x:T.x,y:T.y,a:T.a};for(const o of snakeParts(T))put(o,3,o.x,o.y,9);
- all.sort((a,b)=>b[0]-a[0]);
+ spotFace={x:T.x,y:T.y,a:T.a};{
+  // A raised head is drawn over its own neck and coils.
+  const parts=snakeParts(T);for(const o of parts)put(o,3,o.x,o.y,9);
+  if(T.snake?.look>.25){const head=all.find(o=>o[3]===3&&!o[2].i);if(head){let z=head[0];for(const o of all)if(o[3]===3&&o[2].i<14)z=Math.min(z,o[0]);head[4]=z-.02}}
+ }
+ all.sort((a,b)=>(b[4]??b[0])-(a[4]??a[0]));
  for(const [Z,X,o,kind] of all){
   if(!kind)drawClump(T,o,X,Z,S,W,H,hz);
   else if(kind===1){const im=art['bank'+o.pic],[x,y]=at(X,Z),s=o.s*F/Z*1.25;if(loaded(im)){pc.save();pc.translate(x,y);pc.scale(o.flip?-1:1,1);pc.globalAlpha=clamp((Z-.3)/.3,0,1);pc.drawImage(im,-s/2,-s*.36,s,s*.5);const w=art['tuft'+(1+o.pic%3)];if(o.pic!==4&&Z<6&&loaded(w)){const h=s*(.5+o.pic*.06);pc.transform(1,0,-sin(t*1.3+o.x*2)*.06,1,0,0);pc.drawImage(w,-h*.5+s*(o.pic-2)*.14,-s*.2-h*.9,h,h)}pc.restore();pc.globalAlpha=1}}
@@ -235,19 +242,23 @@ function drawSawah(T,W,H){
  for(const d of T.life.drops){const [X,Z]=see(d.x,d.y);if(Z<.25)continue;const [x,y]=at(X,Z);pc.fillStyle='#f2fffbe0';pc.beginPath();pc.arc(x,y-d.z*F/Z,(1.4+d.r*2)/Math.max(.6,Z),0,2*PI);pc.fill()}
  drawDragonflies(T,at,S,F);
  // Hands and basket: low and tilted while walking, forward and under for a scoop, then up to the eyes.
- const p=spotOf(T),near=T.mode==='walk'&&T.fish.some(f=>(f.kind>=0||f.hidden||f.shown>0)&&hop(f.x,f.y,p.x,p.y)<GRAB),[tx,ty]=at(0,AHEAD),risk=near&&snakeNear(T)&&hop(T.snake.cx,T.snake.cy,p.x,p.y)<GRAB;
- if(T.mode==='walk'){pc.save();pc.globalAlpha=near?1:.34;pc.strokeStyle=risk?'#ff4b33':near?'#ffe16b':'#f4ffe8';pc.lineWidth=near?4.5:2;pc.setLineDash(near?[13,9]:[5,11]);pc.lineDashOffset=-t*(near?34:8);const R=GRAB*F/AHEAD*(near?1+.04*sin(t*9):1);pc.beginPath();pc.ellipse(tx,ty,R,R*.42,0,0,2*PI);pc.stroke();pc.restore()}
+ const p=spotOf(T),near=T.mode==='walk'&&T.fish.some(f=>(f.kind>=0||f.hidden||f.shown>0)&&hop(f.x,f.y,p.x,p.y)<GRAB),[tx,ty]=at(0,AHEAD);const sneaky=!!guarded(T);
+ if(cam)pc.restore();
+ if(T.mode==='walk'&&!sneaky){pc.save();pc.globalAlpha=near?1:.34;pc.strokeStyle=near?'#ffe16b':'#f4ffe8';pc.lineWidth=near?4.5:2;pc.setLineDash(near?[13,9]:[5,11]);pc.lineDashOffset=-t*(near?34:8);const R=GRAB*F/AHEAD*(near?1+.04*sin(t*9):1);pc.beginPath();pc.ellipse(tx,ty,R,R*.42,0,0,2*PI);pc.stroke();pc.restore()}
  if(T.mode!=='basket'){
-  const dip=T.mode==='dip'?T.dip:0,out=dip?Math.min(1,dip/.26)**.75:0,down=dip?sin(clamp((dip-.12)/.52,0,1)*PI):0,lift=dip>.64?clamp((dip-.64)/.36,0,1)**.8:0,open=T.thick||0,mix=(a,b,k)=>a+(b-a)*k;
+  const dip=T.mode==='dip'?T.dip:0,sneak=sneaky?T.snake.fill*.8:0,hide=T.mode==='scene'?clamp(T.scene/.4,0,1)*clamp((SCENE-T.scene)/.5,0,1):0,out=dip?Math.max(sneak,Math.min(1,dip/.26)**.75):(T.sneakOut=(T.sneakOut||0)+(sneak-(T.sneakOut||0))*.15),down=dip?sin(clamp((dip-.12)/.52,0,1)*PI):0,lift=dip>.64?clamp((dip-.64)/.36,0,1)**.8:0,open=T.thick||0,mix=(a,b,k)=>a+(b-a)*k;
   // Pushing through rice: the basket tips from side to side and clears the way.
-  const sway=swing*walk*(1+open*1.6),x=W/2+(sway*.014+(1-out)*open*sin(T.step*PI*.5)*.05)*S,y=mix(mix((T.leech?.83:.905)*S+Math.abs(swing)*.014*walk*S+sin(t*1.5)*.004*S,ty+.02*S,out),.55*S,lift),r=mix(mix(.2,.17,out),.424,lift)*S,flat=mix(mix(.74,.62,out),1,lift);
+  const sway=swing*walk*(1+open*1.6),x=W/2+(sway*.014+(1-out)*open*sin(T.step*PI*.5)*.05)*S,y=mix(mix((T.leech?.83:.905)*S+Math.abs(swing)*.014*walk*S+sin(t*1.5)*.004*S+hide*.5*S,ty+.02*S,out),.55*S,lift),r=mix(mix(.2,.17,out),.424,lift)*S,flat=mix(mix(.74,.62,out),1,lift);
   drawHands(x,y,r,(1-out)*(sway*.045+open*sin(T.step*PI*.5)*.1),flat);
   if(down>.2&&!lift){const q=(down-.2)/.8;pc.save();pc.globalAlpha=q*.66;pc.fillStyle='#69602c';pc.beginPath();pc.ellipse(x,y,r*.99,r*.97*flat,0,0,2*PI);pc.fill();pc.globalAlpha=q*.85;pc.strokeStyle='#f6fff2';pc.lineWidth=5;pc.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*PI,e=1.03+.035*sin(a*7+t*20);pc.lineTo(x+cos(a)*r*e,y+sin(a)*r*e*flat)}pc.stroke();pc.restore()}
  }
  $('scoop').classList.toggle('near',near);
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
- if(T.mode==='bite')drawStrike(T,W,H);
+ if(sneaky&&T.mode==='walk')drawSneak(T,W,H,tx,ty,GRAB*F/AHEAD);
+ if(T.mode==='bite')drawStrike(T,W,H,see,S,hz);
+ if(T.mode==='scene')drawScene(T,W,H);
+ const word=sneaky?'Tahan':'Sodok';if($('scoop').textContent!==word)$('scoop').textContent=word;
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
 }
 function drawDragonflies(T,at,S,F){

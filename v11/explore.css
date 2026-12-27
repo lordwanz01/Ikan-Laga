@@ -27,3 +27,7 @@
 #inside .places button{margin:0;height:88px;border-radius:14px;padding:9px;background-size:cover;background-position:center 30%;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;text-shadow:0 1px 4px #000}
 .places em{margin:2px 0 0}
 .r1{color:#8fd6ff}.r2{color:#d8a8ff}.r3{color:#ffd766}.r4{color:#ff8a76}
+
+#trip.scene #tripTop,#trip.scene #scoop,#trip.scene #tripTip{opacity:0;pointer-events:none}
+#tripTop,#scoop{transition:opacity .25s}
+#scoop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

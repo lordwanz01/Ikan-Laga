@@ -1,54 +1,83 @@
 // Life in the rice field: a python that guards a rare fish, eels in the basket and leeches on the hand.
+// The python enters in a short scene that turns the view to it. Its fish is taken by holding Sodok while it looks away.
 // Rules first (no page), then drawing. Loaded after sawah.js.
 // The python guards Epic, Legendary or Mythic by place: chances in that order.
-const guards=[[90,10,0],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],COIL=.62,PEEL=.1,EEL_COINS=120;
+const guards=[[88,10,2],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],COIL=.62,PEEL=.1,EEL_COINS=120;
 const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.4?165-rnd()*110:-1;T.leechDue=rnd()<.5?160-rnd()*120:-1};
+// By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
+const nerve=[null,[3,1.9,1.4,1.1,.5,0,24,.5],[4.5,1.3,1.2,1,.7,.15,29,.4],[6,.95,1.1,.9,1,.35,36,.32]],SCENE=3.6;
 function callSnake(T,rnd=Math.random){
- if(T.snake)return false;
- for(let i=0;i<220;i++){
-  const a=T.a+(rnd()-.5)*(i<150?1.3:6),d=1.9+rnd()*1.1,x=T.x+cos(a)*d,y=T.y+sin(a)*d;
+ if(T.snake||T.mode!=='walk')return false;
+ for(let i=0;i<260;i++){
+  const a=T.a+(rnd()-.5)*(i<120?1.2:6),d=1.85+rnd()*.8,x=T.x+cos(a)*d,y=T.y+sin(a)*d;
   if(onBank(T,x,y,COIL-.1)||!clearWay(T,T.x,T.y,x,y))continue;
+  // It must swim in over open water, in plain sight the whole way.
+  const from=[1.25,-1.25,.8,-.8,1.7,-1.7].map(v=>a+(i%2?v:-v)).find(v=>{const p=x+cos(v)*1.95,q=y+sin(v)*1.95;return !onBank(T,p,q,.1)&&clearWay(T,p,q,x,y)&&clearWay(T,T.x,T.y,p,q)});
+  if(from===undefined)continue;
   const odds=[...guards[T.place]];if(!looksOf(4).length)odds[2]=0;
   const kind=1+pick(odds,rnd),prize={x,y,kind,guard:true,life:98,full:99,fear:0,scares:0,seed:rnd()*9,a:0,v:0,turn:9,stir:9,gas:'',data:wildFish(T.place,kind+1,rnd)};
-  T.fish.push(prize);const from=a+(rnd()<.5?1:-1)*1.1;
-  T.snake={x:x+cos(from)*2.6,y:y+sin(from)*2.6,cx:x,cy:y,ang:from,dir:rnd()<.5?1:-1,phase:'come',t:0,anger:0,stay:9+rnd()*7,hiss:.1,ring:0,trail:[],a:0,prize};
-  T.events.push(['snake',T.snake]);return true
+  T.fish=T.fish.filter(f=>f.kind<0||hop(f.x,f.y,x,y)>1);T.fish.push(prize);
+  T.snake={x:x+cos(from)*1.95,y:y+sin(from)*1.95,cx:x,cy:y,ang:from,dir:rnd()<.5?1:-1,phase:'come',t:0,anger:0,stay:nerve[kind][6],hiss:.1,ring:0,trail:[],a:0,prize,fill:0,look:0,gaze:'away',wait:1.6};
+  // Rice between the player and the python lies down until it has gone.
+  const q=T.snake,off=(g,ax,ay,bx,by)=>{const l=hop(ax,ay,bx,by),k=clamp(((g.x-ax)*(bx-ax)+(g.y-ay)*(by-ay))/l/l,0,1);return hop(g.x,g.y,ax+(bx-ax)*k,ay+(by-ay)*k)};
+  for(const g of T.tufts)if(hop(g.x,g.y,x,y)<1||off(g,T.x,T.y,x,y)<.5||off(g,T.x,T.y,q.x,q.y)<.55||off(g,q.x,q.y,x,y)<.4)g.down=true;
+  T.mode='scene';T.scene=0;T.v=0;T.held=false;T.events.push(['snake',T.snake]);return true
  }
  return false
 }
-// The python is on the player's side of what it guards.
-const snakeNear=T=>{const s=T.snake;if(!s||s.phase!=='circle')return false;const a=T.x-s.cx,b=T.y-s.cy,l=Math.hypot(a,b)||1;return ((s.x-s.cx)*a+(s.y-s.cy)*b)/l>-.1};
-function snakeLeaves(T,s){s.phase='leave';s.t=0;if(T.fish.includes(s.prize)){s.prize.guard=false;s.prize.life=5.5;s.prize.full=5.9;T.events.push(['snakeGone',s])}}
-function snakeStrikes(T,s){
- T.mode='bite';T.bite=0;T.v=0;T.time=Math.max(0,T.time-15);T.fish=T.fish.filter(f=>f!==s.prize);s.phase='leave';s.t=0;T.events.push(['bite',s])
-}
+const liftRice=T=>{for(const g of T.tufts)g.down=false};
+function snakeLeaves(T,s){s.phase='leave';s.t=0;s.look=0;T.held=false;liftRice(T);if(T.fish.includes(s.prize)){T.fish=T.fish.filter(f=>f!==s.prize);T.events.push(['snakeGone',s])}}
+function snakeStrikes(T,s){T.mode='bite';T.bite=0;T.v=0;T.held=false;T.time=Math.max(0,T.time-15);T.fish=T.fish.filter(f=>f!==s.prize);T.events.push(['bite',s])}
+// The guarded fish, when the basket is right over it.
+function guarded(T){const s=T.snake,p=spotOf(T);return s&&s.phase==='circle'&&T.fish.includes(s.prize)&&hop(s.cx,s.cy,p.x,p.y)<GRAB?s.prize:null}
+const endScene=T=>{const s=T.snake;T.mode='walk';T.scene=null;if(s&&s.phase==='come'){s.phase='circle';s.t=0}T.events.push(['sceneEnd'])};
 function beastStep(T,dt,rnd=Math.random){
- if(T.mode==='bite'){if((T.bite+=dt)>1.25){T.mode='walk';T.events.push(['freed'])}return}
- if(T.mode==='walk'){
-  if(T.time<T.snakeDue){T.snakeDue=-1;if(!callSnake(T,rnd))T.snakeDue=T.time-4}
-  if(!T.leech&&T.time<T.leechDue&&T.v>.08)callLeech(T)
+ const s=T.snake;
+ if(T.mode==='scene'){
+  // Follow the python in, then settle on what it guards.
+  T.scene+=dt;const k=clamp((T.scene-2.4)/.8,0,1),fx=s.x+(s.cx-s.x)*k,fy=s.y+(s.cy-s.y)*k,to=Math.atan2(fy-T.y,fx-T.x),turn=Math.atan2(sin(to-T.a),cos(to-T.a));
+  T.a+=turn*Math.min(1,dt*(T.scene<.5?4:7));if(T.scene>=SCENE){T.a+=Math.atan2(sin(Math.atan2(s.cy-T.y,s.cx-T.x)-T.a),cos(Math.atan2(s.cy-T.y,s.cx-T.x)-T.a));endScene(T)}
  }
- if(T.leech&&(T.leech.t+=dt)>16)dropLeech(T,false);
- const s=T.snake;if(!s)return;
- s.t+=dt;let tx,ty,speed=.62;
- if(s.phase==='come'){tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;if(hop(s.x,s.y,tx,ty)<.08){s.phase='circle';s.t=0}}
+ if(T.mode==='bite'){if((T.bite+=dt)>1&&s&&s.phase!=='leave'){s.phase='leave';s.t=2;s.look=0;liftRice(T)}if(T.bite>2.15){T.mode='walk';T.events.push(['freed'])}return}
+ if(T.mode==='walk'){
+  if(T.time<T.snakeDue){T.snakeDue=-1;if(!callSnake(T,rnd))T.snakeDue=T.time-4;return}
+  if(!T.leech&&!s&&T.time<T.leechDue&&T.v>.08)callLeech(T)
+ }
+ if(T.leech&&T.mode==='walk'&&(T.leech.t+=dt)>16)dropLeech(T,false);
+ if(!s)return;
+ s.t+=dt;let tx,ty,speed=.66;
+ if(s.phase==='come'){tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;if(hop(s.x,s.y,tx,ty)<.08){s.phase='circle';s.t=0}const up=T.scene>1.25&&T.scene<2.7?1:0;s.look+=(up-s.look)*Math.min(1,dt*5)}
  if(s.phase==='circle'){
-  s.ang+=s.dir*dt*.62;tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;speed=.9;
-  // Standing still calms it. Wading fast nearby, or bumping into it, makes it strike.
-  const d=hop(s.x,s.y,T.x,T.y);
-  s.anger=clamp(s.anger+(T.v>CREEP*1.08&&d<2.2?1.1:T.v>.06&&d<.8?.5:-.45)*dt,0,1);
-  if(s.anger>=1&&T.mode==='walk')return snakeStrikes(T,s);
-  if(s.t>s.stay)snakeLeaves(T,s)
+  const n=nerve[s.prize.kind],d=hop(s.cx,s.cy,T.x,T.y),calm=s.gaze==='away'||s.gaze==='feint';
+  if(T.mode==='walk'){
+   // Away, a warning hiss, then a look at the player. A feint only turns halfway.
+   // It never turns while its head is close by the player's basket, where it could not be seen; it hurries past there.
+   const toMe=Math.atan2(T.y-s.cy,T.x-s.cx),front=cos(s.ang-toMe)>.42,soon=cos(s.ang+s.dir*.45-toMe)>.42;s.rush=front;
+   if((s.wait-=dt)<=0&&!(s.gaze==='away'&&(front||soon))){
+    if(s.gaze==='away'){s.gaze='warn';s.wait=n[7];T.events.push(['warn'])}
+    else if(s.gaze==='warn'){if(rnd()<n[5]){s.gaze='feint';s.wait=.45}else{s.gaze='look';s.wait=n[3]+rnd()*n[4];s.seen=0;T.events.push(['look'])}}
+    else{s.gaze='away';s.wait=n[1]+rnd()*n[2]}
+   }
+   const over=guarded(T);if(!over)T.held=false;
+   if(T.held){
+    if(s.gaze==='look'){if((s.seen+=dt)>.2)return snakeStrikes(T,s)}
+    else if((s.fill+=dt/n[0])>=1){s.fill=1;T.held=false;startScoop(T);T.events.push(['sneaked',s]);return}
+   }
+   // It also strikes at someone who wades about under its eyes, or splashes close by.
+   s.anger=clamp(s.anger+(d<2.3&&T.v>CREEP*1.08?1.1:d<2&&T.v>.1&&s.gaze==='look'?1.3:-.5)*dt,0,1);
+   if(s.anger>=1)return snakeStrikes(T,s);
+   if(s.t>s.stay&&!T.held||d>4)snakeLeaves(T,s)
+  }
+  const want=s.gaze==='look'?1:s.gaze==='warn'?.22:s.gaze==='feint'?.5:0;s.look+=((T.mode==='scene'?0:want)-s.look)*Math.min(1,dt*(s.gaze==='look'?11:6));
+  s.ang+=s.dir*dt*(s.rush?1.5:.55)*(1-s.look);tx=s.cx+cos(s.ang)*COIL;ty=s.cy+sin(s.ang)*COIL;speed=.9
  }
  if(s.phase==='leave'){tx=s.x+cos(s.a+s.dir*.5*Math.max(0,1-s.t))*1;ty=s.y+sin(s.a+s.dir*.5*Math.max(0,1-s.t))*1;speed=.75;if(s.t>5){T.snake=null;return}}
  const to=Math.atan2(ty-s.y,tx-s.x),turn=Math.atan2(sin(to-s.a),cos(to-s.a));s.a=s.trail.length?s.a+turn*Math.min(1,dt*6):to;
- const step=Math.min(speed*dt,s.phase==='circle'?hop(s.x,s.y,tx,ty):9);s.x+=cos(s.a)*step+(-sin(s.a))*sin(s.t*5)*.05*dt;s.y+=sin(s.a)*step+cos(s.a)*sin(s.t*5)*.05*dt;
+ const step=Math.min(speed*dt,s.phase==='circle'?hop(s.x,s.y,tx,ty):9),wave=s.phase==='circle'?.05*(1-s.look):.05;s.x+=cos(s.a)*step+(-sin(s.a))*sin(s.t*5)*wave*dt;s.y+=sin(s.a)*step+cos(s.a)*sin(s.t*5)*wave*dt;
  const h=s.trail[0];if(!h||hop(h.x,h.y,s.x,s.y)>.036){s.trail.unshift({x:s.x,y:s.y});if(s.trail.length>54)s.trail.pop()}
- if((s.ring-=dt)<0){s.ring=.22;T.rings.push({x:s.x,y:s.y,t:.2,fast:true})}
- if(s.phase!=='leave'&&(s.hiss-=dt)<0){s.hiss=2.6-s.anger;T.events.push(['hiss'])}
+ if((s.ring-=dt)<0){s.ring=.22;if(s.look<.5)T.rings.push({x:s.x,y:s.y,t:.2,fast:true})}
+ if(s.phase==='come'&&(s.hiss-=dt)<0){s.hiss=1.5;T.events.push(['hiss'])}
 }
-// Scooping what it guards: safe only while the python is on the far side, and even then not always.
-function robSnake(T,f,rnd){const s=T.snake;if(!s||!f?.guard)return false;if(snakeNear(T)||s.phase==='come'||rnd()<.12){snakeStrikes(T,s);return true}f.guard=false;s.phase='leave';s.t=0;return false}
 function callLeech(T){if(T.leech)return;T.leechDue=-1;T.leech={t:0};T.events.push(['leech'])}
 function dropLeech(T,byHand){if(!T.leech)return;T.leech=null;T.events.push(['leechOff',byHand])}
 const newEel=rnd=>({x:0,y:0,a:rnd()*6.3,hp:3,left:5.5,held:0,phase:0});
@@ -70,27 +99,52 @@ function snakeParts(T){const s=T.snake;if(!s)return [];const o=[];s.trail.forEac
 // The body is one long photographed skin, laid along the path in short slices. It rises and dips in the water.
 function drawSnakePart(o,X,Z,S,hz,W,see){
  const F=LENS*S,x=W/2+X*F/Z,y=hz+EYE*S/Z,{i,s}=o,[NX,NZ]=see(o.nx,o.ny);if(NZ<.2)return;
- const thick=.068*Math.min(1,.62+i*.07)*(1-Math.max(0,i/54-.5)/.5*.86),r=thick*F/Z,x2=W/2+NX*F/NZ,y2=hz+EYE*S/NZ,dx=x2-x,dy=y2-y,len=Math.hypot(dx,dy),fade=clamp((5-s.t)/1.5,0,s.phase==='leave'?1:9),skin=art.snakeskin;
+ const thick=.068*Math.min(1,.62+i*.07)*(1-Math.max(0,i/s.trail.length-.5)/.5*.9),r=thick*F/Z,x2=W/2+NX*F/NZ,y2=hz+EYE*S/NZ,dx=x2-x,dy=y2-y,len=Math.hypot(dx,dy),fade=s.phase==='leave'?clamp((5-s.t)/1.5,0,1):1,skin=art.snakeskin,neck=Math.max(0,1-i/3.5)*s.look;
  const up=i<5?1:clamp(.56+.56*sin(i*.36-s.t*2.6),0,1);
  pc.globalAlpha=Math.min(1,fade)*.1;pc.fillStyle='#0b0f05';pc.beginPath();pc.ellipse(x+dx/2,y+r*.12,Math.abs(dx)/2+r*.9,r*.5,0,0,2*PI);pc.fill();
  if(loaded(skin)){
   // Under the surface only a dim shape is left.
   const show=.34+.66*up,flip=dx<0?-1:1,left=dx<0,tw=2*r*show,src=(i*28)%(skin.naturalWidth-20);
-  pc.save();pc.globalAlpha=Math.min(1,fade)*(.3+.7*Math.min(1,up*2.2));pc.translate(x,y-tw*.42);pc.rotate(Math.atan2(dy,dx));pc.scale(1,flip);pc.drawImage(skin,src,0,14,skin.naturalHeight*show,-len*.12-r*.12,-tw/2,len*1.24+r*.24,tw);pc.restore()
+  pc.save();pc.globalAlpha=Math.min(1,fade)*(.3+.7*Math.min(1,up*2.2));pc.translate(x,y-tw*.42-neck*r*.9);pc.rotate(Math.atan2(dy,dx));pc.scale(1,flip);pc.drawImage(skin,src,0,14,skin.naturalHeight*show,-len*.12-r*.12,-tw/2,len*1.24+r*.24,tw);pc.restore()
  }
  if(up>.3&&Math.round(i*2)%7===0){pc.globalAlpha=Math.min(1,fade)*.5;pc.strokeStyle='#f0fff0';pc.lineWidth=Math.max(1,r*.09);pc.beginPath();pc.ellipse(x,y+r*.1,r*1.5,r*.4,0,.3,PI-.3);pc.stroke()}
  if(!i){
-  // Head: the photo looks at the player. Swimming away, the thick neck alone is what one sees.
-  const p=spotFace,toward=cos(s.a-Math.atan2(p.y-s.y,p.x-s.x)),im=art.snake1;
-  if(toward>-.55&&loaded(im)){const w=r*6.2,h=w*im.naturalHeight/im.naturalWidth,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0;pc.globalAlpha=Math.min(1,fade);pc.save();pc.translate(x,y-h*.9+sin(s.t*3)*h*.03);pc.scale(right?1:-1,1);pc.drawImage(im,-w*.62,0,w,h*.97);pc.restore();pc.globalAlpha=Math.min(1,fade)*.6;pc.strokeStyle='#f2fff2';pc.lineWidth=Math.max(1.4,r*.12);pc.beginPath();pc.ellipse(x,y+h*.03,w*.34,h*.07,0,.1,PI-.1);pc.stroke()}
+  // Looking away: only the crown shows above the water. Looking: the whole head comes up and faces the player.
+  const p=spotFace,im=art.snake1,right=-cos(s.a)*sin(p.a)+sin(s.a)*cos(p.a)>=0,l=s.look;if(!loaded(im))return;
+  const w=r*(5.4+1.5*l),h=w*im.naturalHeight/im.naturalWidth,show=.5+.5*l,top=y-h*show*(.92+.28*l)+sin(s.t*3)*h*.02;
+  pc.save();pc.globalAlpha=Math.min(1,fade);pc.translate(x,0);pc.scale(right?1:-1,1);pc.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*show,-w*.62,top,w,h*show);pc.restore();
+  if(l>.6&&s.phase!=='leave')for(const e of [.37,.883])glow(x+(right?1:-1)*(e-.62)*w,top+h*.574,w*.12,'#ffcf3a',(l-.6)*2*(.7+.3*sin(t*14)));
+  pc.globalAlpha=Math.min(1,fade)*.6;pc.strokeStyle='#f2fff2';pc.lineWidth=Math.max(1.4,r*.12);pc.beginPath();pc.ellipse(x,y+h*.02,w*.34,h*.07,0,.1,PI-.1);pc.stroke()
  }
  pc.globalAlpha=1
 }
 let spotFace={x:0,y:0,a:0};
-function drawStrike(T,W,H){
- const q=T.bite,k=clamp(q/.28,0,1),out=clamp((q-.55)/.5,0,1),im=art.snake2;
- pc.fillStyle='rgba(8,4,0,'+.62*k*(1-out)+')';pc.fillRect(0,0,W,H);
- if(loaded(im)&&out<1){const s=H*(.14+1.5*k**2.2)*(1+out*.25);pc.globalAlpha=1-out;pc.save();pc.translate(W/2-s*.1+sin(q*70)*6*(1-out),H*.5);pc.rotate(sin(q*30)*.05);pc.drawImage(im,-s/2,-s*.47,s,s*.94);pc.restore();pc.globalAlpha=1}
+// Where the scene is looking, and how close: 1 is the ordinary view.
+function sceneView(T,see,S,hz){
+ if(T.mode!=='scene')return null;const q=T.scene,ease=v=>v*v*(3-2*v),z=1+.95*ease(clamp((q-.25)/.9,0,1))*(1-ease(clamp((q-2.7)/.85,0,1))),[,Z]=see(T.snake.x,T.snake.y);
+ return {z,y:hz+EYE*S/Math.max(.8,Z)-S*.05}
+}
+function drawScene(T,W,H){
+ const q=T.scene,bar=H*.115*clamp(q/.35,0,1)*clamp((SCENE-q)/.35,0,1);pc.fillStyle='#000';pc.fillRect(0,0,W,bar);pc.fillRect(0,H-bar,W,bar);
+ const a=clamp((q-1.35)/.18,0,1)*clamp((2.95-q)/.3,0,1);
+ if(a>0){const k=1+.5*(1-clamp((q-1.35)/.18,0,1));pc.save();pc.globalAlpha=a;pc.translate(W/2,H*.235);pc.scale(k,k);pc.textAlign='center';pc.font='900 '+Math.round(H*.12)+'px Georgia,serif';pc.lineWidth=9;pc.strokeStyle='#1a0800';pc.fillStyle='#ffc93a';pc.strokeText('ULAR SAWA!',0,0);pc.fillText('ULAR SAWA!',0,0);pc.font='700 '+Math.round(H*.046)+'px system-ui';pc.lineWidth=5;const name=signs[T.snake.prize.kind][3].split(' ').pop();pc.fillStyle=signs[T.snake.prize.kind][2];pc.strokeText('Dia jaga ikan '+name,0,H*.065);pc.fillText('Dia jaga ikan '+name,0,H*.065);pc.restore()}
+}
+// A bite: a small lunge from where it lies, then the screen goes dark with the news. No face in the player's face.
+function drawStrike(T,W,H,see,S,hz){
+ const q=T.bite,s=T.snake,im=art.snake2,dark=clamp((q-.3)/.4,0,1)*clamp((2.15-q)/.4,0,1);
+ if(s&&q<.75&&loaded(im)){const [X,Z]=see(s.x,s.y);if(Z>.3){const k=sin(clamp(q/.6,0,1)*PI),w=.5*LENS*S/Z*(1+.45*k),x=W/2+X*LENS*S/Z,y=hz+EYE*S/Z;pc.drawImage(im,x-w*.6,y-w*.86-k*w*.12,w,w*.94)}}
+ if(dark>0){pc.fillStyle='rgba(6,3,2,'+dark*.94+')';pc.fillRect(0,0,W,H)}
+ const a=clamp((q-.6)/.2,0,1)*clamp((1.95-q)/.25,0,1);
+ if(a>0){pc.save();pc.globalAlpha=a;pc.textAlign='center';pc.fillStyle='#ff8a6b';pc.font='800 '+Math.round(H*.11)+'px Georgia,serif';pc.fillText('KENA PATUK!',W/2,H*.49);pc.fillStyle='#fff1dc';pc.font='600 '+Math.round(H*.05)+'px system-ui';pc.fillText((T.biteNews||'Baldi kosong')+'  ·  −15 saat',W/2,H*.6);pc.restore()}
+}
+// While the basket sneaks down: how far, and when to let go.
+function drawSneak(T,W,H,x,y,R){
+ const s=T.snake,over=guarded(T);if(!over&&!(s?.phase==='circle'&&s.fill>0))return false;if(!over)return false;
+ const red=s.gaze==='look',warn=s.gaze==='warn',col=red?'#ff4b33':warn?'#ffb03a':'#8dff9a';
+ pc.save();pc.lineCap='round';pc.lineWidth=11;pc.strokeStyle='#00140c99';pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,0,2*PI);pc.stroke();
+ pc.strokeStyle=col;pc.lineWidth=7;pc.beginPath();pc.ellipse(x,y,R*1.12,R*.5,0,-PI/2,-PI/2+2*PI*Math.max(.004,s.fill));pc.stroke();
+ const text=red?(T.held?'LEPAS!':'DIAM... DIA TENGOK'):warn?(T.held?'SEDIA LEPAS':'Dia nak toleh'):T.held?'Senyap... '+Math.round(s.fill*100)+'%':'TAHAN Sodok';
+ pc.textAlign='center';pc.font='800 '+Math.round(H*(red?.074:.056))+'px system-ui';pc.lineWidth=6;pc.lineJoin='round';pc.strokeStyle='#00140cd9';pc.fillStyle=col;const ty=H*.3;pc.strokeText(text,W/2,ty);pc.fillText(text,W/2,ty);pc.restore();return true
 }
 const leechSpot=(W,H)=>({x:W/2-.205*H,y:.875*H});
 function drawLeech(T,W,H){
