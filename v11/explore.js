@@ -4,11 +4,23 @@
 const MAP_W=3,MAP_H=2,REACH=.14;
 const places=[
  // name, rivals beaten to open, menu picture, chance of white/purple/gold/red bubbles, Rare share of white, strength bonus, bubble time, ground note
- ['Sawah Padi',0,'explore/map1.webp',[95,5,0,0],12,0,1,'Mudah, air cetek'],
+ ['Sawah Padi',0,'place/sawah.webp',[95,5,0,0],12,0,1,'Mudah, air cetek'],
  ['Paya Ketapang',1,'place/0.webp',[91.5,8,.5,0],16,1,1,'Banyak daun kering'],
  ['Tasik Teratai',2,'place/1.webp',[88,10,2,0],20,3,1,'Buih emas ada di sini'],
  ['Sungai Buluh',4,'place/2.webp',[85,10.5,3.8,.7],24,6,.8,'Buih cepat hilang'],
  ['Paya Air Hitam',6,'place/3.webp',[78,14.5,5.7,1.8],28,9,1,'Ikan paling jarang']];
+// Open water on each map, as corners in fractions of the map. Bubbles and the player stay inside.
+const shores=[
+ [.02,.04,.75,.04,.83,.2,.85,.42,.81,.58,.7,.68,.54,.76,.42,.92,.2,.95,.03,.95],
+ [.37,.07,.97,.07,.97,.36,.88,.5,.72,.67,.56,.82,.5,.95,.05,.95,.05,.74,.16,.62,.21,.44,.31,.26],
+ [.04,.04,.5,.04,.6,.3,.78,.42,.97,.42,.97,.95,.4,.95,.37,.78,.29,.5,.14,.4,.04,.4],
+ [.03,.64,.2,.47,.45,.34,.64,.18,.8,.05,.97,.05,.97,.42,.78,.52,.7,.7,.58,.84,.4,.95,.03,.95],
+ [.42,.06,.8,.06,.72,.3,.67,.5,.77,.66,.77,.85,.72,.95,.13,.95,.11,.8,.23,.62,.34,.44]].map(a=>a.reduce((l,v,i)=>(i%2?l[l.length-1].push(v*MAP_H):l.push([v*MAP_W]),l),[]));
+function wet(place,x,y){
+ let into=false;const w=shores[place];
+ for(let i=0,j=w.length-1;i<w.length;j=i++){const [a,b]=w[i],[c,d]=w[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)into=!into}
+ return into
+}
 const NETS=3,NET_MS=600000,BUCKET=10,TRIP_TIME=120,SCOOPS=10;
 const RUN=.62,CALM=.36;
 // Bubbles by kind: seconds on screen, how easily the fish is frightened, colour, sign.
@@ -47,9 +59,9 @@ const tip=T=>({x:T.x+cos(T.a)*REACH,y:T.y+sin(T.a)*REACH});
 function spawnBubble(T,rnd=Math.random,force=-1){
  const odds=[...places[T.place][3]];if(!looksOf(4).length)odds[3]=0;
  const kind=force>=0?force:pick(odds,rnd),life=signs[kind][0]*places[T.place][6],far=Math.min(1.15,CALM*life*.6),p=tip(T);
- for(let i=0;i<40;i++){
+ for(let i=0;i<150;i++){
   const a=rnd()*2*PI,d=.42+rnd()*Math.max(.08,far-.42),x=p.x+cos(a)*d,y=p.y+sin(a)*d*(kind?1:.75);
-  if(x<.2||x>MAP_W-.2||y<.2||y>MAP_H-.2||T.bubbles.some(b=>Math.hypot(b.x-x,b.y-y)<.32))continue;
+  if(!wet(T.place,x,y)||T.bubbles.some(b=>Math.hypot(b.x-x,b.y-y)<.32))continue;
   const b={x,y,kind,life,full:life,fear:0,seed:rnd()*9};T.bubbles.push(b);T.events.push(['bubble',b]);return b
  }
  return null
@@ -61,7 +73,8 @@ function walkStep(T,dt,input,rnd=Math.random){
   const m=Math.min(1,Math.hypot(input.x,input.y)),want=m<.12?0:m*RUN;
   T.v+=(want-T.v)*Math.min(1,dt*9);
   if(want){const to=Math.atan2(input.y,input.x),turn=Math.atan2(sin(to-T.a),cos(to-T.a));T.a+=turn*Math.min(1,dt*9);
-   T.x=clamp(T.x+cos(to)*T.v*dt,.1,MAP_W-.1);T.y=clamp(T.y+sin(to)*T.v*dt,.1,MAP_H-.1)}
+   // Slide along the bank instead of stopping dead.
+   const nx=T.x+cos(to)*T.v*dt,ny=T.y+sin(to)*T.v*dt;if(wet(T.place,nx,ny)){T.x=nx;T.y=ny}else if(wet(T.place,nx,T.y))T.x=nx;else if(wet(T.place,T.x,ny))T.y=ny}
   const was=Math.floor(T.step);T.step+=T.v*dt*9;
   if(T.v>.05&&Math.floor(T.step)!==was){T.events.push(['step',T.v>CALM]);T.rings.push({x:T.x,y:T.y,t:0,big:T.v>CALM});if(T.v>CALM)T.mud.push({x:T.x+(rnd()-.5)*.08,y:T.y+(rnd()-.5)*.08,t:0})}
   if((T.next-=dt)<=0){T.next=6+rnd()*9;if(T.bubbles.length<3)spawnBubble(T,rnd)}
