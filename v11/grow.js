@@ -26,7 +26,9 @@ function growTime(r,now=Date.now()){
  const [total,belly]=pace(g),fed=Math.max(0,Math.min((now-g.at)/60000,(r.food-HUNGRY)/belly));g.at=now;
  if(!fed)return [];r.food-=belly*fed;return addGrow(g,100/total*fed,100/total*fed)
 }
-function finishGrow(r){delete r.grow;user.coins+=GROWN_PRIZE}
+// Bred young pay little, or a pair would be a coin machine.
+const grownPrize=r=>r.gen>1?50:GROWN_PRIZE;
+function finishGrow(r){delete r.grow;user.coins+=grownPrize(r)}
 // One bite. Answers 'mid' or 'grown'.
 function growFish(r,food){
  const g=r.grow;if(!g)return [];
@@ -74,7 +76,7 @@ function starterView(){
  $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());coach()}
 }
 function grownView(id){
- sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+GROWN_PRIZE+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
+ window.onFound?.(designOf(id),record(id).gen>1?'biak':'beli');sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
  $('grownOk').onclick=()=>viewFish(id)
 }
 
@@ -89,7 +91,7 @@ function soft(ctx,n,out){
  out.imageSmoothingQuality='high';out.clearRect(0,0,1000,1000);out.drawImage(s,0,0,1000,1000);return out.getImageData(0,0,1000,1000).data
 }
 // Eyes the search below cannot find by itself.
-const eyeAt={9:[158,464],13:[134,461],19:[140,508],20:[149,477],22:[151,454],42:[152,469],43:[154,451],50:[143,479],52:[147,442],55:[147,461],61:[145,487],62:[159,477],68:[125,493],74:[146,501],88:[127,509],14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
+const eyeAt={0:[125,531],1:[142,365],29:[140,530],57:[163,473],64:[161,489],65:[161,443],75:[127,476],96:[160,498],100:[162,495],104:[151,436],105:[151,489],9:[158,464],13:[134,461],19:[140,508],20:[149,477],22:[151,454],42:[152,469],43:[154,451],50:[143,479],52:[147,442],55:[147,461],61:[145,487],62:[159,477],68:[125,493],74:[146,501],88:[127,509],14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
 async function growPicture(id){
  const g=growOf(id),look=user.records[id].look,small=g.size<MID,[own,base]=await Promise.all([picture(look),picture(BABY)]);
  paper??=sheet();normalise(small?base:own,small?BABY:look,paper);

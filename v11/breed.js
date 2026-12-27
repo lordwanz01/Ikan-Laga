@@ -10,12 +10,18 @@ function broodStage(){
  const past=Date.now()-b.at;
  return past<EGG?{key:'egg',left:EGG-past}:past<EGG+FRY?{key:'fry',left:EGG+FRY-past}:{key:'ready',left:0}
 }
-// One child: average of both parents plus luck. One in ten gets a surprise design.
+// What each child can become, in percent. The menu shows exactly this and makeBaby() draws from it.
+// Parents of one rarity: 45 each. Otherwise the plainer parent 65, the rarer 25. Always 10 for a surprise.
+const LUCKY=10,LUCKY_ODDS=[20,30,15,5,0,30]; // surprise by rarity, in the order of ranks
+function breedOdds(a,b){
+ const [x,y]=[a,b].map(designOf);if(x===y)return [[x,100-LUCKY]];
+ const d=step(rarity(a))-step(rarity(b));return d?[[x,d<0?65:25],[y,d<0?25:65]]:[[x,45],[y,45]]
+}
+// One child: average of both parents plus luck. All hatch small and see-through and must be raised.
 function makeBaby(a,b,rnd=Math.random){
  const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3,mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
- // Two Common parents have young from the Common list. They hatch see-through and must be raised, like the first fish.
- const plain=[a,b].every(id=>rarity(id)===0),lucky=rnd()<.1,look=lucky?randomLook([20,30,15,5,0,30],rnd):plain?randomFry(rnd):designOf(rnd()<.5?a:b);
- return {look,...plain&&!lucky?{grow:true}:{},sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
+ const odds=breedOdds(a,b),k=pick([...odds.map(o=>o[1]),LUCKY],rnd),look=odds[k]?odds[k][0]:randomLook(LUCKY_ODDS,rnd);
+ return {look,grow:true,sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
  const r=record(id);
@@ -35,9 +41,11 @@ function breedMenu(){
   show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.</p><button id="toShop">Pergi ke kedai</button>');
   $('toShop').onclick=shopView;return
  }
- const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
+ const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'<span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span> · Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
- show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Selamatkan telur untuk 1 hingga 3 anak'+(ready&&extraYoung(mate.Jantan,mate.Betina)?', tambah '+extraYoung(mate.Jantan,mate.Betina)+' sebab induk Sedia biak':'. Induk yang Sedia biak '+RIPE+'% tambah seekor lagi: beri cacing sutera')+'. Besar dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
+ const a=mate.Jantan,b=mate.Betina,extra=ready?extraYoung(a,b):0,sum=LUCKY_ODDS.reduce((n,v)=>n+v,0);
+ const odds=ready?'<b class="oddsTitle">Peluang setiap anak</b><div class="odds">'+breedOdds(a,b).sort((m,n)=>n[1]-m[1]).map(([look,p])=>'<div class="q'+ranks.indexOf(types[look])+'"><img alt="" src="thumb/'+(look+1)+'.webp"><span><b>'+p+'%</b>'+catalog[look]+'<em class="r'+ranks.indexOf(types[look])+'">'+types[look]+'</em></span></div>').join('')+'<div class="luck">'+icon('gift')+'<span><b>'+LUCKY+'%</b>Kejutan<em>Ikan rawak</em></span></div></div><p class="luckLine">Kejutan: '+[0,5,1,2,3,4].filter(k=>LUCKY_ODDS[k]).map(k=>'<span class="r'+k+'">'+ranks[k]+' '+LUCKY*LUCKY_ODDS[k]/sum+'%</span>').join(' · ')+'</p>':'<p>Pilih seekor jantan dan seekor betina yang sihat dan kenyang.</p>';
+ show('Pembiakan',odds+'<div class="mateRow"><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+icon('coin'))+'</button><p>Dapat 1 hingga 3 anak'+(extra?', tambah '+extra:'')+'. Anak lahir kecil, besarkan untuk tahu dia ikan apa.</p></div><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+icon(sex==='Jantan'?'male':'female')+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><p>Beri induk cacing sutera sampai Sedia biak '+RIPE+'% untuk tambah seekor anak. Telur menetas dan besar dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
  for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[record(id).sex]=id;breedMenu();panel.scrollTop=y}
 }
