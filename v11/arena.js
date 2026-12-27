@@ -16,7 +16,7 @@ let duel=null,duelLast=0;
 const rarity=id=>ranks.indexOf(types[designOf(id)]);
 function fishPower(id){
  const r=record(id),g=genes(id),w=1+Math.min(r.wins,30)*.005;
- return {hp:Math.round((50+g.hpG)*w*(.75+.25*r.health/100)),atk:.09*(50+g.atkG)*w*(.85+.15*r.joy/100)}
+ return {hp:Math.round((50+g.hpG)*w*(.75+.25*r.health/100)),atk:.09*(50+g.atkG)*w*(.85+.15*r.joy/100)*(1+.1*(r.vigor||0)/100)}
 }
 function newDuel(id,rung){
  const p=fishPower(id),[,foe,hp,atk]=rivals[rung];
@@ -119,8 +119,8 @@ async function startDuel(rung){
  try{await Promise.all([loadFighter(fighters[0],id),loadFighter(fighters[1],foeFish(rung,id))])}
  catch{notify('Gagal memuatkan ikan. Cuba lagi.');loading=0;return}
  loading=0;
- r.food=Math.max(0,r.food-15);save();
- duel=newDuel(id,rung);floats=[];duelLast=0;
+ r.food=Math.max(0,r.food-15);
+ duel=newDuel(id,rung);r.vigor=Math.max(0,(r.vigor||0)-20);save();floats=[];duelLast=0;
  for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
  $('myName').textContent='Awak · '+fishName(id);$('foeName').textContent=rivals[rung][0];
  if(panel.open)panel.close();

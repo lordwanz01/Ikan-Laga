@@ -35,16 +35,18 @@ function breedMenu(){
  }
  const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
- show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Dapat 3 anak dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
+ show('Pembiakan','<p>Pilih seekor jantan dan seekor betina.</p><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+' syiling')+'</button><p>Dapat '+(ready?litterSize(mate.Jantan,mate.Betina):3)+' anak dalam 5 minit. Setiap induk yang Sedia biak '+RIPE+'% tambah seekor lagi: beri cacing sutera. Induk guna 25% kenyang dan berehat 10 minit.</p>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
  for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[record(id).sex]=id;breedMenu();panel.scrollTop=y}
 }
+// Three young, and one more for each parent fed well on silk worms.
+const RIPE=50,litterSize=(...ids)=>3+ids.filter(id=>(record(id).ripe||0)>=RIPE).length;
 function mateNow(){
  const a=mate.Jantan,b=mate.Betina;
  if(user.brood||user.coins<BREED_COST||![a,b].every(id=>user.owned.includes(id)&&!mateProblem(id)))return breedMenu();
  user.coins-=BREED_COST;
- user.brood={at:Date.now(),babies:[0,1,2].map(()=>makeBaby(a,b)),names:[fishName(a),fishName(b)]};
- for(const id of [a,b]){const r=record(id);r.food-=25;r.rest=Date.now()+REST}
+ user.brood={at:Date.now(),babies:Array.from({length:litterSize(a,b)},()=>makeBaby(a,b)),names:[fishName(a),fishName(b)]};
+ for(const id of [a,b]){const r=record(id);r.food-=25;if(r.ripe>=RIPE)r.ripe=0;r.rest=Date.now()+REST}
  save();broodView()
 }
 function broodView(){
@@ -85,7 +87,7 @@ function tickBrood(){
  const s=broodStage(),el=panel.open&&$('wait');
  if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
  updateBadge();
- if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
 }
 const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
 if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;

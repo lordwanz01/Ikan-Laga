@@ -58,6 +58,7 @@ function render(now){
  if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
  if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
+ if(typeof farmOn!=='undefined'&&farmOn){last=now;drawFarm(now);requestAnimationFrame(render);return}
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53));

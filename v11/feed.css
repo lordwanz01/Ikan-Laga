@@ -1,0 +1,21 @@
+#farm{position:absolute;inset:0;z-index:7;background:#0b2b22;overflow:hidden}
+#yard{background:none;touch-action:none}
+#farmTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center;pointer-events:none;text-shadow:0 1px 4px #000}
+#farmBack{height:40px;background:#04191ed9;pointer-events:auto}
+#farmName{font:700 17px system-ui;color:#ffe9af;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#farmMeter{display:flex;gap:10px;justify-content:flex-end}
+#farmMeter span{font:700 11px system-ui;color:#fff;white-space:nowrap}
+#farmMeter em{display:block;width:68px;height:9px;margin:3px 0 0;border-radius:6px;background:#001317d9;border:1px solid #ffffff55;overflow:hidden}
+#farmMeter em i{display:block;height:100%}
+#farmMeter strong{font:800 19px system-ui;color:#ffe9af;background:#04191ed9;border-radius:20px;padding:8px 16px}
+#farmTip{position:absolute;top:17%;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 16px system-ui;color:#fff;pointer-events:none}
+#farmTip:not(:empty){background:#04191ed9;border-radius:18px;padding:7px 15px}
+#farmTray{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+#farmTray button{height:46px;margin:0;padding:0 13px;border-radius:23px;background:#04191ee6;border:2px solid #ffffff33;color:#fff;font:700 13px system-ui;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#farmTray button[aria-pressed=true]{border-color:#ffdc89;background:#2b4a35f2}
+#farmTray i,.yards i{display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:inset -2px -2px 3px #0006}
+#farmTray b{color:#ffe1a4}
+.yards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#inside .yards button{margin:0;height:auto;border-radius:14px;padding:10px;text-align:left;display:block;line-height:1.35}
+.yards b{margin-left:7px;font-size:15px}.yards span{display:block;font-size:13px}.yards em{margin:3px 0}.yards small{display:block;letter-spacing:0;font-weight:500;color:#cfe3e2;font-size:11px}
+@media(max-height:520px){.yards small{display:block}}

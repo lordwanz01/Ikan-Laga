@@ -109,7 +109,7 @@ function slots(){
  $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
  $('inspect').onclick=()=>enterTank();$('mine').onclick=()=>list(false)
 }
-const supplies=[['food','Makanan',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
+const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15]];
 function inventory(){
  show('Inventori','<p>Baki '+user.coins+' syiling</p>'+supplies.map(([key,title,n,price])=>'<p>'+title+' · '+user.items[key]+' unit</p><button id="buy'+key+'">Beli '+n+' · '+price+' syiling</button>').join('')+'<button id="free">Bekalan harian + 100 syiling</button>');
  for(const [key,,n,price] of supplies){
@@ -123,7 +123,7 @@ function inventory(){
 $('bag').onclick=inventory;
 function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
- if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
+ if(hours){r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25?2:0));r.last+=hours*3600000;save()}
 }
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+ranks.indexOf(types[x.look])*15);
 const fishValue=id=>Math.round((id<100?200+rarity(id)*70:bredValue(record(id)))*record(id).health/100);
@@ -142,12 +142,13 @@ function care(){
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);
  const growth=Math.min(age,60);
- const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
- show('Penjagaan · '+catalog[designOf(id)],'<input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="feed"></button><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
+ const data=[['Kenyang',r.food+'%'],['Kesihatan',r.health+'%'],['Gembira',r.joy+'%'],['Jantina',r.sex],['Umur',age+' hari'],['Rarity',types[designOf(id)]],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',(r.weight+growth*.018).toFixed(2)+' g'],['Panjang',(r.length+growth*.03).toFixed(1)+' cm'],['Warna',Math.round(r.shine||0)+'%'],['Tenaga laga',Math.round(r.vigor||0)+'%'],['Sedia biak',Math.round(r.ripe||0)+'%'],['Menang',r.wins],['Nilai jual',fishValue(id)+' syiling']];
+ show('Penjagaan · '+catalog[designOf(id)],'<button id="feed" class="gold">Beri makan</button><button id="wildFood">Cari makanan hidup</button><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><button id="heal"></button><button id="playpet"></button><button id="stock">Inventori</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':''));
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===catalog[designOf(id)]?'':name;save();panel.close()};
  $('stock').onclick=inventory;
- for(const [btn,key,stat,label] of [['feed','food','food','Beri makan'],['heal','medicine','health','Rawat'],['playpet','toy','joy','Bermain']]){
+ $('feed').onclick=feedRoom;$('wildFood').onclick=foodMenu;
+ for(const [btn,key,stat,label] of [['heal','medicine','health','Rawat'],['playpet','toy','joy','Bermain']]){
   $(btn).textContent=label+' · '+user.items[key];$(btn).disabled=!user.items[key]||r[stat]>=100;
   $(btn).onclick=()=>{if(!user.items[key]||r[stat]>=100)return;user.items[key]--;r[stat]=Math.min(100,r[stat]+25);save();care()}
  }
