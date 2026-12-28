@@ -49,6 +49,15 @@ $('land').onclick=async()=>{
 window.addEventListener('resize',()=>{
  if(!opening&&!$('turn').hidden&&wideScreen())mainMenu()
 });
+// A phone turned by hand keeps the browser's bars and leaves the game a thin strip. One press gives it the whole screen.
+let stayThin=false;
+const thin=()=>wideScreen()&&!document.fullscreenElement&&document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches&&innerHeight<Math.min(screen.width,screen.height)*.82;
+function checkThin(){
+ const d=$('widen'),busy=opening||$('typing').open||typeof tripOn!=='undefined'&&(tripOn||arenaOn||farmOn);
+ if(d.open){if(!thin())d.close()}else if(!stayThin&&!busy&&thin())d.showModal()
+}
+$('widen').onclick=async e=>{if(e.target.id==='widenNo'){stayThin=true;$('widen').close();return}await immersive();if(!document.fullscreenElement)stayThin=true;$('widen').close()};
+addEventListener('resize',()=>setTimeout(checkThin,350));document.addEventListener('fullscreenchange',()=>setTimeout(checkThin,600));setInterval(()=>{if(!document.hidden)checkThin()},1500);
 $('returnHub').onclick=mainMenu;
 $('account').onclick=()=>$('profile').click();
 $('balance').onclick=()=>shopView();

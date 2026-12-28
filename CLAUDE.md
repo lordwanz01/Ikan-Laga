@@ -60,3 +60,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - SociaBuzz makes the giver tick "not for a commercial transaction" and "18 or older". Do not open payment to everyone until SociaBuzz has agreed to the rewards.
 - `server/claims.sql` (after pay.sql): "Dah bayar tapi hadiah tak masuk?" lets a player report an amount and name; it gives nothing until the owner matches it to a payment in the inbox. `ikan_cfg.pay_tags` lists accounts that may pay while payment is closed.
 - `server/match.sql` (after claims.sql): a report with the email used at SociaBuzz finds its payment by itself, before or after the notice arrives; only a fingerprint of the email is kept. Names are public on the SociaBuzz page, so a name is never enough for an automatic reward.
+
+## Turning the screen (v221)
+- `#turn` asks for one press (`#land`: full screen and landscape lock) instead of turning the phone. When a phone is landscape but the browser's bars leave under 82% of the height, `checkThin()` (wide.js) offers full screen; "Main macam ni saja" silences it until the next visit. Not shown on trips, in fights or while feeding.

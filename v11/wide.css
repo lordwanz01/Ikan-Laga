@@ -1,9 +1,7 @@
 #turn,#hub{position:absolute;inset:0;background:#03181b url(water.webp) center/cover;display:grid;place-items:center;z-index:6}
-#turn>div{position:relative;aspect-ratio:941/1672;height:min(100dvh,177.68vw);background:url(rotate.webp) center/100% 100%}
-#turn button,#board button{background:transparent;border:0;position:absolute;padding:0;cursor:pointer}
-#land{left:16%;top:71.8%;width:68%;height:9%}
+#board button{background:transparent;border:0;position:absolute;padding:0;cursor:pointer}
 #hub{background-image:linear-gradient(#001d2599,#00141699),url(water.webp)}
-#board button:active,#land:active,#board button:focus-visible,#land:focus-visible{box-shadow:inset 0 0 1.6cqw #ffe390;outline:2px solid #ffdf91}
+#board button:active,#board button:focus-visible{box-shadow:inset 0 0 1.6cqw #ffe390;outline:2px solid #ffdf91}
 #returnHub{position:absolute;left:3%;top:63px;z-index:3;height:32px;color:#ffdd95}
 main.wide{width:100vw;height:100dvh}
 .wide header{padding:6px 3%}
