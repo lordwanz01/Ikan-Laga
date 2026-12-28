@@ -225,3 +225,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #panel #inside .myth.hid .lit{filter:none;-webkit-mask:linear-gradient(105deg,#0000 46.5%,#000 49% 51%,#0000 53.5%) 100% 0/300% 100% no-repeat;mask:linear-gradient(105deg,#0000 46.5%,#000 49% 51%,#0000 53.5%) 100% 0/300% 100% no-repeat;animation:mythLit 5s linear infinite}
 @keyframes mythLit{0%,15%{-webkit-mask-position:100% 0;mask-position:100% 0}85%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
 @media(prefers-reduced-motion:reduce){#panel #inside .myth.hid .lit{animation:none;-webkit-mask-position:50% 0;mask-position:50% 0}}
+#panel #inside .quick.bugs{flex-wrap:wrap;overflow:visible}#panel .case small{display:block;letter-spacing:0;font-size:11px;opacity:.75}

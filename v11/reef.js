@@ -1,3 +1,5 @@
+// The last errors of this visit, for a bug report (bug.js).
+window.oops=[];addEventListener('error',e=>{if(e.message)oops.push((e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno).slice(0,140));if(oops.length>2)oops.shift()});addEventListener('unhandledrejection',e=>{oops.push(('janji: '+(e.reason?.message||e.reason)).slice(0,140));if(oops.length>2)oops.shift()});
 const $=id=>document.getElementById(id),cv=$('tank'),g=cv.getContext('2d'),{sin,cos,PI}=Math;
 let w,h,t=0,last=0,stop=false,focus=false,blend=0,scale=1,pan=0,py=0,rings=[],phase=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
