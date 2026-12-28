@@ -120,3 +120,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 ## v242: bug reports
 - Tetapan > Lapor masalah (`v11/bug.js`, `server/bugs.sql`, `ikan_bugs`). Guests may send too (30 an hour together); an account five a day. `window.oops` (reef.js) keeps the last two errors. The owner reads and answers under Panel owner > Masalah pemain. Test: `work/bg.py`.
 - The game is shared with the public since 29 Dec 2026 and payment is open: ask the owner before pushing to `game/v11`, unless he asked for that change.
+
+## v243: login needed
+- `mustLogin()` (online.js): the title button is the Google login until there is an account; a phone that logged in before may play when the server is away. Local pages (no `NET`) and tests with `guest:1` in `IKAN_TEST` still play as guest. `outside()` helps people out of TikTok, Facebook and similar, where Google refuses. Test: `work/lg.py`.

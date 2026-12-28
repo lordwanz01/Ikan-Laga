@@ -42,7 +42,7 @@ async function keepNow(){
  }catch{keepView(true)}
 }
 function keepView(menu=false){
- const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,other=/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(ua);
+ const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,other=IN_OTHER.test(ua);
  const steps=other?['Tekan menu <b>tiga titik</b> di bucu atas','Pilih <b>Buka dalam '+(apple?'Safari':'Chrome')+'</b>','Lepas tu tekan <b>Simpan di telefon</b> sekali lagi']
   :apple?['Tekan butang <b>Kongsi</b> <svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> dalam Safari','Pilih <b>Tambah ke Skrin Utama</b> <small>Add to Home Screen</small>','Tekan <b>Tambah</b> <small>Add</small>','Buka ikon tu dan <b>Masuk dengan Google</b> sekali lagi. Sekali ini sahaja']
   :['Tekan <b>tiga titik ⋮</b> Chrome, di atas atau di bawah skrin','Pilih <b>Tambah pada skrin utama</b> atau <b>Pasang apl</b> <small>Add to Home screen / Install app</small>','Tekan <b>Pasang</b> <small>Install</small> dan tunggu sampai siap','Tutup tab ini, kemudian tekan ikon <b>Ikan Laga</b>'];

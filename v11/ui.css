@@ -226,3 +226,6 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 @keyframes mythLit{0%,15%{-webkit-mask-position:100% 0;mask-position:100% 0}85%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
 @media(prefers-reduced-motion:reduce){#panel #inside .myth.hid .lit{animation:none;-webkit-mask-position:50% 0;mask-position:50% 0}}
 #panel #inside .quick.bugs{flex-wrap:wrap;overflow:visible}#panel .case small{display:block;letter-spacing:0;font-size:11px;opacity:.75}
+#play.gate{font-size:min(5.4vw,3dvh)}#play.gate:before{display:none}
+#gateNote{position:absolute;top:84.5%;left:50%;transform:translateX(-50%);width:min(86vw,440px);margin:0;text-align:center;font:700 14px/1.35 Nunito,system-ui;color:#fff0cd;text-shadow:0 1px 4px #000}
+@media(min-aspect-ratio:1/1){#play.gate{font-size:clamp(15px,3.4dvh,23px);width:max(45dvh,240px);white-space:nowrap}#gateNote{top:90.5%;font-size:12px;width:90vw}}

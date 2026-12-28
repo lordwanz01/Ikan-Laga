@@ -18,8 +18,18 @@ const ask=async(fn,args)=>{try{const d=await call(fn,args);if(d?.error){notify(d
 function library(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/supabase-js-2.120.1.umd.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function client(){await library();return sb??=window.supabase.createClient(NET.url,NET.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:AUTH}})}
 const home=()=>location.origin+location.pathname;
+// Google refuses a login inside TikTok, Facebook and the like: the game has to be opened in the phone's own browser first.
+const IN_OTHER=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|BytedanceWebview|trill|Snapchat|Barcelona|Line\/|; wv\)/i;
+function outside(){
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent),name=apple?'Safari':'Chrome';
+ show('Buka dalam '+name,'<p>Google tak benarkan login dari dalam aplikasi ini. Buka game dalam <b>'+name+'</b> dulu, sekali sahaja.</p>'+(apple?'':'<button id="outGo" class="gold">Buka dalam Chrome</button>')+'<button id="outCopy" class="'+(apple?'gold':'')+'">Salin link</button><p>'+(apple?'Salin link, buka Safari, kemudian tampal di atas.':'Kalau tak terbuka: tekan <b>tiga titik</b> di atas dan pilih <b>Buka dalam pelayar</b>, atau salin link dan tampal dalam Chrome.')+'</p>');
+ if($('outGo'))$('outGo').onclick=()=>{location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'};
+ $('outCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(home());ok=true}catch{const i=document.createElement('input');i.value=home();$('inside').append(i);i.select();try{ok=document.execCommand('copy')}catch{}i.remove()}$('outCopy').textContent=ok?'Disalin ✓':home()}
+}
+// Nobody plays without an account. A phone that has logged in before may play while the server cannot be reached.
+const mustLogin=()=>!!NET&&!NET.guest&&!me&&!localStorage.getItem(AUTH),joining=()=>!me&&cloud.startsWith('Menyambung')&&location.search.includes('code=');
 async function login(){
- if(/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(navigator.userAgent))return show('Buka dalam Chrome','<p>Google tidak benarkan login dari dalam aplikasi ini. Tekan menu tiga titik, pilih <b>Buka dalam Chrome</b>, kemudian masuk semula.</p>');
+ if(IN_OTHER.test(navigator.userAgent))return outside();
  try{save();await client();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:home(),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{notify('Login tidak dapat dibuka. Semak internet.')}
 }
 // The progress belongs to the account, so it leaves the phone with it. Never before it is safely online.
@@ -34,7 +44,7 @@ function restart(data){window.saveOff=true;if(data)localStorage.setItem(saveKey,
 async function begin(){
  const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
  if(!back&&!localStorage.getItem(AUTH))return;
- cloud='Menyambung...';
+ cloud='Menyambung...';badge();
  try{await client();const {data:{session}}=await sb.auth.getSession();if(back)history.replaceState(null,'',home());
   if(!session){cloud='';badge();if(q.has('error'))notify('Login dibatalkan.');return}
   await hello(session.user.id)
@@ -47,7 +57,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=242';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=243';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -116,7 +126,10 @@ window.renameMe=async name=>{
  if(!me){user.name=name;save();panel.close();return}
  const d=await ask('rename',{p_name:name});if(!d)return;me.name=user.name=d.name;save();panel.close();notify('Nama ditukar')
 };
-function badge(){const b=$('google');b.hidden=!NET||!!me||!!cloud;$('talk').hidden=!NET||shut}
+const playText=$('play').textContent;
+function badge(){
+ const b=$('google'),gate=mustLogin(),wait=joining();b.hidden=!NET||!!me||!!cloud||gate;
+ $('play').textContent=wait?'Menyambung...':gate?'Masuk dengan Google':playText;$('play').classList.toggle('gate',gate||wait);$('gateNote').hidden=!gate&&!wait;$('talk').hidden=!NET||shut}
 
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['laga','baru','sokong']); // small lines, never announced
@@ -217,6 +230,7 @@ function typeBox(title,max,send,first='',go='Hantar'){
  $('typeNo').onclick=()=>d.close();
  $('typeForm').onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;$('typeOk').disabled=true;const ok=await send(v);$('typeOk').disabled=false;if(ok!==false)d.close();else $('typeName').textContent=$('notice').textContent||title}
 }
+{const go=$('play').onclick;$('play').onclick=()=>{if(joining())return notify('Sekejap, sedang menyambung...');mustLogin()?login():go()}}
 $('talk').onclick=chatView;$('google').onclick=login;badge();
 if(NET){
  begin();poll();
