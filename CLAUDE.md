@@ -90,3 +90,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - The basket shows the BABY picture; the kind of a caught fish is secret until it is grown (bite news names only the rank).
 - Practice: `openField` joins the first two plots and thins the rice; the bubble (`trainBubble`) comes 1.8 to 2.1 units straight ahead; `T.aim` draws a yellow arrow and lets the view lean to it while walking; hints ask to turn only beyond 0.8 rad. `work/tq.py` plays 300 practices by following the hints.
 - v232: app manifest id is "/". The owner reported that a tap on the installed icon did not open the game (Chrome site settings showed instead, which is the long-press entry); manifest and start page checked fine, cause not proven.
+- v233: per the owner, the app installed with the in-game button would not open, so `beforeinstallprompt` is no longer used: `keepView` leads through Chrome's menu, and `appinstalled` tells the player to close the tab first.
