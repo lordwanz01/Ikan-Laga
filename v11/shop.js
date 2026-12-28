@@ -1,5 +1,5 @@
 // Kedai: six youngsters a day, and supplies. Beg Barang: everything the player holds, with a button to use it.
-// Grown fish are never sold here. Epic and better come from the swamps, breeding and the limited pack.
+// Grown fish are never sold here. Epic and better come from the swamps, breeding and support.js.
 const FRY_COST={0:200,5:350,1:600},SHELF=[[0,'Jantan'],[0,'Betina'],[5,'Jantan'],[5,'Betina'],[1,'Jantan'],[1,'Betina']];
 const today=()=>new Date().toDateString();
 function shelf(){if(user.shelf?.day!==today())user.shelf={day:today(),got:[]};return user.shelf}

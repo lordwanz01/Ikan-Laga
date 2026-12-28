@@ -1,0 +1,76 @@
+// Sokong: support the game and choose numbered fish. The server (server/support.sql) keeps the payments, the numbers and the stock;
+// this file shows them and puts what was given into the save. Payment itself is not open yet (sup.pay).
+const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1,500,'Nama warna <b>emas</b>'],[1000,'RM10',2,1200,'<b>Border emas</b> gambar profil'],[2000,'RM20',4,3000,'<b>Border berlian</b> bergerak']];
+const supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
+let sup=null,supAsk=0,supTier=1,opening3=false;
+const noText=(no,of)=>'No. '+String(no).padStart(2,'0')+'/'+of,noOf=id=>{const r=user.records[id];return r?.no?noText(r.no,r.of):''};
+async function loadSup(){
+ if(!NET)return null;const n=++supAsk;
+ try{const d=await call('support_info');if(n!==supAsk)return sup;sup=d;supSync();return d}catch{return sup}
+}
+// Coins once for each payment; every numbered fish on the account is in the tank, and none that is not.
+function supSync(){
+ const m=sup?.mine;if(!m||!me||choice||window.saveOff||user.by!==me.uid)return;
+ let dirty=false;user.sup??=[];const total=l=>sup.stock.find(s=>s.fish===l)?.total||20;
+ for(const p of m.pays)if(!user.sup.includes(p.id)){user.sup.push(p.id);user.coins+=p.coins;dirty=true}
+ for(const g of m.got)if(!user.owned.some(id=>user.records[id]?.no===g.no&&user.records[id].look===g.fish)){
+  // It brings its own place, so a full tank never stands in the way.
+  const id=adopt({look:g.fish,sex:'Jantan',hpG:70,atkG:70,quiet:true});Object.assign(user.records[id],{no:g.no,of:total(g.fish)});user.slots=Math.min(MAX_SLOTS,user.slots+1);dirty=true}
+ const extra=user.owned.filter(id=>{const r=user.records[id];return r?.no&&!m.got.some(g=>g.no===r.no&&g.fish===r.look)});
+ for(const id of extra)if(user.owned.length>1){user.owned=user.owned.filter(n=>n!==id);delete user.records[id];if(user.fish===id)viewFish(user.owned[0]);dirty=true}
+ if((user.level||0)!==m.level){user.level=m.level;dirty=true}
+ if(dirty)save()
+}
+window.onHello=loadSup;
+window.dressUp=()=>{$('portrait').className=user.level>2?'sup'+user.level:'';$('nick').classList.toggle('goldName',user.level>1)};
+function supportView(){
+ if(!user.owned.length)return starterView();
+ drawSupport();loadSup().then(d=>{if(panel.open&&$('supGo'))drawSupport(!d)})
+}
+function drawSupport(off=false){
+ const m=me&&sup?.mine,picks=m?.picks||0,stock=l=>sup?.stock.find(s=>s.fish===l),y=panel.scrollTop,same=!!$('supGo')&&panel.open;
+ const canPick=picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish));
+ show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>5 ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
+  +'<section class="limited">'+supFish.map(l=>{const s=stock(l),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+'">'+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total:'HABIS')+'</em></button>'}).join('')+'</section>'
+  +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">Pilih '+n+' ikan Limited</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
+  +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+' · Akan datang</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
+  +(me?.admin?'<div class="supRow"><button id="supTry">Cuba '+supTiers[supTier][1]+' (owner)</button><button id="supClear">Kosongkan ujian</button></div>':'')
+  +'<p class="fine">'+(off?'Tiada sambungan, jumlah ikan mungkin lama. ':'')+'Sekali bayar, bukan langganan. Hadiah tahap bawah termasuk sekali, dan jumlah sokongan dikumpul. Seorang dapat seekor bagi setiap jenis; pilihan yang lebih disimpan untuk siri seterusnya. Ikan Limited tak boleh dibiakkan atau dijual.</p>');
+ if(same)panel.scrollTop=y;
+ for(const b of $('inside').querySelectorAll('[data-sup]')){const k=b.dataset.sup[0],n=+b.dataset.sup.slice(1);b.onclick=k==='t'?()=>{supTier=n;drawSupport(off)}:()=>supOne(n)}
+ $('supGo').onclick=()=>{sfx('no');notify('Bayaran belum dibuka. Tak lama lagi!')};
+ $('supWhy').onclick=()=>{show('Duit ni buat apa?','<div class="goals">'+[['house','Bayar server','Supaya progres, chat dan ikan semua orang sentiasa selamat.'],['reward','Tambah tempat dan ikan baru','Setiap tempat baru dibuka untuk semua pemain.'],['health','Baiki game','Betulkan masalah dan tambah benda yang pemain minta.']].map(([i,a,b])=>'<article>'+icon(i)+'<span><b>'+a+'</b><small>'+b+'</small></span></article>').join('')+'</div><button id="supBack">Kembali</button>');$('supBack').onclick=supportView};
+ $('supWall').onclick=wallView;
+ if(me?.admin){const run=(a,args)=>async()=>{if(await ask('support_owner',{p_action:a,p_args:args})){await loadSup();drawSupport();panel.scrollTop=0;notify(a==='test'?'Ujian: sokongan diterima':'Ujian dikosongkan')}};
+  $('supTry').onclick=run('test',{sen:supTiers[supTier][0]});$('supClear').onclick=run('reset',{})}
+}
+// One of the five, large; with a choice left this is where it is taken.
+function supOne(l){
+ const m=me&&sup?.mine,s=sup?.stock.find(s=>s.fish===l),mine=m?.got.find(g=>g.fish===l),can=!mine&&m?.picks>0&&s?.left>0;
+ show(catalog[l],'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp"><p><b class="r3">Legendary Limited</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+' daripada '+s.total+' ekor':'Semua '+s.total+' ekor dah habis')+' · Kekuatan 70</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':'')+'<button id="supBack">Kembali</button>');
+ $('supBack').onclick=supportView;
+ if(can)$('supTake').onclick=async()=>{
+  $('supTake').disabled=true;const d=await ask('support_pick',{p_fish:l});if(!d){await loadSup();return drawSupport()}
+  opening3=true;show('Ikan awak','<div class="crate"><img alt="" src="ui/chest.webp"></div>');sfx('swipe');await loadSup();
+  const reveal=()=>{
+   if(!opening3)return;opening3=false;clearTimeout(wait);sfx('found4');poll();if(!panel.open)return;
+   const id=user.owned.find(n=>user.records[n]?.no===d.no&&user.records[n].look===l),left=sup.mine.picks>0;
+   show(catalog[l],'<div class="numbered"><img class="big pop q3" alt="" src="fish/'+(l+1)+'.webp"><b>'+noText(d.no,d.total)+'</b></div><p>Nombor ini milik awak seorang. Ikan sudah masuk akuarium.</p>'+(left?'<button id="again" class="gold">Pilih lagi · '+sup.mine.picks+'</button>':'')+'<button id="seeIt" class="'+(left?'':'gold')+'">Lihat ikan</button>');
+   if(left)$('again').onclick=supportView;$('seeIt').onclick=()=>id===undefined?panel.close():viewFish(id)
+  },wait=setTimeout(reveal,1500);
+  $('inside').querySelector('.crate').onclick=reveal
+ }
+}
+async function wallView(){
+ const draw=()=>{const m=me&&sup?.mine;
+  show('Dinding Penyokong','<p class="lead">'+(sup?.count?'<b>'+sup.count+' orang</b> dah sokong Ikan Laga. Terima kasih!':'Belum ada nama. Jadi penyokong pertama!')+'</p>'+(m?.level?'<button id="wallSay" class="gold">'+(m.words?'Tukar ucapan':'Tulis ucapan')+'</button>':'')+'<button id="supBack">Kembali</button><section class="wall">'+(sup?.wall||[]).map(w=>'<div class="sup'+w.level+'"'+(me?.admin&&w.words?' data-wall="'+w.tag+'"':'')+'><small>No. '+w.n+'</small><b>'+esc(w.name)+'</b><span>'+(w.words?esc(w.words):supNames[w.level])+'</span></div>').join('')+'</section>');
+  $('supBack').onclick=supportView;
+  if($('wallSay'))$('wallSay').onclick=()=>typeBox('Ucapan di dinding',40,async v=>{const ok=await ask('support_words',{p_text:v});if(ok){await loadSup();draw()}return !!ok});
+  for(const e of $('inside').querySelectorAll('[data-wall]'))e.onclick=()=>{show('Buang ucapan?','<p>'+esc(e.textContent)+'</p><button id="wallNo" class="gold">Batal</button><button id="wallYes">Buang</button>');$('wallNo').onclick=draw;$('wallYes').onclick=async()=>{await ask('support_owner',{p_action:'words',p_args:{tag:+e.dataset.wall}});await loadSup();draw()}}
+ };
+ draw();await loadSup();if(panel.open&&$('heading').textContent==='Dinding Penyokong')draw()
+}
+// A card at the top of the shop and a button on the main menu.
+window.limitedTop=()=>{const b=document.createElement('button');b.id='limitedCard';b.className='gold';b.textContent='Ikan Limited bernombor · Pilih sendiri';b.onclick=supportView;$('inside').querySelector('.purse').after(b)};
+{const b=document.createElement('button');b.id='limited';b.textContent='♥ Sokong';b.onclick=supportView;$('board').append(b);const tick=()=>b.hidden=user.tut<9;tick();setInterval(tick,2000)}
+window.dressUp();

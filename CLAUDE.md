@@ -44,3 +44,11 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Every caught fish is a youngster whose design stays hidden (`adopt({...x,grow:true})`). Catching it reveals only where its group keeps (`user.spots`); `user.met` is filled when it is grown. In the talk, fish 999 means a secret wild catch.
 - `noNeed(key)` in shop.js is the one rule for when an item would be wasted: medicine below `SICK` 70, mirror below `BORED` 50, vitamin only for young fish, food below `FULL` 97.
 - First breeding is taught (`farm.learn`, `spawnCoach`, phase 'try' with one free egg) until finished once (`user.trained.biak`). Leaving early asks for a second press.
+
+## Sokong: support and numbered fish (v213)
+- The coin pack (gacha.js) is gone. The five limited fish are all Legendary, 20 of each ever, each with its own number, chosen by the player and never random. There is no Mythic for now.
+- `server/support.sql` (run after ikan.sql) holds the payments, the stock and the wall. `ikan_h_paid(user, sen, ref, false)` is the only way in for a real payment and is not callable from outside; a payment webhook must verify the signature, then call it with the company's reference. `ikan_cfg.pay` stays false until payment is open; the pay button in support.js still has to be connected.
+- `ikan_series.total` is a promise to the players: never raise it. A new series means new fish.
+- RM2/5/10/20 give 200/500/1,200/3,000 coins and 0/1/2/4 picks. Level (tag, gold name, gold border, diamond border) goes by the sum. Unused picks wait for the next series.
+- `supSync()` makes the save follow the server: coins once per payment (`user.sup`), and exactly the numbered fish on the account (`records[id].no`, `.of`). Numbered fish cannot be sold or bred.
+- The owner's "Cuba" and "Kosongkan ujian" write rows marked `test`: seen only by the owner on the wall, with separate numbers. Check there are none before opening payment.
