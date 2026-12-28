@@ -92,3 +92,8 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v232: app manifest id is "/". The owner reported that a tap on the installed icon did not open the game (Chrome site settings showed instead, which is the long-press entry); manifest and start page checked fine, cause not proven.
 - v234: installing is one press again (`keepNow`): it leaves the full screen and unlocks the turn before `prompt()`, because the owner's app installed from inside the full-screen game would not open (cause suspected, not proven). `appinstalled` says when to press the icon; `keepView(true)` shows the way through Chrome's menu (the three dots may be at the bottom).
 - v235: v234 still did not open on the owner's phone. The manifest moved to `/manifest.webmanifest` with the plainest settings (standalone, no orientation, root paths); the game goes full screen by itself at the first press. Next step if it still fails: his `chrome://webapks` page and what a single tap does.
+- v235 opened from the icon on the owner's side (plain manifest, one-press install). Keep it plain.
+
+## v236: iPhone
+- `pose` cuts its strips on whole pixels (seen on an iPhone as lines across the fish) and looks up the matching part of the photograph. Never place strip edges on fractions of a pixel. `work/se.py` checks it.
+- An installed iPhone app has its own memory apart from Safari: `appHello` asks once to log in again.

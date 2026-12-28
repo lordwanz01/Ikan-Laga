@@ -44,7 +44,7 @@ async function keepNow(){
 function keepView(menu=false){
  const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,other=/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(ua);
  const steps=other?['Tekan menu <b>tiga titik</b> di bucu atas','Pilih <b>Buka dalam '+(apple?'Safari':'Chrome')+'</b>','Lepas tu tekan <b>Simpan di telefon</b> sekali lagi']
-  :apple?['Tekan butang <b>Kongsi</b> <svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> dalam Safari','Pilih <b>Tambah ke Skrin Utama</b> <small>Add to Home Screen</small>','Tekan <b>Tambah</b> <small>Add</small>']
+  :apple?['Tekan butang <b>Kongsi</b> <svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> dalam Safari','Pilih <b>Tambah ke Skrin Utama</b> <small>Add to Home Screen</small>','Tekan <b>Tambah</b> <small>Add</small>','Buka ikon tu dan <b>Masuk dengan Google</b> sekali lagi. Sekali ini sahaja']
   :['Tekan <b>tiga titik ⋮</b> Chrome, di atas atau di bawah skrin','Pilih <b>Tambah pada skrin utama</b> atau <b>Pasang apl</b> <small>Add to Home screen / Install app</small>','Tekan <b>Pasang</b> <small>Install</small> dan tunggu sampai siap','Tutup tab ini, kemudian tekan ikon <b>Ikan Laga</b>'];
  const easy=installer&&!other&&!menu;
  show('Simpan di telefon','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Main macam app biasa</b><p>Tekan ikon, terus masuk game dengan skrin penuh.</p></div></div>'
@@ -57,10 +57,18 @@ function keepView(menu=false){
 }
 {const open=$('prefs').onclick;$('prefs').onclick=()=>{open();if(!canKeep())return;const b=document.createElement('button');b.id='keepIt';b.className='gold';b.textContent='Simpan di telefon';b.onclick=()=>keepView();$('inside').append(b)}}
 
+// An iPhone keeps the app's memory apart from Safari's, so a player who already has fish starts empty here until the login.
+const firstInApp=()=>{try{return !!NET&&inApp()&&!me&&!user.owned.length&&!localStorage.getItem(AUTH)&&!localStorage.getItem('ikan-hello')}catch{return false}};
+function appHello(){
+ try{localStorage.setItem('ikan-hello','1')}catch{}
+ show('Dah pernah main?','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Ikan awak tak hilang</b><p>Masuk dengan Google yang sama, dan semua ikan keluar di sini. Sekali ini sahaja.</p></div></div><button id="helloIn" class="gold">Masuk dengan Google</button><button id="helloNew">Saya pemain baru</button>');
+ $('helloIn').onclick=login;$('helloNew').onclick=()=>panel.close()
+}
 // The name first; the app is offered once, to players who know the game and are doing nothing else.
 const idle=()=>!opening&&$('turn').hidden&&!$('hub').hidden&&!panel.open&&!tripOn&&!arenaOn&&!farmOn&&!choice&&!$('typing').open&&!$('widen').open&&!$('naming').open&&!cloud.startsWith('Menyambung');
 setInterval(()=>{
  if(document.hidden||!idle())return;
+ if(firstInApp())return appHello();
  if(noName())return askName();
  if(user.tut>=DONE&&!user.trained.pasang&&canKeep()){user.trained.pasang=1;save();keepView()}
 },700);

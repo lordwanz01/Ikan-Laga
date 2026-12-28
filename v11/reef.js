@@ -47,14 +47,18 @@ function pose(src=original,ctx=c,time=t,step=4,px=1000){
   const sway=3.5*flex*(1-u)*sin(phase+.7);
   return [x+sway-17*v*v*(1+cos(beat-2)),y,1-.041*v*v*(1+cos(beat-2))+.025*u*u*sin(beat-4*u)]
  }
- // Strips meet without overlap and are added, so see-through fins show no seams.
- ctx.globalCompositeOperation='lighter';
- for(let x=neck;x<968;x+=step){
-  const [a,y,z]=joint(x),[b,yy]=joint(x+step);
-  ctx.save();ctx.translate(a,500+y);ctx.transform((b-a)/step,(yy-y)/step,0,z,0,0);
-  ctx.drawImage(src,x,500-half,step,2*half,0,-half,step,2*half);ctx.restore()
+ // Every strip starts and ends exactly on a pixel, and the part of the photograph that belongs there is looked up for it.
+ // Edges in the middle of a pixel show as lines across the fish on an iPhone.
+ let x=neck,at=joint(x),to=joint(x+step),here=[neck,0,1],p=neck*k;const wide=Math.max(3,Math.round(step*k)),stop=Math.floor(joint(968)[0]*k);
+ while(p<stop){
+  const q=Math.min(stop,p+wide),X=q/k;
+  while(to[0]<X&&x<968){x+=step;at=to;to=joint(x+step)}
+  const u=clamp((X-at[0])/(to[0]-at[0]||1),0,1),next=[x+u*step,at[1]+(to[1]-at[1])*u,at[2]+(to[2]-at[2])*u];
+  ctx.setTransform(k,k*(next[1]-here[1])/(X-p/k),0,k*here[2],p,k*(500+here[1]));
+  ctx.drawImage(src,here[0],500-half,next[0]-here[0],2*half,0,-half,X-p/k,2*half);
+  here=next;p=q
  }
- ctx.globalCompositeOperation='source-over'
+ ctx.setTransform(k,0,0,k,0,0)
 }
 let arenaOn=false,tripOn=false;
 // Phones with a 90 or 120 Hz screen need no more than about 60 pictures a second, the main menu 30, and next to none behind a box.
