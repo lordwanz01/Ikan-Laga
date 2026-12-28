@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=222';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=223';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -63,7 +63,7 @@ async function hello(uid){
  user.by=uid;await nameSync(d);cloud='Progres disimpan online.';await push();window.onHello?.()
 }
 async function nameSync(d){
- if(!d.named&&user.name!=='Pemain'){try{const r=await call('rename',{p_name:user.name});if(r.name)me.name=r.name}catch{}}
+ if(!d.named&&!noName()){try{const r=await call('rename',{p_name:user.name});if(r.name)me.name=r.name;else nameWhy=r.error||''}catch{}}
  if(user.name!==me.name){user.name=me.name;save()}
 }
 

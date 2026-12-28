@@ -63,3 +63,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 
 ## Turning the screen (v221)
 - `#turn` asks for one press (`#land`: full screen and landscape lock) instead of turning the phone. When a phone is landscape but the browser's bars leave under 82% of the height, `checkThin()` (wide.js) offers full screen; "Main macam ni saja" silences it until the next visit. Not shown on trips, in fights or while feeding.
+
+## Own name, app on the phone, shared link (v223)
+- `welcome.js`: `askName()` asks for a name before anything else while `noName()` (still "Pemain" or the server's "Pemain xxxxxxxx"), and before paying. If the name is taken at login, the question comes back with the reason. Tests must answer it.
+- `keepView()` offers the game as an app: Chrome's own prompt when there is one, otherwise steps for Android, iPhone or an in-app browser. Offered once (`user.trained.pasang`), then under the gear. `app/` holds the manifest, icons (mask-* keep the fish inside a round icon) and share.jpg, the 1200x630 picture for shared links; the og: tags in index.html need full addresses, so change them if the site moves. There is no service worker, so an installed game always loads the newest version.

@@ -52,6 +52,7 @@ let payWait=0;
 function payView(){
  clearInterval(payWait);const [,rm]=supTiers[supTier];
  if(!me)return show('Sokong '+rm,'<p>Masuk dengan Google dahulu, supaya hadiah sampai ke akaun awak dan tak hilang.</p><button id="login" class="gold">Masuk dengan Google</button><button id="supBack">Kembali</button>'),$('login').onclick=login,$('supBack').onclick=supportView;
+ if(noName())return askName(payView);
  const code=sup.mine?.code,before=sup.mine?.pays.length||0;if(!code)return loadSup().then(d=>d?.mine?.code?payView():notify('Tiada sambungan'));
  // The rows follow the SociaBuzz form from top to bottom, with its own Malay labels.
  const nick=esc(user.name),rows=[['Jumlah','Tukar USD jadi <b>MYR</b>, lepas tu tulis <b>'+rm.slice(2)+'</b>'],['Tulis mesej Anda','Tampal kod <b id="payCode">'+code+'</b><button id="payCopy">Salin</button>','must'],['Nama Anda','Tulis nama dalam game: <b>'+nick+'</b>'],['Email Anda','Email awak. <b>Jangan</b> tanda "Sembunyikan e-mel"'],['Dua kotak di bawah','Baca dulu. Bawah 18? Minta ibu bapa bayar']];

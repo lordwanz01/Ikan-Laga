@@ -93,7 +93,7 @@ function coach(){
  if(tripOn&&trip&&!panel.open&&(trip.train||trip.snake&&!user.trained.ular)){const s=trip.train?trainStep(trip):snakeCoach(trip);app.classList.toggle('training',!!s);say3(s?.[1]||'',trip.train?'Latihan':'Ular');pointAt(s?.[0]||null);return}
  if(farmOn&&farm?.kind==='spawn'&&farm.learn){const s=spawnCoach(farm);app.classList.add('training','low3');say3(s[1],'Pertama kali');pointAt(s[0]);return}
  app.classList.remove('training','low3');
- if(!learning()||opening||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
+ if(!learning()||opening||$('naming').open||noName()||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
  const s=plan[user.tut]?.();if(!s)return;
  const el=typeof s[0]==='function'?s[0]():s[0];say3(s[1]);pointAt(el)
 }
