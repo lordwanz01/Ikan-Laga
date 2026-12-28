@@ -26,25 +26,36 @@ function askName(then){
 $('naming').addEventListener('cancel',e=>e.preventDefault());
 
 // ---- On the phone ----
-// Installing goes through Chrome's own menu: an app installed with a button inside the full-screen game would not open on the owner's phone.
-let wasApp=false;
+// One press installs. The full screen and the turned screen are let go first: an app installed from inside them would not open on the owner's phone.
+// Chrome's own menu is the other way, for browsers that offer no button and for whoever's icon does not open.
+let installer=null,wasApp=false;
 try{if(new URLSearchParams(location.search).has('app'))sessionStorage.setItem('ikan-app','1');wasApp=!!sessionStorage.getItem('ikan-app')}catch{}
 const inApp=()=>wasApp||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,canKeep=()=>!!document.querySelector('link[rel=manifest]')&&!inApp()&&matchMedia('(pointer:coarse)').matches;
-addEventListener('beforeinstallprompt',e=>e.preventDefault());
-addEventListener('appinstalled',()=>{show('Siap dipasang!','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Tutup tab ini dahulu</b><p>Kemudian tekan ikon Ikan Laga di skrin telefon, sekali sahaja.</p></div></div><button id="keepOk" class="gold">Faham</button>');$('keepOk').onclick=()=>{stayThin=false;panel.close()}});
-function keepView(){
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if($('keepSteps')&&!$('keepSteps').dataset.menu)keepView()});
+addEventListener('appinstalled',()=>{installer=null;show('Siap dipasang!','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Tutup tab ini dahulu</b><p>Kemudian tekan ikon Ikan Laga di skrin telefon, sekali sahaja.</p></div></div><button id="keepOk" class="gold">Faham</button>');$('keepOk').onclick=()=>{stayThin=false;panel.close()}});
+async function letGo(){stayThin=true;try{screen.orientation?.unlock?.()}catch{}if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})}
+async function keepNow(){
+ const e=installer;installer=null;$('keepGo').disabled=true;await letGo();
+ try{e.prompt();const {outcome}=await e.userChoice;
+  if(outcome!=='accepted'){stayThin=false;panel.close();return notify('Boleh pasang nanti di gear')}
+  if($('keepGo'))show('Sedang dipasang...','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Tunggu sekejap</b><p>Jangan tekan ikon lagi. Kami beritahu bila dah siap.</p></div></div>')
+ }catch{keepView(true)}
+}
+function keepView(menu=false){
  const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,other=/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(ua);
  const steps=other?['Tekan menu <b>tiga titik</b> di bucu atas','Pilih <b>Buka dalam '+(apple?'Safari':'Chrome')+'</b>','Lepas tu tekan <b>Simpan di telefon</b> sekali lagi']
   :apple?['Tekan butang <b>Kongsi</b> <svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> dalam Safari','Pilih <b>Tambah ke Skrin Utama</b> <small>Add to Home Screen</small>','Tekan <b>Tambah</b> <small>Add</small>']
-  :['Tekan <b>tiga titik ⋮</b> di bucu atas Chrome','Pilih <b>Tambah pada skrin utama</b> atau <b>Pasang apl</b> <small>Add to Home screen / Install app</small>','Tekan <b>Pasang</b> <small>Install</small> dan tunggu sampai siap','Tutup tab ini, kemudian tekan ikon <b>Ikan Laga</b>'];
+  :['Tekan <b>tiga titik ⋮</b> Chrome, di atas atau di bawah skrin','Pilih <b>Tambah pada skrin utama</b> atau <b>Pasang apl</b> <small>Add to Home screen / Install app</small>','Tekan <b>Pasang</b> <small>Install</small> dan tunggu sampai siap','Tutup tab ini, kemudian tekan ikon <b>Ikan Laga</b>'];
+ const easy=installer&&!other&&!menu;
  show('Simpan di telefon','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Main macam app biasa</b><p>Tekan ikon, terus masuk game dengan skrin penuh.</p></div></div>'
-  +(document.fullscreenElement&&!other?'<button id="keepBars" class="gold">Mula: tunjuk menu Chrome</button>':'')
-  +'<ol id="keepSteps" class="keepSteps">'+steps.map(s=>'<li><span>'+s+'</span></li>').join('')+'</ol>'
+  +(easy?'<button id="keepGo" class="gold">Pasang sekarang</button><button id="keepMenu">Ikon tak boleh buka? Cara lain</button>'
+   :(document.fullscreenElement&&!other?'<button id="keepBars" class="gold">Mula: tunjuk menu Chrome</button>':'')+'<ol id="keepSteps" class="keepSteps"'+(menu?' data-menu="1"':'')+'>'+steps.map(s=>'<li><span>'+s+'</span></li>').join('')+'</ol>')
   +'<button id="keepNo">Nanti</button>'+(apple&&!me?'<p class="fine">Masuk dengan Google dahulu, supaya ikan awak ada juga dalam app.</p>':'<p class="fine">Boleh pasang bila-bila masa: tekan gear, Simpan di telefon.</p>'));
  $('keepNo').onclick=()=>{stayThin=false;panel.close()};
- if($('keepBars'))$('keepBars').onclick=()=>{stayThin=true;try{screen.orientation?.unlock?.()}catch{}document.exitFullscreen().catch(()=>{});$('keepBars').remove()};
+ if($('keepBars'))$('keepBars').onclick=()=>{letGo();$('keepBars').remove()};
+ if($('keepGo'))$('keepGo').onclick=keepNow;if($('keepMenu'))$('keepMenu').onclick=()=>keepView(true);
 }
-{const open=$('prefs').onclick;$('prefs').onclick=()=>{open();if(!canKeep())return;const b=document.createElement('button');b.id='keepIt';b.className='gold';b.textContent='Simpan di telefon';b.onclick=keepView;$('inside').append(b)}}
+{const open=$('prefs').onclick;$('prefs').onclick=()=>{open();if(!canKeep())return;const b=document.createElement('button');b.id='keepIt';b.className='gold';b.textContent='Simpan di telefon';b.onclick=()=>keepView();$('inside').append(b)}}
 
 // The name first; the app is offered once, to players who know the game and are doing nothing else.
 const idle=()=>!opening&&$('turn').hidden&&!$('hub').hidden&&!panel.open&&!tripOn&&!arenaOn&&!farmOn&&!choice&&!$('typing').open&&!$('widen').open&&!$('naming').open&&!cloud.startsWith('Menyambung');
