@@ -74,3 +74,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Client feed: after a poll with something new the next one overlaps by 8 ids (a lower id may commit later), `had` removes doubles; notices go first in `shouts`, are shown once on a later visit (`ikan-news` in localStorage, set when shown) and stay pinned in the feed; at most 5 shouts wait. `skyLines` is kept 30 s; `chatRows` repaints only on change.
 - Drawing: `pose(..., px)` paints the fish only as large as the glass shows it and only the rows it fills (`canvas.half`). `render` is held to about 60 pictures a second, the hub 30, about 1 behind a box; the title 30. No blurred shadow in hub and title.
 - Never load-test the live server: FRUIT MY shares it. Load tests used local Postgres db `stress` with pgbench: 1,000 players' calls (130 a second), p95 3.5 ms.
+
+## v225: practice first, new share picture
+- `tripMenu` opens `trainAsk` until `user.trained.cedok` is set; there is no skip button. Leaving early asks again next time. The python practice stays optional.
+- Share picture is `app/share2.jpg` (new name, because chat apps keep the old one by address). Give the next one a new name too.

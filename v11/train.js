@@ -7,8 +7,8 @@ function startTrain(kind){
  startTrip(0,()=>{const T=newSawah(Math.random,calmSky);T.snakeDue=T.leechDue=T.legendDue=-1;T.next=T.spawn=1e9;T.fish=[];return Object.assign(T,{train:kind,time:3600,stage:'jalan',from:[T.x,T.y],turned:0,seenA:T.a})})
 }
 function trainAsk(){
- show('Pertama kali ke sawah?','<div class="hero">'+icon('chest')+'<div><h3>Latihan 1 minit</h3><p>Belajar berjalan, cari buih dan cedok ikan. Trip awak tak ditolak, dan ikan pertama awak boleh simpan.</p></div></div><button id="trainGo" class="gold">Mula latihan</button><button id="trainNo">Terus masuk sawah</button>');
- $('trainGo').onclick=()=>startTrain('cedok');$('trainNo').onclick=()=>{user.trained.cedok=1;save();startTrip(0)}
+ show('Belajar dulu, baru masuk sawah','<div class="hero">'+icon('chest')+'<div><h3>Latihan 1 minit</h3><p>Belajar berjalan, cari buih dan cedok ikan. Trip awak tak ditolak, dan ikan pertama awak boleh simpan. Siap latihan, sawah terus dibuka.</p></div></div><button id="trainGo" class="gold">Mula latihan</button>');
+ $('trainGo').onclick=()=>startTrain('cedok');
 }
 function endTrain(done){
  const kind=trip.train,first=done&&!user.trained[kind];trip=null;stick=look=null;tripOn=false;rainSound('');$('trip').classList.remove('scene');$('trip').hidden=true;$('reveal').hidden=true;
