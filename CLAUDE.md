@@ -103,3 +103,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - A bubble fades in from `full-life`: the practice prize had both at 1e9 and stayed invisible. Keep `full` 1 above `life`.
 - The hint bar of a trip sits at the top; while the python looks, only its own big warning is shown.
 - v238: an iPhone keyboard follows the phone, so the turned game types upright until the player unlocks rotation and turns the phone (`noLock` texts on #turn and #typing). Held sideways, #typing is one row and #naming is low, clear of the keyboard.
+
+## v239: the game's own keyboard
+- `keys.js`: `sideKeys(dialog,input,label)` lays a keyboard the way the game lies while it is drawn sideways on an upright phone (`turned()`), for #typing and #naming; "Telefon" switches to the phone's keyboard (needed to paste). Keys act on pointerdown, but the two that close the box act on click, or the press falls through to the button behind. `work/kb.py` tests it.

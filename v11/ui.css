@@ -201,11 +201,18 @@ main #farmBack,main #goHome,main #retreat,.wide #goHome{background:none!importan
 .keep{display:flex;align-items:center;gap:15px;margin:0 40px 8px 0}#panel #inside .keep img{width:86px;height:86px;border-radius:20px;border:2px solid #ffd76a;box-shadow:0 4px 12px #000a}.keep b{font:400 21px Lilita,Georgia;color:#ffe28a}#panel .keep p{margin:3px 0 0}.keepSteps{display:grid;gap:5px;margin:0 0 4px;padding:0;list-style:none;counter-reset:k}.keepSteps li{counter-increment:k;display:flex;align-items:center;gap:11px;padding:7px 11px;border:1px solid #6b5a33;border-radius:11px;background:#07282b;font:700 14px/1.35 Nunito,system-ui}.keepSteps li:before{content:counter(k);flex:none;width:24px;height:24px;border-radius:50%;background:#ffd76a;color:#3a1c02;font:900 14px/24px Nunito,system-ui;text-align:center}.keepSteps b{font-weight:900;color:#ffe28a}.keepSteps svg{display:inline-block;width:20px;height:20px;vertical-align:-4px;fill:none;stroke:#8fc9ff;stroke-width:2}#panel .keepSteps small{display:inline;letter-spacing:0;font:700 12px Nunito,system-ui;color:#a9c4c2}
 #panel #inside #chatList .row .mdl{width:20px;height:20px;margin:0 4px 0 0;vertical-align:-5px;object-fit:contain}
 /* Typing with the phone held sideways: one low row, so the keyboard covers nothing. */
-#typeTurn{margin:9px 0 0;color:#a9cfca;font:700 12.5px/1.35 Nunito,system-ui}
 @media(orientation:landscape) and (max-height:520px){
  #typing{inset:calc(6px + env(safe-area-inset-top)) 0 auto;width:min(720px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:8px 10px}
  #typing form{display:flex;align-items:center;gap:8px}#typing input{flex:1;min-width:0}#typing div{margin:0;flex:none}#typing button{padding:0 14px;margin:0}
- #typing b{margin:0;max-width:30%;font-size:13px}#typeTurn{display:none}
+ #typing b{margin:0;max-width:30%;font-size:13px}
  #naming{inset:calc(6px + env(safe-area-inset-top)) 0 auto;width:min(720px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:8px 14px 10px}
  #naming p{display:none}#naming b{font-size:20px}#naming button{height:42px}#naming input{padding:8px 12px}
 }
+/* The game's own keyboard, lying the way the game does. */
+dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);width:min(760px,calc(100dvh - 18px - 2*max(env(safe-area-inset-top),env(safe-area-inset-bottom))));height:fit-content;max-width:none;max-height:none;padding:8px 10px 10px}
+.side form{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.side form>b{margin:0;font-size:14px!important;max-width:32%}.side form>input{flex:1;min-width:0;width:auto!important;height:44px;padding:0 12px!important;margin:0!important}.side form>p,.side #typeOk,.side #nameOk{display:none}
+.side:is(#typing,#naming) form>div{margin:0;flex:none}.side form>div>button{height:44px!important;margin:0!important;padding:0 14px}.side #nameNote{order:-1;width:100%;margin:0;min-height:0}.side #nameNote:empty{display:none}
+.keys{flex:0 0 100%;display:grid;gap:5px}.side:is(#typing,#naming) .keys div{display:flex;justify-content:center;gap:5px;margin:0}
+.keys button{flex:1 1 0;max-width:9.2%;min-width:0;height:min(46px,10.6vw)!important;margin:0!important;padding:0!important;border:1px solid #2f6a68!important;border-radius:9px!important;background:#12474a!important;color:#fff!important;font:800 19px/1 Nunito,system-ui!important;touch-action:none;user-select:none;-webkit-user-select:none}
+.keys button:active{background:#2b8580!important}.keys .far{max-width:none;flex:1.35 1 0;background:#08292d!important;font-size:15px!important;color:#ffe3a0!important}.keys .on{max-width:none;flex:1.35 1 0;background:#d9a441!important;color:#2a1500!important}
+.keys .space{max-width:none;flex:4 1 0;font-size:14px!important;color:#a9cfca!important}.keys .go{max-width:none;flex:2.1 1 0;background:#ffd76a!important;color:#3a1c02!important;font-size:16px!important}

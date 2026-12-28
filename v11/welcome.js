@@ -9,7 +9,7 @@ const nameIdea=()=>nameIdeas.map(l=>l[Math.floor(Math.random()*l.length)]).join(
 function askName(then){
  const d=$('naming'),i=$('nameBox'),tell2=t=>{$('nameNote').textContent=t;$('nameNote').classList.toggle('bad',!!t)};
  naming=then||naming;if(d.open)return;
- i.value='';tell2(nameWhy);nameWhy='';d.showModal();
+ i.value='';tell2(nameWhy);nameWhy='';d.showModal();sideKeys(d,i,'Guna nama');
  $('nameIdea').onclick=()=>{i.value=nameIdea();tell2('')};
  $('nameForm').onsubmit=async e=>{
   e.preventDefault();const v=i.value.trim().replace(/\s+/g,' ');
