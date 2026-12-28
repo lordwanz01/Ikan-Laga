@@ -25,7 +25,7 @@ function makeBaby(a,b,rnd=Math.random){
 }
 function mateProblem(id){
  const r=record(id);
- return growProblem(id)||(limitedFish.has(designOf(id))?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
+ return growProblem(id)||(types[designOf(id)]==='Mythic'?'Mythic tak boleh biak':giftFish.has(designOf(id))?'Ikan hadiah, tak boleh biak':limitedFish.has(designOf(id))?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
 }
 function breedMenu(){
  if(!user.owned.length)return confirmFish(requested);
@@ -100,7 +100,7 @@ function tickBrood(){
  const s=broodStage(),el=panel.open&&$('wait');
  if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
  updateBadge();
- if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn&&!rackOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
 }
 const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
 if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;

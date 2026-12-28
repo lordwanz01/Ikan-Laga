@@ -35,9 +35,11 @@ function newSawah(rnd=Math.random,sky=skyNow()){
  luckyTrip(T,rnd);
  // Some trips, when hour and weather are right, hold one Legendary. It comes up once the player is in its kind of place.
  T.legend=legendNow(sky);T.legendDue=T.legend&&(window.skyForce?.sure||rnd()<LEGEND_ODDS)?SAWAH_TIME-20-rnd()*120:-1;
+ T.mythDue=window.mythForce||rnd()<MYTH_ODDS?SAWAH_TIME-25-rnd()*170:-1;
  return T
 }
-const LEGEND_ODDS=.05;
+// One trip in two hundred holds the Mythic, at any hour and in any place.
+const LEGEND_ODDS=.05,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
 const BUBBLE_ODDS=[58,22,20],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
 // Is this spot the kind of place a group keeps to?
@@ -106,6 +108,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
    }
    if((T.next-=dt)<=0){T.next=24+rnd()*24;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake)sawahBubble(T,rnd)}
    if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
+   if(T.time<T.mythDue&&!T.snake){T.mythDue=T.time-2;if(rnd()<.35?callSnake(T,rnd,3):sawahBubble(T,rnd,3))T.mythDue=-1}
    if((T.spawn-=dt)<=0){T.spawn=9+rnd()*9;if(T.fish.filter(f=>f.kind<0).length<3)addFish(T,rnd,-1)}
   }
   const p=spotOf(T);

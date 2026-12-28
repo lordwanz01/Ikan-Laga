@@ -31,7 +31,7 @@ const reeds=[
 const NETS=3,NET_MS=600000,BUCKET=10,TRIP_TIME=120,SCOOPS=10;
 const RUN=.62,CALM=.36;
 // Bubbles by kind: seconds on screen, how easily the fish is frightened, colour, sign.
-const signs=[[12,.8,'#ffffff',''],[9,1,'#c98bff','Buih ungu! Ikan Epic'],[7,1.25,'#ffd24a','Buih emas! Ikan Legendary'],[5,1.5,'#ff5a4a','BUIH MERAH! Ikan Mythic']];
+const signs=[[12,.8,'#ffffff',''],[9,1,'#c98bff','Buih ungu! Ikan Epic'],[7,1.25,'#ffd24a','Buih emas! Ikan Legendary'],[8,1.5,'#ff5a4a','BUIH MERAH! Ikan Mythic']];
 // Saves from before the swamp had Paya Ketapang open from the start, so it stays open.
 const oldSave=!!user.trip&&user.trip.v!==2;
 user.trip=Object.assign({nets:NETS,at:Date.now(),bucket:[]},user.trip,{v:2});
@@ -41,7 +41,9 @@ user.trip.nets=Math.min(NETS,user.trip.nets);if(!Array.isArray(user.trip.bucket)
 const OPEN_PLACES=1,placeOpen=i=>i<OPEN_PLACES||!!window.allPlaces;
 let trip=null;
 const pond=$('pond'),pc=pond.getContext('2d');
-function nets(){
+// Trips that wait. extra: trips given as a gift; they come on top and are used last.
+function nets(){return ownNets()+(user.trip.extra||0)}
+function ownNets(){
  const u=user.trip;
  if(u.nets>=NETS){u.at=Date.now();return u.nets}
  const n=Math.max(0,Math.floor((Date.now()-u.at)/NET_MS));
@@ -161,7 +163,7 @@ function tripMenu(){
  if(!user.owned.length)return confirmFish(requested);
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
- const n=nets(),wait=n<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
+ const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
  show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
  $('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
@@ -179,7 +181,7 @@ function startTrip(i,practice=null){
  if(!nets())return notify('Trip habis. Tunggu sekejap');
  if(!i&&!user.trained.cedok&&!window.allPlaces)return trainAsk()}
  loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snakeside','snaketurn','snakestare','snake2','eye2','eye3','foam','lay1','lay2','dragonfly','splash','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
- if(!practice){user.trip.nets--;save()}
+ if(!practice){ownNets()?user.trip.nets--:user.trip.extra--;save()}
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
@@ -231,7 +233,7 @@ function sortView(note=''){
  show('Baldi · '+b.length+' ikan','<p>'+(note?note.replace(/\.$/,'')+'. ':'')+(room>0?'Slot kosong: '+room:'Akuarium penuh')+'</p><section class="babies">'+b.map((x,i)=>'<article><img alt="" src="thumb/'+(BABY+1)+'.webp"><b>Anak ikan rahsia</b><em><span class="r'+x.rank+'">'+ranks[x.rank]+'</span> · '+x.sex+'<br>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(room>0?'':'disabled')+'>Simpan</button><button data-sell="'+i+'">Jual '+wildPrice(x)+'</button></article>').join('')+'</section><button id="sellAll">Jual semua · '+b.reduce((n,x)=>n+wildPrice(x),0)+' syiling</button>'+(room>0||user.slots>=MAX_SLOTS?'':'<button id="wSlot" '+(user.coins<250?'disabled':'')+'>Tambah slot · 250</button>'));
  const each=(key,f)=>{for(const e of $('inside').querySelectorAll('[data-'+key+']'))e.onclick=()=>{const y=panel.scrollTop;f(b.splice(+e.dataset[key],1)[0]);save();sortView();panel.scrollTop=y}};
  each('keep',x=>adopt({...x,grow:true}));each('sell',x=>user.coins+=wildPrice(x));
- $('sellAll').onclick=()=>{let n=0;for(const x of b.splice(0))n+=wildPrice(x);user.coins+=n;save();panel.close();notify('+'+n+' syiling')};
+ $('sellAll').onclick=()=>{if(b.some(x=>x.rank===4)&&!b.sure){b.sure=1;sfx('no');$('sellAll').textContent='Ada ikan Mythic! Tekan lagi kalau betul nak jual semua';return}let n=0;for(const x of b.splice(0))n+=wildPrice(x);user.coins+=n;save();panel.close();notify('+'+n+' syiling')};
  if($('wSlot'))$('wSlot').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.coins-=250;user.slots++;save();sortView()}
 }
 

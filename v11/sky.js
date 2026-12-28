@@ -13,7 +13,7 @@ const wildBy={subuh:herd(101,116),siang:herd(97,107,117),senja:herd(119,120),mal
 const legends=[{id:27,from:6,to:8,wet:'cerah',zone:'tebal'},{id:0,from:18,to:20,wet:'cerah',zone:'hujung'},{id:1,from:21,to:23,wet:'cerah',zone:'lopak'},{id:105,from:0,to:24,wet:'ribut',zone:'batas'}];
 const whenOf={};for(const k in epicBy)for(const id of [...epicBy[k],...wildBy[k]])whenOf[id]=k;
 const hourText=h=>{h=(h+24)%24;const m=Math.floor((h%1)*60+.01),n=Math.floor(h);return (n%12||12)+(m?'.'+String(m).padStart(2,'0'):'')+(n<12?n<5?' malam':' pagi':n<14?' tengah hari':n<19?' petang':' malam')};
-const hintOf=id=>{const l=legends.find(l=>l.id===id);return l?(l.wet==='ribut'?'Masa ribut petir':hourText(l.from).replace(/ .*/,'')+'–'+hourText(l.to).replace(/ .*/,'')+(l.from<12?' pagi':' malam')+', cerah'):whenOf[id]?whenOf[id]==='hujan'?'Masa hujan':'Waktu '+hoursOf[whenOf[id]][0].toLowerCase():''};
+const hintOf=id=>{if(types[id]==='Mythic')return 'Sangat jarang, bila-bila masa';if(giftFish.has(id))return 'Hadiah hari ke-5';const l=legends.find(l=>l.id===id);return l?(l.wet==='ribut'?'Masa ribut petir':hourText(l.from).replace(/ .*/,'')+'–'+hourText(l.to).replace(/ .*/,'')+(l.from<12?' pagi':' malam')+', cerah'):whenOf[id]?whenOf[id]==='hujan'?'Masa hujan':'Waktu '+hoursOf[whenOf[id]][0].toLowerCase():''};
 
 let forecast={at:0,days:{}};try{forecast=JSON.parse(localStorage.getItem(SKY_KEY))||forecast}catch{}
 async function loadSky(){
@@ -48,7 +48,8 @@ const groupsNow=s=>[s.slot,...s.wet==='cerah'?[]:['hujan']];
 // What a scoop finds under this sky. rank as in wildFish: 0 plain, 1 Rare, 2 Epic, 3 Legendary.
 function skyLook(rank,s,rnd=Math.random,group=''){
  const any=l=>l[Math.floor(rnd()*l.length)],on=groupsNow(s);
- if(rank===3){const l=legendNow(s);if(l)return l.id;rank=2}
+ if(rank===4&&looksOf(4).length)return any(looksOf(4));
+ if(rank>=3){const l=legendNow(s);if(l)return l.id;rank=2}
  if(rank===2)return any(epicBy[group]||on.flatMap(k=>epicBy[k]));
  const plain=k=>types.map((v,i)=>v===k&&i!==BABY&&!limitedFish.has(i)&&(!wildOnly(i)||on.includes(whenOf[i]))?i:-1).filter(i=>i>=0);
  // The wild-only kinds of the hour turn up more often than the others.
@@ -93,7 +94,7 @@ function skyBar(){
 }
 function skyList(){
  const pic=id=>'<div class="q'+rarity(id)+'">'+(foundKind(id)?'<img loading="lazy" alt="" src="thumb/'+(id+1)+'.webp"><small>'+catalog[id]+'</small>':'<strong>?</strong><small>Belum jumpa</small>')+'</div>',now=groupsNow(skyNow());
- show('Jadual ikan sawah','<p class="lead">Setiap kumpulan ada tempat kegemaran dalam sawah. Tempat tu rahsia sampai awak jumpa seekor.</p><h3 class="r3">Legendary</h3><section class="herd">'+legends.map(l=>'<div class="q3">'+(foundKind(l.id)?'<img alt="" src="thumb/'+(l.id+1)+'.webp"><small>'+catalog[l.id]+'</small>':'<strong>?</strong>')+'<em>'+hintOf(l.id)+(foundKind(l.id)||user.spots?.includes('L'+l.id)?'<br>'+zoneName[l.zone]:'')+'</em></div>').join('')+'</section>'
+ show('Jadual ikan sawah','<p class="lead">Setiap kumpulan ada tempat kegemaran dalam sawah. Tempat tu rahsia sampai awak jumpa seekor.</p><h3 class="r4">Mythic</h3><section class="herd">'+looksOf(4).map(id=>'<div class="q4">'+(foundKind(id)?'<img alt="" src="thumb/'+(id+1)+'.webp"><small>'+catalog[id]+'</small>':'<strong>?</strong>')+'<em>Paling jarang. Bila-bila masa, di mana-mana</em></div>').join('')+'</section><h3 class="r3">Legendary</h3><section class="herd">'+legends.map(l=>'<div class="q3">'+(foundKind(l.id)?'<img alt="" src="thumb/'+(l.id+1)+'.webp"><small>'+catalog[l.id]+'</small>':'<strong>?</strong>')+'<em>'+hintOf(l.id)+(foundKind(l.id)||user.spots?.includes('L'+l.id)?'<br>'+zoneName[l.zone]:'')+'</em></div>').join('')+'</section>'
   +Object.keys(epicBy).map(k=>{const met=user.spots?.includes(k)||epicBy[k].some(foundKind);return '<h3>'+(k==='hujan'?'Masa hujan':hoursOf[k][0]+' <small>'+hourText(hoursOf[k][1])+' hingga '+hourText(hoursOf[k][2])+'</small>')+(now.includes(k)?' <span class="nowOn">Sekarang</span>':'')+'</h3><p class="lead">'+(met?'Suka '+zoneName[zones[k]]+'.':'Tempat: ???')+'</p><section class="herd">'+[...epicBy[k],...wildBy[k]].map(pic).join('')+'</section>'}).join('')
   +'<p class="lead">Waktu Malaysia. Cuaca ikut ramalan MET Malaysia untuk Kuala Lumpur (data.gov.my), jadi hujan dalam game tak semestinya sama dengan luar rumah awak. '+(forecast.days[mytDay(Date.now()).key]?'Ramalan hari ini sudah diterima.':'Ramalan hari ini belum diterima, cuaca ikut jadual game.')+'</p><button id="skyBack" class="gold">Kembali</button>');
  $('skyBack').onclick=tripMenu

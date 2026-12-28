@@ -9,7 +9,7 @@ if(!user.ids){
  if(user.records)user.records=Object.fromEntries(Object.entries(user.records).map(([id,r])=>[move(id),r]));
  user.ids=BRED
 }
-let timer;
+let timer,rackOn=false; // rackOn: the Farm Saya screen (rack.js) is open
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
 function save(){
  if(window.saveOff)return;user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}
@@ -30,7 +30,7 @@ function show(title,html){const fresh=!panel.open||$('heading').textContent!==ti
 $('close').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel&&e.clientY<panel.getBoundingClientRect().top)panel.close()};
 function viewFish(id){
- if(panel.open)panel.close();mode(false);choose(id);
+ window.closeRack?.(); if(panel.open)panel.close();mode(false);choose(id);
  if(user.owned.includes(id)){user.fish=id;save()}mainMenu(false)
 }
 // Straight into the tank, for the owner's tests.
@@ -38,6 +38,7 @@ function acquire(id){if(!user.owned.includes(id)){if(user.owned.length>=user.slo
 // A fish that is not owned: what is known, and where to look.
 function confirmFish(id){
  if(!user.owned.length)return starterView();
+ if(giftFish.has(id))return $('missions').click();
  if(limitedFish.has(id))return supportView();
  const k=rarity(id),sold=!wildOnly(id)&&id!==BABY&&[0,1,5].includes(k);
  show(catalog[id],'<img class="big dark q'+k+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+k+'">'+types[id]+'</b> · Belum ada. '+(id===BABY?'Ini rupa anak ikan masa kecil.':sold?'Besarkan anak ikan <b>'+types[id]+'</b> dari kedai, biakkan, atau cari di Sawah Padi.':'Cari di Sawah Padi. '+hintOf(id)+'.')+'</p>'+(sold?'<button id="toShop" class="gold">Pergi ke kedai</button>':''));
@@ -56,13 +57,14 @@ function list(){
  const card=i=>{
   const mine=user.owned.includes(i),far=!mine&&!seen.has(i),head='<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">';
   if(far&&secret(i))return head+'<strong>?</strong><b>'+(hintOf(i)||(limitedFish.has(i)?'Limited · Sokong':'Belum jumpa'))+'</b></button>';
-  return head+(mine?sexIcon(record(i)):far?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+'</small><b>'+catalog[i]+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':seen.has(i)?'Ada dalam Ikan awak':limitedFish.has(i)?'Limited':wildOnly(i)?'Hanya di sawah':'Belum dimiliki')+'</button>'
+  return head+(mine?sexIcon(record(i)):far?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+'</small><b>'+catalog[i]+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':seen.has(i)?'Ada dalam Ikan awak':giftFish.has(i)?'Hadiah hari ke-5':limitedFish.has(i)?'Limited':wildOnly(i)?'Hanya di sawah':'Belum dimiliki')+'</button>'
  };
  // Common first, Mythic last.
  const rows=[0,5,1,2,3,4].map(k=>{const l=catalog.map((_,i)=>i).filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
  show('Koleksi · '+n+'/'+catalog.length,'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>'+homeBred()+rows);
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{
   const i=+b.dataset.id;if(user.owned.includes(i))return viewFish(i);
+  if(!seen.has(i)&&giftFish.has(i))return $('missions').click();
   if(!seen.has(i)&&limitedFish.has(i))return supportView();
   if(!seen.has(i)&&secret(i))return notify(ranks[rarity(i)]+' di Sawah Padi. '+hintOf(i));
   confirmFish(i)
@@ -82,9 +84,8 @@ $('missions').onclick=()=>{
  const goals=goalList(),have=kinds();
  // Rewards that wait come first, then what is next, then what is done.
  const rank=n=>user.claimed.includes(n)?2:have>=n?0:1;
- const gift=user.day!==today();
- show('Misi & Ganjaran','<div class="goals"><article class="g'+(gift?0:2)+'">'+icon('gift')+'<span><b>Hadiah harian</b><small>100 syiling, pelet, ubat, cermin dan vitamin</small></span><button id="free" class="'+(gift?'gold':'')+'" '+(gift?'':'disabled')+'>'+(gift?'Ambil':'Esok lagi')+'</button></article>'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
- $('free').onclick=()=>{if(user.day===today())return;user.day=today();user.coins+=100;for(const [k,,n] of supplies)user.items[k]+=n;sfx('coin');save();$('missions').click();notify('+100 syiling dan bekalan')};
+ show('Misi & Ganjaran',giftBox()+'<div class="goals">'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
+ giftWire();
  for(const b of $('inside').querySelectorAll('[data-goal]'))b.onclick=()=>{const n=+b.dataset.goal,y=panel.scrollTop;if(kinds()>=n&&!user.claimed.includes(n)){user.claimed.push(n);user.coins+=goalPrize(n);save();$('missions').click();panel.scrollTop=y}}
 };
 syncLobby();

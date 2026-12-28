@@ -106,3 +106,9 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 
 ## v239: the game's own keyboard
 - `keys.js`: `sideKeys(dialog,input,label)` lays a keyboard the way the game lies while it is drawn sideways on an upright phone (`turned()`), for #typing and #naming; "Telefon" switches to the phone's keyboard (needed to paste). Keys act on pointerdown, but the two that close the box act on click, or the press falls through to the button behind. `work/kb.py` tests it.
+
+## v240: Mythic, five-day gift, Farm Saya
+- Fish 124 Merdeka Star is the only Mythic: `MYTH_ODDS` .005 per Sawah trip, any hour and place, red bubble (35% guarded by the python). It cannot be bred. `window.mythForce=1` forces one for tests.
+- Fish 125 Crimson Star is `giftFish`: only from day 5 of the gift, once an account, never sold or bred (`kept`). It is in `limitedFish` too, so every pool skips it.
+- `gift.js` + `server/daily.sql` (`ikan_daily`): the server's Malaysian date decides. The save adds each row once by `user.giftId`. Every day also gives `supply()`. Guests keep the old 100-coin gift by the phone's date. Gift trips are `user.trip.extra`, on top of `NETS`.
+- `rack.js`/`rack.css`/`rack/`: tile 4 opens Farm Saya (`rackOn`), ten tanks a page, a slot is a tank. Feeding takes pellets like the feeding room does; water is `record.water`, changed once a day for health +5 and joy +10, with no harm if left. `slots()` is only the "tank is full" box now. Tests: `work/rk.py`, `my.py`, `da.py`.

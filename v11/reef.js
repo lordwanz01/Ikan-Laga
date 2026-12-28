@@ -71,6 +71,7 @@ function render(now){
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
  if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
  if(typeof farmOn!=='undefined'&&farmOn){last=now;drawFarm(now);requestAnimationFrame(render);return}
+ if(typeof rackOn!=='undefined'&&rackOn){last=now;requestAnimationFrame(render);return}
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
@@ -125,7 +126,8 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Cobalt Sunset",[0,0,1016,724,true]],["Coral Halo",[0,0,1016,698,true]],["Sapphire Mantle",[0,0,1016,845,true]],["Midnight Veil",[0,0,1016,754,true]],
  ["Blue Bandit",[0,0,1016,752,false]],["Violet Frost",[0,0,1016,664,true]],["Glacier Blue",[0,0,1016,679,true]],["Apricot Silk",[0,0,1016,910,false]],
  ["Lemon Frost",[0,0,1016,797,false]],["Solar Knight",[0,0,1016,774,true]],["Porcelain Tide",[0,0,1016,656,true]],["Scarlet Comet",[0,0,1016,688,false]],
- ["Garnet Lace",[0,0,1016,834,true]],["Koi Confetti",[0,0,1016,666,true]],["Silver Phantom",[0,0,1016,656,true]],["Obsidian Mint",[0,0,1016,647,true]]];
+ ["Garnet Lace",[0,0,1016,834,true]],["Koi Confetti",[0,0,1016,666,true]],["Silver Phantom",[0,0,1016,656,true]],["Obsidian Mint",[0,0,1016,647,true]],
+ ["Merdeka Star",[0,0,1016,695,true]],["Crimson Star",[0,0,1016,713,true]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;

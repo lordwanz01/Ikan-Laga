@@ -52,7 +52,7 @@ function grownNow(id){finishGrow(record(id));save();choose(user.fish);grownView(
 async function growRedraw(id){try{await shoot(id);if(growOf(id)&&active===id){source.clearRect(0,0,1000,1000);source.drawImage(await growPicture(id),0,0)}}catch{}updateHeader()}
 const growSeen={};
 function growTick(){
- if(opening||farmOn||arenaOn||tripOn)return;
+ if(opening||farmOn||arenaOn||tripOn||rackOn)return;
  const watching=panel.open&&$('growNote');
  for(const id of user.owned){
   const r=record(id),g=r.grow;if(!g)continue;
@@ -76,7 +76,7 @@ function starterView(){
  $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());coach()}
 }
 function grownView(id){
- {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
+ {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||types[l]==='Mythic'||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga'+(rarity(id)===4?'. Dalam 200 trip, cuma lebih kurang seekor Mythic muncul!':' dan dibiakkan.')+'</p><button id="grownOk" class="gold">Lihat ikan</button>');
  $('grownOk').onclick=()=>viewFish(id)
 }
 

@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=239';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=240';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -142,7 +142,7 @@ const talkList=()=>[...feed,...skyLines().slice(-8)].sort((a,b)=>new Date(a.at)-
 let polling=false,nextPoll=0,again=false;const had=new Set();
 async function poll(){
  if(!NET||polling||document.hidden)return;polling=true;
- const talking=panel.open&&$('chatList');nextPoll=Date.now()+(talking?4000:opening||farmOn||arenaOn||tripOn?20000:12000);
+ const talking=panel.open&&$('chatList');nextPoll=Date.now()+(talking?4000:opening||farmOn||arenaOn||tripOn||rackOn?20000:12000);
  try{
   const first=lastId<0,d=await call('news',{p_after:Math.max(0,lastId-(again?8:0))});
   shut=!!d.closed;if(!shut){
@@ -220,5 +220,5 @@ function typeBox(title,max,send,first='',go='Hantar'){
 $('talk').onclick=chatView;$('google').onclick=login;badge();
 if(NET){
  begin();poll();
- setInterval(()=>{if(Date.now()>=nextPoll)poll();shoutNext();if(me&&Date.now()-pushed>PUSH)push();if(choice&&!opening&&!panel.open&&!farmOn&&!arenaOn&&!tripOn&&!choice.told){choice.told=true;choose2()}},1000)
+ setInterval(()=>{if(Date.now()>=nextPoll)poll();shoutNext();if(me&&Date.now()-pushed>PUSH)push();if(choice&&!opening&&!panel.open&&!farmOn&&!rackOn&&!arenaOn&&!tripOn&&!choice.told){choice.told=true;choose2()}},1000)
 }
