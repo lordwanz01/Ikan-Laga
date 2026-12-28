@@ -1,0 +1,6 @@
+{
+  // Ikan Laga on Cloudflare: only the files in v11 are served, there is no server code.
+  "name": "ikan-laga",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./v11" }
+}

@@ -79,6 +79,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - `tripMenu` opens `trainAsk` until `user.trained.cedok` is set; there is no skip button. Leaving early asks again next time. The python practice stays optional.
 - Share picture is `app/share2.jpg` (new name, because chat apps keep the old one by address). Give the next one a new name too.
 
-## v226: moving to Cloudflare Pages
-- Pages project `ikan-laga`, production branch `game/v11`, no build command, output directory `v11`; `v11/_headers` sets caching there. The online part runs on `ikan-laga*.pages.dev` as well as GitHub.
+## v227: moving to Cloudflare (Workers static assets)
+- The dashboard no longer offers Pages. Worker `ikan-laga` from this repo, production branch `game/v11`, no build command, deploy command `npx wrangler deploy`; `wrangler.jsonc` serves only `v11`, and `v11/_headers` sets caching. The online part runs on `ikan-laga*.<account>.workers.dev`, `ikan-laga*.pages.dev` and GitHub.
 - When the address is known: og: urls in index.html, Supabase redirect URLs (owner does it in the dashboard), then forward the old GitHub address and carry over progress kept only on the phone.
