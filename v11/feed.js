@@ -273,7 +273,7 @@ function drawTank(K,W,H){
  yc.strokeStyle='#d8fff266';yc.lineWidth=2;yc.beginPath();for(let x=0;x<=W;x+=8)yc.lineTo(x,TOP*H-6+sin(x*.03+t*1.6)*2.4+sin(x*.011-t)*2);yc.stroke();
  const draw=o=>{yc.save();yc.translate(o.x*H,o.y*H);drawBite(o.k,H,o.seed,t);yc.restore()};
  for(const o of K.items)if(o.y<FLOOR)draw(o);
- const speed=Math.hypot(F.vx,F.vy);K.swim=(K.swim||0)+(.012+speed*.045);pose(f.src,f.oc,K.swim,8);
+ const speed=Math.hypot(F.vx,F.vy);K.swim=(K.swim||0)+(.012+speed*.045);pose(f.src,f.oc,K.swim,8,F.size*H*yc.getTransform().a);
  const s=F.size*H,g=1+F.gulp*.05;yc.save();yc.translate(F.x*H,F.y*H+sin(t*1.1)*H*.006);yc.scale(-(Math.abs(F.face)<.12?.12*Math.sign(F.face||1):F.face)*g,g);yc.rotate(-F.tilt);yc.shadowColor='#00171b66';yc.shadowBlur=10;yc.shadowOffsetY=7;yc.drawImage(f.out,-s/2,-s/2,s,s);yc.restore();
  for(const o of K.items)if(o.y>=FLOOR)draw(o);
  if(K.murk>0){yc.fillStyle='rgba(94,92,34,'+K.murk*.6+')';yc.fillRect(0,0,W,H)}

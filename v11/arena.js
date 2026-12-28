@@ -111,7 +111,7 @@ const fighters=[0,1].map(()=>{
 const ring=$('ring'),rg=ring.getContext('2d');
 let floats=[],loading=0;
 function loadFighter(slot,id){
- if(growOf(id))return growPicture(id).then(pic=>{slot.sc.clearRect(0,0,1000,1000);slot.sc.drawImage(pic,0,0)});
+ if(growOf(id))return growPicture(id).then(pic=>{slot.sc.clearRect(0,0,1000,1000);slot.sc.drawImage(pic,0,0);slot.src.half=500});
  return new Promise((ok,no)=>{const img=new Image;img.onload=()=>{normalise(img,id,slot.sc);ok()};img.onerror=no;img.src=fishImg(id)})
 }
 async function startDuel(rung){
@@ -165,7 +165,7 @@ function drawArena(now){
   return [W*(i?.7:.3)+dir*(lunge-back)+tellShake+6*sin(t*.9+i*2),H*.46+H*.022*sin(t*1.5+i*2)-(i===0&&d.me.dodge>0?sin(d.me.dodge/.48*PI)*H*.17:sin(f.side*PI)*H*.1)+f.fall*H*.08]
  });
  fighters.forEach((f,i)=>{
-  pose(f.src,f.oc,t*(1+f.dash)+i*1.7,8);
+  pose(f.src,f.oc,t*(1+f.dash)+i*1.7,8,size/.84*k);
   const flare=i?0:d.me.flare>0?1:0,away=f.fall>.35,[x,y]=pos[i],s=size/.84;
   rg.save();rg.translate(x,y);rg.scale((i?1:-1)*(away?-1:1)*(1+flare*.04),1+flare*.13);
   rg.globalAlpha=1-f.fall*.35;

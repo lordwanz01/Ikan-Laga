@@ -101,11 +101,10 @@ function drawLive(now){
   else{g.fillStyle='#ddffff48';g.fill()}
  }
  if(active!==requested)return;
- pose();
  const size=Math.min(w*.43,h*.69,h*.56*bounds[picOf(active)][2]/bounds[picOf(active)][3])*sizeOf(active);
- const side=size/.84;
+ const side=size/.84;pose(original,c,t,8,side*cv.width/w);
  g.save();g.translate(w*(.5+.033*sin(t*.48)),h*(.44+.018*sin(t*.94)));g.rotate(tilt);
- g.shadowColor='#00171b77';g.shadowBlur=11;g.shadowOffsetY=6;g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
+ g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
 }
 function cycle(delta){
  const ids=user.owned,n=ids.length;

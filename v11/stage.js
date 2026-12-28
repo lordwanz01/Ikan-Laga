@@ -92,7 +92,7 @@ const spawnRoom={
 };
 // One of the two loaded fish, head towards F.dir.
 function drawFishy(i,F,size,H,turn=0,scale=1,flare=0){
- const f=fighters[i],s=size*H*scale;F.swim=(F.swim||i*2)+.012+Math.hypot(F.vx||0,F.vy||0)*.04;pose(f.src,f.oc,F.swim,8);
+ const f=fighters[i],s=size*H*scale;F.swim=(F.swim||i*2)+.012+Math.hypot(F.vx||0,F.vy||0)*.04;pose(f.src,f.oc,F.swim,8,s*yc.getTransform().a);
  yc.save();yc.translate(F.x*H,F.y*H+sin(t*1.2+i*2)*H*.005);yc.scale(-(Math.abs(F.face)<.12?.12*Math.sign(F.face||1):F.face)*(1+flare*.06),1+flare*.24);yc.rotate(turn-clamp((F.vy||0)*.6,-.4,.4));yc.shadowColor=flare?'#ffe08a':'#0a060066';yc.shadowBlur=flare?26:9;yc.shadowOffsetY=flare?0:6;yc.drawImage(f.out,-s/2,-s/2,s,s);yc.restore()
 }
 async function spawnOpen(a,b,pool,extra){

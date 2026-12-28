@@ -29,11 +29,14 @@ function water(){
 // The head stays rigid. Travelling waves along the spine drive the tail.
 const layer=document.createElement('canvas'),c=layer.getContext('2d');
 layer.width=layer.height=1000;
-function pose(src=original,ctx=c,time=t,step=4){
- ctx.clearRect(0,0,1000,1000);
+// px: how many real pixels wide the fish will be on the glass. Painting more than that only warms the phone.
+function pose(src=original,ctx=c,time=t,step=4,px=1000){
+ const can=ctx.canvas,want=clamp(Math.ceil(px/100)*100,300,1000);
+ if(want>can.width||want<can.width-200)can.width=can.height=want;
+ const k=can.width/1000;ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,1000,1000);
  // One unmodified draw call for the head and gill area.
- const neck=300;
- ctx.drawImage(src,0,0,neck,1000,0,0,neck,1000);
+ const neck=300,half=src.half||500; // half: how far the picture reaches above and below the middle
+ ctx.drawImage(src,0,500-half,neck,2*half,0,500-half,neck,2*half);
  const beat=3.55*time+.36*sin(time);
  function joint(x){
   const u=clamp((x-neck)/(920-neck),0,1),v=clamp((x-655)/265,0,1);
@@ -49,12 +52,17 @@ function pose(src=original,ctx=c,time=t,step=4){
  for(let x=neck;x<968;x+=step){
   const [a,y,z]=joint(x),[b,yy]=joint(x+step);
   ctx.save();ctx.translate(a,500+y);ctx.transform((b-a)/step,(yy-y)/step,0,z,0,0);
-  ctx.drawImage(src,x,0,step,1000,0,-500,step,1000);ctx.restore()
+  ctx.drawImage(src,x,500-half,step,2*half,0,-half,step,2*half);ctx.restore()
  }
  ctx.globalCompositeOperation='source-over'
 }
 let arenaOn=false,tripOn=false;
+// Phones with a 90 or 120 Hz screen need no more than about 60 pictures a second, the main menu 30, and next to none behind a box.
+let drawn=0;const still=()=>panel.open?900:28;
 function render(now){
+ const menuOn=!opening&&!arenaOn&&!$('hub').hidden;
+ if(now-drawn<(menuOn?still():10)){requestAnimationFrame(render);return}
+ drawn=now;
  if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
  if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
@@ -63,7 +71,7 @@ function render(now){
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
  if(!stop&&!focus)phase+=dt/(8+3*w/size);
- water();pose();
+ water();pose(original,c,t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
  // Change direction outside the glass to preserve the exact side profile.
  const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
  const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
@@ -133,14 +141,14 @@ function normalise(img,id,ctx){
  const [x,y,w,h,mirror]=bounds[designOf(id)],k=Math.min(840/w,862/h);
  ctx.clearRect(0,0,1000,1000);ctx.save();ctx.translate(500,500);
  if(mirror)ctx.scale(-1,1);
- ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()
+ ctx.drawImage(img,x,y,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.restore();ctx.canvas.half=Math.min(500,Math.ceil(h*k/2)+4)
 }
 function choose(i){
  const id=requested=i>=BRED&&user.owned.includes(i)?i:(i+catalog.length)%catalog.length,token=++seq,img=growOf(id)?{}:new Image();
  menu.value=designOf(id);
  const put=ready=>{
   if(token!==seq)return;
-  if(ready){source.clearRect(0,0,1000,1000);source.drawImage(ready,0,0)}else normalise(img,id,source);
+  if(ready){source.clearRect(0,0,1000,1000);source.drawImage(ready,0,0);original.half=500}else normalise(img,id,source);
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';

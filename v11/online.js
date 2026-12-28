@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=223';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=224';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -130,7 +130,8 @@ window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);
  if(n===3||n===4)tell(look,n,how);else if(n===2&&how!=='beli'||n===1&&how==='beli')tell(look,n,how==='beli'?'besar':how)};
 window.onRival=rung=>{if(rung>=3)tell(rung,0,'laga')};
 // What the sky does goes into the talk too. Every phone works it out for itself from the same schedule.
-function skyLines(){
+let skyKept=[],skyAt=0;const skyLines=()=>Date.now()-skyAt<30000?skyKept:(skyAt=Date.now(),skyKept=skyWork());
+function skyWork(){
  const out=[],step=300000,now=Math.floor(Date.now()/step)*step;let was=null;
  for(let at=now-6*3600000;at<=now;at+=step){const s=skyNow(at,true),l=legendNow(s);
   if(was){if(l&&l.id!==was.l?.id)out.push([at,'Legendary '+(l.wet==='ribut'?'ribut':'waktu '+hoursOf[s.slot][0].toLowerCase())+' dah keluar di Sawah Padi!',1]);if(s.wet!==was.s.wet)out.push([at,s.wet==='ribut'?'Ribut petir di sawah!':s.wet==='hujan'?'Hujan turun di sawah. Epic hujan keluar!':'Hujan dah berhenti']);if(s.slot!==was.s.slot)out.push([at,'Dah masuk waktu '+hoursOf[s.slot][0].toLowerCase()+'. Ikan sawah bertukar'])}
@@ -138,16 +139,21 @@ function skyLines(){
  return out.map(([at,body,gold])=>({kind:'sky',body,at:new Date(at).toISOString(),gold}))
 }
 const talkList=()=>[...feed,...skyLines().slice(-8)].sort((a,b)=>new Date(a.at)-new Date(b.at));
-let polling=false,nextPoll=0;
+let polling=false,nextPoll=0,again=false;const had=new Set();
 async function poll(){
  if(!NET||polling||document.hidden)return;polling=true;
  const talking=panel.open&&$('chatList');nextPoll=Date.now()+(talking?4000:opening||farmOn||arenaOn||tripOn?20000:12000);
  try{
-  const first=lastId<0,d=await call('news',{p_after:Math.max(0,lastId)});
+  const first=lastId<0,d=await call('news',{p_after:Math.max(0,lastId-(again?8:0))});
   shut=!!d.closed;if(!shut){
-   const gone=new Set(d.gone),fresh=d.list.filter(f=>f.id>lastId);onlineNow=d.online;
-   feed=[...feed,...fresh].filter(f=>!gone.has(f.id)).slice(-80);if(fresh.length||first)lastId=Math.max(0,lastId,...fresh.map(f=>f.id));
-   if(!first)for(const f of fresh){if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else if(f.kind==='news'||big(f))shouts.push(f)}
+   const gone=new Set(d.gone),fresh=d.list.filter(f=>!had.has(f.id));for(const f of fresh)had.add(f.id);again=fresh.length>0;onlineNow=d.online;
+   feed=[...feed,...fresh].filter(f=>!gone.has(f.id)).sort((a,b)=>a.id-b.id);const pin=feed.filter(f=>f.kind==='news').pop();feed=feed.slice(-80);if(pin&&!feed.includes(pin))feed.unshift(pin);if(fresh.length||first)lastId=Math.max(0,lastId,...fresh.map(f=>f.id));
+   if(!first)for(const f of fresh){if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else if(f.kind==='news')shouts.unshift(f);else if(big(f))shouts.push(f)}
+   // A notice sent while this player was away still slides in once, on the next visit.
+   const news=d.list.filter(f=>f.kind==='news').pop();
+   if(news){try{if(first&&+(localStorage.getItem('ikan-news')||0)<news.id&&Date.now()-new Date(news.at)<86400000)shouts.unshift(news)}catch{}}
+   // On a lucky evening only the last few are called out.
+   while(shouts.length>5)shouts.pop();
    ticker(fresh.length&&!first?false:null);if(panel.open&&$('chatList'))chatRows()
   }
  }catch{}
@@ -166,7 +172,8 @@ const shouts=[];let shouting=0;
 function shoutNext(){
  const e=$('shout');if(shouting>Date.now())return;e.classList.remove('on');
  if(!shouts.length||opening||typeof trip!=='undefined'&&trip?.snake)return;
- const f=shouts.shift();shouting=Date.now()+(shouts.length>3?3000:5500);
+ const f=shouts.shift();if(f.kind==='news')try{localStorage.setItem('ikan-news',f.id)}catch{}
+ shouting=Date.now()+(shouts.length>3?3000:5500);
  e.className='on '+(f.kind==='news'?'news':'r'+f.rank);
  e.innerHTML=f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(realName(f))+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):''):'jumpa anak ikan rahsia')+'</span>';
  if(f.kind==='find')sfx(f.rank>3?'found4':'found3')
@@ -176,10 +183,11 @@ function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';
  const hue=f=>(+f.tag*137)%360,list=talkList();
- box.innerHTML=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
+ const rows=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
   :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>'
-  :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+icon('medal')+'<span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed" data-cheer="'+f.id+'">'+esc(line(f))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+  :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed" data-cheer="'+f.id+'">'+esc(line(f))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+ if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;
  for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f&&me&&f.tag!==me.tag)sendTalk((f.how==='baru'?'Selamat datang ':f.how==='sokong'?'Terima kasih ':'Tahniah ')+realName(f)+'! 🎉')};
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}

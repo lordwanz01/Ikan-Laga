@@ -2,8 +2,10 @@ const splash=$('splash'),screen2d=splash.getContext('2d'),hero=new Image();
 let opening=true,moving=true,ready=false;
 try{moving=localStorage.getItem('intro-motion')!=='off'}catch{}
 if(user.owned.length)$('play').textContent='Sambung Main';
+let titled=0;
 function titleFrame(now){
  if(!opening)return;
+ if(now-titled<28)return requestAnimationFrame(titleFrame);titled=now;
  if(splash.width!==cv.width||splash.height!==cv.height){splash.width=cv.width;splash.height=cv.height}
  const ctx=screen2d;
  ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0);
@@ -15,9 +17,8 @@ function titleFrame(now){
   ctx.beginPath();ctx.arc(w*u+5*sin(t*.55+u*40),h*((v-t*.012*r%1+1)%1),.4+r*.8,0,PI*2);ctx.fill()
  }
  if(ready){
-  pose();ctx.save();ctx.translate(w/2,h*.454);ctx.rotate(.055);
-  ctx.shadowColor='#00151cb0';ctx.shadowBlur=15;ctx.shadowOffsetY=9;
-  const side=size/.84;ctx.drawImage(layer,-side/2,-side/2,side,side);ctx.restore()
+  const side=size/.84;pose(original,c,t,8,side*cv.width/w);ctx.save();ctx.translate(w/2,h*.454);ctx.rotate(.055);
+  ctx.drawImage(layer,-side/2,-side/2,side,side);ctx.restore()
  }
  requestAnimationFrame(titleFrame)
 }

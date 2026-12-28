@@ -67,3 +67,10 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 ## Own name, app on the phone, shared link (v223)
 - `welcome.js`: `askName()` asks for a name before anything else while `noName()` (still "Pemain" or the server's "Pemain xxxxxxxx"), and before paying. If the name is taken at login, the question comes back with the reason. Tests must answer it.
 - `keepView()` offers the game as an app: Chrome's own prompt when there is one, otherwise steps for Android, iPhone or an in-app browser. Offered once (`user.trained.pasang`), then under the gear. `app/` holds the manifest, icons (mask-* keep the fish inside a round icon) and share.jpg, the 1200x630 picture for shared links; the og: tags in index.html need full addresses, so change them if the site moves. There is no service worker, so an installed game always loads the newest version.
+
+## v224: supporter art, stress test, cooler phone
+- Art from ChatGPT cut from magenta: `ui/plate1-4.webp` (wall, border-image), `ui/thanks1-2.webp` (chat card), `ui/sup1-4.webp` (medals). Wall is two columns.
+- `server/fast.sql` (live as migration ikan_laga_fast_feed): partial indexes for hidden and news rows; `ikan_news` always includes up to 3 notices of the last day. Before it, every poll read the whole week of chat.
+- Client feed: after a poll with something new the next one overlaps by 8 ids (a lower id may commit later), `had` removes doubles; notices go first in `shouts`, are shown once on a later visit (`ikan-news` in localStorage, set when shown) and stay pinned in the feed; at most 5 shouts wait. `skyLines` is kept 30 s; `chatRows` repaints only on change.
+- Drawing: `pose(..., px)` paints the fish only as large as the glass shows it and only the rows it fills (`canvas.half`). `render` is held to about 60 pictures a second, the hub 30, about 1 behind a box; the title 30. No blurred shadow in hub and title.
+- Never load-test the live server: FRUIT MY shares it. Load tests used local Postgres db `stress` with pgbench: 1,000 players' calls (130 a second), p95 3.5 ms.
