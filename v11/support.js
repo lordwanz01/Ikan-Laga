@@ -1,7 +1,8 @@
 // Sokong: support the game and choose numbered fish. The server (server/support.sql) keeps the payments, the numbers and the stock;
-// this file shows them and puts what was given into the save. Payment itself is not open yet (sup.pay).
+// this file shows them and puts what was given into the save. Paying happens on SociaBuzz: the player's code in the message says whose it is, and the server gives the reward (server/pay.sql). Open to all when sup.pay is true.
 const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1,500,'Nama warna <b>emas</b>'],[1000,'RM10',2,1200,'<b>Border emas</b> gambar profil'],[2000,'RM20',4,3000,'<b>Border berlian</b> bergerak']];
 const supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
+const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
 let sup=null,supAsk=0,supTier=1,opening3=false;
 const noText=(no,of)=>'No. '+String(no).padStart(2,'0')+'/'+of,noOf=id=>{const r=user.records[id];return r?.no?noText(r.no,r.of):''};
 async function loadSup(){
@@ -33,16 +34,31 @@ function drawSupport(off=false){
  show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>5 ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
   +'<section class="limited">'+supFish.map(l=>{const s=stock(l),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+'">'+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total:'HABIS')+'</em></button>'}).join('')+'</section>'
   +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">Pilih '+n+' ikan Limited</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
-  +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+' · Akan datang</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
+  +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+(sup?.pay?'':' · Akan datang')+'</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
   +(me?.admin?'<div class="supRow"><button id="supTry">Cuba '+supTiers[supTier][1]+' (owner)</button><button id="supClear">Kosongkan ujian</button></div>':'')
   +'<p class="fine">'+(off?'Tiada sambungan, jumlah ikan mungkin lama. ':'')+'Sekali bayar, bukan langganan. Hadiah tahap bawah termasuk sekali, dan jumlah sokongan dikumpul. Seorang dapat seekor bagi setiap jenis; pilihan yang lebih disimpan untuk siri seterusnya. Ikan Limited tak boleh dibiakkan atau dijual.</p>');
  if(same)panel.scrollTop=y;
  for(const b of $('inside').querySelectorAll('[data-sup]')){const k=b.dataset.sup[0],n=+b.dataset.sup.slice(1);b.onclick=k==='t'?()=>{supTier=n;drawSupport(off)}:()=>supOne(n)}
- $('supGo').onclick=()=>{sfx('no');notify('Bayaran belum dibuka. Tak lama lagi!')};
+ $('supGo').onclick=()=>sup?.pay||me?.admin&&sup?payView():(sfx('no'),notify(sup?'Bayaran belum dibuka. Tak lama lagi!':'Tiada sambungan'));
  $('supWhy').onclick=()=>{show('Duit ni buat apa?','<div class="goals">'+[['house','Bayar server','Supaya progres, chat dan ikan semua orang sentiasa selamat.'],['reward','Tambah tempat dan ikan baru','Setiap tempat baru dibuka untuk semua pemain.'],['health','Baiki game','Betulkan masalah dan tambah benda yang pemain minta.']].map(([i,a,b])=>'<article>'+icon(i)+'<span><b>'+a+'</b><small>'+b+'</small></span></article>').join('')+'</div><button id="supBack">Kembali</button>');$('supBack').onclick=supportView};
  $('supWall').onclick=wallView;
  if(me?.admin){const run=(a,args)=>async()=>{if(await ask('support_owner',{p_action:a,p_args:args})){await loadSup();drawSupport();panel.scrollTop=0;notify(a==='test'?'Ujian: sokongan diterima':'Ujian dikosongkan')}};
   $('supTry').onclick=run('test',{sen:supTiers[supTier][0]});$('supClear').onclick=run('reset',{})}
+}
+// How to pay, with the code that tells the server who it is. It waits for the money and says so by itself.
+let payWait=0;
+function payView(){
+ clearInterval(payWait);const [,rm]=supTiers[supTier];
+ if(!me)return show('Sokong '+rm,'<p>Masuk dengan Google dahulu, supaya hadiah sampai ke akaun awak dan tak hilang.</p><button id="login" class="gold">Masuk dengan Google</button><button id="supBack">Kembali</button>'),$('login').onclick=login,$('supBack').onclick=supportView;
+ const code=sup.mine?.code,before=sup.mine?.pays.length||0;if(!code)return loadSup().then(d=>d?.mine?.code?payView():notify('Tiada sambungan'));
+ show('Sokong '+rm,'<ol class="pay"><li><span>Salin kod awak</span><b id="payCode">'+code+'</b><button id="payCopy" class="gold">Salin kod</button></li><li><span>Buka SociaBuzz. Pilih <b>MYR</b>, isi <b>'+rm.slice(2)+'</b>, dan <b>tampal kod dalam ruang mesej</b></span><button id="payOpen">Buka SociaBuzz</button></li><li><span id="paySay">Lepas bayar, balik ke sini. Hadiah masuk sendiri.</span></li></ol><p class="fine">Tanpa kod, hadiah tak boleh masuk sendiri. Bawah 18 tahun? Minta ibu bapa atau penjaga yang bayar. Sokongan tak boleh dipulangkan.</p><button id="supBack">Kembali</button>');
+ $('payCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('payCopy').textContent='Dah disalin ✓'}catch{getSelection().selectAllChildren($('payCode'));notify('Tekan lama pada kod untuk salin')}};
+ $('payOpen').onclick=()=>{open(PAY_PAGE,'_blank','noopener');$('paySay').innerHTML='<b>Menunggu bayaran...</b> Biasanya sekejap sahaja.'};
+ $('supBack').onclick=supportView;
+ payWait=setInterval(async()=>{
+  if(!panel.open||!$('payCode'))return clearInterval(payWait);if(document.hidden)return;
+  await loadSup();if($('payCode')&&panel.open&&(sup.mine?.pays.length||0)>before){clearInterval(payWait);sfx('found4');supportView();panel.scrollTop=0;notify('Terima kasih! Hadiah awak dah masuk ❤️')}
+ },5000)
 }
 // One of the five, large; with a choice left this is where it is taken.
 function supOne(l){
