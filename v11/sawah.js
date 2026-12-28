@@ -48,6 +48,7 @@ function inZone(T,zone,x,y){
  return T.banks.some(b=>offBank(b,x,y)<.75)
 }
 const offBank=([a,b,c,d],x,y)=>{const l=(c-a)**2+(d-b)**2,k=l?clamp(((x-a)*(c-a)+(y-b)*(d-b))/l,0,1):0;return hop(x,y,a+(c-a)*k,b+(d-b)*k)};
+const turnTo=(T,o)=>{const to=Math.atan2(o.y-T.y,o.x-T.x);return Math.atan2(sin(to-T.a),cos(to-T.a))};
 const spotOf=T=>({x:T.x+cos(T.a)*AHEAD,y:T.y+sin(T.a)*AHEAD});
 // True when a circle at x, y touches a bank.
 function onBank(T,x,y,r=.13){
@@ -90,6 +91,8 @@ function sawahStep(T,dt,input,rnd=Math.random){
   if(T.mode==='walk'){
    T.time=Math.max(0,T.time-dt);
    T.a+=(T.turn||0)+input.x*Math.abs(input.x)*1.1*dt;T.turn=0;
+   // In practice the view leans towards the bubble by itself while the player walks.
+   if(T.aim){const off=turnTo(T,T.aim);if(Math.abs(off)<1&&(Math.hypot(input.x,input.y)>.12||Math.abs(off)<.35))T.a+=off*Math.min(1,dt*2)}
    const m=Math.min(1,Math.hypot(input.x,input.y)),want=m<.12?0:m*WADE;let thick=0;
    for(const g of T.tufts){const n=hop(g.x,g.y,T.x+cos(T.a)*.25,T.y+sin(T.a)*.25)<.34;if(n){thick++;if(!g.near&&T.v>.05)T.events.push(['brush'])}g.near=n}
    T.thick=(T.thick||0)+((thick?1:0)-(T.thick||0))*Math.min(1,dt*4);
@@ -272,6 +275,7 @@ function drawSawah(T,W,H){
   else{const [x,y]=at(X,Z);drawFoam(o,x,y,Z,S)}
  }
  for(const d of T.life.drops){const [X,Z]=see(d.x,d.y);if(Z<.25)continue;const [x,y]=at(X,Z);pc.fillStyle='#f2fffbe0';pc.beginPath();pc.arc(x,y-d.z*F/Z,(1.4+d.r*2)/Math.max(.6,Z),0,2*PI);pc.fill()}
+ if(T.aim&&T.mode==='walk'){const [X,Z]=see(T.aim.x,T.aim.y);if(Z>.4){const [x,y]=at(X,Z),s=S*.05,up=y-S*(.17+.02*sin(t*6));pc.fillStyle='#ffd24a';pc.strokeStyle='#3a1c02';pc.lineWidth=4;pc.lineJoin='round';pc.beginPath();pc.moveTo(x,up+s*1.5);pc.lineTo(x-s,up);pc.lineTo(x-s*.4,up);pc.lineTo(x-s*.4,up-s*1.2);pc.lineTo(x+s*.4,up-s*1.2);pc.lineTo(x+s*.4,up);pc.lineTo(x+s,up);pc.closePath();pc.stroke();pc.fill()}}
  drawDragonflies(T,at,S,F);
  // Hands and basket: low and tilted while walking, forward and under for a scoop, then up to the eyes.
  const p=spotOf(T),near=T.mode==='walk'&&T.fish.some(f=>(f.kind>=0||f.hidden||f.shown>0)&&hop(f.x,f.y,p.x,p.y)<GRAB),[tx,ty]=at(0,AHEAD);const sneaky=!!guarded(T);

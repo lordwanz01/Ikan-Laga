@@ -85,3 +85,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v230: live address https://ikan-laga.ikanlaga.workers.dev/ (Google login works there). The script at the top of index.html forwards the GitHub address and carries the save and sync notes in the hash; the new side takes them only from that referrer and only when it has no fish. Logins are not carried. Keep GitHub Pages on for this. A new address means changing NEW in that script, the og: urls, the pattern in online.js and the Supabase redirect list.
 - workers.dev is meant for hobby projects, so a domain is advised before a public launch or payments.
 - Full screen: Chrome drops it when the player leaves the app; the next press in the game brings it back unless `stayThin` (the player turned it off).
+
+## v231: easier practice, no peeking in the basket
+- The basket shows the BABY picture; the kind of a caught fish is secret until it is grown (bite news names only the rank).
+- Practice: `openField` joins the first two plots and thins the rice; the bubble (`trainBubble`) comes 1.8 to 2.1 units straight ahead; `T.aim` draws a yellow arrow and lets the view lean to it while walking; hints ask to turn only beyond 0.8 rad. `work/tq.py` plays 300 practices by following the hints.

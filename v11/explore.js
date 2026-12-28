@@ -246,7 +246,7 @@ function tripEvent([name,x]){
  if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Keluar kuning, lepas!',4)}
  if(name==='sneaked'){if(!T.train&&!user.trained.ular){user.trained.ular=1;save()}$('scoop').hidden=true;sfx('scoop');say('Senyap gila! Dapat!',1.4)}
  if(name==='snakeGone')say('Ular dah pergi, ikan pun lari',2.4);
- if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=T.train?[]:user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?catalog[f.look]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}
+ if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=T.train?[]:user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?'Seekor anak ikan '+ranks[f.rank]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}
  if(name==='freed')nextScoop();
  if(name==='leech'){say('Lintah! Leret jari untuk buang',4);sfx('leech')}
  if(name==='leechOff'){sfx(x?'leechOff':'leech');say(x?'Eee! Dah buang':'Lintah dah kenyang, dia jatuh sendiri',1.6)}
@@ -261,7 +261,7 @@ function tripEvent([name,x]){
  if(name==='late'){say('Terlambat, dia dah hilang');sfx('miss')}
  if(name==='lift'){
   sfx('lift');tripHud();const B=T.basket;
-  if(B.fish){B.pic=new Image;B.pic.src='fish/'+(B.fish.look+1)+'.webp'}
+  if(B.fish){B.pic=new Image;B.pic.src='fish/'+(BABY+1)+'.webp'} // what it is stays secret until it is grown
  }
  if(name==='swipe')sfx('swipe');
  if(name==='litter'){(T.floats??=[]).push({x:x.x,y:x.y,t:0,text:'+5'});sfx('coin')}
