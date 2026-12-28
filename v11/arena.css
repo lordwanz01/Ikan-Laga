@@ -1,6 +1,6 @@
 #arena{position:absolute;inset:0;z-index:7;background:#003138 url(lagoon.webp) center/100% 100%;touch-action:none}
 #ring{background:linear-gradient(#00191c80,transparent 25%,transparent 70%,#00121980);pointer-events:none}
-#vs{position:absolute;top:calc(8px + env(safe-area-inset-top));left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));display:grid;grid-template-columns:1fr 60px 1fr;gap:12px;align-items:start;pointer-events:none}
+#vs{position:absolute;top:calc(8px + var(--st));left:max(3%,calc(var(--sl) + 8px));right:max(3%,calc(var(--sr) + 8px));display:grid;grid-template-columns:1fr 60px 1fr;gap:12px;align-items:start;pointer-events:none}
 #vs b{display:block;font:700 14px Nunito,system-ui;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
 #vs>div:last-child{text-align:right}
 #vs .gauge{height:13px;border-radius:9px;background:#001317d9;border:1px solid #e9c37e;overflow:hidden}
@@ -11,10 +11,10 @@
 #call{position:absolute;top:21%;width:100%;text-align:center;font:800 25px Nunito,system-ui;color:#ffe9af;text-shadow:0 2px 7px #000;pointer-events:none}
 #moves button{position:absolute;width:74px;height:74px;padding:0;border-radius:50%;border:2px solid #ffdc89;background:linear-gradient(#17484cf2,#04191ef2);color:#fff;font:700 13px Nunito,system-ui;touch-action:none}
 #moves button:active{filter:brightness(1.4)}#moves .off{opacity:.45}
-#moves [data-move=dodge]{left:max(3%,env(safe-area-inset-left));bottom:14px;border-color:#8fe4f2}
-#moves [data-move=flare]{left:calc(max(3%,env(safe-area-inset-left)) + 86px);bottom:14px;border-color:#a7f3a0}
-#moves [data-move=bite]{right:max(3%,env(safe-area-inset-right));bottom:14px}
-#moves [data-move=lash]{right:calc(max(3%,env(safe-area-inset-right)) + 86px);bottom:14px;border-color:#ff9b86}
+#moves [data-move=dodge]{left:max(3%,calc(var(--sl) + 8px));bottom:14px;border-color:#8fe4f2}
+#moves [data-move=flare]{left:calc(max(3%,calc(var(--sl) + 8px)) + 86px);bottom:14px;border-color:#a7f3a0}
+#moves [data-move=bite]{right:max(3%,calc(var(--sr) + 8px));bottom:14px}
+#moves [data-move=lash]{right:calc(max(3%,calc(var(--sr) + 8px)) + 86px);bottom:14px;border-color:#ff9b86}
 #retreat{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);height:38px;font-size:13px}
 .ladder{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #inside .ladder button{margin:0;padding:6px 10px;border-radius:14px;display:flex;align-items:center;gap:9px;text-align:left}

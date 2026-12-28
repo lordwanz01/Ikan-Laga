@@ -97,3 +97,8 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 ## v236: iPhone
 - `pose` cuts its strips on whole pixels (seen on an iPhone as lines across the fish) and looks up the matching part of the photograph. Never place strip edges on fractions of a pixel. `work/se.py` checks it.
 - An installed iPhone app has its own memory apart from Safari: `appHello` asks once to log in again.
+
+## v237: iPhone screen, purple bubble in the python practice
+- Insets are the variables `--st --sr --sb --sl` (top of ui.css); `main.wide` swaps them when the game is turned on an upright phone. Never use `env(safe-area-inset-*)` directly inside the game; upright boxes (#typing, #naming) do. `work/ip.py` shows both ways with iPhone insets.
+- A bubble fades in from `full-life`: the practice prize had both at 1e9 and stayed invisible. Keep `full` 1 above `life`.
+- The hint bar of a trip sits at the top; while the python looks, only its own big warning is shown.

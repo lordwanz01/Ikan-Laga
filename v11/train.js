@@ -58,14 +58,14 @@ function trainStep(T){
 // The python, in practice and for a player's first real ones.
 function snakeCoach(T){
  const s=T.snake;if(!s)T.aim=null;
- if(T.train&&T.mode==='walk'&&!s){T.wait3=(T.wait3||0)+1;T.fish=[];if(T.wait3>5){T.wait3=0;if(callSnake(T,Math.random,1)){const q=T.snake;q.stay=1e9;q.prize.life=q.prize.full=1e9;q.prize.data=wildFish(0,0,Math.random,calmSky)}}return [null,T.bitten?'Tak apa, ini latihan. <u>Cuba lagi</u>':'Diam sekejap. Ada sesuatu datang...']}
+ if(T.train&&T.mode==='walk'&&!s){T.wait3=(T.wait3||0)+1;T.fish=[];if(T.wait3>5){T.wait3=0;if(callSnake(T,Math.random,1)){const q=T.snake;q.stay=1e9;q.prize.life=999;q.prize.full=1000;q.prize.data=wildFish(0,0,Math.random,calmSky)}}return [null,T.bitten?'Tak apa, ini latihan. <u>Cuba lagi</u>':'Diam sekejap. Ada sesuatu datang...']}
  if(!s)return null;
  if(T.mode==='scene')return T.train?[null,'']:null;
  if(T.mode==='bite'){T.bitten=true;return [null,'Aduh! Lain kali <u>lepas</u> bila keluar mata kuning']}
  if(T.mode!=='walk')return [null,'Cepat, angkat!'];
  if(s.phase!=='circle')return [null,'Tunggu dia masuk'];
- if(s.gaze==='warn'){if(T.train&&!s.slow){s.slow=true;s.wait*=1.7}return [null,'Mata <u>kuning</u>: angkat semua jari!']}
- s.slow=false;if(s.gaze==='look')return [null,'Mata <u>merah</u>: diam, jangan sentuh apa-apa'];
+ if(s.gaze==='warn'){if(T.train&&!s.slow){s.slow=true;s.wait*=1.7}return [null,'']}
+ s.slow=false;if(s.gaze==='look')return [null,''];
  if(guarded(T))return T.held?[null,'Bagus, terus tahan...']:[$('scoop'),'Dia tak pandang. <u>Tahan</u> butang ini, jangan lepas'];
  const d=hop(s.cx,s.cy,T.x,T.y),off=turnTo(T,{x:s.cx,y:s.cy});if(T.train)T.aim={x:s.cx,y:s.cy};
  T.away=T.train?Math.abs(off)>(T.away?.3:.8):Math.abs(off)>(d<2.4?T.away?.07:.16:T.away?.25:.5);if(T.away)return ['kanan','Pusing <u>'+(off<0?'kiri':'kanan')+'</u> sampai buih ungu di tengah'];
