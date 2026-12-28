@@ -32,7 +32,7 @@ begin
 end $$;
 
 create function public.ikan_pay_notice(p_token text, p_ref text, p_sen int, p_paid text, p_name text, p_message text) returns text language plpgsql security definer set search_path = '' as $$
-declare u uuid; m text[]; k text := 'sociabuzz:' || p_ref; tst boolean := coalesce(p_message, '') ~* 'test notif';
+declare u uuid; m text[]; k text := 'sociabuzz:' || p_ref; tst boolean := coalesce(p_message, '') ~* 'test notif' or (p_name = 'Test' and p_message = 'This is just a test');
 begin
   if not exists (select 1 from public.ikan_cfg where pay_hash = sha256(convert_to(coalesce(p_token, ''), 'UTF8'))) then return 'denied'; end if;
   update public.ikan_cfg set pay_seen = now() where one;
