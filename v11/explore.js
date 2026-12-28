@@ -4,7 +4,7 @@
 const MAP_W=3,MAP_H=2,REACH=.14,VIEW=.8;
 const places=[
  // name, rivals beaten to open, menu picture, chance of white/purple/gold/red bubbles, Rare share of white, strength bonus, bubble time, ground note
- ['Sawah Padi',0,'place/sawah.webp',[98.4,1.6,0,0],12,0,1,'Luas, ikan ikut waktu dan cuaca'],
+ ['Sawah Padi',0,'place/sawah.webp',[97.4,2.6,0,0],12,0,1,'Luas, ikan ikut waktu dan cuaca'],
  ['Paya Ketapang',1,'place/0.webp',[91.5,8,.5,0],16,1,1,'Banyak daun kering'],
  ['Tasik Teratai',2,'place/1.webp',[88,10,2,0],20,3,1,'Buih emas ada di sini'],
  ['Sungai Buluh',4,'place/2.webp',[85,10.5,3.8,.7],24,6,.8,'Buih cepat hilang'],
@@ -213,21 +213,23 @@ function nextScoop(){
 }
 function reveal(){
  const T=trip,f=T.basket.fish,keep=!T.train||T.train==='cedok'&&!user.trained.cedok;
- if(keep)user.trip.bucket.push(f);if(!user.met)user.met=[];if(f.rank>1&&f.rank<5&&!user.met.includes(f.look))user.met.push(f.look);if(whenOf[f.look]&&!user.met.includes(f.look))user.met.push(f.look);T.got.fish++;T.mode='show';save();tripHud();
+ if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
  const last=user.trip.bucket.length>=BUCKET||T.scoops<1||T.time<=0;
- $('reveal').innerHTML='<img alt="" src="fish/'+(f.look+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>'+catalog[f.look]+'</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Masuk baldi. Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
+ $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
  $('reveal').className='glow'+f.rank;$('reveal').hidden=false;
  setTimeout(()=>sfx('found'+f.rank),480);
  $('goOn').onclick=()=>{if(trip===T&&T.mode==='show')nextScoop()}
 }
+// Catching one shows where its group keeps; what it is stays hidden until it is grown.
+function knowSpot(f){const k=whenOf[f.look]??(legends.some(l=>l.id===f.look)?'L'+f.look:'');user.spots??=[];if(k&&!user.spots.includes(k))user.spots.push(k)}
 const wildPrice=f=>Math.round(bredValue(f)*.4);
 function sortView(note=''){
  const b=user.trip.bucket,room=user.slots-user.owned.length;
  if(!b.length){panel.close();return}
- show('Baldi · '+b.length+' ikan','<p>'+(note?note+'. ':'')+(room>0?'Slot kosong: '+room:'Akuarium penuh')+'</p><section class="babies">'+b.map((x,i)=>'<article><img alt="" src="thumb/'+(x.look+1)+'.webp"><b>'+catalog[x.look]+'</b><em><span class="r'+x.rank+'">'+ranks[x.rank]+'</span> · '+x.sex+'<br>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(room>0?'':'disabled')+'>Simpan</button><button data-sell="'+i+'">Jual '+wildPrice(x)+'</button></article>').join('')+'</section><button id="sellAll">Jual semua · '+b.reduce((n,x)=>n+wildPrice(x),0)+' syiling</button>'+(room>0||user.slots>=MAX_SLOTS?'':'<button id="wSlot" '+(user.coins<250?'disabled':'')+'>Tambah slot · 250</button>'));
+ show('Baldi · '+b.length+' ikan','<p>'+(note?note.replace(/\.$/,'')+'. ':'')+(room>0?'Slot kosong: '+room:'Akuarium penuh')+'</p><section class="babies">'+b.map((x,i)=>'<article><img alt="" src="thumb/'+(BABY+1)+'.webp"><b>Anak ikan rahsia</b><em><span class="r'+x.rank+'">'+ranks[x.rank]+'</span> · '+x.sex+'<br>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(room>0?'':'disabled')+'>Simpan</button><button data-sell="'+i+'">Jual '+wildPrice(x)+'</button></article>').join('')+'</section><button id="sellAll">Jual semua · '+b.reduce((n,x)=>n+wildPrice(x),0)+' syiling</button>'+(room>0||user.slots>=MAX_SLOTS?'':'<button id="wSlot" '+(user.coins<250?'disabled':'')+'>Tambah slot · 250</button>'));
  const each=(key,f)=>{for(const e of $('inside').querySelectorAll('[data-'+key+']'))e.onclick=()=>{const y=panel.scrollTop;f(b.splice(+e.dataset[key],1)[0]);save();sortView();panel.scrollTop=y}};
- each('keep',x=>adopt(x));each('sell',x=>user.coins+=wildPrice(x));
+ each('keep',x=>adopt({...x,grow:true}));each('sell',x=>user.coins+=wildPrice(x));
  $('sellAll').onclick=()=>{let n=0;for(const x of b.splice(0))n+=wildPrice(x);user.coins+=n;save();panel.close();notify('+'+n+' syiling')};
  if($('wSlot'))$('wSlot').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.coins-=250;user.slots++;save();sortView()}
 }

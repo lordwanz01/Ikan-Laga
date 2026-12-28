@@ -15,6 +15,7 @@ const bar3=document.createElement('div');bar3.id='coach';const hand=document.cre
 const inn=s=>$('inside').querySelector(s),tileOf=i=>$('tiles').querySelector('[data-tile="'+i+'"]');
 function unpoint(){pointed?.classList.remove('pointed','still');pointed=null;hand.remove()}
 function pointAt(el){
+ if(el&&el.move!==undefined&&!el.nodeType){if(hand.parentElement!==$('farm')){unpoint();pointed=$('farm');pointed.append(hand)}hand.className='hand at-free '+el.move;hand.style.left=el.x+'%';hand.style.top=el.y+'%';return}hand.style.left=hand.style.top='';
  if(typeof el==='string'){const at='hand at-'+el;if(pointed===$('trip')&&hand.className===at&&hand.parentElement)return;unpoint();hand.className=at;pointed=$('trip');pointed.append(hand);return}hand.className='hand';
  if(el===pointed&&(!el||hand.parentElement===el))return;unpoint();if(!el)return;
  pointed=el;el.classList.add('pointed');if(el!==$('farm')&&getComputedStyle(el).position==='static')el.classList.add('still');
@@ -81,7 +82,7 @@ const plan={
  }
 };
 function finishTut(){
- nextTut(DONE);say3('');unpoint();sfx('found4');
+ user.trained.jaga=1;nextTut(DONE);say3('');unpoint();sfx('found4');
  show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Anak ikan baru setiap hari'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul 123 jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p>Semua ini baru dibuka. Besarkan ikan awak sampai dewasa untuk tahu dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutEnd" class="gold">Mula bermain</button>');
  $('tutEnd').onclick=()=>panel.close()
 }
@@ -90,7 +91,8 @@ function coach(){
  for(const id of ['album','look','bag'])$(id).classList.toggle('shut',shutId(id));
  app.classList.toggle('learning',learning());
  if(tripOn&&trip&&!panel.open&&(trip.train||trip.snake&&!user.trained.ular)){const s=trip.train?trainStep(trip):snakeCoach(trip);app.classList.toggle('training',!!s);say3(s?.[1]||'',trip.train?'Latihan':'Ular');pointAt(s?.[0]||null);return}
- app.classList.remove('training');
+ if(farmOn&&farm?.kind==='spawn'&&farm.learn){const s=spawnCoach(farm);app.classList.add('training','low3');say3(s[1],'Pertama kali');pointAt(s[0]);return}
+ app.classList.remove('training','low3');
  if(!learning()||opening||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
  const s=plan[user.tut]?.();if(!s)return;
  const el=typeof s[0]==='function'?s[0]():s[0];say3(s[1]);pointAt(el)

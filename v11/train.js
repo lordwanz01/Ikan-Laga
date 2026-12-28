@@ -58,3 +58,13 @@ function snakeCoach(T){
  T.away=Math.abs(off)>(d<2.4?T.away?.07:.16:T.away?.25:.5);if(T.away)return ['kanan','Pusing <u>'+(off<0?'kiri':'kanan')+'</u> sampai buih ungu di tengah'];
  return ['kiri',d<AHEAD-.2?'Dekat sangat. <u>Undur</u> sikit':'Ular jaga buih ungu. Jalan <u>perlahan</u> ke situ']
 }
+// The first breeding: rub the nest, tap on the beat, drag the male to the eggs.
+function spawnCoach(K){
+ const at=(x,y,move='')=>({x:x/K.w*100,y:y*100,move});
+ if(K.phase==='nest')return [K.touch?null:at(K.cx,.3,'side'),'<u>Gosok</u> jari di bawah daun untuk buat sarang'];
+ if(K.phase==='dance')return K.rest<=0&&Math.abs(K.ring-HEART)<.05?[at(K.cx,.5),'<u>Tekan sekarang!</u>']:[null,'Gelung makin kecil. Tekan bila ia <u>sama besar dengan hati</u>'];
+ if(K.phase==='hug')return [null,'Bagus! Betina nak bertelur...'];
+ if(K.phase==='try')return K.eggs.some(e=>e.home)?[null,'Pandai! Dia hantar telur ke sarang']:K.eggs.length?[null,'Bawa <u>mulut jantan</u> ke telur ini']:[K.touch?null:at(K.male.x,K.male.y,'side'),'Ini <u>jantan</u>. Tahan jari pada dia dan seret'];
+ if(K.phase==='catch')return [null,K.hugs?'Tangkap semua telur sebelum jatuh':'Sekarang betul-betul. Tangkap <u>4 telur</u> sebelum jatuh'];
+ return [null,'Siap! Telur selamat <u>'+K.saved+'</u>']
+}

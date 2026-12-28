@@ -26,8 +26,8 @@ function growTime(r,now=Date.now()){
  const [total,belly]=pace(g),fed=Math.max(0,Math.min((now-g.at)/60000,(r.food-HUNGRY)/belly));g.at=now;
  if(!fed)return [];r.food-=belly*fed;return addGrow(g,100/total*fed,100/total*fed)
 }
-// Bred young pay little, or a pair would be a coin machine.
-const grownPrize=r=>r.gen>1?50:GROWN_PRIZE;
+// Bred and caught young pay little, or a pair would be a coin machine.
+const grownPrize=r=>r.gen>1||r.wild?50:GROWN_PRIZE;
 function finishGrow(r){delete r.grow;user.coins+=grownPrize(r)}
 // One bite. Answers 'mid' or 'grown'.
 function growFish(r,food){
@@ -76,7 +76,7 @@ function starterView(){
  $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());coach()}
 }
 function grownView(id){
- window.onFound?.(designOf(id),record(id).gen>1?'biak':'beli');sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
+ {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga dan dibiakkan.</p><button id="grownOk" class="gold">Lihat ikan</button>');
  $('grownOk').onclick=()=>viewFish(id)
 }
 

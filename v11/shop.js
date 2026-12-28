@@ -30,20 +30,29 @@ function fryView(k){
  $('confirm').disabled=poor&&!full;$('confirm').onclick=()=>full?slots():buyShelf(k);$('shopBack').onclick=shopView
 }
 // ---- Beg Barang ----
+// Why an item would be wasted on this fish now, or nothing.
+function noNeed(key,id=user.fish){
+ const r=record(id),g=growOf(id),n=v=>Math.round(v)+'%';
+ if(key==='medicine'&&r.health>=SICK)return ['Sihat','Ikan masih sihat ('+n(r.health)+'). Simpan ubat, guna bila bawah '+SICK+'%.'];
+ if(key==='toy'&&r.joy>=BORED)return ['Gembira','Ikan masih gembira ('+n(r.joy)+'). Guna cermin bila bawah '+BORED+'%.'];
+ if(key==='vitamin'&&!g)return ['Dewasa','Vitamin untuk anak ikan sahaja. Ikan ini dah dewasa.'];
+ if((key==='food'||key==='live')&&r.food>=FULL)return ['Kenyang','Ikan dah kenyang. Beri makan bila dia lapar.']
+}
 function treat(key,then=care){
- const r=record(user.fish),stat=key==='toy'?'joy':'health';if(!user.items[key]||r[stat]>=100)return;
+ const r=record(user.fish),stat=key==='toy'?'joy':'health',no=noNeed(key);if(no)return notify(no[1]);if(!user.items[key])return shopView();
  user.items[key]--;r[stat]=Math.min(100,r[stat]+25);sfx('found2');save();then();notify((key==='toy'?'Gembira':'Kesihatan')+' +25%')
 }
 function inventory(){
  if(!user.owned.length)return starterView();
  const id=user.fish,r=record(id),g=growOf(id),live=liveKinds.reduce((n,k)=>n+foodLeft(k),0),kind=liveKinds.find(k=>foodLeft(k)>0);decay(r);
  // picture, name, count, when to use it, why not now, action
- const rows=[[icon('bowl'),'Pelet',foodLeft('pellet'),'Makanan biasa. Beri bila ikan lapar.',r.food>=100?'Dia kenyang':'',()=>{farmFood='pellet';feedRoom()},'food'],
-  ['<img class="ic" alt="" src="farm/jentik.webp">','Makanan hidup',live,'Buat anak ikan cepat besar. Tahan sehari.',live&&r.food>=100?'Dia kenyang':'',()=>{farmFood=kind;feedRoom()},'live'],
-  [icon('vitamin'),'Vitamin',user.items.vitamin,'Untuk anak ikan. Terus membesar +25%.',g?'':'Dia dah dewasa',()=>useVitamin(id),'vitamin'],
-  [icon('medicine'),'Ubat',user.items.medicine,'Guna bila ikan sakit. Kesihatan +25%.',r.health>=100?'Dia sihat':'',()=>treat('medicine',inventory),'medicine'],
-  [icon('mirror'),'Cermin',user.items.toy,'Guna bila ikan bosan. Gembira +25%.',r.joy>=100?'Dia gembira':'',()=>treat('toy',inventory),'toy']];
- show('Beg Barang','<p class="lead">Untuk <b>'+esc(fishName(id))+'</b>, ikan dalam akuarium sekarang.</p><div class="shelf">'+rows.map(([pic,name,n,text,not,,key])=>'<article>'+pic+'<b>'+name+'</b><u class="'+(n?'':'none')+'">'+n+'</u><small>'+text+'</small><button data-use="'+key+'" class="'+(n&&!not?'gold':'')+'" '+(n&&not?'disabled':'')+'>'+(n?not||'Guna':key==='live'?'Cari':'Beli')+'</button></article>').join('')+'</div>');
- rows.forEach(([,,n,,,go,key])=>$('inside').querySelector('[data-use="'+key+'"]').onclick=n?go:key==='live'?foodMenu:shopView)
+ const rows=[[icon('bowl'),'Pelet',foodLeft('pellet'),'Makanan biasa. Beri bila ikan lapar.',0,()=>{farmFood='pellet';feedRoom()},'food'],
+  ['<img class="ic" alt="" src="farm/jentik.webp">','Makanan hidup',live,'Buat anak ikan cepat besar. Tahan sehari.',0,()=>{farmFood=kind;feedRoom()},'live'],
+  [icon('vitamin'),'Vitamin',user.items.vitamin,'Untuk anak ikan. Terus membesar +25%.',0,()=>useVitamin(id),'vitamin'],
+  [icon('medicine'),'Ubat',user.items.medicine,'Bila kesihatan bawah '+SICK+'%.',0,()=>treat('medicine',inventory),'medicine'],
+  [icon('mirror'),'Cermin',user.items.toy,'Bila gembira bawah '+BORED+'%.',0,()=>treat('toy',inventory),'toy']];
+ for(const q of rows)q[4]=q[2]?noNeed(q[6]):null;
+ show('Beg Barang','<p class="lead">Untuk <b>'+esc(fishName(id))+'</b>, ikan dalam akuarium sekarang.</p><div class="shelf">'+rows.map(([pic,name,n,text,not,,key])=>'<article>'+pic+'<b>'+name+'</b><u class="'+(n?'':'none')+'">'+n+'</u><small>'+text+'</small><button data-use="'+key+'" class="'+(n&&!not?'gold':'')+(n&&not?' idle':'')+'">'+(n?not?.[0]||'Guna':key==='live'?'Cari':'Beli')+'</button></article>').join('')+'</div>');
+ rows.forEach(([,,n,,not,go,key])=>$('inside').querySelector('[data-use="'+key+'"]').onclick=n?not?()=>{sfx('no');notify(not[1])}:go:key==='live'?foodMenu:shopView)
 }
 $('bag').onclick=inventory;

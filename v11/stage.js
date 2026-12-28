@@ -11,7 +11,7 @@ const eggYoung=saved=>saved>=10?3:saved>=5?2:1;
 function glide(F,x,y,speed,dt){const dx=x-F.x,dy=y-F.y,l=Math.hypot(dx,dy)||1,v=Math.min(speed,l*4);F.vx+=(dx/l*v-F.vx)*Math.min(1,dt*7);F.vy+=(dy/l*v-F.vy)*Math.min(1,dt*7);F.x+=F.vx*dt;F.y+=F.vy*dt;if(Math.abs(dx)>.03)F.dir=dx<0?-1:1;F.face+=(F.dir-F.face)*Math.min(1,dt*9)}
 const LIP=.15,lips=F=>({x:F.x+F.dir*LIP,y:F.y});
 function spawnStep(K,dt,rnd=Math.random){
- K.time+=dt;const M=K.male,F=K.fem,p=K.touch;
+ K.time+=dt;if(K.learn&&K.phase==='dance')dt*=.62;const M=K.male,F=K.fem,p=K.touch;
  K.puffs=K.puffs.filter(o=>(o.t+=dt)<.7);
  if(K.phase==='nest'){
   if(p)glide(M,p.x-M.dir*LIP,clamp(p.y,NEST_Y+.05,.8),1.2,dt);else glide(M,K.w*.32+.05*sin(K.time),.42,.3,dt);
@@ -24,28 +24,39 @@ function spawnStep(K,dt,rnd=Math.random){
   if((K.rest=(K.rest||0)-dt)<=0){K.ring-=dt*(.2+.035*K.hugs);if(K.ring<HEART-.055)missBeat(K)}
  }else if(K.phase==='hug'){
   glide(M,K.cx-.02,.47,.6,dt);glide(F,K.cx+.02,.5,.6,dt);
-  if((K.hug-=dt)<=0){K.phase='catch';for(let i=0;i<4;i++)K.eggs.push({x:K.cx+(i-1.5)*.17+(rnd()-.5)*.08,y:.5,vy:.1+rnd()*.07,wait:i*.28,seed:rnd()*9,home:0});K.events.push(['eggs'])}
+  if((K.hug-=dt)<=0){K.phase='catch';if(K.learn&&!K.taught){K.phase='try';K.moved=0;K.from=M.x;K.last2=null;return}
+  layEggs(K,rnd)}
+ }else if(K.phase==='try'){
+  // The first time: move the male, then take one egg that costs nothing.
+  if(p)glide(M,p.x-M.dir*LIP*.6,clamp(p.y,.3,BED-.03),1.5,dt);else glide(M,M.x,M.y,.1,dt);glide(F,K.w*.86,.42,.5,dt);
+  if(p)K.moved+=Math.hypot(M.vx,M.vy)*dt+dt*.05;
+  if(K.moved>.2&&!K.eggs.length)K.eggs.push({x:clamp(M.x+(M.x>K.cx?-.4:.4),.3,K.w-.5),y:.36,vy:.045,wait:0,seed:0,home:0,toy:true});
+  eggStep(K,dt)
  }else if(K.phase==='catch'){
   if(p)glide(M,p.x-M.dir*LIP*.6,clamp(p.y,.3,BED-.03),1.5,dt);else glide(M,M.x,M.y,.1,dt);
-  glide(F,K.w*.86,.42,.5,dt);const m=lips(M);
-  for(const e of [...K.eggs]){
-   if(e.home>0){e.home+=dt*2;if(e.home>=1){K.eggs.splice(K.eggs.indexOf(e),1);K.saved++;K.events.push(['saved'])}continue}
-   if((e.wait-=dt)>0)continue;
-   e.y+=e.vy*dt;e.x+=sin(K.time*2.4+e.seed)*.03*dt;
-   if(hop(e.x,e.y,m.x,m.y)<.085||hop(e.x,e.y,M.x,M.y)<.07){e.home=.01;e.fx=e.x;e.fy=e.y;K.events.push(['snatch',e.x,e.y])}
-   else if(e.y>BED){K.eggs.splice(K.eggs.indexOf(e),1);K.events.push(['lost',e.x,BED])}
-  }
+  glide(F,K.w*.86,.42,.5,dt);eggStep(K,K.learn?dt*.75:dt);
   if(!K.eggs.length){K.hugs++;if(K.hugs>=HUGS||K.beats>=BEATS){K.phase='done';K.rest=1.2}else{K.phase='dance';K.ring=.42;K.rest=.7}}
  }else if(K.phase==='done'){glide(M,K.cx-.12,.36,.4,dt);if((K.rest-=dt)<0&&!K.over){K.over=true;K.events.push(['finish'])}}
 }
-function missBeat(K){K.beats++;K.ring=.42;K.rest=.8;K.events.push(['shy']);if(K.beats>=BEATS){K.phase='done';K.rest=1.2}}
+function layEggs(K,rnd=Math.random){K.phase='catch';for(let i=0;i<4;i++)K.eggs.push({x:K.cx+(i-1.5)*.17+(rnd()-.5)*.08,y:.5,vy:.1+rnd()*.07,wait:i*.28,seed:rnd()*9,home:0});K.events.push(['eggs'])}
+function eggStep(K,dt){
+ const M=K.male,m=lips(M);
+ for(const e of [...K.eggs]){
+  if(e.home>0){e.home+=dt*2;if(e.home>=1){K.eggs.splice(K.eggs.indexOf(e),1);if(e.toy){K.taught=true;layEggs(K);for(const q of K.eggs)q.wait+=1.6}else K.saved++;K.events.push(['saved'])}continue}
+  if((e.wait-=dt)>0)continue;
+  e.y+=e.vy*dt;e.x+=sin(K.time*2.4+e.seed)*.03*dt;
+  if(hop(e.x,e.y,m.x,m.y)<.085||hop(e.x,e.y,M.x,M.y)<.07){e.home=.01;e.fx=e.x;e.fy=e.y;K.events.push(['snatch',e.x,e.y])}
+  else if(e.y>BED){K.eggs.splice(K.eggs.indexOf(e),1);if(!e.toy)K.events.push(['lost',e.x,BED])}
+ }
+}
+function missBeat(K){if(!K.learn||K.hugs)K.beats++;K.ring=.42;K.rest=.8;K.events.push(['shy']);if(K.beats>=BEATS){K.phase='done';K.rest=1.2}}
 function tapBeat(K){
  if(K.phase!=='dance'||K.rest>0)return;
  if(Math.abs(K.ring-HEART)<.05){K.beats++;K.phase='hug';K.hug=1.3;K.events.push(['hug'])}else missBeat(K)
 }
 const spawnRoom={
  step:spawnStep,
- meter:K=>K.phase==='nest'?'Sarang '+Math.round(K.nest*100)+'%':'Telur selamat '+K.saved+' / '+EGGS,
+ meter:K=>K.phase==='nest'?'Sarang '+Math.round(K.nest*100)+'%':K.phase==='try'?'Cuba dahulu':'Telur selamat '+K.saved+' / '+EGGS,
  down(K,p){K.last2=p;if(K.phase==='dance')tapBeat(K)},
  move(K,p){const q=K.last2||p;K.rub=(K.rub||0)+Math.min(.12,hop(p.x,p.y,q.x,q.y));K.last2=p},
  leave(K){spawnDone(K)},
@@ -65,6 +76,9 @@ const spawnRoom={
    for(let i=0;i<K.saved;i++)sprite('telur',(K.cx+((i*.618)%1-.5)*.36)*H,(NEST_Y+.012+.022*((i*.37)%1))*H,H*.027)}
   const love=K.phase==='hug'?1-Math.abs(K.hug/1.3-.5)*2:0;
   drawFishy(1,F,.4,H,love?-.9*love:0,.92);drawFishy(0,M,.42,H,love?.9*love:0,1);
+  // Whose turn it is: a ring round the male until he is held.
+  if((K.phase==='catch'||K.phase==='try')&&!K.touch){yc.strokeStyle='#ffe16b';yc.lineWidth=4;yc.setLineDash([11,8]);yc.lineDashOffset=-t*30;yc.beginPath();yc.ellipse(M.x*H,M.y*H,H*.25,H*.2,0,0,2*PI);yc.stroke();yc.setLineDash([]);drawWord('SERET JANTAN',M.x*H,(M.y-.24)*H,H*.05,'#ffe16b')}
+  if(K.phase==='try'&&K.touch)for(const e of K.eggs)if(!e.home){const m=lips(M);yc.strokeStyle='#ffe16b';yc.lineWidth=4;yc.setLineDash([9,9]);yc.lineDashOffset=-t*40;yc.beginPath();yc.moveTo(m.x*H,m.y*H);yc.lineTo(e.x*H,e.y*H);yc.stroke();yc.beginPath();yc.arc(e.x*H,e.y*H,H*.05,0,2*PI);yc.stroke();yc.setLineDash([])}
   for(const o of K.puffs){yc.globalAlpha=1-o.t/.7;yc.strokeStyle='#fffbe8';yc.lineWidth=2;yc.beginPath();yc.arc(o.x*H,(o.y-o.t*.12)*H,H*.009,0,2*PI);yc.stroke()}yc.globalAlpha=1;
   for(const e of K.eggs){if(e.wait>0)continue;const q=e.home;sprite('telur',(q?e.fx+(K.cx-e.fx)*q:e.x)*H,(q?e.fy+(NEST_Y-e.fy)*q:e.y)*H,H*.036)}
   if(K.phase==='nest'){yc.strokeStyle='#fff3c0';yc.lineWidth=3;yc.setLineDash([10,8]);yc.lineDashOffset=-t*26;yc.beginPath();yc.ellipse(K.cx*H,.27*H,W*.19,H*.085,0,0,2*PI);yc.stroke();yc.setLineDash([])}
@@ -83,10 +97,11 @@ function drawFishy(i,F,size,H,turn=0,scale=1,flare=0){
 }
 async function spawnOpen(a,b,pool,extra){
  try{await Promise.all([loadFighter(fighters[0],a),loadFighter(fighters[1],b)])}catch{notify('Gagal memuatkan ikan.');return broodView()}
- openFarm();const {W,H}=yardSize();farm=Object.assign(newSpawn(W/H),{room:spawnRoom,pool,extra});$('farmTray').hidden=true;$('farmName').textContent='Pembiakan';gauges();farmTip('Gosok bawah daun, tolong jantan buat sarang buih',4)
+ openFarm();const {W,H}=yardSize();farm=Object.assign(newSpawn(W/H),{room:spawnRoom,pool,extra,learn:!user.trained.biak});$('farmTray').hidden=true;$('farmName').textContent='Pembiakan';gauges();farmTip('Gosok bawah daun, tolong jantan buat sarang buih',4)
 }
 function spawnDone(K){
  if(farm!==K)return;const n=Math.min(K.pool.length,eggYoung(K.saved)+K.extra);
+ if(K.over)user.trained.biak=1;
  if(user.brood){user.brood.babies=K.pool.slice(0,n);user.brood.at=Date.now()}
  closeFarm();sfx('found2');broodView();notify(K.saved+' telur selamat · '+n+' anak')
 }

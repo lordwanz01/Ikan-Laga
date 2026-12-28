@@ -82,7 +82,7 @@ function adopt(x){
  if(x.grow)user.records[id].grow=newGrow();
  if(x.wild)user.records[id].wild=x.wild;
  if(!user.owned.length)user.fish=id;
- user.owned.push(id);if(!x.grow&&!x.quiet)window.onFound?.(x.look,x.wild?'liar':'biak');return id
+ user.owned.push(id);if(!x.quiet&&(!x.grow||x.wild))window.onFound?.(x.look,x.grow?'mula':x.wild?'liar':'biak');return id
 }
 function takeBaby(i,keep){
  const b=user.brood;if(!b||broodStage().key!=='ready'||!b.babies[i])return;

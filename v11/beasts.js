@@ -3,7 +3,7 @@
 // Rules first (no page), then drawing. Loaded after sawah.js.
 // The python guards Epic, Legendary or Mythic by place: chances in that order.
 const guards=[[100,0,0],[75,25,0],[60,40,0],[50,42,8],[35,45,20]],PEEL=.1,EEL_COINS=120;
-const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.35?300-rnd()*210:-1;T.leechDue=rnd()<.55?320-rnd()*260:-1};
+const luckyTrip=(T,rnd)=>{T.snakeDue=rnd()<.25?300-rnd()*210:-1;T.leechDue=rnd()<.55?320-rnd()*260:-1};
 // By fish kind (Epic, Legendary, Mythic): seconds to hold, seconds looking away, seconds looking, chance of a feint, how long it stays, seconds of warning.
 const nerve=[null,[3,1.9,1.4,1.1,.5,0,30,1.25],[4.5,1.3,1.2,1,.7,.15,36,1.05],[6,.95,1.1,.9,1,.35,44,.9]],SCENE=3.6;
 // The python swims a long, flat loop behind its fish: q runs round the loop, LANE is half its width, DEEP half its depth.

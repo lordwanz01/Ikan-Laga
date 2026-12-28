@@ -136,7 +136,7 @@ function sell(id){
 function nextCare(id){
  const r=record(id),g=growOf(id),want=g&&g.hue<g.size?['kutu','cacing','jentik']:['jentik','cacing','kutu'],live=want.find(k=>foodLeft(k)>0),feed=()=>{farmFood=live||'pellet';feedRoom()};
  if(r.food<=25)return ['Dia lapar!','Beri makan',feed];
- if(r.health<SICK)return ['Dia sakit.',user.items.medicine?'Beri ubat':'Beli ubat',()=>user.items.medicine?treat('medicine'):shopView()];
+ if(r.health<SICK)return ['Dia kurang sihat.',user.items.medicine?'Beri ubat':'Beli ubat',()=>user.items.medicine?treat('medicine'):shopView()];
  if(g){
   if(r.food<70)return [live?'Beri makanan hidup, dia cepat besar.':'Beri makan supaya dia terus membesar.','Beri makan',feed];
   if(live&&r.food<96)return ['Beri makanan hidup, dia cepat besar.','Beri makan',feed];
@@ -147,7 +147,8 @@ function nextCare(id){
  if(r.joy<BORED&&user.items.toy)return ['Dia bosan. Tunjuk cermin.','Main',()=>treat('toy')];
  return ['Dia sihat dan kuat!','Pergi berlaga',arenaMenu]
 }
-const SICK=60,BORED=40;
+// Below these a fish needs medicine or its mirror; above them neither can be used up.
+const SICK=70,BORED=50;
 // The same for the whole game, shown on the main menu.
 function nextStep(){
  if(!user.owned.length)return ['Ambil ikan pertama awak',()=>confirmFish(requested)];
@@ -167,8 +168,14 @@ function nextStep(){
 function guide(){const b=$('todo');if(!b||typeof broodStage!=='function'||typeof growth==='undefined'||typeof shopView!=='function'||$('hub').hidden)return;const [t,f]=nextStep();b.textContent='Seterusnya: '+t;b.onclick=f}
 setInterval(guide,1000);
 const growing=g=>(g.size+g.hue)/2;
+function careHelp(){
+ user.trained.jaga=1;save();
+ show('Cara jaga ikan','<div class="howto">'+[['bowl','Lapar','Beri makan. Ikan kenyang membesar, ikan lapar berhenti membesar.'],['shine','Membesar','Kecil, sederhana, dewasa. Masa dewasa baru nampak rupa sebenar.'],['vitamin','Nak cepat?','Tangkap jentik-jentik atau kutu air, atau guna vitamin.'],['medicine','Kurang sihat','Ubat cuma boleh guna bila kesihatan bawah '+SICK+'%.'],['mirror','Bosan','Cermin cuma boleh guna bila gembira bawah '+BORED+'%.']].map(([i,a,b])=>'<div>'+icon(i)+'<span><b>'+a+'</b>'+b+'</span></div>').join('')+'</div><button id="careOk" class="gold">Faham</button>');
+ $('careOk').onclick=care
+}
 function care(){
  if(!user.owned.length)return confirmFish(requested);
+ if(!learning()&&!user.trained.jaga)return careHelp();
  const id=user.fish,r=record(id),now=Date.now(),age=Math.max(0,Math.floor((now-r.born)/86400000));
  decay(r);growTime(r);if(r.grow&&r.grow.size>=100&&r.grow.hue>=100)return grownNow(id);
  const older=Math.min(age,60),g=growOf(id),big=sizeOf(id),sick=r.health<SICK,bored=r.joy<BORED;
@@ -182,8 +189,9 @@ function care(){
   +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')+'</div></div>'
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'
   +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'')+(sick?'<button id="heal">'+icon('medicine')+'Ubat · '+user.items.medicine+'</button>':'')+(bored?'<button id="playpet">'+icon('mirror')+'Cermin · '+user.items.toy+'</button>':'')+'</div>'
+  +'<button id="careHow">Cara jaga ikan</button>'
   +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Beg Barang</button>'+(user.owned.length>1?'<button id="sellFish">Jual ikan</button>':'')+'</details>');
- $('todoGo').onclick=act;
+ $('todoGo').onclick=act;$('careHow').onclick=careHelp;
  if(user.owned.length>1)$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===plainName(id)?'':name;save();panel.close()};
  $('stock').onclick=inventory;if(g)$('vitamin').onclick=()=>user.items.vitamin?useVitamin(id):shopView();

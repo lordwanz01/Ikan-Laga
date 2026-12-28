@@ -154,6 +154,7 @@ let farm=null,farmOn=false,farmFood='pellet',farmPops=[];
 const yard=$('yard'),yc=yard.getContext('2d'),yardArt={};
 for(const n of ['kolam','tempayan','parit','biak','pentas','pelet','kutu','jentik','cacing','rumpun','jaring','gayung','telur','bintang'])(yardArt[n]=new Image).src='farm/'+n+'.webp';
 (yardArt.lagoon=new Image).src='lagoon.webp';(yardArt.foam=new Image).src='explore/foam.webp';
+const FULL=97;
 const ready2=n=>yardArt[n].complete&&yardArt[n].naturalWidth>0;
 const farmTip=(text,time=2.2)=>{$('farmTip').textContent=text;$('farmTip').classList.toggle('low',!!farm?.room);if(farm)farm.tip=time};
 const yardSize=()=>({W:yard.clientWidth,H:yard.clientHeight});
@@ -193,7 +194,7 @@ function leaveFarm(next){
  else if(!K.done)finishCatch(K);
  closeFarm();if(next)next();if(msg)notify(msg)
 }
-$('farmBack').onclick=()=>leaveFarm(farm?.kind==='tank'?care:foodMenu);
+$('farmBack').onclick=()=>{if(farm?.room===spawnRoom&&farm.phase!=='done'&&!(farm.sure>performance.now())){farm.sure=performance.now()+3500;return farmTip('Keluar sekarang, telur yang tinggal hilang. Tekan lagi untuk keluar',3)}leaveFarm(farm?.kind==='tank'?care:foodMenu)};
 function foodMenu(){
  show('Cari makanan hidup','<p>Percuma, tetapi tahan sehari sahaja. Setiap tempat penuh semula dalam 30 minit.</p><div class="yards">'+liveKinds.map(k=>{const f=foods[k],n=wildStock(k),have=foodLeft(k),full=have>=LIVE_MAX;return '<button data-yard="'+k+'" '+(n<1||full?'disabled':'')+' style="background-image:linear-gradient(#021a1f55,#021a1fe8 70%),url(farm/'+f.scene+'.webp)"><b>'+f.place+'</b><span>'+f.name+'</span><em>'+(full?'Simpanan penuh':n<1?'Tunggu sekejap':'Ada '+n)+' · Simpan '+have+'</em><small>'+{kutu:'Sihat dan warna cantik',jentik:'Lebih kuat masa Laga Ikan',cacing:'Lebih banyak anak masa Pembiakan'}[k]+'</small></button>'}).join('')+'</div><button id="toFeed" class="gold">Beri makan ikan</button>');
  for(const b of $('inside').querySelectorAll('[data-yard]'))b.onclick=()=>catchRoom(b.dataset.yard);
@@ -211,6 +212,8 @@ let sprinkle=0;
 function pour(p){
  const K=farm;if(p.y>.82||performance.now()-sprinkle<150)return;
  if(K.items.length>=40)return;
+ // What it cannot eat only fouls the water.
+ if(record(K.id).food>=FULL){if(!(K.tip>0)){sfx('no');farmTip('Dia dah kenyang. Simpan makanan')}return}
  if(!takeFood(farmFood)){if(farmFood==='pellet')farmTip('Pelet habis. Tekan butang Pelet untuk beli');else farmTip(foods[farmFood].name+' habis');return}
  sprinkle=performance.now();dropFood(K,farmFood,p.x+(Math.random()-.5)*.05,p.y);sfx('plop');tray()
 }

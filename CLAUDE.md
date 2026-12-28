@@ -38,3 +38,9 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 ## Practice, talk and prices (v211)
 - `train.js`: practice walks (`T.train` 'cedok' or 'ular'), offered before the first trip and in "Cara mencari ikan". They use no trip and lose nothing; 100 coins once each, and the first scooped fish is kept. `trainStep`/`snakeCoach` say what to do; guide.js draws it. The first real pythons are coached too until one is beaten (`user.trained.ular`).
 - Talk: `ikan_find` also takes Epic finds, Rare fish raised from the shop ('besar'), rivals from the 4th up ('laga') and newcomers ('baru'), 6 an hour, apart from the 8 for Legendary/Mythic. Only Legendary, Mythic and notices slide in as announcements. Weather and hour lines are made on the phone from the shared schedule (`skyLines`), never stored. Never invent players.
+
+## Scarce fish, secret catches, no waste (v212)
+- Sawah odds: `BUBBLE_ODDS`, `STIR_ODDS`, `BLIND_ODDS` in sawah.js, purple share in `places[0][3]`, gaps in `T.next`/`T.spawn`. Measured with a perfect player: 2 plain fish and 0.4 Epic a trip; an ordinary one gets about half.
+- Every caught fish is a youngster whose design stays hidden (`adopt({...x,grow:true})`). Catching it reveals only where its group keeps (`user.spots`); `user.met` is filled when it is grown. In the talk, fish 999 means a secret wild catch.
+- `noNeed(key)` in shop.js is the one rule for when an item would be wasted: medicine below `SICK` 70, mirror below `BORED` 50, vitamin only for young fish, food below `FULL` 97.
+- First breeding is taught (`farm.learn`, `spawnCoach`, phase 'try' with one free egg) until finished once (`user.trained.biak`). Leaving early asks for a second press.
