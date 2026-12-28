@@ -34,6 +34,9 @@ function enterTank(load=true){
  resize();mode(false);syncLobby();
  if(load&&active<0)choose(user.fish)
 }
+// An iPhone does not let a page turn the screen, and its keyboard follows the phone: turned by hand, all of it lies sideways.
+const noLock=/iPhone|iPod/.test(navigator.userAgent);
+if(noLock){$('turn').querySelector('h3').textContent='Pusing telefon awak melintang';$('turn').querySelector('p').innerHTML='Kalau skrin tak ikut pusing, buka Pusat Kawalan dan matikan <b>kunci putaran</b>. Papan kekunci chat pun akan melintang.';$('land').textContent='Main terus'}
 function startGame(){
  if(!opening)return;
  opening=false;app.classList.remove('opening');t=last=0;

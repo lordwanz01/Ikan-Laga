@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=237';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=238';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -213,7 +213,7 @@ function sayMenu(f){
 }
 // Typing happens in an upright box at the top of the phone, above the keyboard, even while the game lies on its side.
 function typeBox(title,max,send){
- const d=$('typing'),i=$('typed');$('typeName').textContent=title;i.maxLength=max;i.value='';d.showModal();i.focus();
+ const d=$('typing'),i=$('typed');$('typeTurn').hidden=!noLock||innerWidth>innerHeight;$('typeTurn').innerHTML='Nak taip melintang? Buka Pusat Kawalan, matikan <b style="display:inline;font:inherit;color:#ffe3a0">kunci putaran</b>, kemudian pusing telefon.';$('typeName').textContent=title;i.maxLength=max;i.value='';d.showModal();i.focus();
  $('typeNo').onclick=()=>d.close();
  $('typeForm').onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;$('typeOk').disabled=true;const ok=await send(v);$('typeOk').disabled=false;if(ok!==false)d.close();else $('typeName').textContent=$('notice').textContent||title}
 }

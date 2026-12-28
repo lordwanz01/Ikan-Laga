@@ -102,3 +102,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Insets are the variables `--st --sr --sb --sl` (top of ui.css); `main.wide` swaps them when the game is turned on an upright phone. Never use `env(safe-area-inset-*)` directly inside the game; upright boxes (#typing, #naming) do. `work/ip.py` shows both ways with iPhone insets.
 - A bubble fades in from `full-life`: the practice prize had both at 1e9 and stayed invisible. Keep `full` 1 above `life`.
 - The hint bar of a trip sits at the top; while the python looks, only its own big warning is shown.
+- v238: an iPhone keyboard follows the phone, so the turned game types upright until the player unlocks rotation and turns the phone (`noLock` texts on #turn and #typing). Held sideways, #typing is one row and #naming is low, clear of the keyboard.
