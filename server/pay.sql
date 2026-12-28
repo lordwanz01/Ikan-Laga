@@ -1,7 +1,8 @@
 -- Payment notices from SociaBuzz. Run after support.sql. The edge function server/ikan-pay.ts receives a notice and hands it to ikan_pay_notice.
 -- A notice counts only with the secret token, of which just a fingerprint is kept. Nothing about the payer is kept but the name and message.
 
-alter table public.ikan_cfg add column pay_hash bytea, add column pay_seen timestamptz;
+alter table public.ikan_cfg add column pay_hash bytea, add column pay_seen timestamptz,
+  add column pay_tags bigint[] not null default '{}'; -- players who may pay while it is closed, for trying it out
 create table public.ikan_inbox (
   ref text primary key,
   sen int,                   -- null when it was not paid in ringgit
@@ -59,7 +60,7 @@ begin
       'words', (select words from public.ikan_wall where user_id = u)) into m
     from public.ikan_support where user_id = u;
   end if;
-  return jsonb_build_object('pay', (select pay from public.ikan_cfg), 'mine', m,
+  return jsonb_build_object('pay', (select pay or exists (select 1 from public.ikan_players where user_id = u and tag = any (pay_tags)) from public.ikan_cfg), 'mine', m,
     'stock', (select jsonb_agg(jsonb_build_object('fish', s.fish, 'total', s.total,
       'left', s.total - (select count(*) from public.ikan_numbered n where n.fish = s.fish and (not n.test or n.user_id = u))) order by s.place) from public.ikan_series s),
     'count', (select count(distinct user_id) from public.ikan_support where not test or user_id = u),
