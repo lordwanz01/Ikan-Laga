@@ -4,6 +4,8 @@ const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1
 const supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
 const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
 let sup=null,supAsk=0,supTier=1,opening3=false;
+// Players who never chose a name show their number instead of a row of random letters.
+const plainPlayer=/^Pemain( [0-9a-f]{8})?$/,realName=f=>plainPlayer.test(f.name)&&f.tag?'Pemain '+f.tag:f.name;
 const noText=(no,of)=>'No. '+String(no).padStart(2,'0')+'/'+of,noOf=id=>{const r=user.records[id];return r?.no?noText(r.no,r.of):''};
 async function loadSup(){
  if(!NET)return null;const n=++supAsk;
@@ -97,7 +99,11 @@ function supOne(l){
 }
 async function wallView(){
  const draw=()=>{const m=me&&sup?.mine;
-  show('Dinding Penyokong','<p class="lead">'+(sup?.count?'<b>'+sup.count+' orang</b> dah sokong Ikan Laga. Terima kasih!':'Belum ada nama. Jadi penyokong pertama!')+'</p>'+(m?.level?'<button id="wallSay" class="gold">'+(m.words?'Tukar ucapan':'Tulis ucapan')+'</button>':'')+'<button id="supBack">Kembali</button><section class="wall">'+(sup?.wall||[]).map(w=>'<div class="sup'+w.level+'"'+(me?.admin&&w.words?' data-wall="'+w.tag+'"':'')+'><small>No. '+w.n+'</small><b>'+esc(w.name)+'</b><span>'+(w.words?esc(w.words):supNames[w.level])+'</span></div>').join('')+'</section>');
+  // Free places fill the wall up to six, and invite.
+  const l=sup?.wall||[],plate=w=>'<div class="plate lv'+w.level+'"'+(me?.admin&&w.words?' data-wall="'+w.tag+'"':'')+'><i>'+w.n+'</i><span><b>'+esc(realName(w))+'</b><small>'+(w.words?'"'+esc(w.words)+'"':supNames[w.level])+'</small></span></div>';
+  show('Dinding Penyokong','<div class="wallTop">'+icon('medal')+'<span>'+(sup?.count?'<b>'+sup.count+'</b> orang dah sokong Ikan Laga<small>Terima kasih! Nama awak kekal di sini selamanya.</small>':'<b>Jadi yang pertama!</b><small>Nama penyokong kekal di sini selamanya.</small>')+'</span></div><section class="wall">'+l.map(plate).join('')+Array.from({length:Math.max(0,6-l.length)},(_,i)=>'<div class="plate free" data-free><i>'+((sup?.count||0)+i+1)+'</i><span><b>Tempat awak</b><small>Sokong sekarang</small></span></div>').join('')+'</section><div class="supRow">'+(m?.level?'<button id="wallSay" class="gold">'+(m.words?'Tukar ucapan':'Tulis ucapan')+'</button>'+(plainPlayer.test(user.name)?'<button id="wallName">Tukar nama saya</button>':''):'')+'<button id="supBack">Kembali</button></div>');
+  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=supportView;
+  if($('wallName'))$('wallName').onclick=()=>typeBox('Nama awak dalam game',18,async v=>{const d=await ask('rename',{p_name:v});if(d){me.name=user.name=d.name;save();await loadSup();draw()}return !!d});
   $('supBack').onclick=supportView;
   if($('wallSay'))$('wallSay').onclick=()=>typeBox('Ucapan di dinding',40,async v=>{const ok=await ask('support_words',{p_text:v});if(ok){await loadSup();draw()}return !!ok});
   for(const e of $('inside').querySelectorAll('[data-wall]'))e.onclick=()=>{show('Buang ucapan?','<p>'+esc(e.textContent)+'</p><button id="wallNo" class="gold">Batal</button><button id="wallYes">Buang</button>');$('wallNo').onclick=draw;$('wallYes').onclick=async()=>{await ask('support_owner',{p_action:'words',p_args:{tag:+e.dataset.wall}});await loadSup();draw()}}

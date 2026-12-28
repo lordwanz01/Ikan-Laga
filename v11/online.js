@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=221';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=222';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -121,7 +121,7 @@ function badge(){const b=$('google');b.hidden=!NET||!!me||!!cloud;$('talk').hidd
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['laga','baru','sokong']); // small lines, never announced
 const ways={liar:'besarkan',biak:'ternak',beli:'dapat',besar:'berjaya besarkan',nombor:'ambil'},big=f=>f.rank>2&&f.rank<5&&f.kind==='find'&&!plain3.has(f.how);
-const rankOf=f=>(ranks[f.rank]||'').toUpperCase(),line=f=>f.kind!=='find'?f.body:f.how==='baru'?f.name+' baru masuk. Selamat datang!':f.how==='sokong'?f.name+' dah sokong Ikan Laga. Terima kasih! ❤️':f.how==='nombor'?f.name+' ambil '+catalog[f.fish]+' No. '+f.body+'!':f.how==='laga'?f.name+' kalahkan '+(rivals[f.fish]?.[0]||'lawan')+'!':f.name+(catalog[f.fish]?' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+catalog[f.fish]:' jumpa anak ikan '+rankOf(f))+'!';
+const rankOf=f=>(ranks[f.rank]||'').toUpperCase(),line=f=>lineOf({...f,name:f.name?realName(f):f.name}),lineOf=f=>f.kind!=='find'?f.body:f.how==='baru'?f.name+' baru masuk. Selamat datang!':f.how==='sokong'?f.name+' dah sokong Ikan Laga. Terima kasih! ❤️':f.how==='nombor'?f.name+' ambil '+catalog[f.fish]+' No. '+f.body+'!':f.how==='laga'?f.name+' kalahkan '+(rivals[f.fish]?.[0]||'lawan')+'!':f.name+(catalog[f.fish]?' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+catalog[f.fish]:' jumpa anak ikan '+rankOf(f))+'!';
 const tell=(fish,rank,how)=>{if(me)call('find',{p_fish:fish,p_rank:rank,p_how:how}).then(poll,()=>{})};
 // Epic and better from the wild or bred, and Rare or better raised from the shop. Common catches stay private.
 window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);
@@ -156,7 +156,7 @@ async function poll(){
 // The strip on the main menu turns over: newest talk first, then what is going on in the field, then a tip.
 let turn=0;const hints=['Buih ungu pasti Epic','Jentik-jentik buat anak ikan cepat besar','Ikan sawah bertukar ikut waktu dan cuaca','Tekan sini untuk sembang dengan semua'];
 function ticker(next=false){
- const say=f=>(f.kind==='chat'?f.name+': ':f.kind==='news'?'📢 ':f.kind==='sky'?'🌾 ':'🎉 ')+line(f),day=Date.now()-86400000,recent=feed.filter(f=>new Date(f.at)>day).slice(-3).reverse(),s=skyNow(),list=[...recent.map(say),...skyLines().slice(-1).map(say),'🌾 Sawah: '+hoursOf[s.slot][0].toLowerCase()+', '+wets[s.wet].toLowerCase(),'💡 '+hints[Math.floor(Date.now()/60000)%hints.length]];
+ const say=f=>(f.kind==='chat'?realName(f)+': ':f.kind==='news'?'📢 ':f.kind==='sky'?'🌾 ':'🎉 ')+line(f),day=Date.now()-86400000,recent=feed.filter(f=>new Date(f.at)>day).slice(-3).reverse(),s=skyNow(),list=[...recent.map(say),...skyLines().slice(-1).map(say),'🌾 Sawah: '+hoursOf[s.slot][0].toLowerCase()+', '+wets[s.wet].toLowerCase(),'💡 '+hints[Math.floor(Date.now()/60000)%hints.length]];
  if(next)turn++;else if(next===false)turn=0;const e=$('talkText'),text=list[turn%list.length]||'Chat global';if(e.textContent!==text){e.classList.add('swap');setTimeout(()=>{e.textContent=text;e.classList.remove('swap')},e.textContent?240:0)}
  $('talkOn').textContent=onlineNow||1;$('talkNew').textContent=unread>99?'99+':unread;$('talkNew').hidden=!unread
 }
@@ -168,7 +168,7 @@ function shoutNext(){
  if(!shouts.length||opening||typeof trip!=='undefined'&&trip?.snake)return;
  const f=shouts.shift();shouting=Date.now()+(shouts.length>3?3000:5500);
  e.className='on '+(f.kind==='news'?'news':'r'+f.rank);
- e.innerHTML=f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(f.name)+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):''):'jumpa anak ikan rahsia')+'</span>';
+ e.innerHTML=f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(realName(f))+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):''):'jumpa anak ikan rahsia')+'</span>';
  if(f.kind==='find')sfx(f.rank>3?'found4':'found3')
 }
 const clock=at=>new Date(at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -176,11 +176,11 @@ function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';
  const hue=f=>(+f.tag*137)%360,list=talkList();
- box.innerHTML=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(f.name)+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
+ box.innerHTML=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
   :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>'
-  :plain3.has(f.how)?'<div class="deed" data-cheer="'+f.id+'">'+esc(line(f))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
- for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f&&me&&f.tag!==me.tag)sendTalk((f.how==='baru'?'Selamat datang ':'Tahniah ')+f.name+'! 🎉')};
+  :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+icon('medal')+'<span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed" data-cheer="'+f.id+'">'+esc(line(f))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+ for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f&&me&&f.tag!==me.tag)sendTalk((f.how==='baru'?'Selamat datang ':f.how==='sokong'?'Terima kasih ':'Tahniah ')+realName(f)+'! 🎉')};
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}
 }
@@ -196,7 +196,7 @@ function chatView(){
 function sayMenu(f){
  if(!f||f.tag===me?.tag&&!me.admin)return;
  const act=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args})){feed=feed.filter(x=>a==='mute'||x.id!==f.id&&(a!=='ban'||x.tag!==f.tag));notify(msg)}chatView()};
- show(f.name,'<p>'+esc(f.body)+'</p>'+(me&&f.tag!==me.tag?'<button id="sayBad">Laporkan mesej</button>':'')+(me?.admin?'<button id="sayHide">Padam mesej</button>'+(f.tag!==me.tag?'<button id="sayMute">Senyapkan 1 jam</button><button id="sayBan">Ban pemain</button>':''):'')+'<button id="sayBack">Kembali</button>');
+ show(realName(f),'<p>'+esc(f.body)+'</p>'+(me&&f.tag!==me.tag?'<button id="sayBad">Laporkan mesej</button>':'')+(me?.admin?'<button id="sayHide">Padam mesej</button>'+(f.tag!==me.tag?'<button id="sayMute">Senyapkan 1 jam</button><button id="sayBan">Ban pemain</button>':''):'')+'<button id="sayBack">Kembali</button>');
  $('sayBack').onclick=chatView;
  if($('sayBad'))$('sayBad').onclick=async()=>{if(await ask('report',{p_id:f.id}))notify('Laporan dihantar. Terima kasih');chatView()};
  if($('sayHide'))$('sayHide').onclick=act('hide',{id:f.id},'Mesej dipadam');
