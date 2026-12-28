@@ -1,7 +1,7 @@
 // Online: Google login, cloud saves, global chat and announcements. The game works the same without it.
 // The server is the ikan_ part of a shared Supabase project (server/ikan.sql). Only its public key is here; every rule is checked there.
 // It runs on the live site only (or when IKAN_TEST is set by a test).
-const NET=window.IKAN_TEST||(location.hostname==='lordwanz01.github.io'?{url:'https://mlpqzcunxegueugcydkx.supabase.co',key:'sb_publishable_QQgxDf7-qxps9HdmOK9ZSg_BJmzKQYR'}:null);
+const NET=window.IKAN_TEST||(/^(lordwanz01\.github\.io|ikan-?laga[a-z0-9-]*\.pages\.dev)$/.test(location.hostname)?{url:'https://mlpqzcunxegueugcydkx.supabase.co',key:'sb_publishable_QQgxDf7-qxps9HdmOK9ZSg_BJmzKQYR'}:null);
 const AUTH='ikanlaga.auth',META='ikan-online',PUSH=60000;
 let me=null,sb=null,feed=[],lastId=-1,onlineNow=0,unread=0,cloud='',choice=null,shut=false;
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch{return {}}},setMeta=o=>{try{localStorage.setItem(META,JSON.stringify({...meta(),...o}))}catch{}};
@@ -47,7 +47,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=225';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=226';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
