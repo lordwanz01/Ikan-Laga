@@ -12,10 +12,13 @@ Deno.serve(async (req: Request) => {
   const text = (v: unknown) => v === null || v === undefined ? "" : String(v);
   const amount = Number(text(b.amount)), currency = text(b.currency).toUpperCase();
   const ringgit = (currency === "MYR" || currency === "RM") && Number.isFinite(amount) && amount > 0 && amount < 1e6;
+  // Their "id" is the same for every payment to a page, so the whole notice (it carries the time) is what tells two payments apart.
+  const print = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !/mail|token|phone/i.test(k)));
   const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/ikan_pay_notice", {
     method: "POST",
     headers: { apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, Authorization: "Bearer " + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), "Content-Type": "application/json" },
-    body: JSON.stringify({ p_token: token, p_ref: text(b.id), p_sen: ringgit ? Math.round(amount * 100) : null, p_paid: currency + " " + text(b.amount), p_name: text(b.supporter), p_message: text(b.message) }),
+    body: JSON.stringify({ p_token: token, p_ref: text(b.id) + "-" + print, p_sen: ringgit ? Math.round(amount * 100) : null, p_paid: currency + " " + text(b.amount), p_name: text(b.supporter), p_message: text(b.message), p_raw: kept }),
   });
   if (!r.ok) { console.error("database", r.status); return say(500, "try again"); }
   const result = await r.json();

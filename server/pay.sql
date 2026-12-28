@@ -10,7 +10,8 @@ create table public.ikan_inbox (
   name text, message text,
   user_id uuid references public.ikan_players on delete set null,
   done boolean not null default false,
-  at timestamptz not null default now()
+  at timestamptz not null default now(),
+  raw jsonb                  -- the notice without the payer's email
 );
 create index ikan_inbox_user on public.ikan_inbox (user_id);
 alter table public.ikan_inbox enable row level security;
@@ -32,18 +33,23 @@ begin
   return i;
 end $$;
 
-create function public.ikan_pay_notice(p_token text, p_ref text, p_sen int, p_paid text, p_name text, p_message text) returns text language plpgsql security definer set search_path = '' as $$
-declare u uuid; m text[]; k text := 'sociabuzz:' || p_ref; tst boolean := coalesce(p_message, '') ~* 'test notif' or (p_name = 'Test' and p_message = 'This is just a test');
+-- SociaBuzz sends the same "id" for every payment to one page, so p_ref is made from the whole notice (server/ikan-pay.ts).
+-- The same notice within ten minutes is a repeat; later it may be a second equal payment and waits for the owner. Nothing is dropped silently.
+create function public.ikan_pay_notice(p_token text, p_ref text, p_sen int, p_paid text, p_name text, p_message text, p_raw jsonb) returns text language plpgsql security definer set search_path = '' as $$
+declare u uuid; m text[]; k text := 'sociabuzz:' || p_ref; t timestamptz;
+  tst boolean := coalesce(p_message, '') ~* 'test notif' or (p_name = 'Test' and p_message = 'This is just a test');
 begin
   if not exists (select 1 from public.ikan_cfg where pay_hash = sha256(convert_to(coalesce(p_token, ''), 'UTF8'))) then return 'denied'; end if;
   update public.ikan_cfg set pay_seen = now() where one;
   if tst then return 'test'; end if;
   if coalesce(p_ref, '') = '' then return 'empty'; end if;
+  perform pg_advisory_xact_lock(hashtext(k));
+  select max(at) into t from public.ikan_inbox where ref = k or ref like k || '@%';
+  if t > now() - interval '10 minutes' then return 'again'; end if;
+  if t is not null then k := k || '@' || extract(epoch from now())::bigint; end if;
   m := regexp_match(upper(coalesce(p_message, '')), 'IKAN[^0-9A-Z]*([0-9]{4,12})[^0-9A-Z]*([A-Z])');
-  if m is not null and public.ikan_h_code(m[1]::bigint) = 'IKAN-' || m[1] || m[2] then select user_id into u from public.ikan_players where tag = m[1]::bigint; end if;
-  if p_sen is null or p_sen < 200 then u := null; end if;
-  insert into public.ikan_inbox (ref, sen, paid, name, message, user_id, done) values (k, p_sen, left(p_paid, 40), left(p_name, 60), left(p_message, 250), u, u is not null) on conflict do nothing;
-  if not found then return 'again'; end if;
+  if t is null and p_sen >= 200 and m is not null and public.ikan_h_code(m[1]::bigint) = 'IKAN-' || m[1] || m[2] then select user_id into u from public.ikan_players where tag = m[1]::bigint; end if;
+  insert into public.ikan_inbox (ref, sen, paid, name, message, user_id, done, raw) values (k, p_sen, left(p_paid, 40), left(p_name, 60), left(p_message, 250), u, u is not null, p_raw);
   if u is null then return 'waiting'; end if;
   perform public.ikan_h_credit(u, p_sen, k);
   return 'given';
@@ -96,7 +102,7 @@ begin
     'inbox', (select coalesce(jsonb_agg(jsonb_build_object('ref', ref, 'paid', paid, 'name', name, 'message', message, 'at', (extract(epoch from at) * 1000)::bigint) order by at desc), '[]') from public.ikan_inbox where not done)) from public.ikan_cfg);
 end $$;
 
-revoke execute on function public.ikan_h_code(bigint), public.ikan_h_credit(uuid, int, text), public.ikan_pay_notice(text, text, int, text, text, text),
+revoke execute on function public.ikan_h_code(bigint), public.ikan_h_credit(uuid, int, text), public.ikan_pay_notice(text, text, int, text, text, text, jsonb),
   public.ikan_pay_owner(text, jsonb) from public, anon, authenticated;
-grant execute on function public.ikan_pay_notice(text, text, int, text, text, text) to service_role;
+grant execute on function public.ikan_pay_notice(text, text, int, text, text, text, jsonb) to service_role;
 grant execute on function public.ikan_pay_owner(text, jsonb) to authenticated;

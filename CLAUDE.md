@@ -54,7 +54,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - The owner's "Cuba" and "Kosongkan ujian" write rows marked `test`: seen only by the owner on the wall, with separate numbers. Check there are none before opening payment.
 
 ## Payment through SociaBuzz (v214)
-- The player copies a code (`IKAN-<tag><check letter>`, `ikan_h_code`) into the message on the owner's SociaBuzz TRIBE page. SociaBuzz posts to the edge function `ikan-pay` (server/ikan-pay.ts, no JWT; the `sb-webhook-token` header is the check) and `ikan_pay_notice` (server/pay.sql) gives the reward once per payment id.
+- The player copies a code (`IKAN-<tag><check letter>`, `ikan_h_code`) into the message on the owner's SociaBuzz TRIBE page. SociaBuzz posts to the edge function `ikan-pay` (server/ikan-pay.ts, no JWT; the `sb-webhook-token` header is the check) and `ikan_pay_notice` (server/pay.sql) gives the reward once per notice. SociaBuzz's `id` is not unique per payment; the reference is a print of the whole notice.
 - Only a fingerprint of the token is stored. Notices without a good code, in another currency or under RM2 wait in `ikan_inbox`; the owner matches them under Panel owner, Bayaran. Other amounts are split into 20/10/5/2.
 - Payment cannot be opened before a notice with the right token has arrived (`pay_seen`). Before that only the owner can reach the pay screen.
 - SociaBuzz makes the giver tick "not for a commercial transaction" and "18 or older". Do not open payment to everyone until SociaBuzz has agreed to the rewards.
