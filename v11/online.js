@@ -41,9 +41,13 @@ async function begin(){
  }catch(e){cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.';setTimeout(()=>{if(!me)begin()},30000)}
  badge()
 }
+// The first Back stays in the game. Behind it lies Google's page, and choosing an account there again fails and lands on the other game of this project.
+let guard=false;
+addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))return;guard=true;history.pushState({game:1},'')},true);
+addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=217';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=218';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
