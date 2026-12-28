@@ -15,7 +15,7 @@ revoke all on public.ikan_daily from public, anon, authenticated;
 
 -- next: the step that waits. rows: gifts of today and yesterday, which the save may still have to add (it remembers the last id it added).
 create function public.ikan_h_daily(u uuid) returns jsonb language sql stable set search_path = '' as $$
-  select jsonb_build_object('next', (count(*) % 5) + 1, 'legend', coalesce(bool_or(legend), false),
+  select jsonb_build_object('next', (count(id) % 5) + 1, 'legend', coalesce(bool_or(legend), false),
     'ready', not coalesce(bool_or(day >= t), false),
     'left', extract(epoch from (t + 1)::timestamp - (now() at time zone 'Asia/Kuala_Lumpur'))::int,
     'rows', coalesce(jsonb_agg(jsonb_build_object('id', id, 'step', step, 'legend', legend) order by id) filter (where day >= t - 1), '[]'))
