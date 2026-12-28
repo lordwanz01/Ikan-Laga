@@ -53,7 +53,8 @@ function payView(){
  const code=sup.mine?.code,before=sup.mine?.pays.length||0;if(!code)return loadSup().then(d=>d?.mine?.code?payView():notify('Tiada sambungan'));
  show('Sokong '+rm,'<ol class="pay"><li><span>Salin kod awak</span><b id="payCode">'+code+'</b><button id="payCopy" class="gold">Salin kod</button></li><li><span>Buka SociaBuzz. Pilih <b>MYR</b>, isi <b>'+rm.slice(2)+'</b>, dan <b>tampal kod dalam ruang mesej</b></span><button id="payOpen">Buka SociaBuzz</button></li><li><span id="paySay">Lepas bayar, balik ke sini. Hadiah masuk sendiri.</span></li></ol><p class="fine">Tanpa kod, hadiah tak boleh masuk sendiri. Bawah 18 tahun? Minta ibu bapa atau penjaga yang bayar. Sokongan tak boleh dipulangkan.</p><button id="supBack">Kembali</button>');
  $('payCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('payCopy').textContent='Dah disalin ✓'}catch{getSelection().selectAllChildren($('payCode'));notify('Tekan lama pada kod untuk salin')}};
- $('payOpen').onclick=()=>{open(PAY_PAGE,'_blank','noopener');$('paySay').innerHTML='<b>Menunggu bayaran...</b> Biasanya sekejap sahaja.'};
+ // Opening the page copies the code too, so nobody can forget that step.
+ $('payOpen').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true;$('payCopy').textContent='Dah disalin ✓'}catch{}open(PAY_PAGE,'_blank','noopener');$('paySay').innerHTML='<b>Menunggu bayaran...</b> '+(ok?'Kod dah disalin, tampal dalam ruang mesej.':'Jangan lupa taip kod dalam ruang mesej.')};
  $('supBack').onclick=supportView;
  payWait=setInterval(async()=>{
   if(!panel.open||!$('payCode'))return clearInterval(payWait);if(document.hidden)return;
