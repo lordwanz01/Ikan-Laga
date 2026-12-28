@@ -9,7 +9,8 @@ async function immersive(){
  }catch{}
 }
 $('full').onclick=async()=>{
- if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}return}
+ if(document.fullscreenElement){stayThin=true;try{await document.exitFullscreen()}catch{}return}
+ stayThin=false;
  await immersive();
  if(!document.fullscreenElement)show('Skrin penuh','<p>Paparan ini tidak menyokong skrin penuh. Buka pautan game dalam Chrome dan putar telefon untuk lebih ruang.</p>')
 };
@@ -36,6 +37,7 @@ function enterTank(load=true){
 function startGame(){
  if(!opening)return;
  opening=false;app.classList.remove('opening');t=last=0;
+ if(sessionStorage.getItem('pindah')){sessionStorage.removeItem('pindah');setTimeout(()=>notify(user.by?'Alamat game dah bertukar. Masuk dengan Google semula ya':'Alamat game dah bertukar. Semua ikan awak ikut sekali'),1800)}
  if(wideScreen()){mainMenu();immersive()}else $('turn').hidden=false
 }
 $('play').onclick=startGame;
@@ -57,6 +59,12 @@ function checkThin(){
  if(d.open){if(!thin())d.close()}else if(!stayThin&&!busy&&thin())d.showModal()
 }
 $('widen').onclick=async e=>{if(e.target.id==='widenNo'){stayThin=true;$('widen').close();return}await immersive();if(!document.fullscreenElement)stayThin=true;$('widen').close()};
+// Chrome drops the full screen when the player looks at another app. The next press in the game brings it back, unless the player turned it off.
+addEventListener('click',e=>{
+ if(opening||stayThin||document.fullscreenElement||!document.fullscreenEnabled||!$('turn').hidden||!matchMedia('(pointer:coarse)').matches||matchMedia('(display-mode: fullscreen)').matches)return;
+ if(e.target.closest?.('dialog,#full,#google,#play,#land')||document.querySelector('dialog[open]')&&!panel.open)return;
+ immersive()
+});
 addEventListener('resize',()=>setTimeout(checkThin,350));document.addEventListener('fullscreenchange',()=>setTimeout(checkThin,600));setInterval(()=>{if(!document.hidden)checkThin()},1500);
 $('returnHub').onclick=mainMenu;
 $('account').onclick=()=>$('profile').click();
