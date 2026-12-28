@@ -51,7 +51,7 @@ function payView(){
  clearInterval(payWait);const [,rm]=supTiers[supTier];
  if(!me)return show('Sokong '+rm,'<p>Masuk dengan Google dahulu, supaya hadiah sampai ke akaun awak dan tak hilang.</p><button id="login" class="gold">Masuk dengan Google</button><button id="supBack">Kembali</button>'),$('login').onclick=login,$('supBack').onclick=supportView;
  const code=sup.mine?.code,before=sup.mine?.pays.length||0;if(!code)return loadSup().then(d=>d?.mine?.code?payView():notify('Tiada sambungan'));
- show('Sokong '+rm,'<ol class="pay"><li><span>Salin kod awak</span><b id="payCode">'+code+'</b><button id="payCopy" class="gold">Salin kod</button></li><li><span>Buka SociaBuzz. Pilih <b>MYR</b>, isi <b>'+rm.slice(2)+'</b>, dan <b>tampal kod dalam ruang mesej</b></span><button id="payOpen">Buka SociaBuzz</button></li><li><span id="paySay">Lepas bayar, balik ke sini. Hadiah masuk sendiri.</span></li></ol><p class="fine">Tanpa kod, hadiah tak boleh masuk sendiri. Bawah 18 tahun? Minta ibu bapa atau penjaga yang bayar. Sokongan tak boleh dipulangkan.</p><button id="supBack">Kembali</button>');
+ show('Sokong '+rm,'<ol class="pay"><li><span>Salin kod awak</span><b id="payCode">'+code+'</b><button id="payCopy" class="gold">Salin kod</button></li><li><span>Buka SociaBuzz. Pilih <b>MYR</b>, isi <b>'+rm.slice(2)+'</b>, dan <b>tampal kod dalam ruang mesej</b></span><button id="payOpen">Buka SociaBuzz</button></li><li><span id="paySay">Lepas bayar, balik ke sini. Hadiah masuk sendiri.</span></li></ol><p class="fine">Tanpa kod, hadiah tak boleh masuk sendiri. Bawah 18 tahun? Minta ibu bapa atau penjaga yang bayar. Sokongan tak boleh dipulangkan.</p><button id="supBack">Kembali</button><button id="payLost">Dah bayar tapi hadiah tak masuk?</button>');$('payLost').onclick=lostView;
  $('payCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('payCopy').textContent='Dah disalin ✓'}catch{getSelection().selectAllChildren($('payCode'));notify('Tekan lama pada kod untuk salin')}};
  // Opening the page copies the code too, so nobody can forget that step.
  $('payOpen').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true;$('payCopy').textContent='Dah disalin ✓'}catch{}open(PAY_PAGE,'_blank','noopener');$('paySay').innerHTML='<b>Menunggu bayaran...</b> '+(ok?'Kod dah disalin, tampal dalam ruang mesej.':'Jangan lupa taip kod dalam ruang mesej.')};
@@ -60,6 +60,12 @@ function payView(){
   if(!panel.open||!$('payCode'))return clearInterval(payWait);if(document.hidden)return;
   await loadSup();if($('payCode')&&panel.open&&(sup.mine?.pays.length||0)>before){clearInterval(payWait);sfx('found4');supportView();panel.scrollTop=0;notify('Terima kasih! Hadiah awak dah masuk ❤️')}
  },5000)
+}
+// Paid without the code: the player says how much and under what name, and the owner matches it.
+function lostView(){
+ show('Hadiah tak masuk?','<p>Tunggu seminit dulu. Kalau masih tak masuk, mungkin kod tertinggal. Tekan <b>jumlah yang awak dah bayar</b>, lepas tu tulis <b>nama yang awak isi di SociaBuzz</b>. Owner akan semak dan beri hadiah.</p><div class="tiers lost">'+supTiers.map(([,rm],i)=>'<button data-sup="l'+i+'"><strong>'+rm+'</strong></button>').join('')+'</div><p class="fine">Simpan resit bayaran, owner mungkin minta.</p><button id="supBack">Kembali</button>');
+ $('supBack').onclick=payView;
+ for(const b of $('inside').querySelectorAll('[data-sup]'))b.onclick=()=>{const [sen,rm]=supTiers[+b.dataset.sup.slice(1)];typeBox('Nama yang awak isi di SociaBuzz ('+rm+')',60,async v=>{const ok=await ask('support_claim',{p_sen:sen,p_name:v});if(ok){supportView();notify('Laporan dihantar. Owner akan semak')}return !!ok})}
 }
 // One of the five, large; with a choice left this is where it is taken.
 function supOne(l){
