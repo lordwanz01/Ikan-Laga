@@ -164,9 +164,17 @@ function tripMenu(){
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
- $('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+mythBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ $('mythBar').onclick=mythView;$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
+}
+// The Mythic is teased, never shown: a shadow with a beam that uncovers a little at a time. Who has raised one sees it whole.
+function mythPic(size){const id=looksOf(4)[0],src=(size==='big'?'fish/':'thumb/')+(id+1)+'.webp';return foundKind(id)?'<span class="myth '+size+'"><img alt="'+catalog[id]+'" src="'+src+'"></span>':'<span class="myth '+size+' hid"><img alt="" src="'+src+'"><img class="lit" alt="" src="'+src+'"></span>'}
+function mythBar(){const id=looksOf(4)[0],met=foundKind(id);return '<button id="mythBar">'+mythPic('small')+'<span><b>'+(met?catalog[id]:'Siapa ikan ini?')+'</b><small>'+(met?'Mythic · Awak antara yang bertuah!':'Mythic · Ikan paling langka di sawah')+'</small></span></button>'}
+function mythView(){
+ const id=looksOf(4)[0],met=foundKind(id);
+ show(met?catalog[id]:'Mythic misteri',mythPic('big')+'<p>'+(met?'Awak dah jumpa ikan paling langka di Sawah Padi.':'Lebih kurang <b>sekali dalam 200 trip</b>, bila-bila masa dan di mana-mana.')+' Nampak <b>kelibat merah</b> melompat? Dia mungkin lalu saja, tapi kadang-kadang <b>buih merah</b> menyusul. Pergi perlahan, dia mudah terkejut.</p><button id="mythBack" class="gold">Kembali</button>');
+ $('mythBack').onclick=tripMenu
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
@@ -242,6 +250,8 @@ function tripEvent([name,x]){
  const T=trip;
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
+ if(name==='peek'){$('tripTip').textContent='';sfx('splash');sfx('flee')}
+ if(name==='peeked')say('Kelibat merah tadi... Mythic!',3)
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
  if(name==='hiss')sfx('snake');if(name==='warn')sfx('beware');
  if(name==='look')sfx('stare');

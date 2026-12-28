@@ -112,3 +112,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Fish 125 Crimson Star is `giftFish`: only from day 5 of the gift, once an account, never sold or bred (`kept`). It is in `limitedFish` too, so every pool skips it.
 - `gift.js` + `server/daily.sql` (`ikan_daily`): the server's Malaysian date decides. The save adds each row once by `user.giftId`. Every day also gives `supply()`. Guests keep the old 100-coin gift by the phone's date. Gift trips are `user.trip.extra`, on top of `NETS`.
 - `rack.js`/`rack.css`/`rack/`: tile 4 opens Farm Saya (`rackOn`), ten tanks a page, a slot is a tank. Feeding takes pellets like the feeding room does; water is `record.water`, changed once a day for health +5 and joy +10, with no harm if left. `slots()` is only the "tank is full" box now. Tests: `work/rk.py`, `my.py`, `da.py`.
+
+## v241: teasing the Mythic
+- Trip menu: `mythBar` / `mythView` show a shadow with a moving beam (`.myth.hid`); once `foundKind(123)`, the whole fish.
+- Sawah: `T.peekDue` / `T.peek` / `drawPeek`, a far red leap that cannot be caught. It always comes 18 s before a real Mythic, and in a quarter of other trips. Test: `work/mt.py`.

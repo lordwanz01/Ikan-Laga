@@ -36,8 +36,11 @@ function newSawah(rnd=Math.random,sky=skyNow()){
  // Some trips, when hour and weather are right, hold one Legendary. It comes up once the player is in its kind of place.
  T.legend=legendNow(sky);T.legendDue=T.legend&&(window.skyForce?.sure||rnd()<LEGEND_ODDS)?SAWAH_TIME-20-rnd()*120:-1;
  T.mythDue=window.mythForce||rnd()<MYTH_ODDS?SAWAH_TIME-25-rnd()*170:-1;
+ // A far glimpse of the Mythic. It always comes before a real one, and in some other trips it only passes by.
+ T.peekDue=T.mythDue>0?T.mythDue+18:rnd()<PEEK_ODDS?300-rnd()*200:-1;
  return T
 }
+const PEEK_ODDS=.25,PEEK=1.7;
 // One trip in two hundred holds the Mythic, at any hour and in any place.
 const LEGEND_ODDS=.05,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
@@ -108,6 +111,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
    }
    if((T.next-=dt)<=0){T.next=24+rnd()*24;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake)sawahBubble(T,rnd)}
    if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
+   if(T.time<T.peekDue&&!T.snake&&!T.train){T.peekDue=-1;const dir=rnd()<.5?1:-1,a=T.a+(rnd()-.5)*.5;T.peek={t:0,dir,x:T.x+cos(a)*4.3,y:T.y+sin(a)*4.3};T.events.push(['peek'])}
    if(T.time<T.mythDue&&!T.snake){T.mythDue=T.time-2;if(rnd()<.35?callSnake(T,rnd,3):sawahBubble(T,rnd,3))T.mythDue=-1}
    if((T.spawn-=dt)<=0){T.spawn=9+rnd()*9;if(T.fish.filter(f=>f.kind<0).length<3)addFish(T,rnd,-1)}
   }
@@ -143,6 +147,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
   if(!T.checked&&T.dip>=.36){T.checked=true;sawahScoop(T,rnd)}
   if(T.dip>=1&&T.mode==='dip')T.mode='basket'
  }
+ if(T.peek&&(T.peek.t+=dt)>PEEK){T.peek=null;T.events.push(['peeked'])}
  for(const [k,n] of [['mud',4],['rings',1.5],['used',40]])T[k]=T[k].filter(o=>(o.t+=dt)<n)
 }
 function sawahScoop(T,rnd=Math.random){
@@ -292,7 +297,7 @@ function drawSawah(T,W,H){
   drawHands(x,y,r,(1-out)*(sway*.045+open*sin(T.step*PI*.5)*.1),flat);
   if(down>.2&&!lift){const q=(down-.2)/.8;pc.save();pc.globalAlpha=q*.66;pc.fillStyle='#69602c';pc.beginPath();pc.ellipse(x,y,r*.99,r*.97*flat,0,0,2*PI);pc.fill();pc.globalAlpha=q*.85;pc.strokeStyle='#f6fff2';pc.lineWidth=5;pc.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*PI,e=1.03+.035*sin(a*7+t*20);pc.lineTo(x+cos(a)*r*e,y+sin(a)*r*e*flat)}pc.stroke();pc.restore()}
  }
- drawSkyFx(T,W,H,hz,S,see);
+ drawSkyFx(T,W,H,hz,S,see);if(T.peek)drawPeek(T.peek,see,at,S,F);
  $('scoop').classList.toggle('near',near);
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
@@ -304,6 +309,16 @@ function drawSawah(T,W,H){
  const risk=peril(T),mood=risk||(sneaky&&T.mode==='walk'?'away':''),word=risk?(T.held?'Lepas!':'Jangan tekan'):sneaky?'Tahan':'Sodok';if($('scoop').textContent!==word){$('scoop').textContent=word;$('scoop').dataset.say=word.toUpperCase()}if($('scoop').dataset.gaze!==mood){$('scoop').dataset.gaze=mood;$('trip').classList.toggle('peril',!!risk)}
  if(risk&&$('tripTip').textContent)$('tripTip').textContent='';
  if(T.mode==='walk'){for(const f of T.fish)if(f.kind>=0)drawSideSign(f,see(f.x,f.y),W,H);drawPlots(T,W)}
+}
+// The Mythic leaps far away: a dark shape with a red shine, and a hint of its colours at the top of the leap.
+let peekPics=null;
+function drawPeek(o,see,at,S,F){
+ const im=art.myth??=(()=>{const i=new Image;i.src='thumb/'+(looksOf(4)[0]+1)+'.webp';return i})();if(!loaded(im))return;
+ peekPics??=(()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#1c0408';x.fillRect(0,0,c.width,c.height);return c})();
+ const [X,Z]=see(o.x,o.y);if(Z<1)return;const [x,y]=at(X,Z),q=o.t/PEEK,u=q*2-1,k=F/Z,px=x+o.dir*u*k*1.1,py=y-(1-u*u)*k*.8,w=k*.95,h=w*im.naturalHeight/im.naturalWidth,a=clamp(Math.min(q,1-q)*9,0,1);
+ pc.save();pc.globalCompositeOperation='lighter';glow(px,py,w*1.05,'#ff4a3a',.6*a);glow(x-o.dir*k*1.1,y,w*.6,'#ff4a3a',.5*(1-q));pc.globalCompositeOperation='source-over';
+ for(const [sx,from] of [[-1,0],[1,.86]]){const s=(q-from)*2.6;if(s<=0||s>=1)continue;pc.strokeStyle='#fff2ee';pc.lineWidth=2;pc.globalAlpha=1-s;pc.beginPath();pc.ellipse(x+sx*o.dir*k*1.1,y,k*(.1+s*.7),k*(.04+s*.2),0,0,2*PI);pc.stroke();pc.fillStyle='#fff2ee';for(let i=0;i<9;i++){const v=(i-4)*.13;pc.beginPath();pc.arc(x+sx*o.dir*k*1.1+v*s*k*1.6,y-(s*1.6-s*s*1.9)*k*(.6+.06*((i*5)%7)),2.2,0,2*PI);pc.fill()}}
+ pc.translate(px,py);pc.scale(o.dir,1);pc.rotate(u*.75);pc.globalAlpha=a;pc.drawImage(peekPics,-w/2,-h/2,w,h);pc.globalAlpha=a*.42*Math.max(0,1-Math.abs(u)*2.2);pc.drawImage(im,-w/2,-h/2,w,h);pc.restore();pc.globalAlpha=1
 }
 function drawDragonflies(T,at,S,F){
  if(T.snake||T.sky?.wet!=='cerah'||T.sky.slot==='malam')return;

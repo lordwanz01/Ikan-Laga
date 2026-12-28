@@ -216,3 +216,12 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 .keys button{flex:1 1 0;max-width:9.2%;min-width:0;height:min(46px,10.6vw)!important;margin:0!important;padding:0!important;border:1px solid #2f6a68!important;border-radius:9px!important;background:#12474a!important;color:#fff!important;font:800 19px/1 Nunito,system-ui!important;touch-action:none;user-select:none;-webkit-user-select:none}
 .keys button:active{background:#2b8580!important}.keys .far{max-width:none;flex:1.35 1 0;background:#08292d!important;font-size:15px!important;color:#ffe3a0!important}.keys .on{max-width:none;flex:1.35 1 0;background:#d9a441!important;color:#2a1500!important}
 .keys .space{max-width:none;flex:4 1 0;font-size:14px!important;color:#a9cfca!important}.keys .go{max-width:none;flex:2.1 1 0;background:#ffd76a!important;color:#3a1c02!important;font-size:16px!important}
+
+#panel #inside #mythBar{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:62px;margin:0 0 9px;padding:4px 14px;border:2px solid #ff5a45;border-image:none;border-radius:14px;background:radial-gradient(circle at 12% 50%,#8c2219,#2a0a10 60%);color:#fff;text-align:left}
+#mythBar b{display:block;font:400 18px/1.1 Lilita,system-ui;color:#ffd9c4}#panel #mythBar small{display:block;letter-spacing:0;font:700 12px/1.3 Nunito,system-ui;color:#ffb9a4}
+.myth{position:relative;display:block;flex:none}.myth.small{width:84px;height:54px}.myth.big{height:132px;border:2px solid #ff5a45;border-radius:14px;background:radial-gradient(circle,#8c2219,#1c070c 70%)}
+#panel #inside .myth img{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;object-fit:contain}#panel #inside .myth.big img{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+#panel #inside .myth.hid img{filter:brightness(0) drop-shadow(0 0 5px #ff6a4a)}
+#panel #inside .myth.hid .lit{filter:none;-webkit-mask:linear-gradient(105deg,#0000 46.5%,#000 49% 51%,#0000 53.5%) 100% 0/300% 100% no-repeat;mask:linear-gradient(105deg,#0000 46.5%,#000 49% 51%,#0000 53.5%) 100% 0/300% 100% no-repeat;animation:mythLit 5s linear infinite}
+@keyframes mythLit{0%,15%{-webkit-mask-position:100% 0;mask-position:100% 0}85%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@media(prefers-reduced-motion:reduce){#panel #inside .myth.hid .lit{animation:none;-webkit-mask-position:50% 0;mask-position:50% 0}}
