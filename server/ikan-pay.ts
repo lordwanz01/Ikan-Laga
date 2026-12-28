@@ -1,5 +1,5 @@
 // Receives SociaBuzz payment notices for Ikan Laga. SociaBuzz has no Supabase login, so the token in its header is the check,
-// and the database does it (ikan_pay_notice in server/pay.sql). Tokens and emails are never logged or stored.
+// and the database does it (ikan_pay_notice in server/pay.sql). Tokens and emails are never logged or stored; of the email only a fingerprint is kept, to match a payment without a code.
 Deno.serve(async (req: Request) => {
   const say = (status: number, result: string) => new Response(JSON.stringify({ ok: status === 200, result }), { status, headers: { "Content-Type": "application/json" } });
   if (req.method !== "POST") return say(405, "post only");
@@ -13,8 +13,10 @@ Deno.serve(async (req: Request) => {
   const amount = Number(text(b.amount)), currency = text(b.currency).toUpperCase();
   const ringgit = (currency === "MYR" || currency === "RM") && Number.isFinite(amount) && amount > 0 && amount < 1e6;
   // Their "id" is the same for every payment to a page, so the whole notice (it carries the time) is what tells two payments apart.
-  const print = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
-  const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !/mail|token|phone/i.test(k)));
+  const hash = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const print = (await hash(raw)).slice(0, 24), mail = text(b.email_supporter).trim().toLowerCase();
+  const kept: Record<string, unknown> = Object.fromEntries(Object.entries(b).filter(([k]) => !/mail|token|phone/i.test(k)));
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) kept.mail_print = await hash(mail);
   const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/ikan_pay_notice", {
     method: "POST",
     headers: { apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, Authorization: "Bearer " + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), "Content-Type": "application/json" },

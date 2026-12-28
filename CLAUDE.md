@@ -59,3 +59,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Payment cannot be opened before a notice with the right token has arrived (`pay_seen`). Before that only the owner can reach the pay screen.
 - SociaBuzz makes the giver tick "not for a commercial transaction" and "18 or older". Do not open payment to everyone until SociaBuzz has agreed to the rewards.
 - `server/claims.sql` (after pay.sql): "Dah bayar tapi hadiah tak masuk?" lets a player report an amount and name; it gives nothing until the owner matches it to a payment in the inbox. `ikan_cfg.pay_tags` lists accounts that may pay while payment is closed.
+- `server/match.sql` (after claims.sql): a report with the email used at SociaBuzz finds its payment by itself, before or after the notice arrives; only a fingerprint of the email is kept. Names are public on the SociaBuzz page, so a name is never enough for an automatic reward.

@@ -61,11 +61,20 @@ function payView(){
   await loadSup();if($('payCode')&&panel.open&&(sup.mine?.pays.length||0)>before){clearInterval(payWait);sfx('found4');supportView();panel.scrollTop=0;notify('Terima kasih! Hadiah awak dah masuk ❤️')}
  },5000)
 }
-// Paid without the code: the player says how much and under what name, and the owner matches it.
+// Paid without the code: the email used at SociaBuzz finds the payment by itself. If it does not, the owner looks.
 function lostView(){
- show('Hadiah tak masuk?','<p>Tunggu seminit dulu. Kalau masih tak masuk, mungkin kod tertinggal. Tekan <b>jumlah yang awak dah bayar</b>, lepas tu tulis <b>nama yang awak isi di SociaBuzz</b>. Owner akan semak dan beri hadiah.</p><div class="tiers lost">'+supTiers.map(([,rm],i)=>'<button data-sup="l'+i+'"><strong>'+rm+'</strong></button>').join('')+'</div><p class="fine">Simpan resit bayaran, owner mungkin minta.</p><button id="supBack">Kembali</button>');
+ show('Hadiah tak masuk?','<p>Mungkin kod tertinggal. Tekan <b>jumlah yang awak dah bayar</b>, lepas tu tulis <b>email dan nama yang awak isi di SociaBuzz</b>. Kalau email sama, hadiah masuk terus.</p><div class="tiers lost">'+supTiers.map(([,rm],i)=>'<button data-sup="l'+i+'"><strong>'+rm+'</strong></button>').join('')+'</div><p class="fine">Email dipakai untuk cari bayaran awak sahaja, dan tidak disimpan. Simpan resit, owner mungkin minta.</p><button id="supBack">Kembali</button>');
  $('supBack').onclick=payView;
- for(const b of $('inside').querySelectorAll('[data-sup]'))b.onclick=()=>{const [sen,rm]=supTiers[+b.dataset.sup.slice(1)];typeBox('Nama yang awak isi di SociaBuzz ('+rm+')',60,async v=>{const ok=await ask('support_claim',{p_sen:sen,p_name:v});if(ok){supportView();notify('Laporan dihantar. Owner akan semak')}return !!ok})}
+ for(const b of $('inside').querySelectorAll('[data-sup]'))b.onclick=()=>{
+  const [sen,rm]=supTiers[+b.dataset.sup.slice(1)];
+  typeBox('Email yang awak isi di SociaBuzz ('+rm+')',120,async mail=>{
+   if(!/^\S+@\S+\.\S+$/.test(mail)){notify('Email itu tak lengkap');return false}
+   setTimeout(()=>typeBox('Nama yang awak isi di SociaBuzz',60,async v=>{
+    const d=await ask('support_claim',{p_sen:sen,p_name:v,p_mail:mail});if(!d)return false;
+    if(d.given){await loadSup();sfx('found4')}supportView();notify(d.given?'Jumpa! Hadiah awak dah masuk ❤️':'Laporan dihantar. Owner akan semak');return true
+   }),60);return true
+  })
+ }
 }
 // One of the five, large; with a choice left this is where it is taken.
 function supOne(l){
