@@ -24,3 +24,10 @@
 #rank{display:inline}
 .grid small{display:block;font-size:12px;letter-spacing:0;color:#cfe3e2}
 @media(max-height:520px){.grid small{display:block}}
+
+#moves small{display:block;margin-top:2px;letter-spacing:0;font:700 9px/1.05 Nunito,system-ui;color:#ffe9af}
+#moves [data-move=ult]{right:max(3%,calc(var(--sr) + 8px));bottom:98px;width:82px;height:82px;border:0;font:400 17px/1 Lilita,system-ui;color:#ffe08a;text-shadow:0 2px 3px #000;background:radial-gradient(circle,#3d0d0c 0 60%,#0000 61%),conic-gradient(#ffd55e var(--soul,0%),#04191ed9 0)}
+#moves [data-move=ult].off{opacity:.8;color:#c9b27a}
+#moves [data-move=ult].full{color:#fff;background:radial-gradient(circle,#ffb52e,#b3200f 58%,#0000 61%),conic-gradient(#ffe9a0,#ffd55e);animation:ultOn .7s ease-in-out infinite alternate}
+@keyframes ultOn{to{transform:scale(1.1);box-shadow:0 0 26px #ffb52e}}
+@media(prefers-reduced-motion:reduce){#moves [data-move=ult].full{animation:none;box-shadow:0 0 22px #ffb52e}}

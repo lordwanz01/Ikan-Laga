@@ -140,3 +140,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - The opponent plays at the level of the player's own points (`PVP_TUNE`), so people climb to where they win about half. After any change run `node work/bal.mjs`; rules of points are tested by `work/pq.py`, the screens by `work/pv.py` (wide) and `pw.py` (upright phone).
 - `RANKS` (pvp.js) and `ikan_h_rank`/`ikan_h_step` (pvp.sql) hold the same steps. Kayu to Perak never drop; from Emas three losses are forgiven (shield). Seasons are two months, weeks start Monday. Coins go through `ikan_pvp_pay` and `user.pvpPaid`.
 - `ikan_cfg.pvp` opens it for everybody; until then only the owner sees the door (`window.pvpFree`).
+
+## v249: Jurus (work branch first; live only after the owner says so)
+- `me.soul` 0-100 fills with bite 6, lash 10, good dodge 16, Kembang 24 (`SOUL` in arena.js). At 100 the button JURUS lights: `ULT` 0.85 s wind-up in which everything stands still, then 3.4x attack, breaks the guard, 1 s stun. About 1.7 per match.
+- To keep the old win rates: ladder rivals have 1.2x spirit (`newDuel`), `PVP_TUNE.foeHp` [1.6,.8]. Check with `work/bal.mjs` and `work/lad.mjs`. The button's own rim is the gauge. Button art will replace the plain circles.

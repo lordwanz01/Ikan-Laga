@@ -12,7 +12,10 @@ const rowOf=d=>d.row||rivals[d.rung];
 const has=(d,k)=>{const s=rowOf(d)[8];return s===k||s==='boss'&&k!=='drain'&&k!=='guard'};
 // Stand-in fish, used when the player brings the same fish as the rival.
 const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===designOf(mine)?standIns[rung]:rivals[rung][1];
-const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
+const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3},ult:{cost:0,wait:.5}};
+// Spirit (me.soul, 0 to 100) fills with hits, good dodges and most of all with Kembang. Full: one Jurus, which stops everything while it is drawn.
+const SOUL={bite:6,lash:10,dodge:16,flare:24},ULT={time:.85,power:3.4,stun:1};
+const soulUp=(d,n)=>{const was=d.me.soul;d.me.soul=Math.min(100,was+n);if(was<100&&d.me.soul>=100)d.events.push(['full',0])};
 user.arena=Object.assign({rung:0,wins:0,losses:0},user.arena);
 let duel=null,duelLast=0;
 const rarity=id=>ranks.indexOf(types[designOf(id)]);
@@ -21,9 +24,9 @@ function fishPower(id){
  return {hp:Math.round((50+g.hpG)*w*(.75+.25*r.health/100)),atk:.09*(50+g.atkG)*w*(.85+.15*r.joy/100)*(1+.1*(r.vigor||0)/100)}
 }
 function newDuel(id,rung){
- const p=fishPower(id),[,foe,hp,atk]=rivals[rung];
+ const p=fishPower(id),[,foe,base,atk]=rivals[rung],hp=Math.round(base*1.2); // 1.2 makes up for the Jurus of the player
  return {id,foe,rung,time:75,over:0,result:null,lead:1.6,events:[],
-  me:{hp:p.hp,max:p.hp,atk:p.atk,en:60,wait:0,dodge:0,flare:0,wind:0,counter:0},
+  me:{hp:p.hp,max:p.hp,atk:p.atk,en:60,wait:0,dodge:0,flare:0,wind:0,counter:0,soul:0,ult:0},
   it:{hp,max:hp,atk,gap:2.4,tell:0,heavy:false,stun:0,guard:0,fake:false,again:false,mad:false}}
 }
 function hitRival(d,power,label,rnd){
@@ -35,15 +38,16 @@ function hitRival(d,power,label,rnd){
  if(!open&&rnd()<rowOf(d)[6]){d.events.push(['miss',1,'Elak!']);return}
  let n=me.atk*power*(.9+rnd()*.2);
  if(me.counter>0){n*=1.6;me.counter=0;label=label||'Balas! '}
- n=Math.max(1,Math.round(n));it.hp=Math.max(0,it.hp-n);d.events.push(['hit',1,label+n,power>1.5])
+ n=Math.max(1,Math.round(n));it.hp=Math.max(0,it.hp-n);soulUp(d,power>1.5?SOUL.lash:SOUL.bite);d.events.push(['hit',1,label+n,power>1.5])
 }
 function duelMove(d,key,rnd=Math.random){
  const m=moves[key],me=d.me;
- if(d.result||d.lead>0||me.wait>0||me.en<m.cost)return false;
+ if(d.result||d.lead>0||me.wait>0||me.ult>0||me.en<m.cost||key==='ult'&&me.soul<100)return false;
  me.en-=m.cost;me.wait=m.wait;
  if(key==='bite'){d.events.push(['dash',0]);hitRival(d,1,'',rnd)}
  if(key==='lash')me.wind=.45;
  if(key==='dodge')me.dodge=.48;
+ if(key==='ult'){me.soul=me.wind=me.flare=0;me.ult=ULT.time;d.events.push(['ult',0])}
  if(key==='flare'){me.flare=1.1;d.events.push(['flare',0])}
  return true
 }
@@ -51,10 +55,16 @@ function arenaStep(d,dt,rnd=Math.random){
  if(d.result){d.over+=dt;return}
  if(d.lead>0){d.lead-=dt;return}
  const {me,it}=d,[,,,,gap,warn]=rowOf(d);
+ if(me.ult>0){
+  if((me.ult-=dt)>0)return;
+  me.ult=0;it.guard=it.tell=0;it.again=it.fake=false;it.gap=Math.max(it.gap,.8);it.stun=ULT.stun;
+  const n=Math.max(1,Math.round(me.atk*ULT.power*(.95+rnd()*.1)));it.hp=Math.max(0,it.hp-n);d.events.push(['dash',0],['hit',1,'JURUS! '+n,true],['boom',1]);
+  if(it.hp<=0)d.result='win';return
+ }
  d.time-=dt;
  for(const k of ['wait','dodge','counter'])me[k]=Math.max(0,me[k]-dt);
  me.en=Math.min(100,me.en+dt*9);
- if(me.flare>0){me.flare=Math.max(0,me.flare-dt);me.en=Math.min(100,me.en+dt*32)}
+ if(me.flare>0){me.flare=Math.max(0,me.flare-dt);me.en=Math.min(100,me.en+dt*32);soulUp(d,dt*SOUL.flare/1.1)}
  if(me.wind>0&&(me.wind-=dt)<=0){me.wind=0;d.events.push(['dash',0]);hitRival(d,2.3,'',rnd)}
  if(it.hp>0){
   if(!it.mad&&has(d,'rage')&&it.hp<it.max*.4){it.mad=true;d.events.push(['rage',1,'Mengamuk!'])}
@@ -67,7 +77,7 @@ function arenaStep(d,dt,rnd=Math.random){
    else if(it.tell<=0){
     it.tell=0;it.gap=gap*quick*(.75+rnd()*.5);d.events.push(['dash',1]);
     if(!it.again&&!it.heavy&&has(d,'twin')&&rnd()<.6){it.again=true;it.gap=0}else it.again=false;
-    if(me.dodge>0){me.counter=1.8;me.en=Math.min(100,me.en+22);if(!it.again)it.stun=it.heavy?1.4:.6;d.events.push(['miss',0,'Elak!'])}
+    if(me.dodge>0){soulUp(d,SOUL.dodge);me.counter=1.8;me.en=Math.min(100,me.en+22);if(!it.again)it.stun=it.heavy?1.4:.6;d.events.push(['miss',0,'Elak!'])}
     else{
      const n=Math.max(1,Math.round(it.atk*(it.heavy?1.9:1)*(me.flare>0?1.3:1)*(.9+rnd()*.2)));
      me.hp=Math.max(0,me.hp-n);d.events.push(['hit',0,String(n),it.heavy]);
@@ -101,7 +111,7 @@ function arenaMenu(){
 // A half-grown fish may only meet the first rivals.
 const YOUNG_RUNG=2,repeatPrize=i=>20+i*5;
 function arenaHelp(){
- show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga, tetapi ikan lebih mudah terkesan.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat. Gelung putus-putus cuma <b>acah</b>, serangan sebenar datang selepas itu.</p><p>Lawan yang ada perisai hanya boleh dipecahkan dengan <b>Libas</b>.</p><button id="arenaBack">Pilih lawan</button>');
+ show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga (bar biru) dan isi <b>Jurus</b> dengan cepat. Tetapi kalau kena serang masa kembang, sakit lebih.</p><p><b>Jurus</b> · serangan paling kuat. Butangnya penuh bila awak Kembang, Elak tepat pada masanya dan kena Serang atau Libas.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat. Gelung putus-putus cuma <b>acah</b>, serangan sebenar datang selepas itu.</p><p>Lawan yang ada perisai hanya boleh dipecahkan dengan <b>Libas</b>.</p><button id="arenaBack">Pilih lawan</button>');
  $('arenaBack').onclick=arenaMenu
 }
 
@@ -142,6 +152,16 @@ function finishDuel(){
  show(win?'Menang!':'Ikan awak mengalah','<p>'+(win?rivals[d.rung][0]+' mengalah. +'+prize+' syiling'+(first?' · +25 XP':'')+'.'+help:'Rawat dan beri makan, kemudian cuba lagi. Perhatikan gelung sebelum tekan Elak.')+'</p>'+(first&&d.rung+1<rivals.length?'<p>Lawan baharu dibuka: '+rivals[d.rung+1][0]+'</p>':first?'<p>Awak sudah menewaskan semua lawan!</p>':'')+'<button id="again">Pilih lawan</button><button id="tend">Jaga ikan</button>');
  $('again').onclick=arenaMenu;$('tend').onclick=care
 }
+// The light of a Jurus: dark water, turning rays behind the own fish, then a burst on the rival.
+function ultGlow(d,W,H,pos,size){
+ const u=d.me.ult>0?1-d.me.ult/ULT.time:0,on=d.me.ult>0,[x,y]=pos[on?0:1],a=on?Math.min(1,u*4):d.boom,R=size*(on?.75+.35*u:1.5-d.boom*.8);
+ rg.save();rg.globalAlpha=a*.62;rg.fillStyle='#02070d';rg.fillRect(-20,-20,W+40,H+40);
+ rg.globalCompositeOperation='lighter';rg.translate(x,y);
+ const g=rg.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'#fff0b8');g.addColorStop(.35,'#ffb52e99');g.addColorStop(1,'#d8231200');
+ rg.globalAlpha=a*.8;rg.fillStyle=g;rg.beginPath();rg.arc(0,0,R,0,PI*2);rg.fill();
+ rg.rotate(t*.9);rg.globalAlpha=a*.5;for(let i=0;i<12;i++){rg.rotate(PI/6);rg.beginPath();rg.moveTo(0,0);rg.lineTo(R*1.7,-R*.09);rg.lineTo(R*1.7,R*.09);rg.fill()}
+ rg.restore()
+}
 function bar(id,v,max){$(id).style.transform='scaleX('+clamp(v/max,0,1)+')'}
 function drawArena(now){
  if(!duel)return;
@@ -153,12 +173,14 @@ function drawArena(now){
  if(d.it.tell>0&&d.it.warn!==d.rang){d.rang=d.it.warn;sfx(d.it.heavy?'warnBig':'warn')}else if(d.it.tell<=0)d.rang=0;
  if(d.result&&!d.sung){d.sung=true;sfx(d.result==='win'?'win':'lose')}
  for(const [kind,who,text,big] of d.events.splice(0)){
+  if(kind==='full'||kind==='ult'||kind==='boom'){if(kind==='boom')d.boom=1;else sfx(kind);continue}
   sfx(kind==='flare'?'flare':kind==='dash'?'dash':kind==='hit'?(big?'hitBig':'hit'):kind==='block'?'block':kind==='rage'?'rage':kind==='miss'&&text==='Elak!'?'dodge':'tap');
   if(kind==='dash')fighters[who].dash=1;
   else if(kind==='flare')continue;
   else{if(kind==='hit')fighters[who].hurt=1;else if(text==='Elak!')fighters[who].side=1;floats.push({who,text,big,kind,age:0})}
  }
- rg.setTransform(k,0,0,k,0,0);rg.clearRect(0,0,W,H);
+ d.boom=Math.max(0,(d.boom||0)-(panel.open?0:dt)*1.6);const jolt=d.boom>.4?(d.boom-.4)*16:0;
+ rg.setTransform(k,0,0,k,0,0);rg.clearRect(0,0,W,H);rg.translate(sin(t*95)*jolt,sin(t*71)*jolt);
  const size=Math.min(W*.36,H*.62);
  const pos=fighters.map((f,i)=>{
   const lost=d.result&&(d.result==='lose')===(i===0);
@@ -167,12 +189,13 @@ function drawArena(now){
   const tellShake=i&&d.it.tell>0?sin(t*42)*2.5:0;
   return [W*(i?.7:.3)+dir*(lunge-back)+tellShake+6*sin(t*.9+i*2),H*.46+H*.022*sin(t*1.5+i*2)-(i===0&&d.me.dodge>0?sin(d.me.dodge/.48*PI)*H*.17:sin(f.side*PI)*H*.1)+f.fall*H*.08]
  });
+ if(d.me.ult>0||d.boom>0)ultGlow(d,W,H,pos,size);
  fighters.forEach((f,i)=>{
   pose(f.src,f.oc,t*(1+f.dash)+i*1.7,8,size/.84*k);
-  const flare=i?0:d.me.flare>0?1:0,away=f.fall>.35,[x,y]=pos[i],s=size/.84;
+  const ult=!i&&d.me.ult>0,flare=i?0:d.me.flare>0||ult?1:0,away=f.fall>.35,[x,y]=pos[i],s=size/.84;
   rg.save();rg.translate(x,y);rg.scale((i?1:-1)*(away?-1:1)*(1+flare*.04),1+flare*.13);
   rg.globalAlpha=1-f.fall*.35;
-  if(flare){rg.shadowColor='#ffe08a';rg.shadowBlur=26}else if(i&&d.it.mad){rg.shadowColor='#ff4a35';rg.shadowBlur=22}else if(f.hurt){rg.shadowColor='#ffffff';rg.shadowBlur=24*f.hurt}
+  if(flare){rg.shadowColor='#ffe08a';rg.shadowBlur=ult?60:26}else if(i&&d.it.mad){rg.shadowColor='#ff4a35';rg.shadowBlur=22}else if(f.hurt){rg.shadowColor='#ffffff';rg.shadowBlur=24*f.hurt}
   rg.drawImage(f.out,-s/2,-s/2,s,s);rg.restore()
  });
  if(d.it.tell>0){
@@ -192,9 +215,10 @@ function drawArena(now){
  rg.globalAlpha=1;
  bar('myHp',d.me.hp,d.me.max);bar('foeHp',d.it.hp,d.it.max);bar('myEn',d.me.en,100);
  $('clock').textContent=Math.max(0,Math.ceil(d.time));
- const msg=d.result?(d.result==='win'?'Lawan mengalah!':'Ikan awak mengalah'):d.lead>0?(d.lead>.5?'Sedia…':'Mula!'):d.me.counter>0?'Balas sekarang!':'';
+ const msg=d.result?(d.result==='win'?'Lawan mengalah!':'Ikan awak mengalah'):d.lead>0?(d.lead>.5?'Sedia…':'Mula!'):d.me.ult>0?'JURUS!':d.me.counter>0?'Balas sekarang!':d.me.soul>=100?'Tekan JURUS!':'';
  if($('call').textContent!==msg)$('call').textContent=msg;
- for(const b of $('moves').children){const m=moves[b.dataset.move];b.classList.toggle('off',!!d.result||d.lead>0||d.me.wait>0||d.me.en<m.cost)}
+ for(const b of $('moves').children){const m=moves[b.dataset.move];b.classList.toggle('off',!!d.result||d.lead>0||d.me.wait>0||d.me.en<m.cost||b.dataset.move==='ult'&&d.me.soul<100)}
+ const u=$('moves').querySelector('[data-move=ult]'),full=d.me.soul>=100;u.style.setProperty('--soul',Math.round(d.me.soul)+'%');u.classList.toggle('full',full&&!d.result)
  if(d.result&&d.over>1.7)finishDuel()
 }
 for(const b of $('moves').children){
@@ -202,7 +226,7 @@ for(const b of $('moves').children){
  b.onpointerdown=e=>{e.preventDefault();go()};
  b.onclick=e=>{if(e.detail===0)go()}
 }
-addEventListener('keydown',e=>{const k={KeyA:'bite',KeyS:'lash',KeyD:'dodge',KeyF:'flare'}[e.code];if(k&&duel&&!panel.open&&!e.repeat)duelMove(duel,k)});
+addEventListener('keydown',e=>{const k={KeyA:'bite',KeyS:'lash',KeyD:'dodge',KeyF:'flare',KeyG:'ult'}[e.code];if(k&&duel&&!panel.open&&!e.repeat)duelMove(duel,k)});
 $('retreat').onclick=()=>{
  if(!duel||duel.result)return;
  show('Berundur?','<p>Perlawanan ini dikira kalah.'+(duel.pvp?' Mata arena akan turun.':'')+'</p><button id="yes">Ya, berundur</button><button id="no">Sambung lawan</button>');

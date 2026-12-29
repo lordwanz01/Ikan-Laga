@@ -89,6 +89,7 @@ const sounds={
  hitBig:()=>{tone(130,38,.32,.55);hiss(700,160,.26,.45)},
  block:()=>chord([300,240],.03,.12,.17,'square'),
  dodge:()=>{hiss(1500,3200,.2,.18);tone(660,990,.14,.12,'triangle')},
+ full:()=>{tone(620,930,.16,.14);setTimeout(()=>tone(930,1240,.22,.14),120)},ult:()=>{tone(90,520,.8,.2,'sawtooth');tone(180,1040,.8,.1)},
  flare:()=>tone(150,330,.6,.17,'sawtooth'),
  rage:()=>tone(90,210,.55,.28,'sawtooth'),
  win:()=>chord([523,659,784,1047],.13,.5,.17,'triangle'),
