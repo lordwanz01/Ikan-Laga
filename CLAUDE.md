@@ -149,3 +149,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - Layer audit (v250): no animated element may have a parent or child with `filter`, `mask` or `backdrop-filter`. `work/runs.sh <test>.py` runs a test with `scan.js` in the page and writes offenders to /tmp/scan.log; `work/tour.py` and `tour2.py` open every screen on an upright phone.
 - v251: step 5 of the tutorial never ended for anybody with a login (`user.day` is only set for guests). Test the tutorial with a login too: `work/ql2.py`.
 - v252: Laga Ikan opens `lagaMenu()`, two art cards (laga/arena.webp, laga/cabaran.webp); `arenaMenu()` is the list of computer rivals. Without `pvpFree`, or in the tutorial, it goes straight to the list. Test: work/way.py.
+- v253: Arena open to all (`ikan_cfg.pvp=true`, 29 Dec 2026). `newsView()` in gift.js tells what is new once per player; raise `NEWS` for the next one. Test: work/nw.py.

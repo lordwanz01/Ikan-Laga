@@ -63,3 +63,17 @@ function giftFishView(){
  open();if(!NET||!me)return;const was=JSON.stringify([gift?.next,gift?.ready]);
  loadGift().then(d=>{giftSync();if(d&&panel.open&&$('free')&&JSON.stringify([d.next,d.ready])!==was){const y=panel.scrollTop;open();panel.scrollTop=y}})
 }}
+
+// What is new, told once to players who know the game. Raise NEWS and change the text for the next one.
+const NEWS=1,knows=()=>!learning()&&user.news!==NEWS&&window.pvpFree;
+let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
+function newsView(){
+ user.news=NEWS;save();sfx('found2');
+ show('Baru: ARENA dibuka!','<div class="news"><img alt="" src="laga/arena.webp"><ul><li>'+icon('medal')+'<span><b>Lawan ikan pemain lain</b>5 lawan setiap hari, kuasa hampir sama</span></li><li><img alt="" src="pvp/r1.webp"><span><b>Naik rank, dapat syiling</b>Kayu, Gangsa, Perak, Emas, Berlian, Juara Arena</span></li><li><img alt="" src="pvp/cup.webp"><span><b>Papan Juara setiap minggu</b>10 terbaik menang sampai 1,500 syiling</span></li><li><img alt="" src="laga/ult.webp"><span><b>Cara laga baru</b>Butang baru dan serangan JURUS'+(user.trained.laga?'':'. Latihan dapat 100 syiling')+'</span></li></ul></div><button id="newsGo" class="gold">'+(user.trained.laga?'Pergi ke Arena':'Belajar cara laga')+'</button><button id="newsHow">Cara main</button>');
+ $('newsGo').onclick=lagaMenu;$('newsHow').onclick=arenaHelp
+}
+setInterval(()=>{
+ if(!giftSafe()||opening)return;newcomer??=learning();
+ if(newcomer){if(!learning()){user.news=NEWS;save();newcomer=false}return}
+ if(!document.hidden&&knows()&&!thanks.length&&idle()&&!noName())newsView()
+},1000);

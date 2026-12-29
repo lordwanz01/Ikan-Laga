@@ -36,3 +36,4 @@
 @media(max-height:520px){.grid small{display:block}}
 
 #moves .pointed{z-index:5}#moves .hand{top:-36px;rotate:180deg;translate:-100% 0}
+.news{display:grid;grid-template-columns:.85fr 1.15fr;gap:14px;align-items:center;margin-bottom:8px}#panel #inside .news>img{width:100%;height:auto;max-height:none;margin:0;border:2px solid #e9b64c;border-radius:14px}.news ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.news li{display:flex;align-items:center;gap:10px;font:700 13px/1.25 Nunito,system-ui}#panel #inside .news li img{flex:none;width:36px;height:36px;max-height:none;margin:0;object-fit:contain}.news b{display:block;font:400 16px/1.1 Lilita,system-ui;color:#ffe08a}
