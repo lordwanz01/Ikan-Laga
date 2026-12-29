@@ -78,8 +78,9 @@ function hartaFound(){
 }
 // ---- Buku Sawah ----
 const hartaBar=()=>'<button id="hartaBar"><img alt="" src="'+(user.peti?petiPic():hartaPic(4))+'"><span><b>Buku Sawah '+hartaCount()+'/'+hartaAll.length+'</b><small>'+(petiReady()?'<b>3 kunci dah cukup! Buka peti</b>':setWaits()?'<b>Set lengkap! Ambil hadiah</b>':user.peti?'Peti berkunci: '+petiKeys()+'/3 kunci':'Cari cahaya emas di sawah')+'</small></span></button>';
-function hartaBook(){
- show('Buku Sawah · '+hartaCount()+'/'+hartaAll.length,(user.peti?'<div class="petiRow"><img alt="" src="'+petiPic()+'"><div><b>Peti berkunci · '+petiKeys()+'/3 kunci</b>'+keyRow()+(petiReady()?'<button id="petiBook" class="gold">Buka peti!</button>':'')+'</div></div>':'')+hartaSets.map(([name,k,prize])=>{
+function hartaBook(fresh=true){
+ if(fresh!==false){const was=JSON.stringify(petiInfo);loadPeti().then(d=>{if(d&&JSON.stringify(d)!==was&&panel.open&&$('hBack')){const y=panel.scrollTop;hartaBook(false);panel.scrollTop=y}})}
+ show('Buku Sawah · '+hartaCount()+'/'+hartaAll.length,'<div class="petiRow pus"><img class="'+(petiInfo?.no?'':'hid9')+'" alt="" src="thumb/'+(PUSAKA+1)+'.webp"><div><b>Pusaka Emas'+(petiInfo?.no?' · '+noText(petiInfo.no):' · Ikan Legendary dalam peti')+'</b><small>'+(petiInfo?.no?'Milik awak seorang.':'Peti dibuka: '+(petiInfo?.n||0)+'/'+PETI_SURE+'. Peti ke-'+PETI_SURE+' pasti dapat!')+(petiInfo?.all?' '+petiInfo.all+' orang dah ada.':'')+'</small><u class="meter"><i style="width:'+(petiInfo?.no?100:Math.min(100,100*(petiInfo?.n||0)/PETI_SURE))+'%"></i></u></div></div>'+(user.peti?'<div class="petiRow"><img alt="" src="'+petiPic()+'"><div><b>Peti berkunci · '+petiKeys()+'/3 kunci</b>'+keyRow()+(petiReady()?'<button id="petiBook" class="gold">Buka peti!</button>':'')+'</div></div>':'')+hartaSets.map(([name,k,prize])=>{
   const l=inSet(k),n=l.filter(hartaHas).length,paid=setPaid(k),full=n===l.length;
   return '<div class="hSet"><h3 class="r'+hartaGlow[k]+'">'+name+' · '+n+'/'+l.length+'</h3><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':(full?'Ambil ':'Hadiah ')+prize.toLocaleString('en-US')+icon('coin'))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
  for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);user.coins+=hartaSets[k][2];save();sfx('found3');const y=panel.scrollTop;hartaBook();panel.scrollTop=y;notify('Set '+hartaSets[k][0]+' lengkap! +'+hartaSets[k][2].toLocaleString('en-US')+' syiling')};
@@ -112,17 +113,34 @@ function keyFound(){
  const k=trip.basket.id;user.peti.k[k]=1;const n=petiKeys(),all=n===3;
  petiShow(keyPic(k),all?3:k===1?1:3,'Kunci peti',keyName[k]+'!',keyRow(k)+'<p>'+(all?'<b>Cukup tiga kunci!</b> Jom buka peti tu.':'Dah '+n+' daripada 3. Tinggal '+(3-n)+' lagi.')+'</p>',all);setTimeout(()=>sfx(all?'found3':'found2'),480)
 }
+// The server counts the chests and gives Pusaka Emas its number (server/peti.sql). Without a server (preview) this phone plays its part.
+const PETI_SURE=20,PETI_TRIAL=20;let petiInfo=null,opening5=false;
+const petiAsk=async()=>{
+ if(NET)return me?ask('peti_open',{}):null;
+ const l=user.petiTry??={n:0,no:null};l.n++;const won=!l.no&&(l.n>=PETI_TRIAL||Math.random()<.03);if(won)l.no=7;return {n:l.n,no:l.no,won,all:7}
+};
+// The fish that belongs to the account's number is always in the tank, also on a new phone or when the answer was lost on the way.
+function petiSync(d){
+ if(!d)return;petiInfo=d;if(NET&&(!me||choice||window.saveOff||user.by!==me.uid))return;
+ if(d.no&&!user.owned.some(id=>user.records[id]?.look===PUSAKA)){const id=adopt({look:PUSAKA,sex:'Jantan',hpG:72,atkG:72,quiet:true});user.records[id].siri=d.no;user.slots=Math.min(MAX_SLOTS,user.slots+1);save()}
+}
+const loadPeti=()=>NET&&me?call('peti_info').then(d=>{petiSync(d);return d}).catch(()=>null):Promise.resolve(petiInfo??=user.petiTry?{...user.petiTry,all:7}:{n:0,no:null,all:0});
+function pusakaView(done){
+ const id=user.owned.find(n=>user.records[n]?.look===PUSAKA),r=id===undefined?null:user.records[id];if(!r)return done();sfx('found4');
+ show('PUSAKA EMAS!','<div class="numbered"><img class="big grown pop q3" alt="" src="fish/'+(PUSAKA+1)+'.webp"><b>'+noText(r.siri)+'</b></div><p>Ikan <b class="r3">Legendary</b> dari peti harta. Nombor ini milik awak seorang, dan tak boleh dijual atau dibiakkan.</p><button id="pusOk" class="gold">Ambil</button><button id="pusShare">Kongsi</button>');
+ $('pusOk').onclick=done;$('pusShare').onclick=()=>shareView(shareOf(id),done)
+}
 // What is inside: coins, one old thing (one still missing if there is any), sometimes vitamins, seldom an Epic youngster.
 function petiLoot(rnd=Math.random){
  const miss=[0,1,2].map(k=>inSet(k).filter(i=>!hartaHas(i))),odds=[45,40,15].map((v,k)=>miss[k].length?v:0),k=odds.some(Boolean)?pick(odds,rnd):pick([45,40,15],rnd),l=miss[k].length?miss[k]:inSet(k);
- return {coins:250+Math.floor(rnd()*8)*50,harta:l[Math.floor(rnd()*l.length)],vitamin:rnd()<.35?2:0,fish:rnd()<.1&&user.trip.bucket.length<BUCKET?wildFish(0,2,rnd,skyNow()):null}
+ return {coins:250+Math.floor(rnd()*8)*50,harta:l[Math.floor(rnd()*l.length)],vitamin:rnd()<.35?2:0,trips:rnd()<.05?3:0,fish:rnd()<.1&&user.trip.bucket.length<BUCKET?wildFish(0,2,rnd,skyNow()):null}
 }
-function petiOpen(done=()=>panel.close()){
- if(!petiReady())return;
+async function petiOpen(done=()=>panel.close()){
+ if(!petiReady()||opening5)return;opening5=true;const d=await petiAsk();opening5=false;if(!d||!petiReady())return;petiSync(d);
  // Given before the show, so nothing is lost when the game closes in the middle of it.
- const w=petiLoot();delete user.peti;user.petis=(user.petis||0)+1;user.coins+=w.coins;user.harta??={};user.harta[w.harta]=hartaHas(w.harta)+1;user.items.vitamin+=w.vitamin;if(w.fish)user.trip.bucket.push(w.fish);save();petiHud();if(trip)tripHud();
+ const w=petiLoot();delete user.peti;user.petis=(user.petis||0)+1;user.coins+=w.coins;user.harta??={};user.harta[w.harta]=hartaHas(w.harta)+1;user.items.vitamin+=w.vitamin;if(w.trips)user.trip.extra=(user.trip.extra||0)+w.trips;if(w.fish)user.trip.bucket.push(w.fish);save();petiHud();if(trip)tripHud();
  let shown=false;panel.addEventListener('close',done,{once:true});show('Peti Harta','<img class="petiBig rock" alt="" src="'+petiPic()+'">');sfx('danger');
  const open=()=>{if(shown||!panel.open)return;shown=true;sfx('found4');const it=(pic,text)=>'<div><img alt="" src="'+pic+'"><b>'+text+'</b></div>';
-  show('Peti dah terbuka!','<img class="petiBig" alt="" src="'+petiPic(true)+'"><div class="loot">'+it('ui/coin.webp','+'+w.coins+' syiling')+it(hartaPic(w.harta),hartaAll[w.harta][0])+(w.vitamin?it('ui/vitamin.webp','+'+w.vitamin+' vitamin'):'')+(w.fish?it('fish/'+(BABY+1)+'.webp','Anak ikan EPIC!'):'')+'</div><button id="petiOk" class="gold">Ambil</button>');$('petiOk').onclick=()=>panel.close()};
+  show('Peti dah terbuka!','<img class="petiBig" alt="" src="'+petiPic(true)+'"><div class="loot">'+it('ui/coin.webp','+'+w.coins+' syiling')+it(hartaPic(w.harta),hartaAll[w.harta][0])+(w.vitamin?it('ui/vitamin.webp','+'+w.vitamin+' vitamin'):'')+(w.trips?it('rack/jaring.webp','+'+w.trips+' trip sawah'):'')+(w.fish?it('fish/'+(BABY+1)+'.webp','Anak ikan EPIC!'):'')+'</div>'+(d.won?'<button id="petiOk" class="gold">Ada sesuatu lagi di bawah syiling...</button>':(d.no?'':'<p class="petiN">Peti ke-<b>'+d.n+'</b>. Pusaka Emas pasti dapat pada peti ke-'+PETI_SURE+'.</p>')+'<button id="petiOk" class="gold">Ambil</button>'));$('petiOk').onclick=()=>d.won?pusakaView(()=>panel.close()):panel.close()};
  setTimeout(open,1500);$('inside').onclick=e=>{if(e.target.classList.contains('rock'))open()}
 }

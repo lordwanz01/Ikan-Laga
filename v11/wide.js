@@ -80,11 +80,12 @@ user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=200;
 user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
 // Chosen by the owner, one letter for each fish. The five numbered fish are all Legendary. The one Mythic is number 124.
-const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUML'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLL'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 // Numbers in saves, styles, sounds and on the server follow this list, so Uncommon came last. step() puts it between Common and Rare.
 const ranks=['Common','Rare','Epic','Legendary','Mythic','Uncommon'],step=r=>r===5?.5:r;
+// PUSAKA only comes out of the locked chest (harta.js), with a running number in record.siri.
 // Mythic and swampFish only live in the swamps; limitedFish only come from support.js, giftFish from the five-day gift (gift.js).
-const giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,...giftFish]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
+const PUSAKA=125,giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,...giftFish,PUSAKA]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }
@@ -97,7 +98,7 @@ if(!user.rv){for(const id of user.owned){const r=user.records[id];if(id<BRED&&id
 if(user.records[BABY]&&user.records[BABY].hpG==null)user.records[BABY].hpG=user.records[BABY].atkG=65;
 function refreshPet(){
  const owned=user.owned.length,id=owned?user.fish:requested;
- $('pet').innerHTML=owned?esc(fishName(id))+(user.records[id]?.no?' <u class="no">No. '+String(user.records[id].no).padStart(2,'0')+'/'+user.records[id].of+'</u>':''):'Ambil ikan pertama';
+ $('pet').innerHTML=owned?esc(fishName(id))+(user.records[id]?.no?' <u class="no">No. '+String(user.records[id].no).padStart(2,'0')+'/'+user.records[id].of+'</u>':user.records[id]?.siri?' <u class="no">'+noText(user.records[id].siri)+'</u>':''):'Ambil ikan pertama';
  $('older').disabled=$('newer').disabled=owned===1;
  $('older').hidden=$('newer').hidden=owned<2;
 }
@@ -142,7 +143,7 @@ function decay(r){
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.look]))*15)+(types[x.look]==='Mythic'?2000:0);
 const fishValue=id=>Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
-const kept=id=>!!record(id).no||giftFish.has(designOf(id));
+const kept=id=>!!record(id).no||giftFish.has(designOf(id))||designOf(id)===PUSAKA;
 function sell(id){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');

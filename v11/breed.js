@@ -25,7 +25,7 @@ function makeBaby(a,b,rnd=Math.random){
 }
 function mateProblem(id){
  const r=record(id);
- return growProblem(id)||(types[designOf(id)]==='Mythic'?'Mythic tak boleh biak':giftFish.has(designOf(id))?'Ikan hadiah, tak boleh biak':limitedFish.has(designOf(id))?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
+ return growProblem(id)||(types[designOf(id)]==='Mythic'?'Mythic tak boleh biak':giftFish.has(designOf(id))?'Ikan hadiah, tak boleh biak':designOf(id)===PUSAKA?'Pusaka, tak boleh biak':limitedFish.has(designOf(id))?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
 }
 function breedMenu(){
  if(!user.owned.length)return confirmFish(requested);

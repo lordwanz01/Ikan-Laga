@@ -6,7 +6,7 @@ const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
 let sup=null,supAsk=0,supTier=1,opening3=false;
 // Players who never chose a name show their number instead of a row of random letters.
 const plainPlayer=/^Pemain( [0-9a-f]{8})?$/,realName=f=>plainPlayer.test(f.name)&&f.tag?'Pemain '+f.tag:f.name;
-const noText=(no,of)=>'No. '+String(no).padStart(2,'0')+'/'+of,noOf=id=>{const r=user.records[id];return r?.no?noText(r.no,r.of):''};
+const noText=(no,of)=>'No. '+String(no).padStart(of?2:3,'0')+(of?'/'+of:''),noOf=id=>{const r=user.records[id];return r?.no?noText(r.no,r.of):r?.siri?noText(r.siri):''};
 async function loadSup(){
  if(!NET)return null;const n=++supAsk;
  try{const d=await call('support_info');if(n!==supAsk)return sup;sup=d;supSync();return d}catch{return sup}

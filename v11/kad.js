@@ -4,8 +4,8 @@ const cardInk=['#d9f3ec','#6cc0ff','#cf9bff','#ffd24a','#ff6a56','#8fe6a0'],card
 const GAME_LINK='https://ikan-laga.ikanlaga.workers.dev/';
 // Best first: rarity, then strength. One of each kind. Fish that are only sold count only with a number from the server.
 function bestFish(d){
- const nos=new Map((d.nos||[]).map(([f,no,of])=>[f,[no,of]])),by=new Map;
- for(const [look,power,main] of d.fish||[]){if(!catalog[look]||look===BABY||supFish.includes(look)&&!nos.has(look))continue;const was=by.get(look);if(!was||main||(power||0)>was.power)by.set(look,{look,power:Math.max(power||0,was?.power||0),main:main||was?.main,no:nos.get(look)})}
+ const nos=new Map((d.nos||[]).map(([f,no,of])=>[f,[no,of]])),by=new Map;if(d.siri)nos.set(PUSAKA,[d.siri]);
+ for(const [look,power,main] of d.fish||[]){if(!catalog[look]||look===BABY||(supFish.includes(look)||look===PUSAKA)&&!nos.has(look))continue;const was=by.get(look);if(!was||main||(power||0)>was.power)by.set(look,{look,power:Math.max(power||0,was?.power||0),main:main||was?.main,no:nos.get(look)})}
  for(const [look,no] of nos)if(!by.has(look)&&catalog[look])by.set(look,{look,power:70,no});
  return [...by.values()].sort((a,b)=>cardOrder.indexOf(rarity(a.look))-cardOrder.indexOf(rarity(b.look))||b.power-a.power)
 }
@@ -47,7 +47,7 @@ async function fishCard(o){
   x.lineWidth=26;x.strokeStyle='#3a1c06';x.strokeRect(13,13,W-26,H-26);x.lineWidth=8;x.strokeStyle='#e9b64c';x.strokeRect(30,30,W-60,H-60)}
  const put=(t,y,size,fill,font='Lilita,Georgia,serif',most=900)=>{x.font=(font[0]==='N'?'900 ':'')+size+'px '+font;const w=x.measureText(t).width,q=Math.min(1,most/w);x.save();x.translate(W/2,y);x.scale(q,q);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size*.2;x.strokeStyle='#04161c';x.strokeText(t,0,0);x.fillStyle=fill;x.fillText(t,0,0);x.restore()},plain='Nunito,system-ui,sans-serif';
  const L=cardFramed()?[178,268,610,975,1056,1128,1180,790,640]:[138,238,625,1030,1120,1200,1252,900,900];
- put('IKAN LAGA',L[0],92,'#ffd868',undefined,L[7]);put(o.no?'LEGENDARY LIMITED':types[o.look].toUpperCase(),L[1],56,ink);
+ put('IKAN LAGA',L[0],92,'#ffd868',undefined,L[7]);put(o.look===PUSAKA?'LEGENDARY PUSAKA':o.no?'LEGENDARY LIMITED':types[o.look].toUpperCase(),L[1],56,ink);
  const fw=cardFramed()?800:830,fh=fw*fish.naturalHeight/fish.naturalWidth,q=Math.min(1,(cardFramed()?620:680)/fh);x.save();x.shadowColor='#000a';x.shadowBlur=50;x.shadowOffsetY=26;x.drawImage(fish,W/2-fw*q/2,L[2]-fh*q/2,fw*q,fh*q);x.restore();
  put(catalog[o.look],L[3],88,'#fff6dc',undefined,L[7]);
  put([o.no?noText(...o.no):'',o.power?'Kekuatan '+o.power:'',o.who?'Tuan: '+o.who:''].filter(Boolean).join('  ·  '),L[4],38,'#ffe9a8',plain,L[7]-40);
@@ -55,7 +55,7 @@ async function fishCard(o){
  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))
 }
 const CARD_BACK='ui/kad.webp',cardFramed=()=>!!cardPics[CARD_BACK];
-const shareText=o=>(o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+' dalam Ikan Laga! 🐟 Cuba, percuma: '+GAME_LINK;
+const shareText=o=>(o.look===PUSAKA?'Aku buka peti harta dan dapat '+catalog[o.look]+(o.no?' '+noText(...o.no):''):o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+' dalam Ikan Laga! 🐟 Cuba, percuma: '+GAME_LINK;
 // The picture is made first, because a phone opens its share sheet only straight after a tap.
 async function shareView(o,back=()=>panel.close()){
  if(me&&!plainPlayer.test(user.name))o.who??=realName(me);
@@ -71,4 +71,6 @@ async function shareView(o,back=()=>panel.close()){
   try{if(can)await navigator.share({files:[file],text:shareText(o)});else if(navigator.share)await navigator.share({text:shareText(o)});else keep()}catch(e){if(e?.name!=='AbortError')keep()}
  }
 }
-const shareOf=id=>{const r=record(id);return {look:designOf(id),power:strength(genes(id)),no:r.no?[r.no,r.of]:undefined}};
+const shareOf=id=>{const r=record(id);return {look:designOf(id),power:strength(genes(id)),no:r.no?[r.no,r.of]:r.siri?[r.siri]:undefined}};
+// Set here because support.js, loaded after harta.js, starts the list of what follows a login.
+{const was=window.onHello;window.onHello=()=>{was?.();loadPeti()}}
