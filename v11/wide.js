@@ -1,5 +1,5 @@
 const app=document.querySelector('main');
-const labels=['Penjagaan Ikan','Pembiakan','Jual Beli','Pertandingan Kecantikan','Farm Saya','Misi & Ganjaran','Eksplorasi','Laga Ikan'];
+const labels=['Penjagaan Ikan','Pembiakan','Kedai','Pertandingan Kecantikan','Farm Saya','Misi & Ganjaran','Eksplorasi','Laga Ikan'];
 const previews=['Beri makan dan periksa kesihatan ikan.','Pilih pasangan dan besarkan anak ikan.','','Hantar ikan ke pertandingan kecantikan.','','','Terokai sungai dan paya Malaysia.','Pilih ikan untuk berlawan secara simulasi.'];
 const wideScreen=()=>innerWidth>innerHeight;
 async function immersive(){

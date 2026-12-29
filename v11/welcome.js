@@ -47,7 +47,7 @@ function keepView(menu=false){
   :apple?['Tekan butang <b>Kongsi</b> <svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> dalam Safari','Pilih <b>Tambah ke Skrin Utama</b> <small>Add to Home Screen</small>','Tekan <b>Tambah</b> <small>Add</small>','Buka ikon tu dan <b>Masuk dengan Google</b> sekali lagi. Sekali ini sahaja']
   :['Tekan <b>tiga titik ⋮</b> Chrome, di atas atau di bawah skrin','Pilih <b>Tambah pada skrin utama</b> atau <b>Pasang apl</b> <small>Add to Home screen / Install app</small>','Tekan <b>Pasang</b> <small>Install</small> dan tunggu sampai siap','Tutup tab ini, kemudian tekan ikon <b>Ikan Laga</b>'];
  const easy=installer&&!other&&!menu;
- show('Simpan di telefon','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Main macam app biasa</b><p>Tekan ikon, terus masuk game dengan skrin penuh.</p></div></div>'
+ show('Simpan di telefon','<div class="keep"><img alt="" src="app/icon-192.png"><div><b>Main macam app biasa</b><p>Tekan ikon, terus masuk game dengan skrin penuh.'+(apple?' Dalam app, iPhone boleh beritahu awak bila ikan dah dewasa.':'')+'</p></div></div>'
   +(easy?'<button id="keepGo" class="gold">Pasang sekarang</button><button id="keepMenu">Ikon tak boleh buka? Cara lain</button>'
    :(document.fullscreenElement&&!other?'<button id="keepBars" class="gold">Mula: tunjuk menu Chrome</button>':'')+'<ol id="keepSteps" class="keepSteps"'+(menu?' data-menu="1"':'')+'>'+steps.map(s=>'<li><span>'+s+'</span></li>').join('')+'</ol>')
   +'<button id="keepNo">Nanti</button>'+(apple&&!me?'<p class="fine">Masuk dengan Google dahulu, supaya ikan awak ada juga dalam app.</p>':'<p class="fine">Boleh pasang bila-bila masa: tekan gear, Simpan di telefon.</p>'));
@@ -66,9 +66,12 @@ function appHello(){
 }
 // The name first; the app is offered once, to players who know the game and are doing nothing else.
 const idle=()=>!opening&&$('turn').hidden&&!$('hub').hidden&&!panel.open&&!tripOn&&!arenaOn&&!farmOn&&!rackOn&&!choice&&!$('typing').open&&!$('widen').open&&!$('naming').open&&!cloud.startsWith('Menyambung');
+let askedAt=0;
 setInterval(()=>{
  if(document.hidden||!idle())return;
  if(firstInApp())return appHello();
  if(noName())return askName();
- if(user.tut>=DONE&&!user.trained.pasang&&canKeep()){user.trained.pasang=1;save();keepView()}
+ // The notices first, and a few quiet minutes before the next question.
+ if(pushWaits()){askedAt=Date.now();return pushAsk()}
+ if(user.tut>=DONE&&!user.trained.pasang&&canKeep()&&Date.now()-askedAt>240000){askedAt=Date.now();user.trained.pasang=1;save();keepView()}
 },700);

@@ -83,7 +83,7 @@ const plan={
 };
 function finishTut(){
  user.trained.jaga=1;nextTut(DONE);say3('');unpoint();sfx('found4');
- show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Anak ikan baru setiap hari'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul 123 jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p>Semua ini baru dibuka. Besarkan ikan awak sampai dewasa untuk tahu dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutEnd" class="gold">Mula bermain</button>');
+ show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Anak ikan baru setiap hari'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul '+catalog.length+' jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p>Semua ini baru dibuka. Ikan awak <b>terus membesar</b> walaupun game ditutup. Bila dia dewasa, baru nampak dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutEnd" class="gold">Mula bermain</button>');
  $('tutEnd').onclick=()=>panel.close()
 }
 function coach(){

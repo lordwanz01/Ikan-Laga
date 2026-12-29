@@ -129,3 +129,8 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 
 ## v245: gifts to everybody
 - `server/gifts.sql`: insert a row in `ikan_gifts` (coins, note) and every account older than the row gets it once at its next login (`thanksSync` in gift.js, `user.gifts`). Test: `work/gf.py`.
+
+## v246: phone notices, Kedai
+- `v11/push.js`, `v11/sw.js` (at the root of the site, no file cache), `server/push.sql`, `server/ikan-push.ts` (edge function `ikan-push`), cron job `ikan-push` every two minutes. FRUIT MY's `push-send` and `fruitmy-push` are separate; never touch them.
+- `ikan_h_push` reads the save: full grown, hatched, hungry, daily gift. Its growth numbers repeat `pace`/`HUNGRY` (grow.js) and EGG+FRY (breed.js); change both together. Asked once after the tutorial (`user.trained.notif`); on an iPhone only inside the installed app. The keys made themselves and live in `ikan_push_keys`. Test: `work/pn.py`.
+- Tile 2 is called Kedai.
