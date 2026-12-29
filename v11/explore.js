@@ -4,7 +4,7 @@
 const MAP_W=3,MAP_H=2,REACH=.14,VIEW=.8;
 const places=[
  // name, rivals beaten to open, menu picture, chance of white/purple/gold/red bubbles, Rare share of white, strength bonus, bubble time, ground note
- ['Sawah Padi',0,'place/sawah.webp',[97.4,2.6,0,0],12,0,1,'Luas, ikan ikut waktu dan cuaca'],
+ ['Sawah Padi',0,'place/sawah.webp',[95.5,4.5,0,0],12,0,1,'Luas, ikan ikut waktu dan cuaca'],
  ['Paya Ketapang',1,'place/0.webp',[91.5,8,.5,0],16,1,1,'Banyak daun kering'],
  ['Tasik Teratai',2,'place/1.webp',[88,10,2,0],20,3,1,'Buih emas ada di sini'],
  ['Sungai Buluh',4,'place/2.webp',[85,10.5,3.8,.7],24,6,.8,'Buih cepat hilang'],
@@ -165,7 +165,7 @@ function tripMenu(){
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':!i&&user.trip.dry>=DRY?'<span class="r2">Trip ini: EPIC pasti keluar!</span>':!i&&user.trip.dry>1?'<span class="r2">EPIC pasti dalam '+(DRY+1-user.trip.dry)+' trip</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
  $('mythBar').onclick=mythView;$('hartaBar').onclick=()=>hartaBook();$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
@@ -194,7 +194,7 @@ function startTrip(i,practice=null){
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;$('slow').hidden=$('hurry').hidden=true;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
- stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);else if(!practice&&!i&&hartaPlace(trip,petiDue()?PETI:hartaDraw(hartaHas)))loadArt(['h'+(trip.harta.id+1),...keyArt]);petiHud();trip.last=0;rainSound(trip.sky?.wet);
+ stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);else{if(!practice&&!i&&(user.trip.dry||0)>=DRY)sureTrip(trip);if(!practice&&!i&&hartaPlace(trip,petiDue()?PETI:hartaDraw(hartaHas)))loadArt(['h'+(trip.harta.id+1),...keyArt])}petiHud();trip.last=0;rainSound(trip.sky?.wet);
  say(i?'Seret di kiri untuk berjalan. Cari buih!':'Cari buih! Dekat buih, tekan Perlahan',practice?.01:5);tripHud()
 }
 function say(text,time=1.8){$('tripTip').textContent=text;trip.tip=time}
@@ -207,6 +207,8 @@ function endTrip(why=''){
  const T=trip;if(!T)return;if(T.train)return endTrain(false);
  const help=T.got.fish||T.got.coins?growBoost(8):'';
  user.coins+=T.got.coins;
+ // Trips of a minute or more without an Epic or better are counted; after five of them the next one holds an Epic for sure.
+ if(T.fp&&!T.got.epic&&T.time<SAWAH_TIME-60)user.trip.dry=(user.trip.dry||0)+1;
  const sum=[T.got.fish+' ikan'];if(T.got.coins)sum.push('+'+T.got.coins+' syiling');
  if(T.got.coins)sfx('coin');
  trip=null;stick=null;tripOn=false;rainSound('');$('trip').classList.remove('scene');$('trip').hidden=true;save();mainMenu();
@@ -225,7 +227,7 @@ function nextScoop(){
 }
 function reveal(){
  const T=trip,f=T.basket.fish,keep=!T.train||T.train==='cedok'&&!user.trained.cedok;
- if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train)did('ikan');if(T.gotFirst)user.trip.lucky=1;T.mode='show';save();tripHud();
+ if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train){did('ikan');if([2,3,4].includes(f.rank)){T.got.epic=1;user.trip.dry=0}}if(T.gotFirst)user.trip.lucky=1;T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
  const last=user.trip.bucket.length>=BUCKET||T.scoops<1||T.time<=0;
  $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
