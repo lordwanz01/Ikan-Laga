@@ -84,7 +84,7 @@ function arenaStep(d,dt,rnd=Math.random){
      if(has(d,'drain')){me.en=Math.max(0,me.en-22);d.events.push(['miss',0,'-Tenaga'])}
      if(me.wind>0){me.wind=0;d.events.push(['miss',0,'Libasan terganggu'])}
     }
-    if(!it.again&&has(d,'guard')&&rnd()<.55)it.guard=1.9
+    if(!it.again&&has(d,'guard')&&rnd()<.55){it.guard=1.9;d.events.push(['shield',1,'Pasang perisai!'])}
    }
   }else if((it.gap-=dt)<=0){
    it.heavy=!it.again&&rnd()<.28;it.fake=!it.again&&!it.sure&&has(d,'feint')&&rnd()<.4;it.sure=false;
@@ -112,7 +112,7 @@ function arenaMenu(){
 // A half-grown fish may only meet the first rivals.
 const YOUNG_RUNG=2,repeatPrize=i=>20+i*5;
 function arenaHelp(){
- show('Cara main','<div class="how">'+howRows()+'<div><i></i><span><b>Bulatan kuning</b>Dia nak serang. Elak!</span></div><div><i class="heavy"></i><span><b>Bulatan merah</b>Serangan kuat. Mesti elak!</span></div><div><i class="fake"></i><span><b>Bulatan putus-putus</b>Tipu saja. Tunggu yang sebenar</span></div><div><i class="guard"></i><span><b>Perisai biru</b>Guna Libas untuk pecahkan</span></div></div><button id="arenaLearn" class="gold">Latihan laga</button><button id="arenaBack">Pilih lawan</button>');
+ show('Cara main','<div class="how">'+howRows()+'<div><i></i><span><b>Bulatan kuning</b>Dia nak serang. Elak!</span></div><div><i class="heavy"></i><span><b>Bulatan merah</b>Serangan kuat. Mesti elak!</span></div><div><i class="fake"></i><span><b>Bulatan putus-putus</b>Tipu saja. Tunggu yang sebenar</span></div><div><i class="guard"></i><span><b>Perisai biru</b>Lawan pasang lepas menyerang. Pecahkan dengan Libas</span></div></div><button id="arenaLearn" class="gold">Latihan laga</button><button id="arenaBack">Pilih lawan</button>');
  $('arenaLearn').onclick=startLearn;
  $('arenaBack').onclick=arenaMenu
 }
@@ -148,7 +148,7 @@ function learnStep(d,dt){
  }
  else if(L.n===2){me.counter=1.8;it.stun=.6;me.en=Math.max(me.en,30);if(it.hp<L.hp)next()}
  else if(L.n===3){if(first){me.en=8;me.soul=65}if(!L.c){me.en=8;if(me.flare>0)L.c=1}else if(me.flare<=0)next()}
- else if(L.n===4){me.en=100;if(first)it.guard=9;else if(it.guard<=0)next();else it.guard=9}
+ else if(L.n===4){me.en=100;if(first){it.guard=9;d.events.push(['shield',1,'Pasang perisai!'])}else if(it.guard<=0)next();else it.guard=9}
  else{me.soul=Math.max(me.soul,me.ult>0?0:100);if(me.ult>0){me.soul=0;it.hp=Math.min(it.hp,12)}}
  return true
 }
@@ -162,7 +162,7 @@ function learnTell(d){
   d.me.dodge>0?'Pandai!':L.now?'<u>SEKARANG!</u> Tekan <u>ELAK</u>':L.c?'Cuba sendiri. Tunggu bulatan <u>hampir rapat</u>...':'Bulatan kuning: dia nak serang! <u>Tunggu</u> ia mengecil...',
   'Dia terbuka! <u>GIGIT</u> cepat, lebih sakit',
   L.c?'Tengok, <u>bar biru</u> dan <u>JURUS</u> terisi':'Tenaga habis! <u>KEMBANG</u> untuk isi bar biru',
-  'Dia ada <u>perisai biru</u>. <u>LIBAS</u> untuk pecahkan',
+  'Dia <u>pasang perisai</u>! Tekan <u>LIBAS</u> untuk pecahkan',
   d.me.ult>0?'Tengok ni!':'Bulatan emas dah penuh! Tekan <u>JURUS</u>'][L.n]]
 }
 function learnDone(){
@@ -232,7 +232,7 @@ function drawArena(now){
  if(d.result&&!d.sung){d.sung=true;sfx(d.result==='win'?'win':'lose')}
  for(const [kind,who,text,big] of d.events.splice(0)){
   if(kind==='full'||kind==='ult'||kind==='boom'){if(kind==='boom')d.boom=1;else sfx(kind);continue}
-  sfx(kind==='flare'?'flare':kind==='dash'?'dash':kind==='hit'?(big?'hitBig':'hit'):kind==='block'?'block':kind==='rage'?'rage':kind==='miss'&&text==='Elak!'?'dodge':'tap');
+  sfx(kind==='shield'?'block':kind==='flare'?'flare':kind==='dash'?'dash':kind==='hit'?(big?'hitBig':'hit'):kind==='block'?'block':kind==='rage'?'rage':kind==='miss'&&text==='Elak!'?'dodge':'tap');
   if(kind==='dash')fighters[who].dash=1;
   else if(kind==='flare')continue;
   else{if(kind==='hit')fighters[who].hurt=1;else if(text==='Elak!')fighters[who].side=1;floats.push({who,text,big,kind,age:0})}
@@ -262,7 +262,11 @@ function drawArena(now){
   rg.beginPath();rg.arc(x-size*.42,y,r,0,PI*2);rg.globalAlpha=.4;rg.stroke();rg.globalAlpha=1;
   rg.beginPath();rg.arc(x-size*.42,y,r*(1+u*1.5),0,PI*2);rg.stroke();rg.setLineDash([])
  }
- if(d.it.guard>0&&!d.result){const [x,y]=pos[1];rg.strokeStyle='#8fe4f2';rg.lineWidth=5;rg.globalAlpha=Math.min(1,d.it.guard*2)*.9;rg.beginPath();rg.arc(x-size*.1,y,size*.5,PI*.68,PI*1.32);rg.stroke();rg.globalAlpha=1}
+ if(d.it.guard>0&&!d.result){ // a bubble of light around the whole rival
+  const [x,y]=pos[1],R=size*(.56+.012*sin(t*6)),g=rg.createRadialGradient(x,y,R*.55,x,y,R);g.addColorStop(0,'#8fe4f200');g.addColorStop(1,'#6fdcf788');
+  rg.globalAlpha=Math.min(1,d.it.guard*2);rg.fillStyle=g;rg.beginPath();rg.arc(x,y,R,0,PI*2);rg.fill();rg.strokeStyle='#c9f8ff';rg.lineWidth=4;rg.stroke();
+  rg.lineWidth=7;rg.globalAlpha*=.8;rg.beginPath();rg.arc(x,y,R*.9,PI*1.05,PI*1.35);rg.stroke();rg.globalAlpha=1
+ }
  if(d.it.stun>0&&!d.result){rg.fillStyle='#bdf5ff';rg.font='700 15px Nunito,system-ui';rg.textAlign='center';rg.fillText('Terbuka!',pos[1][0],pos[1][1]-size*.42)}
  floats=floats.filter(a=>(a.age+=panel.open?0:dt)<1);
  for(const a of floats){
