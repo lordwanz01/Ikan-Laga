@@ -46,7 +46,7 @@ function newSawah(rnd=Math.random,sky=skyNow()){
 }
 const PEEK_ODDS=.25,PEEK=1.7;
 // One trip in two hundred holds the Mythic, at any hour and in any place.
-const LEGEND_ODDS=.05,MYTH_ODDS=.005;
+const DRY=5,LEGEND_ODDS=.12,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
 const BUBBLE_ODDS=[45,20,35],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
 // Is this spot the kind of place a group keeps to?
@@ -99,6 +99,8 @@ function sawahBubble(T,rnd=Math.random,force=-1){
 }
 // The first trip of a player: an Epic, for sure, a few seconds after the start.
 function firstTrip(T){T.firstDue=SAWAH_TIME-14;T.snakeDue=T.leechDue=-1;return T}
+// After DRY trips without an Epic: one comes up during the second or third minute, the same way.
+function sureTrip(T,rnd=Math.random){T.sureDue=SAWAH_TIME-50-rnd()*80;T.snakeDue=T.leechDue=-1;return T}
 const senseOf=f=>f.kind<0?1:signs[f.kind][1];
 // Frighten a fish: it shoots into the nearest rice clump and hides, or leaves after the third time.
 function bolt(T,f,rnd){
@@ -131,6 +133,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
    }
    if((T.next-=dt)<=0){T.next=18+rnd()*16;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake&&!T.firstDue&&!T.first&&!sawahBubble(T,rnd))T.next=1.2}
    if(T.first&&!T.fish.includes(T.first)){T.first=T.aim=null;if(!T.gotFirst)T.firstDue=T.time-4}
+   if(T.sureDue&&T.time<T.sureDue){T.sureDue=0;T.firstDue=T.time}
    if(T.firstDue&&T.time<T.firstDue){T.firstDue=T.time-1.2;const f=addFish(T,rnd,1,false,true,true);if(f){f.still=true;T.first=T.aim=f;T.firstDue=0;T.events.push(['lucky'])}}
    if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(T.time<T.legendBy||inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
    if(T.time<T.peekDue&&!T.snake&&!T.train){T.peekDue=-1;const dir=rnd()<.5?1:-1,a=T.a+(rnd()-.5)*.5;T.peek={t:0,dir,x:T.x+cos(a)*4.3,y:T.y+sin(a)*4.3};T.events.push(['peek'])}
