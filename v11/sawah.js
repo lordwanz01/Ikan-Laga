@@ -37,6 +37,8 @@ function newSawah(rnd=Math.random,sky=skyNow()){
  luckyTrip(T,rnd);
  // Some trips, when hour and weather are right, hold one Legendary. It comes up once the player is in its kind of place.
  T.legend=legendNow(sky);T.legendDue=T.legend&&(window.skyForce?.sure||rnd()<LEGEND_ODDS)?SAWAH_TIME-20-rnd()*120:-1;
+ // Whoever has not walked to its place after a good minute still meets it: a Legendary that was drawn is never lost.
+ T.legendBy=T.legendDue-75;
  T.mythDue=window.mythForce||rnd()<MYTH_ODDS?SAWAH_TIME-25-rnd()*170:-1;
  // A far glimpse of the Mythic. It always comes before a real one, and in some other trips it only passes by.
  T.peekDue=T.mythDue>0?T.mythDue+18:rnd()<PEEK_ODDS?300-rnd()*200:-1;
@@ -74,7 +76,7 @@ function addFish(T,rnd,kind,start=false,ahead=false,first=false){
   if(onBank(T,x,y,.22)||kind>=0&&!clearWay(T,T.x,T.y,x,y)||T.fish.some(f=>hop(f.x,f.y,x,y)<.35))continue;
   // Rare kinds only come up where they like to be.
   let g='';if(first){const l=groupsNow(T.sky);g=l[Math.floor(rnd()*l.length)]}else if(kind===1){const l=groupsNow(T.sky).filter(k=>inZone(T,zones[k],x,y));if(!l.length)continue;g=l[Math.floor(rnd()*l.length)];if(g==='siang'&&rnd()<.4)return null}
-  if(kind===2&&!(T.legend&&inZone(T,T.legend.zone,x,y)))continue;
+  if(kind===2&&!(T.legend&&(T.time<T.legendBy||inZone(T,T.legend.zone,x,y))))continue;
   good.push([ahead?riceBefore(T,x,y).length:0,x,y,g])
  }
  if(!good.length)return null;const [,x,y,g]=good.sort((p,q)=>p[0]-q[0])[0];group=g;
@@ -130,7 +132,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
    if((T.next-=dt)<=0){T.next=18+rnd()*16;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake&&!T.firstDue&&!T.first&&!sawahBubble(T,rnd))T.next=1.2}
    if(T.first&&!T.fish.includes(T.first)){T.first=T.aim=null;if(!T.gotFirst)T.firstDue=T.time-4}
    if(T.firstDue&&T.time<T.firstDue){T.firstDue=T.time-1.2;const f=addFish(T,rnd,1,false,true,true);if(f){f.still=true;T.first=T.aim=f;T.firstDue=0;T.events.push(['lucky'])}}
-   if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
+   if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(T.time<T.legendBy||inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
    if(T.time<T.peekDue&&!T.snake&&!T.train){T.peekDue=-1;const dir=rnd()<.5?1:-1,a=T.a+(rnd()-.5)*.5;T.peek={t:0,dir,x:T.x+cos(a)*4.3,y:T.y+sin(a)*4.3};T.events.push(['peek'])}
    if(T.time<T.mythDue&&!T.snake){T.mythDue=T.time-2;if(rnd()<.35?callSnake(T,rnd,3):sawahBubble(T,rnd,3))T.mythDue=-1}
    if((T.spawn-=dt)<=0){T.spawn=9+rnd()*9;if(T.fish.filter(f=>f.kind<0).length<3)addFish(T,rnd,-1)}
