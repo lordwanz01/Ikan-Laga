@@ -70,8 +70,8 @@ let askedAt=0;
 setInterval(()=>{
  if(document.hidden||!idle())return;
  if(firstInApp())return appHello();
- if(noName())return askName();
+ if(needName())return askName();
  // The notices first, and a few quiet minutes before the next question.
  if(pushWaits()){askedAt=Date.now();return pushAsk()}
- if(user.tut>=DONE&&!user.trained.pasang&&canKeep()&&Date.now()-askedAt>240000){askedAt=Date.now();user.trained.pasang=1;save();keepView()}
+ if(user.tut>=DONE&&!mustLogin()&&!user.trained.pasang&&canKeep()&&Date.now()-askedAt>240000){askedAt=Date.now();user.trained.pasang=1;save();keepView()}
 },700);

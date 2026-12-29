@@ -21,13 +21,15 @@ const home=()=>location.origin+location.pathname;
 // Google refuses a login inside TikTok, Facebook and the like: the game has to be opened in the phone's own browser first.
 const IN_OTHER=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|BytedanceWebview|trill|Snapchat|Barcelona|Line\/|; wv\)/i;
 function outside(){
+ trailStep('keluar');
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent),name=apple?'Safari':'Chrome';
- show('Buka dalam '+name,'<p>Google tak benarkan login dari dalam aplikasi ini. Buka game dalam <b>'+name+'</b> dulu, sekali sahaja.</p>'+(apple?'':'<button id="outGo" class="gold">Buka dalam Chrome</button>')+'<button id="outCopy" class="'+(apple?'gold':'')+'">Salin link</button><p>'+(apple?'Salin link, buka Safari, kemudian tampal di atas.':'Kalau tak terbuka: tekan <b>tiga titik</b> di atas dan pilih <b>Buka dalam pelayar</b>, atau salin link dan tampal dalam Chrome.')+'</p>');
- if($('outGo'))$('outGo').onclick=()=>{location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'};
- $('outCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(home());ok=true}catch{const i=document.createElement('input');i.value=home();$('inside').append(i);i.select();try{ok=document.execCommand('copy')}catch{}i.remove()}$('outCopy').textContent=ok?'Disalin ✓':home()}
+ show('Buka dalam '+name,'<p>Google tak benarkan login dari dalam aplikasi ini. Buka game dalam <b>'+name+'</b> dulu, sekali sahaja.'+(user.owned.length?' <b>Ikan awak ikut sekali.</b>':'')+'</p>'+(apple?'':'<button id="outGo" class="gold">Buka dalam Chrome</button>')+'<button id="outCopy" class="'+(apple?'gold':'')+'">Salin link</button><p>'+(apple?'Salin link, buka Safari, kemudian tampal di atas.':'Kalau tak terbuka: tekan <b>tiga titik</b> di atas dan pilih <b>Buka dalam pelayar</b>, atau salin link dan tampal dalam Chrome.')+'</p>');
+ if($('outGo'))$('outGo').onclick=()=>{location.href='intent://'+fishLink().replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'};
+ $('outCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(fishLink());ok=true}catch{const i=document.createElement('input');i.value=fishLink();$('inside').append(i);i.select();try{ok=document.execCommand('copy')}catch{}i.remove()}$('outCopy').textContent=ok?'Disalin ✓':fishLink()}
 }
-// Nobody plays without an account. A phone that has logged in before may play while the server cannot be reached.
-const mustLogin=()=>!!NET&&!NET.guest&&!me&&!localStorage.getItem(AUTH),joining=()=>!me&&cloud.startsWith('Menyambung')&&location.search.includes('code=');
+// Without an account only the tutorial can be played (guest.js). A phone that has logged in before may play while the server cannot be reached.
+// GUESTS=false brings the old rule back: login first.
+const GUESTS=true,guestNow=()=>!!NET&&!NET.guest&&!me&&!localStorage.getItem(AUTH),mustLogin=()=>guestNow()&&(!GUESTS||!!user.by||!learning()),joining=()=>!me&&cloud.startsWith('Menyambung')&&location.search.includes('code=');
 async function login(){
  if(IN_OTHER.test(navigator.userAgent))return outside();
  try{save();await client();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:home(),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{notify('Login tidak dapat dibuka. Semak internet.')}
@@ -57,18 +59,20 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=257';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=258';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
  if(user.by===uid&&d.data?.wipe&&d.data.wipe!==user.wipe)return pull(d);
  const own=user.owned.length>0;
- if(!d.data)setTimeout(()=>tell(0,0,'baru'),1500);
+ if(!d.data){trailStep('login');setTimeout(()=>tell(0,0,'baru'),1500)}
  if(!d.data){if(own)setMeta({uid,rev:0,dirty:true});else setMeta({uid,rev:0,dirty:false})}
  else if(m.uid===uid&&m.rev===d.rev);
  // Our own save arrived although the answer got lost: this phone is still the newest.
  else if(m.uid===uid&&m.sent?.includes(d.data.sid))setMeta({rev:d.rev,dirty:true});
  else if(!own||m.uid===uid&&!m.dirty)return pull(d);
+ // A trial fish never puts an account's game at risk: whichever of the two got further is kept, without asking.
+ else if(!user.by&&user.owned.length<3){const far=o=>(o.tut??DONE)*100+(o.owned?.length||0);if(far(d.data)>=far(user)){try{sessionStorage.setItem('kembali','1')}catch{}return pull(d)}setMeta({uid,rev:d.rev,dirty:true})}
  else{choice=d;cloud='Pilih progres dahulu.';if(!opening)choose2();return}
  user.by=uid;await nameSync(d);cloud='Progres disimpan online.';await push();window.onHello?.()
 }
@@ -129,7 +133,7 @@ window.renameMe=async name=>{
 const playText=$('play').textContent;
 function badge(){
  const b=$('google'),gate=mustLogin(),wait=joining();b.hidden=!NET||!!me||!!cloud||gate;
- $('play').textContent=wait?'Menyambung...':gate?'Masuk dengan Google':playText;$('play').classList.toggle('gate',gate||wait);$('gateNote').hidden=!gate&&!wait;$('talk').hidden=!NET||shut}
+ $('play').textContent=wait?'Menyambung...':gate?'Masuk dengan Google':playText;$('play').classList.toggle('gate',gate||wait);$('gateNote').hidden=!(guestNow()||wait);$('gateNote').textContent=gate&&user.owned.length&&!user.by?'Ikan awak menunggu. Masuk untuk simpan dia dan sambung main.':gate||wait?'Percuma. Ikan awak selamat dalam akaun.':'Percuma. Terus main, tak perlu daftar dulu.';$('talk').hidden=!NET||shut}
 
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['baru','sokong','rank','koleksi','juara']),silent=new Set(['laga','besar']); // small lines, never announced; silent: not told any more

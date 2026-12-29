@@ -81,7 +81,10 @@ const plan={
  }
 };
 function finishTut(){
- user.trained.jaga=1;nextTut(DONE);say3('');unpoint();sfx('found4');
+ user.trained.jaga=1;nextTut(DONE);say3('');unpoint();if(guestNow()){sfx('found4');return gateView()}doneView()
+}
+function doneView(){
+ sfx('found4');
  show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Anak ikan baru setiap hari'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul '+catalog.length+' jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p class="lucky">Trip pertama ke sawah <b class="r2">pasti ada ikan EPIC</b>!</p><p>Semua ini baru dibuka. Ikan awak <b>terus membesar</b> walaupun game ditutup. Bila dia dewasa, baru nampak dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutGo" class="gold">Cari ikan di sawah sekarang!</button><button id="tutEnd">Nanti dulu</button>');
  $('tutEnd').onclick=()=>panel.close();$('tutGo').onclick=()=>user.trained.cedok?tripMenu():trainAsk()
 }
@@ -93,10 +96,10 @@ function coach(){
  if(farmOn&&farm?.kind==='spawn'&&farm.learn){const s=spawnCoach(farm);app.classList.add('training','low3');say3(s[1],'Pertama kali');pointAt(s[0]);return}
  app.classList.remove('training','low3');
  if(arenaOn&&duel?.learn&&!panel.open){const s=learnTell(duel);say3(s[1],'Latihan '+(duel.learn.n+1)+'/'+lesson.length);pointAt(s[0]);return}
- if(!learning()||opening||$('naming').open||noName()||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
+ if(!learning()||opening||$('naming').open||needName()||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
  const s=plan[user.tut]?.();if(!s)return;
  const el=typeof s[0]==='function'?s[0]():s[0];say3(s[1]);pointAt(el)
 }
 setInterval(coach,200);
 // Skip it from the settings.
-{const open=$('prefs').onclick;$('prefs').onclick=()=>{open();if(!learning())return;const b=document.createElement('button');b.id='skipTut';b.textContent='Langkau tutorial';b.onclick=()=>{if(!user.owned.length)viewFish(adoptFry());nextTut(DONE);panel.close();coach()};$('inside').append(b)}}
+{const open=$('prefs').onclick;$('prefs').onclick=()=>{open();if(!learning())return;const b=document.createElement('button');b.id='skipTut';b.textContent='Langkau tutorial';b.onclick=()=>{if(!user.owned.length)viewFish(adoptFry());nextTut(DONE);panel.close();coach();if(mustLogin())gateView()};$('inside').append(b)}}
