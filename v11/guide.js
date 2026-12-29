@@ -66,9 +66,7 @@ const plan={
  },
  4(){
   if(arenaOn){
-   const d=duel;if(!d||d.result||d.lead>0)return [null,'Sedia...'];
-   if(d.it.tell>0)return [$('moves').querySelector('[data-move=dodge]'),'Dia nak serang! Tekan <u>Elak</u>'];
-   return d.me.en<18?[$('moves').querySelector('[data-move=flare]'),'Penat. Tekan <u>Kembang</u> untuk pulih']:[$('moves').querySelector('[data-move=bite]'),'Tekan <u>Serang</u>!']
+   return [null,'Sedia...']
   }
   if(user.arena.wins>0){nextTut(5);return}
   if(!panel.open)return [tileOf(7),'Dia dah cukup besar! Tekan <u>Laga Ikan</u>'];
@@ -93,6 +91,7 @@ function coach(){
  if(tripOn&&trip&&!panel.open&&(trip.train||trip.snake&&!user.trained.ular)){const s=trip.train?trainStep(trip):snakeCoach(trip);app.classList.toggle('training',!!s);say3(s?.[1]||'',trip.train?'Latihan':'Ular');pointAt(s?.[0]||null);return}
  if(farmOn&&farm?.kind==='spawn'&&farm.learn){const s=spawnCoach(farm);app.classList.add('training','low3');say3(s[1],'Pertama kali');pointAt(s[0]);return}
  app.classList.remove('training','low3');
+ if(arenaOn&&duel?.learn&&!panel.open){const s=learnTell(duel);say3(s[1],'Latihan '+(duel.learn.n+1)+'/'+lesson.length);pointAt(s[0]);return}
  if(!learning()||opening||$('naming').open||noName()||tripOn||!$('turn').hidden||$('hub').hidden&&!farmOn&&!arenaOn&&!panel.open||typeof choice!=='undefined'&&choice){say3('');unpoint();return}
  const s=plan[user.tut]?.();if(!s)return;
  const el=typeof s[0]==='function'?s[0]():s[0];say3(s[1]);pointAt(el)

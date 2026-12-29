@@ -99,6 +99,7 @@ function arenaStep(d,dt,rnd=Math.random){
 // ---- Lobby ----
 function arenaMenu(){
  if(!user.owned.length)return confirmFish(requested);
+ if(!learning()&&!user.trained.laga&&!learnLater)return learnAsk();
  const id=user.fish,r=record(id),young=growOf(id);
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
@@ -111,8 +112,63 @@ function arenaMenu(){
 // A half-grown fish may only meet the first rivals.
 const YOUNG_RUNG=2,repeatPrize=i=>20+i*5;
 function arenaHelp(){
- show('Cara main','<p><b>Serang</b> · pantas, guna sedikit tenaga.</p><p><b>Libas</b> · kuat tetapi lambat. Terbatal kalau ikan awak kena dahulu.</p><p><b>Elak</b> · tekan sebelum gelung lawan habis mengecil. Kalau berjaya, serangan seterusnya lebih kuat.</p><p><b>Kembang</b> · pulihkan tenaga (bar biru) dan isi <b>Jurus</b> dengan cepat. Tetapi kalau kena serang masa kembang, sakit lebih.</p><p><b>Jurus</b> · serangan paling kuat. Butangnya penuh bila awak Kembang, Elak tepat pada masanya dan kena Serang atau Libas.</p><p>Gelung kuning ialah serangan biasa. Gelung merah ialah serangan kuat. Gelung putus-putus cuma <b>acah</b>, serangan sebenar datang selepas itu.</p><p>Lawan yang ada perisai hanya boleh dipecahkan dengan <b>Libas</b>.</p><button id="arenaBack">Pilih lawan</button>');
+ show('Cara main','<div class="how">'+howRows()+'<div><i></i><span><b>Bulatan kuning</b>Dia nak serang. Elak!</span></div><div><i class="heavy"></i><span><b>Bulatan merah</b>Serangan kuat. Mesti elak!</span></div><div><i class="fake"></i><span><b>Bulatan putus-putus</b>Tipu saja. Tunggu yang sebenar</span></div><div><i class="guard"></i><span><b>Perisai biru</b>Guna Libas untuk pecahkan</span></div></div><button id="arenaLearn" class="gold">Latihan laga</button><button id="arenaBack">Pilih lawan</button>');
+ $('arenaLearn').onclick=startLearn;
  $('arenaBack').onclick=arenaMenu
+}
+
+const howRows=()=>[['bite','Gigit','Serang biasa, laju'],['dodge','Elak','Lari dari serangan. Lepas tu gigitan lebih kuat'],['flare','Kembang','Isi tenaga (bar biru) dan Jurus'],['lash','Libas','Kuat tapi lambat. Pecahkan perisai'],['ult','Jurus','Paling kuat! Tekan bila bulatan emas penuh']].map(([k,n,x])=>'<div><img alt="" src="laga/'+k+'.webp"><span><b>'+n+'</b>'+x+'</span></div>').join('');
+
+// ---- Lesson: one button at a time. Time waits for the player, nobody can lose. d.learn={n:step,c:count,rest:pause after a good press}
+const lesson=['bite','dodge','bite','flare','lash','ult'];
+let learnLater=false;
+function learnAsk(){
+ show('Cara laga baru!','<div class="hero"><img alt="" src="laga/ult.webp"><div><h3>Latihan 1 minit</h3><p>Belajar 5 butang laga satu-satu. Ikan tak letih, tak boleh kalah, dan dapat <b>100 syiling</b>.</p></div></div><button id="learnGo" class="gold">Mula latihan</button><button id="learnNo">Nanti dulu</button>');
+ $('learnGo').onclick=startLearn;$('learnNo').onclick=()=>{learnLater=true;arenaMenu()}
+}
+async function startLearn(){
+ const id=user.fish;if(loading||duel)return;loading=1;
+ try{await Promise.all([loadFighter(fighters[0],id),loadFighter(fighters[1],foeFish(0,id))])}catch{loading=0;return notify('Gagal memuatkan ikan. Cuba lagi.')}
+ loading=0;duel=Object.assign(newDuel(id,0),{learn:{n:0,c:0,rest:0},practice:true});enterDuel(rivals[0][0])
+}
+// Answers whether time may run.
+function learnStep(d,dt){
+ const L=d.learn,{me,it}=d;if(d.lead>0||d.result)return true;
+ d.time=75;me.hp=Math.max(me.hp,me.max*.5);if(L.n===1&&L.c&&it.tell>.65)me.wait=0;if(L.n!==1)it.gap=Math.max(it.gap,1);if(L.n<5)it.hp=Math.max(it.hp,30);
+ const next=()=>{L.n++;L.c=0;L.fresh=false;L.rest=.9;sfx('coin')},first=!L.fresh;
+ if(L.rest>0){L.rest-=dt;it.gap=Math.max(it.gap,1);return true}
+ L.fresh=true;if(first)L.hp=it.hp;
+ if(L.n===0){me.en=Math.max(me.en,40);if(it.hp<L.hp){L.hp=it.hp;if(++L.c>1)next()}}
+ else if(L.n===1){
+  if(!L.shot){it.tell=it.warn=L.c?1.6:1.9;it.heavy=it.fake=it.again=false;me.counter=0;L.shot=true}
+  else if(me.counter>0){L.shot=false;L.miss=0;if(L.c++)next();else{L.rest=1;sfx('coin')}}
+  else if(it.tell<=0){L.shot=false;L.rest=1.1;L.miss=(L.miss||0)+1;if(L.miss>2)next()}
+  if(!L.c&&it.tell>0&&it.tell<=.32&&me.dodge<=0){me.wait=0;me.en=Math.max(me.en,30);L.now=true;return false}
+  L.now=L.c>0&&it.tell>0&&it.tell<=.65&&me.dodge<=0;if(me.dodge>0)me.dodge=Math.max(me.dodge,it.tell+.1);me.en=Math.max(me.en,30)
+ }
+ else if(L.n===2){me.counter=1.8;it.stun=.6;me.en=Math.max(me.en,30);if(it.hp<L.hp)next()}
+ else if(L.n===3){if(first){me.en=8;me.soul=65}if(!L.c){me.en=8;if(me.flare>0)L.c=1}else if(me.flare<=0)next()}
+ else if(L.n===4){me.en=100;if(first)it.guard=9;else if(it.guard<=0)next();else it.guard=9}
+ else{me.soul=Math.max(me.soul,me.ult>0?0:100);if(me.ult>0){me.soul=0;it.hp=Math.min(it.hp,12)}}
+ return true
+}
+const learnMove=d=>d.lead>0||d.learn.rest>0||d.learn.n===1&&!d.learn.now?'':lesson[d.learn.n];
+function learnTell(d){
+ const L=d.learn,b=$('moves').querySelector('[data-move='+(learnMove(d)||'x')+']');
+ if(d.lead>0)return [null,'Jom belajar laga!'];if(d.result)return [null,'Hebat! Awak dah pandai'];
+ if(L.rest>0)return [null,L.n===1&&L.miss?'Tak apa, <u>cuba lagi</u>':'Bagus!'];
+ return [d.me.ult>0||d.me.flare>0?null:b,[
+  L.c?'Kena! <u>GIGIT</u> sekali lagi':'Tekan <u>GIGIT</u> untuk serang',
+  d.me.dodge>0?'Pandai!':L.now?'<u>SEKARANG!</u> Tekan <u>ELAK</u>':L.c?'Cuba sendiri. Tunggu bulatan <u>hampir rapat</u>...':'Bulatan kuning: dia nak serang! <u>Tunggu</u> ia mengecil...',
+  'Dia terbuka! <u>GIGIT</u> cepat, lebih sakit',
+  L.c?'Tengok, <u>bar biru</u> dan <u>JURUS</u> terisi':'Tenaga habis! <u>KEMBANG</u> untuk isi bar biru',
+  'Dia ada <u>perisai biru</u>. <u>LIBAS</u> untuk pecahkan',
+  d.me.ult>0?'Tengok ni!':'Bulatan emas dah penuh! Tekan <u>JURUS</u>'][L.n]]
+}
+function learnDone(){
+ const first=!user.trained.laga;user.trained.laga=1;if(first)user.coins+=100;save();closeArena();
+ show('Awak dah pandai laga!',(first?'<p class="purse">'+icon('coin')+'+100</p>':'')+'<div class="how">'+howRows()+'</div><button id="learnEnd" class="gold">Pilih lawan</button>');
+ $('learnEnd').onclick=arenaMenu
 }
 
 // ---- Match view ----
@@ -134,15 +190,17 @@ async function startDuel(rung){
  catch{notify('Gagal memuatkan ikan. Cuba lagi.');loading=0;return}
  loading=0;
  r.food=Math.max(0,r.food-15);
- duel=newDuel(id,rung);if(user.tut===4){duel.it.hp=duel.it.max=45;duel.it.atk*=.4}r.vigor=Math.max(0,(r.vigor||0)-20);save();floats=[];duelLast=0;
- for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
- $('myName').textContent='Awak · '+fishName(id);$('foeName').textContent=rivals[rung][0];
+ duel=newDuel(id,rung);if(user.tut===4)duel.learn={n:0,c:0,rest:0};r.vigor=Math.max(0,(r.vigor||0)-20);save();enterDuel(rivals[rung][0])
+}
+function enterDuel(foe){
+ floats=[];duelLast=0;for(const f of fighters)f.dash=f.hurt=f.side=f.fall=0;
+ $('myName').textContent='Awak · '+fishName(duel.id);$('foeName').textContent=foe;
  if(panel.open)panel.close();
  $('hub').hidden=true;$('arena').hidden=false;arenaOn=true
 }
 function closeArena(){duel=null;arenaOn=false;$('arena').hidden=true;$('arena').classList.remove('pvp');mainMenu()}
 function finishDuel(){
- if(duel.pvp)return pvpFinish();
+ if(duel.pvp)return pvpFinish();if(duel.practice)return learnDone();if(duel.learn&&duel.result==='win')user.trained.laga=1;
  const d=duel,r=record(d.id),win=d.result==='win',first=win&&d.rung===user.arena.rung,prize=win?(first?rivals[d.rung][7]:repeatPrize(d.rung)):0;
  r.health=Math.max(15,r.health-(win?4:12));
  if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first){window.onRival?.(d.rung);user.arena.rung++}}
@@ -169,7 +227,7 @@ function drawArena(now){
  const d=duel,W=ring.clientWidth,H=ring.clientHeight,k=Math.min(2,devicePixelRatio);
  if(!W||!H)return;
  if(ring.width!==Math.round(W*k)||ring.height!==Math.round(H*k)){ring.width=Math.round(W*k);ring.height=Math.round(H*k)}
- if(!panel.open){t+=dt;arenaStep(d,dt)}
+ if(!panel.open){t+=dt;if(!d.learn||learnStep(d,dt))arenaStep(d,dt)}
  if(d.it.tell>0&&d.it.warn!==d.rang){d.rang=d.it.warn;sfx(d.it.heavy?'warnBig':'warn')}else if(d.it.tell<=0)d.rang=0;
  if(d.result&&!d.sung){d.sung=true;sfx(d.result==='win'?'win':'lose')}
  for(const [kind,who,text,big] of d.events.splice(0)){
@@ -215,20 +273,23 @@ function drawArena(now){
  rg.globalAlpha=1;
  bar('myHp',d.me.hp,d.me.max);bar('foeHp',d.it.hp,d.it.max);bar('myEn',d.me.en,100);
  $('clock').textContent=Math.max(0,Math.ceil(d.time));
- const msg=d.result?(d.result==='win'?'Lawan mengalah!':'Ikan awak mengalah'):d.lead>0?(d.lead>.5?'Sedia…':'Mula!'):d.me.ult>0?'JURUS!':d.me.counter>0?'Balas sekarang!':d.me.soul>=100?'Tekan JURUS!':'';
+ const msg=d.result?(d.result==='win'?'Lawan mengalah!':'Ikan awak mengalah'):d.lead>0?(d.lead>.5?'Sedia…':'Mula!'):d.me.ult>0?'JURUS!':d.learn?'':d.me.counter>0?'Balas sekarang!':d.me.soul>=100?'Tekan JURUS!':'';
  if($('call').textContent!==msg)$('call').textContent=msg;
- for(const b of $('moves').children){const m=moves[b.dataset.move];b.classList.toggle('off',!!d.result||d.lead>0||d.me.wait>0||d.me.en<m.cost||b.dataset.move==='ult'&&d.me.soul<100)}
+ for(const b of $('moves').children){const m=moves[b.dataset.move];b.classList.toggle('hint',!d.learn&&!d.result&&b.dataset.move===helpMove(d));b.classList.toggle('off',!!d.learn&&learnMove(d)!==b.dataset.move||!!d.result||d.lead>0||d.me.wait>0||d.me.en<m.cost||b.dataset.move==='ult'&&d.me.soul<100)}
  const u=$('moves').querySelector('[data-move=ult]'),full=d.me.soul>=100;u.style.setProperty('--soul',Math.round(d.me.soul)+'%');u.classList.toggle('full',full&&!d.result)
  if(d.result&&d.over>1.7)finishDuel()
 }
+// The first rivals, and the lowest rank of the Arena: the right button glows.
+const helpMove=d=>!(d.pvp?rankOfPts(arena2?.points||0)<1:d.rung<3)?'':d.it.tell>0&&!d.it.fake&&d.it.tell<.46?'dodge':d.it.guard>0?'lash':d.me.en<18?'flare':'';
+const press=key=>{if(duel&&!panel.open&&(!duel.learn||learnMove(duel)===key))duelMove(duel,key)};
 for(const b of $('moves').children){
- const go=()=>{if(duel&&!panel.open)duelMove(duel,b.dataset.move)};
+ const go=()=>press(b.dataset.move);
  b.onpointerdown=e=>{e.preventDefault();go()};
  b.onclick=e=>{if(e.detail===0)go()}
 }
-addEventListener('keydown',e=>{const k={KeyA:'bite',KeyS:'lash',KeyD:'dodge',KeyF:'flare',KeyG:'ult'}[e.code];if(k&&duel&&!panel.open&&!e.repeat)duelMove(duel,k)});
+addEventListener('keydown',e=>{const k={KeyA:'bite',KeyS:'lash',KeyD:'dodge',KeyF:'flare',KeyG:'ult'}[e.code];if(k&&!e.repeat)press(k)});
 $('retreat').onclick=()=>{
- if(!duel||duel.result)return;
+ if(!duel||duel.result)return;if(duel.practice)return closeArena(),arenaMenu();
  show('Berundur?','<p>Perlawanan ini dikira kalah.'+(duel.pvp?' Mata arena akan turun.':'')+'</p><button id="yes">Ya, berundur</button><button id="no">Sambung lawan</button>');
  $('yes').onclick=()=>{panel.close();if(duel&&!duel.result)duel.result='lose'};$('no').onclick=()=>panel.close()
 };
