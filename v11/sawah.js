@@ -7,7 +7,7 @@ const COLS=8,ROWS=5,PLOT=4,DEEP2=3.3,FIELD_W=COLS*PLOT,FIELD_H=ROWS*DEEP2,WADE=.
 const hop=(a,b,c,d)=>Math.hypot(a-c,b-d);
 function newSawah(rnd=Math.random,sky=skyNow()){
  const T=newTrip(0,rnd);
- Object.assign(T,{fp:true,sky,time:SAWAH_TIME,scoops:SAWAH_SCOOPS,bubbles:[],fish:[],tufts:[],banks:[],clods:[],pools:[],far:[],spawn:6,next:10+rnd()*14,warned:0,a:0});
+ Object.assign(T,{fp:true,sky,time:SAWAH_TIME,scoops:SAWAH_SCOOPS,bubbles:[],fish:[],tufts:[],banks:[],clods:[],pools:[],far:[],spawn:6,next:6+rnd()*7,warned:0,a:0});
  const wall=(x1,y1,x2,y2)=>{T.banks.push([x1,y1,x2,y2]);const n=Math.max(1,Math.round(hop(x1,y1,x2,y2)/.2));for(let i=0;i<=n;i++)T.clods.push({x:x1+(x2-x1)*i/n+(rnd()-.5)*.05,y:y1+(y2-y1)*i/n+(rnd()-.5)*.05,pic:1+Math.floor(rnd()*4),s:.5+rnd()*.14,flip:rnd()<.5})};
  wall(0,0,FIELD_W,0);wall(0,FIELD_H,FIELD_W,FIELD_H);wall(0,0,0,FIELD_H);wall(FIELD_W,0,FIELD_W,FIELD_H);
  const gap=1.15,all=COLS*ROWS;T.gaps=[];
@@ -63,22 +63,38 @@ function onBank(T,x,y,r=.13){
 }
 function clearWay(T,x,y,a,b){const n=Math.ceil(hop(x,y,a,b)/.12);for(let i=1;i<=n;i++)if(onBank(T,x+(a-x)*i/n,y+(b-y)*i/n,.1))return false;return true}
 // kind -1: something moving on its own. 0 to 3: under white, purple, gold or red bubbles, mostly in front of the player.
-function addFish(T,rnd,kind,start=false){
- const life=kind<0?25+rnd()*30:signs[kind][0]*1.3,far=kind<0?3:AHEAD+clamp(CREEP*life*.75,.6,2.7),low=kind<0?(start?1.2:1.9):1.75;
- for(let i=0;i<140;i++){
-  const a=T.a+(rnd()-.5)*(kind>=0&&rnd()<.8?1.7:2*PI),d=low+rnd()*(far-low),x=T.x+cos(a)*d,y=T.y+sin(a)*d;
+// ahead: only where the player can see it now, and the best of several such spots, with the least rice in the way.
+// first: the Epic of the very first trip. It comes up anywhere, waits long and cannot be frightened away.
+function addFish(T,rnd,kind,start=false,ahead=false,first=false){
+ const life=first?75:kind<0?25+rnd()*30:signs[kind][0]*1.3,far=kind<0?3:AHEAD+clamp(CREEP*life*.75,.6,2.7),low=kind<0?(start?1.2:1.9):1.75,good=[];let group='';
+ for(let i=0;i<(ahead?220:140)&&good.length<(ahead?7:1);i++){
+  const a=T.a+(rnd()-.5)*(ahead?1.15:kind>=0&&rnd()<.8?1.7:2*PI),d=low+rnd()*(far-low),x=T.x+cos(a)*d,y=T.y+sin(a)*d;
   if(onBank(T,x,y,.22)||kind>=0&&!clearWay(T,T.x,T.y,x,y)||T.fish.some(f=>hop(f.x,f.y,x,y)<.35))continue;
   // Rare kinds only come up where they like to be.
-  let group='';if(kind===1){const l=groupsNow(T.sky).filter(k=>inZone(T,zones[k],x,y));if(!l.length)continue;group=l[Math.floor(rnd()*l.length)];if(group==='siang'&&rnd()<.4)return null}
+  let g='';if(first){const l=groupsNow(T.sky);g=l[Math.floor(rnd()*l.length)]}else if(kind===1){const l=groupsNow(T.sky).filter(k=>inZone(T,zones[k],x,y));if(!l.length)continue;g=l[Math.floor(rnd()*l.length)];if(g==='siang'&&rnd()<.4)return null}
   if(kind===2&&!(T.legend&&inZone(T,T.legend.zone,x,y)))continue;
-  const roll=kind===0?pick(BUBBLE_ODDS,rnd):kind<0?pick(STIR_ODDS,rnd):2,rank=kind>0?kind+1:rnd()<(kind<0?.12:.103)?1:0;
-  // Some bubbles are only gas from the mud, and some stirs are only a frog.
-  const f={x,y,kind,life,full:life,fear:0,scares:0,seed:rnd()*9,a:rnd()*2*PI,v:.04,turn:rnd()*2,stir:rnd()*4,gas:roll<2?['trash','useful'][roll]:'',data:roll<2?null:wildFish(0,rank,rnd,T.sky,group)};
-  T.fish.push(f);if(kind>=0)T.events.push(['bubble',f]);return f
+  good.push([ahead?riceBefore(T,x,y).length:0,x,y,g])
  }
- return null
+ if(!good.length)return null;const [,x,y,g]=good.sort((p,q)=>p[0]-q[0])[0];group=g;
+ const roll=kind===0?pick(BUBBLE_ODDS,rnd):kind<0?pick(STIR_ODDS,rnd):2,rank=kind>0?kind+1:rnd()<(kind<0?.12:.103)?1:0;
+ // Some bubbles are only gas from the mud, and some stirs are only a frog.
+ const f={x,y,kind,life,full:life,fear:0,scares:0,seed:rnd()*9,a:rnd()*2*PI,v:.04,turn:rnd()*2,stir:rnd()*4,gas:roll<2?['trash','useful'][roll]:'',data:roll<2?null:wildFish(0,rank,rnd,T.sky,group)};
+ // The last stems that would still hide it lie down.
+ if(ahead)for(const o of riceBefore(T,x,y))o.down=true;
+ T.fish.push(f);if(kind>=0)T.events.push(['bubble',f]);return f
 }
-function sawahBubble(T,rnd=Math.random,force=-1){const k=force>=0?force:pick(places[0][3],rnd);return addFish(T,rnd,k)||(force<0&&k?addFish(T,rnd,0):null)}
+// The rice between the player's eyes and a spot on the water.
+function riceBefore(T,x,y){
+ const dx=x-T.x,dy=y-T.y,d=Math.hypot(dx,dy)||1;
+ return T.tufts.filter(g=>{const k=((g.x-T.x)*dx+(g.y-T.y)*dy)/d;return !g.down&&k>.3&&k<d+.05&&Math.abs((g.x-T.x)*dy-(g.y-T.y)*dx)/d<.2})
+}
+function sawahBubble(T,rnd=Math.random,force=-1){
+ const k=force>=0?force:pick(places[0][3],rnd),far=(T.blind||0)>5,f=addFish(T,rnd,k,false,!far)||(force<0&&k?addFish(T,rnd,0,false,!far):null);
+ // Facing a bank there is no room ahead: try again a moment later, and after a few times take any spot.
+ T.blind=f?0:(T.blind||0)+1;return f
+}
+// The first trip of a player: an Epic, for sure, a few seconds after the start.
+function firstTrip(T){T.firstDue=SAWAH_TIME-14;T.snakeDue=T.leechDue=-1;return T}
 const senseOf=f=>f.kind<0?1:signs[f.kind][1];
 // Frighten a fish: it shoots into the nearest rice clump and hides, or leaves after the third time.
 function bolt(T,f,rnd){
@@ -109,7 +125,9 @@ function sawahStep(T,dt,input,rnd=Math.random){
     if(!onBank(T,nx,ny))T.x=nx,T.y=ny;else if(!onBank(T,nx,T.y))T.x=nx;else if(!onBank(T,T.x,ny))T.y=ny;else T.v*=.8;
     if(Math.floor(T.step)!==was){const side=Math.floor(T.step)%2?1:-1,q={x:T.x+cos(T.a)*.45-sin(T.a)*side*.16,y:T.y+sin(T.a)*.45+cos(T.a)*side*.16};T.events.push(['wade',T.v>CREEP]);T.rings.push({...q,t:0,big:T.v>CREEP});T.mud.push({...q,t:T.v>CREEP?0:1.6})}
    }
-   if((T.next-=dt)<=0){T.next=24+rnd()*24;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake)sawahBubble(T,rnd)}
+   if((T.next-=dt)<=0){T.next=18+rnd()*16;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake&&!T.firstDue&&!T.first&&!sawahBubble(T,rnd))T.next=1.2}
+   if(T.first&&!T.fish.includes(T.first)){T.first=T.aim=null;if(!T.gotFirst)T.firstDue=T.time-4}
+   if(T.firstDue&&T.time<T.firstDue){T.firstDue=T.time-1.2;const f=addFish(T,rnd,1,false,true,true);if(f){f.still=true;T.first=T.aim=f;T.firstDue=0;T.events.push(['lucky'])}}
    if(T.time<T.legendDue&&!T.snake){T.legendDue=T.time-2;if(inZone(T,T.legend.zone,T.x+cos(T.a),T.y+sin(T.a))||inZone(T,T.legend.zone,T.x,T.y))if(rnd()<.35?callSnake(T,rnd,2):sawahBubble(T,rnd,2))T.legendDue=-1}
    if(T.time<T.peekDue&&!T.snake&&!T.train){T.peekDue=-1;const dir=rnd()<.5?1:-1,a=T.a+(rnd()-.5)*.5;T.peek={t:0,dir,x:T.x+cos(a)*4.3,y:T.y+sin(a)*4.3};T.events.push(['peek'])}
    if(T.time<T.mythDue&&!T.snake){T.mythDue=T.time-2;if(rnd()<.35?callSnake(T,rnd,3):sawahBubble(T,rnd,3))T.mythDue=-1}
@@ -159,7 +177,7 @@ function sawahScoop(T,rnd=Math.random){
  if(f?.guard){const s=T.snake;f.guard=false;T.fish=T.fish.filter(o=>o!==f);snakeLeaves(T,s);return fillBasket(T,'fish',f.data,rnd)}
  // In the rice there is room to slip away: about half the time it shoots out again.
  if(f&&f.hidden&&rnd()<.5){f.hidden=0;f.home=null;f.dash=0;bolt(T,f,rnd);T.events.push(['slip']);return fillBasket(T,'trash',null,rnd)}
- if(f){T.fish.splice(T.fish.indexOf(f),1);return fillBasket(T,f.gas==='trash'&&rnd()<.14?'eel':f.gas||'fish',f.data,rnd)}
+ if(f){T.fish.splice(T.fish.indexOf(f),1);if(f===T.first){T.gotFirst=true;T.first=T.aim=null}return fillBasket(T,f.gas==='trash'&&rnd()<.14?'eel':f.gas||'fish',f.data,rnd)}
  let r=pick(stale?[95,5,0,0]:BLIND_ODDS,rnd);
  if(!r&&!stale&&rnd()<.14)r=4;
  fillBasket(T,['trash','useful','fish','fish','eel'][r],r===2||r===3?wildFish(0,r-2,rnd,T.sky):null,rnd)

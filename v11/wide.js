@@ -177,6 +177,7 @@ function nextStep(){
  if(broodStage()?.key==='ready')return ['Anak ikan sudah besar',breedMenu];
  const id=user.fish,r=record(id),g=growOf(id);
  if(r.food<=(g?50:25))return ['Beri makan ikan',care];
+ if(!learning()&&!user.trip.lucky&&nets()>0&&user.owned.length<user.slots)return ['Ikan EPIC menunggu di sawah!',()=>tripMenu()];
  if(user.claimed.length<goalsReady())return ['Ambil ganjaran misi',()=>$('missions').click()];
  if(giftReady())return ['Ambil hadiah harian',()=>$('missions').click()];
  if(taskWaits())return ['Ambil ganjaran misi harian',()=>$('missions').click()];

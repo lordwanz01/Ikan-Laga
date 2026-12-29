@@ -21,10 +21,10 @@ function endTrain(done){
  if(done)user.trained[kind]=1;if(first)user.coins+=100;save();mainMenu();if(!done)return;
  const bag=user.trip.bucket.length;sfx('found2');
  show(kind==='cedok'?'Dah pandai cedok!':'Ular pun kalah!',(first?'<p class="purse">'+icon('coin')+'+100</p>':'')+(kind==='cedok'
-  ?'<p><b>Buih putih</b> mungkin ikan, mungkin syiling atau sampah. <b class="r2">Buih ungu</b> pasti Epic. <b class="r3">Buih emas</b> pasti Legendary. <b class="r4">Buih merah</b> pasti Mythic. Jalan laju dekat buih, ikan lari.</p><p>Kadang-kadang <b>ular sawa</b> datang menjaga ikan Epic. Nak belajar cara curi ikan dia?</p><button id="trainNext" class="gold">Latihan ular</button>'
+  ?(user.trip.lucky?'':'<p class="lucky">Kejutan! Trip pertama awak <b class="r2">pasti ada ikan EPIC</b>.</p>')+'<p><b>Buih putih</b> mungkin ikan, mungkin syiling atau sampah. <b class="r2">Buih ungu</b> pasti Epic. <b class="r3">Buih emas</b> pasti Legendary. <b class="r4">Buih merah</b> pasti Mythic. Jalan laju dekat buih, ikan lari.</p><p>Kadang-kadang <b>ular sawa</b> datang menjaga ikan Epic. Nak belajar cara curi ikan dia?</p><button id="trainNext">Latihan ular</button>'
   :'<p>Ingat tiga warna: <b class="r5">hijau</b> tahan, <b class="r3">kuning</b> lepas, <b class="r4">merah</b> diam. Dalam sawah betul, kalau kena patuk awak hilang 15 saat dan seekor ikan dalam baldi.</p>')
-  +'<button id="trainEnd" class="'+(kind==='ular'?'gold':'')+'">'+(bag?'Simpan ikan':'Pergi ke sawah')+'</button>');
- if($('trainNext'))$('trainNext').onclick=()=>startTrain('ular');$('trainEnd').onclick=tripMenu
+  +'<button id="trainEnd" class="gold">'+(bag?'Simpan ikan':'Pergi ke sawah')+'</button>');
+ if($('trainNext'))$('trainNext').onclick=()=>startTrain('ular');$('trainEnd').onclick=()=>!bag&&nets()?startTrip(0):tripMenu()
 }
 // A bubble that waits right in front of the player, a few steps away.
 function trainBubble(T){

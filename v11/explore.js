@@ -164,7 +164,7 @@ function tripMenu(){
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+mythBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+mythBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
  $('mythBar').onclick=mythView;$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
@@ -193,7 +193,7 @@ function startTrip(i,practice=null){
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
- stick=null;trip=practice?practice():i?newTrip(i):newSawah();trip.last=0;rainSound(trip.sky?.wet);
+ stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);trip.last=0;rainSound(trip.sky?.wet);
  say(i?'Seret di kiri untuk berjalan. Cari buih!':'Kiri: jalan. Kanan: pusing pandangan. Cari buih!',practice?.01:5);tripHud()
 }
 function say(text,time=1.8){$('tripTip').textContent=text;trip.tip=time}
@@ -224,7 +224,7 @@ function nextScoop(){
 }
 function reveal(){
  const T=trip,f=T.basket.fish,keep=!T.train||T.train==='cedok'&&!user.trained.cedok;
- if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train)did('ikan');T.mode='show';save();tripHud();
+ if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train)did('ikan');if(T.gotFirst)user.trip.lucky=1;T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
  const last=user.trip.bucket.length>=BUCKET||T.scoops<1||T.time<=0;
  $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
@@ -250,6 +250,7 @@ function tripEvent([name,x]){
  const T=trip;
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
+ if(name==='lucky')say('Buih UNGU! Ikut anak panah, jalan perlahan',7);
  if(name==='peek'){$('tripTip').textContent='';sfx('splash');sfx('flee')}
  if(name==='peeked')say('Kelibat merah tadi... Mythic!',3)
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
