@@ -200,9 +200,12 @@ function foodMenu(){
  for(const b of $('inside').querySelectorAll('[data-yard]'))b.onclick=()=>catchRoom(b.dataset.yard);
  $('toFeed').onclick=feedRoom
 }
+// In the tutorial nobody goes round in circles: after a second empty net the larvae are given.
+let emptyNets=0;
 function catchResult(){
- const K=farm,k=K.kind,kept=finishCatch(K);closeFarm();sfx(K.got?'found2':'lose');
- show(K.got?'Dapat '+K.got+' '+foods[k].name.toLowerCase()+'!':'Tak dapat apa-apa','<p>'+(K.got?(kept<K.got?'Simpanan penuh, '+kept+' sahaja disimpan. ':'')+'Tahan sehari. Bagi makan sementara dia hidup.':'Cuba lagi, perlahan-lahan.')+'</p><button id="toFeed" class="gold">Beri makan ikan</button><button id="toYard">Cari lagi</button>');
+ const K=farm,k=K.kind,help=user.tut===2&&!K.got&&++emptyNets>1;if(help)K.got=3;
+ const kept=finishCatch(K);closeFarm();sfx(K.got?'found2':'lose');
+ show(K.got?'Dapat '+K.got+' '+foods[k].name.toLowerCase()+'!':'Tak dapat apa-apa','<p>'+(help?'Tak apa, kami bagi awak 3 ekor dulu. ':'')+(K.got?(kept<K.got?'Simpanan penuh, '+kept+' sahaja disimpan. ':'')+'Tahan sehari. Bagi makan sementara dia hidup.':'Cuba lagi, perlahan-lahan.')+'</p>'+(K.got?'<button id="toFeed" class="gold">Beri makan ikan</button><button id="toYard">Cari lagi</button>':'<button id="toYard" class="gold">Cari lagi</button><button id="toFeed">Beri makan ikan</button>'));
  $('toFeed').onclick=feedRoom;$('toYard').onclick=foodMenu
 }
 
