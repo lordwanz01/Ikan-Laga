@@ -1,0 +1,128 @@
+// Harta Kampung: one old thing lies buried in every field trip, far from the start. A column of golden light shows
+// the way over the rice; one scoop on the mound brings it up. user.harta = {id: how many}, user.hartaSet = sets already paid.
+const hartaAll=[ // name, tier (0 easy, 1 rare, 2 heirloom), what the player reads
+ ['Guli',0,'Main tepi longkang sampai Maghrib. Kalah, guli habis.'],
+ ['Batu Seremban',0,'Lambung satu, sambut lima. Nenek paling handal.'],
+ ['Getah',0,'Sambung getah panjang-panjang, lepas tu lompat sampai pusat.'],
+ ['Tempurung',0,'Jalan atas tempurung. Yang jatuh kena gelak.'],
+ ['Gasing',0,'Lilit tali ketat, baling, dan tengok siapa pusing paling lama.'],
+ ['Lastik',0,'Dahan jambu bercabang dua paling sedap buat lastik.'],
+ ['Mangkuk Tingkat',1,'Bekal ayah ke sawah. Nasi bawah, lauk atas.'],
+ ['Pelita Ayam',1,'Bila letrik putus, satu rumah berkumpul keliling pelita.'],
+ ['Congkak',1,'Tujuh lubang, dua rumah, dan sepupu yang suka main tipu.'],
+ ['Radio Lama',1,'Kena ketuk sikit baru keluar suara.'],
+ ['Wau Bulan',2,'Berdengung atas sawah selepas musim menuai.'],
+ ['Tepak Sirih',2,'Tembaga lama, turun-temurun. Entah siapa yang tanam di sini.']];
+const hartaSets=[['Budak Kampung',0,300],['Rumah Nenek',1,700],['Pusaka',2,1500]];
+const HARTA_ODDS=[68,26,6],HARTA_NEW=[40,120,400],HARTA_OLD=[15,40,150],HARTA_REACH=.36;
+const hartaName=['Biasa','Jarang jumpa','Pusaka'],hartaGlow=[5,1,3];
+const PETI=20,keyArt=['k1','k2','k3'],hartaPic=i=>'explore/h'+(i+1)+'.webp',hartaHas=i=>user.harta?.[i]||0,hartaCount=()=>hartaAll.filter((_,i)=>hartaHas(i)).length;
+const inSet=k=>hartaAll.map((_,i)=>i).filter(i=>hartaAll[i][1]===k),setFull=k=>inSet(k).every(hartaHas),setPaid=k=>!!user.hartaSet?.includes(k);
+const setWaits=()=>hartaSets.some((_,k)=>setFull(k)&&!setPaid(k));
+// ---- Rules (no page) ----
+// Something already found is drawn again once, so the book fills up instead of repeating.
+function hartaDraw(has,rnd=Math.random){
+ const l=inSet(pick(HARTA_ODDS,rnd)),one=()=>l[Math.floor(rnd()*l.length)];let i=one();if(has(i))i=one();return i
+}
+function hartaPlace(T,id,rnd=Math.random){
+ for(let n=0;n<900;n++){
+  const x=.6+rnd()*(FIELD_W-1.2),y=.6+rnd()*(FIELD_H-1.2),d=hop(x,y,T.x,T.y);
+  if(d<5.5||d>(n<600?9.5:14)||onBank(T,x,y,.4))continue;
+  // Room to stand around it: the rice right on top of it is gone.
+  T.tufts=T.tufts.filter(g=>hop(g.x,g.y,x,y)>.42);T.harta={x,y,id,next:SAWAH_TIME-9,show:0};return T.harta
+ }
+ return null
+}
+function hartaStep(T,dt){
+ const h=T.harta;if(!h||T.mode!=='walk')return;
+ if(h.show>0)h.show-=dt;
+ const d=hop(h.x,h.y,T.x,T.y);
+ if(T.time<h.next&&!T.snake&&!T.leech&&d>2){h.next=T.time-(h.told?55:40);h.show=7;T.events.push(['glint',h.told]);h.told=true}
+ if(d<2&&!h.close){h.close=true;T.events.push(['dig'])}
+ // Close by, the stems in the way lie down.
+ if(d<2.2)for(const g of riceBefore(T,h.x,h.y))g.down=true
+}
+const hartaNear=T=>T.harta&&hop(T.harta.x,T.harta.y,spotOf(T).x,spotOf(T).y)<HARTA_REACH;
+function hartaScoop(T,rnd){const id=T.harta.id;T.harta=null;fillBasket(T,'harta',null,rnd);T.basket.id=id;T.basket.items=T.basket.items.map(i=>i.over&&i.kind!=='leaf2'?{...i,kind:'mud'}:i)}
+// ---- Picture ----
+function drawMound(h,X,Z,S,W,hz){
+ const F=LENS*S/Z,x=W/2+X*F,y=hz+EYE*F,s=F*.42,im=art.mud,a=clamp((Z-.3)/.3,0,1);
+ pc.save();pc.globalAlpha=a;pc.translate(x,y);pc.save();pc.scale(1,.42);glow(0,0,s*1.5,'#ffcf4a',.6*a);pc.globalAlpha=a;if(loaded(im))pc.drawImage(im,-s*.6,-s*.75,s*1.2,s*1.2);pc.restore();
+ // A corner of it sticks out of the mud.
+ const o=art['h'+(h.id+1)];if(loaded(o)){pc.save();pc.beginPath();pc.rect(-s,-s,2*s,s*.93);pc.clip();pc.rotate(-.35);const c=copyOf('h'+(h.id+1),'#3a2710d8');if(c)pc.drawImage(c,-s*.24,-s*.4,s*.48,s*.48);pc.restore()}
+ pc.restore()
+}
+// The light stands over the rice, so it is seen from far. Outside the view an arrow points to it for a few seconds.
+function drawGlint(T,see,S,W,H,hz){
+ const h=T.harta;if(!h||T.mode!=='walk'&&T.mode!=='dip')return;
+ const [X,Z]=see(h.x,h.y),d=Math.hypot(X,Z),F=LENS*S/Math.max(Z,.3),x=W/2+X*F,seen=Z>.35&&x>-20&&x<W+20;
+ const star=(px,py,r,al)=>{pc.save();pc.translate(px,py);pc.globalAlpha=al;pc.fillStyle='#fff6cf';for(let i=0;i<2;i++){pc.rotate(PI/2*i+.12*sin(t*2));pc.beginPath();pc.moveTo(0,-r);pc.quadraticCurveTo(r*.09,-r*.09,r,0);pc.quadraticCurveTo(r*.09,r*.09,0,r);pc.quadraticCurveTo(-r*.09,r*.09,-r,0);pc.quadraticCurveTo(-r*.09,-r*.09,0,-r);pc.fill()}pc.restore()};
+ if(seen){
+  const y=hz+EYE*F,w=clamp(F*.13,7,S*.09),top=Math.min(hz*.25,y-F*.9),k=(.82+.16*sin(t*2.2))*clamp((d-.7)/1.6,.3,1),g=pc.createLinearGradient(0,top,0,y);
+  g.addColorStop(0,'#ffe48a00');g.addColorStop(.45,'#ffdf7a');g.addColorStop(1,'#ffc93a');glow(x,top+(y-top)*.3,S*.17,'#ffd95e',.45*k);pc.save();pc.globalAlpha=k*.62;pc.fillStyle=g;pc.beginPath();pc.moveTo(x-w*.5,y);pc.lineTo(x-w*1.1,top);pc.lineTo(x+w*1.1,top);pc.lineTo(x+w*.5,y);pc.fill();pc.globalAlpha=k;pc.beginPath();pc.moveTo(x-w*.16,y);pc.lineTo(x-w*.3,top);pc.lineTo(x+w*.3,top);pc.lineTo(x+w*.16,y);pc.fill();pc.restore();
+  for(let i=0;i<4;i++){const q=(t*.22+i*.27)%1;star(x+sin(i*3+t)*w*.9,y+(top-y)*q*.8,S*(.012+.009*((i*.61)%1)),sin(q*PI)*.95)}
+ }else if(h.show>0){
+  const right=Math.atan2(X,Z)>0,px=right?W-S*.12:S*.12,py=H*.46,a=Math.min(1,h.show),s=S*(.045+.006*sin(t*7));
+  pc.save();pc.globalAlpha=a;pc.translate(px,py);if(!right)pc.scale(-1,1);glow(0,0,S*.12,'#ffcf4a',.5*a);pc.globalAlpha=a;pc.fillStyle='#ffd24a';pc.strokeStyle='#3a1c02';pc.lineWidth=4;pc.lineJoin='round';pc.beginPath();pc.moveTo(s,0);pc.lineTo(-s*.6,-s);pc.lineTo(-s*.15,0);pc.lineTo(-s*.6,s);pc.closePath();pc.stroke();pc.fill();pc.restore()
+ }
+ pc.globalAlpha=1
+}
+// ---- Found ----
+function hartaFound(){
+ const T=trip,i=T.basket.id,[name,k,line]=hartaAll[i],fresh=!hartaHas(i),coins=(fresh?HARTA_NEW:HARTA_OLD)[k];
+ user.harta??={};user.harta[i]=hartaHas(i)+1;T.got.coins+=coins;T.mode='show';save();tripHud();$('sweepAll').hidden=true;$('tripTip').textContent='';
+ const l=inSet(k),n=l.filter(hartaHas).length,full=fresh&&n===l.length;
+ $('reveal').innerHTML='<img alt="" src="'+hartaPic(i)+'"><div><b class="r'+hartaGlow[k]+'">Harta Kampung · '+hartaName[k]+'</b><h3>'+name+(fresh?' <i class="hNew">BARU</i>':'')+'</h3><p>'+line+'<br><b>+'+coins+' syiling</b> · '+(full?'Set '+hartaSets[k][0]+' LENGKAP! Ambil hadiah di Buku Sawah':'Set '+hartaSets[k][0]+' '+n+'/'+l.length)+'</p><button id="goOn">'+(T.scoops<1||T.time<=0?'Pulang':'Teruskan')+'</button></div>';
+ $('reveal').className='glow'+hartaGlow[k]+' harta';$('reveal').hidden=false;setTimeout(()=>sfx(full?'found3':['found0','found1','found3'][k]),480);
+ $('goOn').onclick=()=>{if(trip===T&&T.mode==='show')nextScoop()}
+}
+// ---- Buku Sawah ----
+const hartaBar=()=>'<button id="hartaBar"><img alt="" src="'+(user.peti?petiPic():hartaPic(4))+'"><span><b>Buku Sawah '+hartaCount()+'/'+hartaAll.length+'</b><small>'+(petiReady()?'<b>3 kunci dah cukup! Buka peti</b>':setWaits()?'<b>Set lengkap! Ambil hadiah</b>':user.peti?'Peti berkunci: '+petiKeys()+'/3 kunci':'Cari cahaya emas di sawah')+'</small></span></button>';
+function hartaBook(){
+ show('Buku Sawah · '+hartaCount()+'/'+hartaAll.length,(user.peti?'<div class="petiRow"><img alt="" src="'+petiPic()+'"><div><b>Peti berkunci · '+petiKeys()+'/3 kunci</b>'+keyRow()+(petiReady()?'<button id="petiBook" class="gold">Buka peti!</button>':'')+'</div></div>':'')+hartaSets.map(([name,k,prize])=>{
+  const l=inSet(k),n=l.filter(hartaHas).length,paid=setPaid(k),full=n===l.length;
+  return '<div class="hSet"><h3 class="r'+hartaGlow[k]+'">'+name+' · '+n+'/'+l.length+'</h3><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':(full?'Ambil ':'Hadiah ')+prize.toLocaleString('en-US')+icon('coin'))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
+ for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);user.coins+=hartaSets[k][2];save();sfx('found3');const y=panel.scrollTop;hartaBook();panel.scrollTop=y;notify('Set '+hartaSets[k][0]+' lengkap! +'+hartaSets[k][2].toLocaleString('en-US')+' syiling')};
+ if($('petiBook'))$('petiBook').onclick=()=>petiOpen(()=>setTimeout(hartaBook));
+ $('hBack').onclick=tripMenu
+}
+
+// ---- The locked chest ----
+// Some trips hide a chest instead of an old thing. It has three locks, and its three keys turn up anywhere a player scoops
+// (never in place of a fish). user.peti = {k:[0,1,0], dry: scoops since the last key}; it stays until it is opened.
+const keyName=['Kunci Kayu','Kunci Perak','Kunci Emas'],PETI_ODDS=.45,KEY_ODDS=[.2,.13,.09],KEY_SURE=12;
+const keyPic=k=>'explore/k'+(k+1)+'.webp',petiPic=open=>'explore/'+(open?'peti2':'h'+(PETI+1))+'.webp';
+const petiKeys=()=>user.peti?.k.filter(Boolean).length||0,petiReady=()=>petiKeys()===3,petiDue=(rnd=Math.random)=>!user.peti&&rnd()<PETI_ODDS;
+// Which key this scoop brings up, or -1. A spot scooped a moment ago holds none, and a long dry spell ends for sure.
+function keyDraw(T,rnd){
+ const p=user.peti;if(!p||T.train||petiReady()||T.stale){T.stale=false;return -1}
+ p.dry=(p.dry||0)+1;if(p.dry<KEY_SURE&&rnd()>=KEY_ODDS[petiKeys()])return -1;
+ p.dry=0;const left=[0,1,2].filter(k=>!p.k[k]);return left[Math.floor(rnd()*left.length)]
+}
+const keyRow=(hot=-1)=>'<div class="keys3">'+[0,1,2].map(k=>'<span class="'+(k===hot?'hot':'')+'"><img class="'+(user.peti?.k[k]?'':'no3')+'" alt="'+keyName[k]+'" src="'+keyPic(k)+'"></span>').join('')+'</div>';
+function petiHud(){const e=$('petiHud'),p=user.peti;e.hidden=!p||!trip?.fp||!!trip.train;if(!e.hidden)e.innerHTML='<img alt="Peti" src="'+petiPic()+'">'+[0,1,2].map(k=>'<img class="'+(p.k[k]?'':'no3')+'" alt="" src="'+keyPic(k)+'">').join('')}
+function petiShow(img,glow,head,name,text,go){
+ const T=trip;T.mode='show';save();tripHud();petiHud();$('sweepAll').hidden=true;$('tripTip').textContent='';
+ $('reveal').innerHTML='<img alt="" src="'+img+'"><div><b class="r3">'+head+'</b><h3>'+name+'</h3>'+text+(go?'<button id="petiGo" class="gold">Buka peti!</button>':'')+'<button id="goOn" class="'+(go?'later':'')+'">'+(T.scoops<1||T.time<=0?'Pulang':'Teruskan')+'</button></div>';
+ $('reveal').className='glow'+glow+' harta';$('reveal').hidden=false;const on=()=>{if(trip===T&&T.mode==='show')nextScoop()};
+ $('goOn').onclick=on;if(go)$('petiGo').onclick=()=>petiOpen(on)
+}
+function petiFound(){user.peti={k:[0,0,0],dry:0};loadArt(keyArt);petiShow(petiPic(),3,'Peti Harta','Berkunci tiga!','<p>Kunci dia tercicir dalam sawah. <b>Sodok merata tempat</b> untuk cari ketiga-tiganya. Peti ini awak simpan sampai dia terbuka.</p>'+keyRow());setTimeout(()=>sfx('found3'),480)}
+function keyFound(){
+ const k=trip.basket.id;user.peti.k[k]=1;const n=petiKeys(),all=n===3;
+ petiShow(keyPic(k),all?3:k===1?1:3,'Kunci peti',keyName[k]+'!',keyRow(k)+'<p>'+(all?'<b>Cukup tiga kunci!</b> Jom buka peti tu.':'Dah '+n+' daripada 3. Tinggal '+(3-n)+' lagi.')+'</p>',all);setTimeout(()=>sfx(all?'found3':'found2'),480)
+}
+// What is inside: coins, one old thing (one still missing if there is any), sometimes vitamins, seldom an Epic youngster.
+function petiLoot(rnd=Math.random){
+ const miss=[0,1,2].map(k=>inSet(k).filter(i=>!hartaHas(i))),odds=[45,40,15].map((v,k)=>miss[k].length?v:0),k=odds.some(Boolean)?pick(odds,rnd):pick([45,40,15],rnd),l=miss[k].length?miss[k]:inSet(k);
+ return {coins:250+Math.floor(rnd()*8)*50,harta:l[Math.floor(rnd()*l.length)],vitamin:rnd()<.35?2:0,fish:rnd()<.1&&user.trip.bucket.length<BUCKET?wildFish(0,2,rnd,skyNow()):null}
+}
+function petiOpen(done=()=>panel.close()){
+ if(!petiReady())return;
+ // Given before the show, so nothing is lost when the game closes in the middle of it.
+ const w=petiLoot();delete user.peti;user.petis=(user.petis||0)+1;user.coins+=w.coins;user.harta??={};user.harta[w.harta]=hartaHas(w.harta)+1;user.items.vitamin+=w.vitamin;if(w.fish)user.trip.bucket.push(w.fish);save();petiHud();if(trip)tripHud();
+ let shown=false;panel.addEventListener('close',done,{once:true});show('Peti Harta','<img class="petiBig rock" alt="" src="'+petiPic()+'">');sfx('danger');
+ const open=()=>{if(shown||!panel.open)return;shown=true;sfx('found4');const it=(pic,text)=>'<div><img alt="" src="'+pic+'"><b>'+text+'</b></div>';
+  show('Peti dah terbuka!','<img class="petiBig" alt="" src="'+petiPic(true)+'"><div class="loot">'+it('ui/coin.webp','+'+w.coins+' syiling')+it(hartaPic(w.harta),hartaAll[w.harta][0])+(w.vitamin?it('ui/vitamin.webp','+'+w.vitamin+' vitamin'):'')+(w.fish?it('fish/'+(BABY+1)+'.webp','Anak ikan EPIC!'):'')+'</div><button id="petiOk" class="gold">Ambil</button>');$('petiOk').onclick=()=>panel.close()};
+ setTimeout(open,1500);$('inside').onclick=e=>{if(e.target.classList.contains('rock'))open()}
+}

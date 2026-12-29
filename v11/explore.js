@@ -121,8 +121,9 @@ function scoopAt(T,rnd=Math.random){
  fillBasket(T,what,what==='fish'?wildFish(T.place,rank,rnd):null,rnd)
 }
 function fillBasket(T,what,fish,rnd=Math.random){
+ const key=T.fp&&(what==='trash'||what==='useful')?keyDraw(T,rnd):-1;if(key>=0)what='kunci';
  const B=T.basket={what,items:[],x:(rnd()-.5)*.5,y:(rnd()-.5)*.44,t:0,open:0,wiggle:.9+rnd()*1.4};
- if(what==='fish')B.fish=fish;
+ if(what==='fish')B.fish=fish;if(key>=0)B.id=key;
  if(what==='eel')B.eel=newEel(rnd);
  if(what==='useful')B.gift=rnd()<.6?['coins',20+Math.floor(rnd()*5)*10]:['food',2];
  const add=(kind,x,y,s,over=false)=>B.items.push({kind,x,y,s,over,a:rnd()*2*PI,vx:0,vy:0,spin:0});
@@ -164,8 +165,8 @@ function tripMenu(){
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+mythBar()+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
- $('mythBar').onclick=mythView;$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ $('mythBar').onclick=mythView;$('hartaBar').onclick=hartaBook;$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
 // The Mythic is teased, never shown: a shadow with a beam that uncovers a little at a time. Who has raised one sees it whole.
@@ -178,7 +179,7 @@ function mythView(){
 }
 function tripHelp(){
  const dot=(c,s)=>'<p><i class="dot" style="background:'+c+'"></i>'+s+'</p>';
- show('Cara mencari ikan','<button id="trainA" class="gold">Latihan cedok</button><button id="trainB" class="gold">Latihan ular</button><p><b>Seret</b> di sebelah kiri untuk berjalan. Seret jauh untuk laju.</p><p>Cari <b>buih</b>. Dah dekat, tekan <b>Perlahan</b>, kemudian <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p><b>Epic dan Legendary</b> keluar ikut waktu dan cuaca, dan setiap kumpulan ada tempat kegemaran. Buih ungu tak muncul? Jalan ke kawasan lain. Tengok <b>Jadual</b>.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia tak pandang. Keluar <b>mata kuning</b>: lepas atau berhenti berjalan sebelum bar kuning habis. <b>Mata merah</b>: diam, jangan tekan, jangan berjalan. Bar penuh, ikan dapat.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
+ show('Cara mencari ikan','<button id="trainA" class="gold">Latihan cedok</button><button id="trainB" class="gold">Latihan ular</button><p><b>Seret</b> di sebelah kiri untuk berjalan. Seret jauh untuk laju.</p><p>Cari <b>buih</b>. Dah dekat, tekan <b>Perlahan</b>, kemudian <b>Sodok</b>. Jalan laju dekat buih buat ikan lari.</p><p><b>Epic dan Legendary</b> keluar ikut waktu dan cuaca, dan setiap kumpulan ada tempat kegemaran. Buih ungu tak muncul? Jalan ke kawasan lain. Tengok <b>Jadual</b>.</p><p>Di <b>Sawah Padi</b>, seret kanan untuk pusing pandangan. Ikan tak nampak: cari buih, air berkocak, atau padi yang bergegar.</p><p><b>Ular sawa</b> menjaga ikan rare. Dekati perlahan, kemudian <b>tahan Sodok</b> masa dia tak pandang. Keluar <b>mata kuning</b>: lepas atau berhenti berjalan sebelum bar kuning habis. <b>Mata merah</b>: diam, jangan tekan, jangan berjalan. Bar penuh, ikan dapat.</p><p><b>Harta Kampung</b>: setiap trip ada satu barang lama tertimbus. Ikut <b>cahaya emas</b>, sodok, dan kumpul dalam <b>Buku Sawah</b>. Kadang-kadang ada <b>peti berkunci</b>: sodok merata sawah untuk cari 3 kunci dia.</p><p><b>Belut</b>: tekan 3 kali cepat, dapat '+EEL_COINS+' syiling. <b>Lintah</b>: leret jari untuk buang.</p><p>Dalam bakul, <b>selak</b> daun dengan jari untuk tengok apa yang ada.</p>'+dot('#fff','Putih: Common atau Rare, mungkin sampah')+dot('#c98bff','Ungu: Epic')+dot('#ffd24a','Emas: Legendary')+dot('#ff5a4a','Merah: Mythic')+'<p>Satu trip ada '+SCOOPS+' sodokan dan 2 minit. Sawah Padi ada 3 minit. Masa berhenti semasa menyelak bakul. Setiap plastik, botol dan tin bernilai 5 syiling.</p><button id="tripBack">Pilih tempat</button>');
  $('tripBack').onclick=tripMenu;$('trainA').onclick=()=>startTrain('cedok');$('trainB').onclick=()=>startTrain('ular')
 }
 const art={};
@@ -193,7 +194,7 @@ function startTrip(i,practice=null){
  $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;$('slow').hidden=$('hurry').hidden=true;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
- stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);trip.last=0;rainSound(trip.sky?.wet);
+ stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);else if(!practice&&!i&&hartaPlace(trip,petiDue()?PETI:hartaDraw(hartaHas)))loadArt(['h'+(trip.harta.id+1),...keyArt]);petiHud();trip.last=0;rainSound(trip.sky?.wet);
  say(i?'Seret di kiri untuk berjalan. Cari buih!':'Cari buih! Dekat buih, tekan Perlahan',practice?.01:5);tripHud()
 }
 function say(text,time=1.8){$('tripTip').textContent=text;trip.tip=time}
@@ -251,6 +252,8 @@ function tripEvent([name,x]){
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
  if(name==='lucky')say('Buih UNGU! Ikut anak panah, jalan perlahan',7);
+ if(name==='glint')say(x?'Cahaya emas tu masih menunggu':'Ada cahaya emas! Harta Kampung tertimbus di situ',4);
+ if(name==='dig')say('Harta dalam lumpur! Dekat lagi, kemudian Sodok',4);
  if(name==='peek'){$('tripTip').textContent='';sfx('splash');sfx('flee')}
  if(name==='peeked')say('Kelibat merah tadi... Mythic!',3)
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
@@ -282,11 +285,13 @@ function tripEvent([name,x]){
  if(name==='open'){
   $('sweepAll').hidden=true;
   if(x.what==='fish')say('Ada ikan!',1);
+  if(x.what==='harta')say(x.id===PETI?'PETI HARTA!':'Eh, apa benda ni?',1.2);
+  if(x.what==='kunci'){say('KUNCI!',1.2);sfx('found2')}
   if(x.what==='eel'){say('BELUT! Tekan dia 3 kali cepat!',2.2);sfx('eel')}
   if(x.what==='trash'){if(T.slipped){T.slipped=false;say('Aduh, ikan terlepas celah padi!',1.6)}else say(['Sampah je...','Kosong. Cuba tempat lain','Rumput dan lumpur je'][Math.floor(Math.random()*3)],1.3);sfx('miss')}
   if(x.what==='useful'){const [k,n]=x.gift;if(k==='coins')T.got.coins+=n;else{user.items.food+=n;save()}say(k==='coins'?'Jumpa '+n+' syiling!':'Jumpa '+n+' makanan ikan!',1.3);sfx('coin')}
  }
- if(name==='done')x.what==='fish'?reveal():nextScoop()
+ if(name==='done')x.what==='fish'?reveal():x.what==='harta'?x.id===PETI?petiFound():hartaFound():x.what==='kunci'?keyFound():nextScoop()
 }
 
 // ---- Drawing ----
@@ -464,7 +469,8 @@ function drawBasket(T,W,H){
  if(B.what==='fish'){
   if(B.open)glow(x,y,r*.9,['#cfeee6','#4fb3ff','#c98bff','#ffd24a','#ff5a4a','#7fe08d'][B.fish.rank],Math.min(.9,B.open*2));
   if(loaded(B.pic)){const w=r*.68,h=w*B.pic.naturalHeight/B.pic.naturalWidth,k=Math.min(1,r*.56/h);pc.save();pc.translate(x,y);pc.rotate(sin(t*(B.open?22:9))*(B.open?.16:.05));pc.drawImage(B.pic,-w*k/2,-h*k/2,w*k,h*k);pc.restore()}
- }else if(B.eel)drawEel(T,B,r);
+ }else if(B.what==='harta'||B.what==='kunci'){const im=art[B.what==='kunci'?'k'+(B.id+1):'h'+(B.id+1)],s=r*(B.what==='kunci'?.6:.8)*(1+.06*Math.min(1,B.open*3)*sin(t*6));if(B.open)glow(x,y,r*.95,'#ffd24a',Math.min(.85,B.open*2));if(loaded(im))pc.drawImage(im,x-s/2,y-s/2,s,s)}
+ else if(B.eel)drawEel(T,B,r);
  else if(B.what==='useful'){const coin=B.gift[0]==='coins',s=r*.5;if(coin){if(loaded(art.coin))pc.drawImage(art.coin,x-s/2,y-s/2,s,s)}else for(let i=0;i<16;i++){pc.fillStyle=i%2?'#c9702e':'#e39a4b';pc.beginPath();pc.arc(x+cos(i*2.4)*s*.09*Math.sqrt(i),y+sin(i*2.4)*s*.09*Math.sqrt(i),r*.032,0,2*PI);pc.fill()}}
  // Water still pooled in the bottom.
  const pool=Math.max(0,.5-B.t*.16);if(pool){pc.globalAlpha=pool;pc.fillStyle=mood[T.place].tint;pc.beginPath();pc.arc(0,0,r*.92,0,2*PI);pc.fill();pc.globalAlpha=1}
