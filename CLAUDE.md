@@ -123,3 +123,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 
 ## v243: login needed
 - `mustLogin()` (online.js): the title button is the Google login until there is an account; a phone that logged in before may play when the server is away. Local pages (no `NET`) and tests with `guest:1` in `IKAN_TEST` still play as guest. `outside()` helps people out of TikTok, Facebook and similar, where Google refuses. Test: `work/lg.py`.
+
+## v244: feeding was broken from v240 to v243
+- `rack.js` had a `function pour` that replaced the one in `feed.js`, so nobody could drop food and new players stuck at tut 1. All scripts share one global scope: before every release check for repeated function names (`work/dupes.sh`) and run `work/fd.py` (real taps in the feeding room) and `work/q1.py` (the whole tutorial).

@@ -38,7 +38,7 @@ const emptyTank=()=>{show('Tangki kosong','<p>Isi tangki ini dengan anak ikan da
 // How many pellets bring one fish to full, and giving them.
 const pelletsFor=id=>Math.max(0,Math.ceil((FULL-record(id).food)/foods.pellet.fill));
 function feedOne(id){let n=0;while(pelletsFor(id)>0&&takeFood('pellet')){const r=record(id);r.food=Math.min(100,r.food+foods.pellet.fill);growFish(r,'pellet');n++}return n}
-function pour(cls,ids){
+function pourFx(cls,ids){
  // Pellets fall, or the water runs, only in the tanks on the screen.
  for(const b of $('shelf').children)if(ids.includes(user.owned[+b.dataset.slot]))b.insertAdjacentHTML('beforeend','<s class="'+cls+'">'+'<i></i>'.repeat(cls==='rain'?6:1)+'</s>')
 }
@@ -57,13 +57,13 @@ function feedAll(){
 }
 function giveAll(ids){
  const fed=[];let n=0;for(const id of [...ids].sort((a,b)=>record(a).food-record(b).food)){const k=feedOne(id);if(k){n+=k;fed.push(id)}}
- save();sfx('coin');pour('rain',fed);after(1100,()=>rackSay(fed.length+' ikan dah makan · '+n+' pelet'))
+ save();sfx('coin');pourFx('rain',fed);after(1100,()=>rackSay(fed.length+' ikan dah makan · '+n+' pelet'))
 }
 function freshWater(){
  if(rackBusy)return;const ids=user.owned.filter(murky);
  if(!ids.length){sfx('no');return rackSay('Air semua tangki masih bersih')}
  for(const id of ids){const r=record(id);r.water=Date.now();r.health=Math.min(100,r.health+5);r.joy=Math.min(100,r.joy+10)}
- save();sfx('splash');pour('pour',ids);after(1100,()=>rackSay('Air bersih! '+ids.length+' ikan sihat +5, gembira +10'))
+ save();sfx('splash');pourFx('pour',ids);after(1100,()=>rackSay('Air bersih! '+ids.length+' ikan sihat +5, gembira +10'))
 }
 function rackShop(){
  const n=user.slots,full=n>=MAX_SLOTS,rest=Math.min(MAX_SLOTS-n,RACK-n%RACK);
