@@ -9,11 +9,11 @@
 .babies img{width:100%;height:72px;object-fit:contain}
 #inside .babies button{width:100%;margin:5px 0 0;padding:9px 4px;font-size:13px}
 .nest{position:relative;height:110px;border-radius:14px;background:radial-gradient(ellipse at 50% 0,#2f8c8a,#04252d);overflow:hidden;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;padding:0 calc(50% - 75px)}
-.nest i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe3a6 45%,#c98f3f);animation:bob 2.4s ease-in-out infinite alternate}
+.nest i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe3a6 45%,#c98f3f);position:relative;top:0;animation:bob 2.4s ease-in-out infinite alternate}
 .nest i:nth-child(odd){animation-delay:-1.2s}
 .nest.fry{gap:20px}.nest.fry i{width:26px;height:10px;border-radius:60% 40% 40% 60%;background:#ffd48a}
 .nest.fry i:after{content:'';display:block;margin-left:21px;border:5px solid transparent;border-right-color:#ffd48acc}
-@keyframes bob{to{transform:translateY(-7px)}}
+@keyframes bob{to{top:-7px}}
 @media(prefers-reduced-motion:reduce){.nest i{animation:none}}
 #tiles .ready:after{content:'!';position:absolute;top:0;left:62%;width:20px;height:20px;border-radius:50%;background:#e8483b;color:#fff;font:800 14px/20px Nunito,system-ui;text-align:center}
 #inside .babies button{padding:9px 2px;margin-top:4px}.babies img{height:min(56px,15vh)}.babies em{margin:2px 0}

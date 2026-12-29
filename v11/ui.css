@@ -128,9 +128,9 @@ main #farmBack,main #goHome,main #retreat,.wide #goHome{background:none!importan
 .learning #todo,.learning #farmTip,.learning #limited{display:none!important}
 #coach{z-index:9;padding:8px 18px;border:2px solid #fff3c4;border-radius:22px;background:linear-gradient(#ffe48a,#e0a035);color:#3a1c02;font:900 15px/1.25 Nunito,system-ui;text-align:center;box-shadow:0 4px 14px #000a;pointer-events:none}#coach b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:10px;background:#3a1c02;color:#ffe48a}#coach u{text-decoration:none;color:#a01708}
 #board>#coach,#farm>#coach,#arena>#coach{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:max-content;max-width:60%}#panel>#coach{width:fit-content;max-width:calc(100% - 70px);margin:0 auto 8px 0}
-.hand{position:absolute!important;z-index:30;left:50%;top:62%;font:400 38px/1 system-ui!important;width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px #000c)!important;pointer-events:none;animation:tap3 .8s infinite alternate ease-in-out}
+.hand{position:absolute!important;z-index:30;left:50%;top:62%;font:400 38px/1 system-ui!important;width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 3px 5px #000c;pointer-events:none;animation:tap3 .8s infinite alternate ease-in-out}
 #farm>.hand{left:50%;top:52%;font-size:56px!important}@keyframes tap3{from{transform:translate(-50%,14px)}to{transform:translate(-50%,-4px) scale(.9)}}
-.pointed.still{position:relative!important}.pointed:not(#farm){animation:glow3 .8s infinite alternate;overflow:visible!important}@keyframes glow3{from{filter:brightness(1)}to{filter:brightness(1.28) drop-shadow(0 0 9px #ffe28a)}}
+.pointed.still{position:relative!important}.pointed:not(#farm){animation:glow3 .8s infinite alternate;overflow:visible!important}@keyframes glow3{from{box-shadow:0 0 0 0 #ffe28a00}to{box-shadow:0 0 14px 4px #ffe28ad9,inset 0 0 12px #ffe28a66}}
 .todo[hidden]{display:none}#panel:has(>#coach) #heading{display:none}#panel>#coach{position:sticky;top:2px;margin-top:6px}
 #panel .hand{top:42%}#panel #close .hand{top:62%}#panel #inside #limitedCard{margin-left:10px}
 #panel .pointed{scroll-margin:48px 0 34px}#panel .goals article small{letter-spacing:0;font:700 12px/1.3 Nunito,system-ui}
@@ -229,3 +229,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #play.gate{font-size:min(5.4vw,3dvh)}#play.gate:before{display:none}
 #gateNote{position:absolute;top:84.5%;left:50%;transform:translateX(-50%);width:min(86vw,440px);margin:0;text-align:center;font:700 14px/1.35 Nunito,system-ui;color:#fff0cd;text-shadow:0 1px 4px #000}
 @media(min-aspect-ratio:1/1){#play.gate{font-size:clamp(15px,3.4dvh,23px);width:max(45dvh,240px);white-space:nowrap}#gateNote{top:90.5%;font-size:12px;width:90vw}}
+.pointed:active{filter:none!important}

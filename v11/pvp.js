@@ -124,7 +124,7 @@ function pvpResult(a,f,pays){
 // The old emblem shakes and bursts, the new one comes out of the light.
 function rankUp(was,now,pays){
  const prize=pays.find(p=>p.kind==='rank'),e=document.createElement('div');e.id='rankUp';
- e.innerHTML='<div class="rays"></div><div class="old">'+rankPic(was)+'</div><i class="flash"></i>'+Array.from({length:14},(_,i)=>'<s style="--a:'+(i*25.7)+'deg;--d:'+(30+i*7%22)+'cqh"></s>').join('')+'<div class="new">'+rankPic(now)+'</div><div class="words"><small>NAIK RANK!</small><b>'+RANKS[now][0]+'</b>'+(prize?'<p><img alt="" src="pvp/chest'+(now>3?2:now>1?1:0)+'.webp">'+icon('coin')+'+'+prize.coins.toLocaleString('en-US')+'</p>':'')+'<button id="upOk">Terbaik!</button></div>';
+ e.innerHTML='<img class="rays" alt="" src="pvp/rays.webp"><div class="old">'+rankPic(was)+'</div><i class="flash"></i>'+Array.from({length:14},(_,i)=>'<s style="--a:'+(i*25.7)+'deg;--d:'+(30+i*7%22)+'cqh"></s>').join('')+'<div class="new">'+rankPic(now)+'</div><div class="words"><small>NAIK RANK!</small><b>'+RANKS[now][0]+'</b>'+(prize?'<p><img alt="" src="pvp/chest'+(now>3?2:now>1?1:0)+'.webp">'+icon('coin')+'+'+prize.coins.toLocaleString('en-US')+'</p>':'')+'<button id="upOk">Terbaik!</button></div>';
  $('pvp').append(e);sfx('danger');setTimeout(()=>sfx('found4'),1150);$('upOk').onclick=()=>{e.remove();const b=$('pvp').querySelector('.afterCard');if(b){b.firstChild.src='pvp/rank'+now+'.webp';b.querySelector('b').textContent=RANKS[now][0];b.querySelector('.rbar').outerHTML=rankBar(arena2.points)}}
 }
 function pvpBoard(){

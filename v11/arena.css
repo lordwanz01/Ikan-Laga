@@ -11,7 +11,7 @@
 #call{position:absolute;top:21%;width:100%;text-align:center;font:800 25px Nunito,system-ui;color:#ffe9af;text-shadow:0 2px 7px #000;pointer-events:none}
 #moves button{position:absolute;width:78px;height:78px;padding:0;border:0;border-radius:50%;background:none;color:#fff;touch-action:none;box-shadow:none}
 #moves img{display:block;width:100%;height:100%;pointer-events:none}
-#moves button:active{filter:brightness(1.4)}#moves .off img{filter:brightness(.5) saturate(.6)}#moves .off b{color:#c9b98f}
+#moves button:active{filter:brightness(1.4)}#moves .off::after{content:'';position:absolute;inset:0;border-radius:50%;background:#02141a99}#moves b,#moves small{z-index:1}#moves .off b{color:#c9b98f}
 #moves b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);padding:1px 8px 2px;border:1px solid #e0b04f;border-radius:9px;background:#2a0f07f2;font:400 13px/1.15 Lilita,system-ui;letter-spacing:.3px;color:#ffe9a8;white-space:nowrap}
 #moves small{display:block;position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);letter-spacing:0;font:800 10.5px/1.1 Nunito,system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap}
 #moves [data-move=dodge]{left:max(3%,calc(var(--sl) + 8px));bottom:24px}
