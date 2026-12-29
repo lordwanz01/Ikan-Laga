@@ -123,12 +123,14 @@ function sawahStep(T,dt,input,rnd=Math.random){
    const m=Math.min(1,Math.hypot(input.x,input.y)),want=gait(T,m);let thick=0;
    for(const g of T.tufts){const n=hop(g.x,g.y,T.x+cos(T.a)*.25,T.y+sin(T.a)*.25)<.34;if(n){thick++;if(!g.near&&T.v>.05)T.events.push(['brush'])}g.near=n}
    T.thick=(T.thick||0)+((thick?1:0)-(T.thick||0))*Math.min(1,dt*4);
-   T.v+=(want*(1-T.thick*.3)*(T.leech?.6:1)-T.v)*Math.min(1,dt*(want>T.v?3.2:5));
+   const up=onBank(T,T.x,T.y,.02);if(up&&!T.up&&T.v>.05)T.events.push(['brush']);T.up=up;T.climb=(T.climb||0)+((up?1:0)-(T.climb||0))*Math.min(1,dt*6);
+   T.v+=(want*(1-T.thick*.3)*(1-T.climb*.35)*(T.leech?.6:1)-T.v)*Math.min(1,dt*(want>T.v?3.2:5));
    if(want)T.dir=T.a+Math.atan2(input.x*.75,-input.y);
    if(T.v>.01){
     // Mud holds the foot: each stride surges, then slows.
     const was=Math.floor(T.step);T.step+=T.v*dt*2.6;const push=.62+.76*Math.abs(sin(T.step*PI))**1.5,d=T.dir??T.a,s=T.v*push*dt,nx=T.x+cos(d)*s,ny=T.y+sin(d)*s;
-    if(!onBank(T,nx,ny))T.x=nx,T.y=ny;else if(!onBank(T,nx,T.y))T.x=nx;else if(!onBank(T,T.x,ny))T.y=ny;else T.v*=.8;
+    // The banks between the plots are low: the player steps over them, a little slower. Only the edge of the field stops him.
+    const inside=(x,y)=>x>.3&&y>.3&&x<FIELD_W-.3&&y<FIELD_H-.3;if(inside(nx,T.y))T.x=nx;if(inside(T.x,ny))T.y=ny;
     if(Math.floor(T.step)!==was){const side=Math.floor(T.step)%2?1:-1,q={x:T.x+cos(T.a)*.45-sin(T.a)*side*.16,y:T.y+sin(T.a)*.45+cos(T.a)*side*.16};T.events.push(['wade',T.v>CREEP]);T.rings.push({...q,t:0,big:T.v>CREEP});T.mud.push({...q,t:T.v>CREEP?0:1.6})}
    }
    if((T.next-=dt)<=0){T.next=18+rnd()*16;if(T.fish.filter(f=>f.kind>=0).length<2&&!T.snake&&!T.firstDue&&!T.first&&!sawahBubble(T,rnd))T.next=1.2}
@@ -301,7 +303,7 @@ function slowLook(T){
 }
 function drawSawah(T,W,H){
  const S=H;T.shake=(T.shake||0)*.88;if(!T.life)T.life={fry:[],leaves:[],drops:[],fly:null,wait:3,frog:2,bug:1};
- const walk=T.v/WADE,bob=Math.abs(sin(T.step*PI))*.013*walk,swing=sin(T.step*PI),hz=(SKY+bob+T.shake*cos(t*53)*.012+sin(t*1.1)*.0015)*S,F=LENS*S,ca=cos(T.a),sa=sin(T.a);
+ const walk=T.v/WADE,bob=Math.abs(sin(T.step*PI))*.013*walk,swing=sin(T.step*PI),hz=(SKY+.045*(T.climb||0)+bob+T.shake*cos(t*53)*.012+sin(t*1.1)*.0015)*S,F=LENS*S,ca=cos(T.a),sa=sin(T.a);
  const ex=T.x-sa*swing*.012*walk,ey=T.y+ca*swing*.012*walk;
  const see=(x,y)=>{const a=x-ex,b=y-ey;return [-a*sa+b*ca,a*ca+b*sa]},at=(X,Z)=>[W/2+X*F/Z,hz+EYE*S/Z];
  // Hills, trees and the house: the house always lies the same way, so it helps to find north.

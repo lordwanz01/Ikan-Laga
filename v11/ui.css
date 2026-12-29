@@ -269,3 +269,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #reveal #petiGo{border-image-source:url(ui/gold.webp);color:#3a1c02;text-shadow:0 1px 0 #fff3bd}#reveal #goOn.later{border-image-source:url(ui/wood.webp);color:#fff1d6;text-shadow:0 2px 3px #000}.loot{margin:4px 0}.loot div{padding:5px 6px}
 .petiRow.pus{border-color:#ffd24a;background:radial-gradient(circle at 12% 50%,#7a5a10,#1c1406 62%)}.petiRow.pus>div{min-width:0}#panel .petiRow small{display:block;letter-spacing:0;font:700 12px/1.3 Nunito,system-ui;color:#f3d9a4;margin:2px 0 5px}#panel #inside .petiRow .hid9{filter:brightness(0) drop-shadow(0 0 5px #ffd24a)}.petiN{text-align:center;margin:2px 0 6px}
 #panel #inside .petiBig:not(.rock){height:min(21vmin,92px)}.petiN{font-size:13px}
+.loot .r1x{border-color:#4fb3ff}.loot .r2x{border-color:#b06cf2;box-shadow:0 0 16px #b06cf2}.loot .r3x{border-color:#ffd24a;box-shadow:0 0 20px #ffd24a}.hSet button{font-size:13px}

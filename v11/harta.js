@@ -13,7 +13,12 @@ const hartaAll=[ // name, tier (0 easy, 1 rare, 2 heirloom), what the player rea
  ['Radio Lama',1,'Kena ketuk sikit baru keluar suara.'],
  ['Wau Bulan',2,'Berdengung atas sawah selepas musim menuai.'],
  ['Tepak Sirih',2,'Tembaga lama, turun-temurun. Entah siapa yang tanam di sini.']];
-const hartaSets=[['Budak Kampung',0,300],['Rumah Nenek',1,700],['Pusaka',2,1500]];
+const hartaSets=[['Budak Kampung',0,{trips:3,vitamin:2}],['Rumah Nenek',1,{fish:2,trips:3}],['Pusaka',2,{fish:3}]];
+const prizeText=w=>[w.fish?'Anak ikan '+ranks[w.fish].toUpperCase():'',w.trips?'+'+w.trips+' trip':'',w.vitamin?'+'+w.vitamin+' vitamin':''].filter(Boolean).join(', ');
+// Fish from a prize wait in the bucket, and are sorted the next time the player opens Eksplorasi.
+// A Legendary lives at its own hour only, so a prize borrows the sky of one of them.
+function prizeFish(rank,rnd=Math.random){const l=legends[Math.floor(rnd()*legends.length)];return wildFish(0,rank,rnd,rank===3?{slot:l.from<8?'subuh':l.from<20?'senja':'malam',wet:l.wet,h:l.from+.5}:skyNow())}
+function prizeGive(w){if(w.trips)user.trip.extra=(user.trip.extra||0)+w.trips;if(w.vitamin)user.items.vitamin+=w.vitamin;if(w.fish)user.trip.bucket.push(typeof w.fish==='object'?w.fish:prizeFish(w.fish))}
 const HARTA_ODDS=[68,26,6],HARTA_NEW=[40,120,400],HARTA_OLD=[15,40,150],HARTA_REACH=.36;
 const hartaName=['Biasa','Jarang jumpa','Pusaka'],hartaGlow=[5,1,3];
 const PETI=20,keyArt=['k1','k2','k3'],hartaPic=i=>'explore/h'+(i+1)+'.webp',hartaHas=i=>user.harta?.[i]||0,hartaCount=()=>hartaAll.filter((_,i)=>hartaHas(i)).length;
@@ -82,8 +87,8 @@ function hartaBook(fresh=true){
  if(fresh!==false){const was=JSON.stringify(petiInfo);loadPeti().then(d=>{if(d&&JSON.stringify(d)!==was&&panel.open&&$('hBack')){const y=panel.scrollTop;hartaBook(false);panel.scrollTop=y}})}
  show('Buku Sawah · '+hartaCount()+'/'+hartaAll.length,'<div class="petiRow pus"><img class="'+(petiInfo?.no?'':'hid9')+'" alt="" src="thumb/'+(PUSAKA+1)+'.webp"><div><b>Pusaka Emas'+(petiInfo?.no?' · '+noText(petiInfo.no):' · Ikan Legendary dalam peti')+'</b><small>'+(petiInfo?.no?'Milik awak seorang.':'Peti dibuka: '+(petiInfo?.n||0)+'/'+PETI_SURE+'. Peti ke-'+PETI_SURE+' pasti dapat!')+(petiInfo?.all?' '+petiInfo.all+' orang dah ada.':'')+'</small><u class="meter"><i style="width:'+(petiInfo?.no?100:Math.min(100,100*(petiInfo?.n||0)/PETI_SURE))+'%"></i></u></div></div>'+(user.peti?'<div class="petiRow"><img alt="" src="'+petiPic()+'"><div><b>Peti berkunci · '+petiKeys()+'/3 kunci</b>'+keyRow()+(petiReady()?'<button id="petiBook" class="gold">Buka peti!</button>':'')+'</div></div>':'')+hartaSets.map(([name,k,prize])=>{
   const l=inSet(k),n=l.filter(hartaHas).length,paid=setPaid(k),full=n===l.length;
-  return '<div class="hSet"><h3 class="r'+hartaGlow[k]+'">'+name+' · '+n+'/'+l.length+'</h3><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':(full?'Ambil ':'Hadiah ')+prize.toLocaleString('en-US')+icon('coin'))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
- for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);user.coins+=hartaSets[k][2];save();sfx('found3');const y=panel.scrollTop;hartaBook();panel.scrollTop=y;notify('Set '+hartaSets[k][0]+' lengkap! +'+hartaSets[k][2].toLocaleString('en-US')+' syiling')};
+  return '<div class="hSet"><h3 class="r'+hartaGlow[k]+'">'+name+' · '+n+'/'+l.length+'</h3><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':(full?'Ambil: ':'')+prizeText(prize))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
+ for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);prizeGive(hartaSets[k][2]);save();sfx('found3');const y=panel.scrollTop;hartaBook();panel.scrollTop=y;notify('Set '+hartaSets[k][0]+' lengkap! '+prizeText(hartaSets[k][2]))};
  if($('petiBook'))$('petiBook').onclick=()=>petiOpen(()=>setTimeout(hartaBook));
  $('hBack').onclick=tripMenu
 }
@@ -130,17 +135,19 @@ function pusakaView(done){
  show('PUSAKA EMAS!','<div class="numbered"><img class="big grown pop q3" alt="" src="fish/'+(PUSAKA+1)+'.webp"><b>'+noText(r.siri)+'</b></div><p>Ikan <b class="r3">Legendary</b> dari peti harta. Nombor ini milik awak seorang, dan tak boleh dijual atau dibiakkan.</p><button id="pusOk" class="gold">Ambil</button><button id="pusShare">Kongsi</button>');
  $('pusOk').onclick=done;$('pusShare').onclick=()=>shareView(shareOf(id),done)
 }
-// What is inside: coins, one old thing (one still missing if there is any), sometimes vitamins, seldom an Epic youngster.
+// What is inside: a youngster of Rare or better, one old thing (one still missing if there is any), three trips or two vitamins, a few coins.
 function petiLoot(rnd=Math.random){
  const miss=[0,1,2].map(k=>inSet(k).filter(i=>!hartaHas(i))),odds=[45,40,15].map((v,k)=>miss[k].length?v:0),k=odds.some(Boolean)?pick(odds,rnd):pick([45,40,15],rnd),l=miss[k].length?miss[k]:inSet(k);
- return {coins:250+Math.floor(rnd()*8)*50,harta:l[Math.floor(rnd()*l.length)],vitamin:rnd()<.35?2:0,trips:rnd()<.05?3:0,fish:rnd()<.1&&user.trip.bucket.length<BUCKET?wildFish(0,2,rnd,skyNow()):null}
+ // Always a youngster of Rare or better: that is what the keys are worth. Coins are only on the side.
+ const f=[1,2,3][pick([74,22,4],rnd)],bonus=rnd()<.4;
+ return {coins:100+Math.floor(rnd()*3)*50,harta:l[Math.floor(rnd()*l.length)],vitamin:bonus?0:2,trips:bonus?3:0,fish:prizeFish(f,rnd)}
 }
 async function petiOpen(done=()=>panel.close()){
  if(!petiReady()||opening5)return;opening5=true;const d=await petiAsk();opening5=false;if(!d||!petiReady())return;petiSync(d);
  // Given before the show, so nothing is lost when the game closes in the middle of it.
- const w=petiLoot();delete user.peti;user.petis=(user.petis||0)+1;user.coins+=w.coins;user.harta??={};user.harta[w.harta]=hartaHas(w.harta)+1;user.items.vitamin+=w.vitamin;if(w.trips)user.trip.extra=(user.trip.extra||0)+w.trips;if(w.fish)user.trip.bucket.push(w.fish);save();petiHud();if(trip)tripHud();
+ const w=petiLoot();delete user.peti;user.petis=(user.petis||0)+1;user.coins+=w.coins;user.harta??={};user.harta[w.harta]=hartaHas(w.harta)+1;prizeGive(w);save();petiHud();if(trip)tripHud();
  let shown=false;panel.addEventListener('close',done,{once:true});show('Peti Harta','<img class="petiBig rock" alt="" src="'+petiPic()+'">');sfx('danger');
  const open=()=>{if(shown||!panel.open)return;shown=true;sfx('found4');const it=(pic,text)=>'<div><img alt="" src="'+pic+'"><b>'+text+'</b></div>';
-  show('Peti dah terbuka!','<img class="petiBig" alt="" src="'+petiPic(true)+'"><div class="loot">'+it('ui/coin.webp','+'+w.coins+' syiling')+it(hartaPic(w.harta),hartaAll[w.harta][0])+(w.vitamin?it('ui/vitamin.webp','+'+w.vitamin+' vitamin'):'')+(w.trips?it('rack/jaring.webp','+'+w.trips+' trip sawah'):'')+(w.fish?it('fish/'+(BABY+1)+'.webp','Anak ikan EPIC!'):'')+'</div>'+(d.won?'<button id="petiOk" class="gold">Ada sesuatu lagi di bawah syiling...</button>':(d.no?'':'<p class="petiN">Peti ke-<b>'+d.n+'</b>. Pusaka Emas pasti dapat pada peti ke-'+PETI_SURE+'.</p>')+'<button id="petiOk" class="gold">Ambil</button>'));$('petiOk').onclick=()=>d.won?pusakaView(()=>panel.close()):panel.close()};
+  show('Peti dah terbuka!','<img class="petiBig" alt="" src="'+petiPic(true)+'"><div class="loot">'+'<div class="r'+w.fish.rank+'x"><img alt="" src="fish/'+(BABY+1)+'.webp"><b class="r'+w.fish.rank+'">Anak ikan '+ranks[w.fish.rank].toUpperCase()+'</b></div>'+it(hartaPic(w.harta),hartaAll[w.harta][0])+(w.vitamin?it('ui/vitamin.webp','+'+w.vitamin+' vitamin'):'')+(w.trips?it('rack/jaring.webp','+'+w.trips+' trip sawah'):'')+it('ui/coin.webp','+'+w.coins+' syiling')+'</div>'+(d.won?'<button id="petiOk" class="gold">Ada sesuatu lagi di bawah syiling...</button>':(d.no?'':'<p class="petiN">Peti ke-<b>'+d.n+'</b>. Pusaka Emas pasti dapat pada peti ke-'+PETI_SURE+'.</p>')+'<button id="petiOk" class="gold">Ambil</button>'));$('petiOk').onclick=()=>d.won?pusakaView(()=>panel.close()):panel.close()};
  setTimeout(open,1500);$('inside').onclick=e=>{if(e.target.classList.contains('rock'))open()}
 }
