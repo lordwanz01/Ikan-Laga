@@ -35,4 +35,4 @@
 .grid small{display:block;font-size:12px;letter-spacing:0;color:#cfe3e2}
 @media(max-height:520px){.grid small{display:block}}
 
-#moves .hand{top:-36px;rotate:180deg;translate:-100% 0}
+#moves .pointed{z-index:5}#moves .hand{top:-36px;rotate:180deg;translate:-100% 0}
