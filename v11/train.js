@@ -50,7 +50,7 @@ function trainStep(T){
   // Which way first, then how far. Walking turns the view by itself, so this hardly ever asks to turn twice.
   T.away=Math.abs(off)>(T.away?.3:.8);if(T.away){const to=off<0?'kiri':'kanan';return ['kanan','Buih di sebelah '+to+'. Seret sini <u>ke '+to+'</u> sampai nampak anak panah']}
   if(left<-GRAB*.6)return ['undur','Terlebih sikit! Seret <u>ke bawah</u> untuk undur'];
-  if(T.v>CREEP*1.2&&left<.5)return ['kiri','<u>Perlahan!</u> Seret sikit saja, nanti ikan lari'];
+  if(!T.slow&&left>-GRAB*.6)return [$('slow'),'Dah dekat buih. Tekan <u>Perlahan</u> supaya ikan tak lari'];
   return ['kiri',left>.45?'Itu buih, mungkin ada ikan! Seret <u>ke atas</u> untuk <u>maju</u>':'Maju <u>sikit lagi</u>, sampai bulatan kena buih']
  }
  return snakeCoach(T)
@@ -69,7 +69,7 @@ function snakeCoach(T){
  if(guarded(T))return T.held?[null,'Bagus, terus tahan...']:[$('scoop'),'Dia tak pandang. <u>Tahan</u> butang ini, jangan lepas'];
  const d=hop(s.cx,s.cy,T.x,T.y),off=turnTo(T,{x:s.cx,y:s.cy});if(T.train)T.aim={x:s.cx,y:s.cy};
  T.away=T.train?Math.abs(off)>(T.away?.3:.8):Math.abs(off)>(d<2.4?T.away?.07:.16:T.away?.25:.5);if(T.away)return ['kanan','Pusing <u>'+(off<0?'kiri':'kanan')+'</u> sampai buih ungu di tengah'];
- return ['kiri',d<AHEAD-.2?'Dekat sangat. <u>Undur</u> sikit':'Ular jaga buih ungu. <u>Maju perlahan</u> ke situ']
+ return ['kiri',d<AHEAD-.2?'Dekat sangat. <u>Undur</u> sikit':T.slow?'Ular jaga buih ungu. <u>Maju perlahan</u> ke situ':'Tekan <u>Perlahan</u>, kemudian maju ke buih ungu']
 }
 // The first breeding: rub the nest, tap on the beat, drag the male to the eggs.
 function spawnCoach(K){

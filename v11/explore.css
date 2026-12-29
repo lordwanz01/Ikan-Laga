@@ -39,3 +39,9 @@
 #scoop[data-gaze=look]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%232a2116'%3E%3Crect x='40' y='16' width='15' height='50' rx='7.5'/%3E%3Cpath d='M40 46h26q12 0 12 12v8q0 20-20 20h-6q-11 0-16-9l-10-17q-3-6 2-8 5-2 9 4l3 5z'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23e0210f' stroke-width='11'/%3E%3Cpath d='M20 20L80 80' stroke='%23e0210f' stroke-width='10'/%3E%3C/svg%3E") center/100% #fffbe9;animation:perilBeat .45s infinite alternate}
 @keyframes perilBeat{to{transform:scale(1.06)}}
 #trip.peril #tripMid{visibility:hidden}
+
+/* Walk slowly */
+#slow{position:absolute;z-index:1;right:calc(max(3%,var(--sr) + 8px) + 110px);bottom:16px;width:82px;height:62px;padding:0;border-radius:31px;border:2px solid #d7b977;background:#04191ed9;color:#ffe9af;font:800 14px Nunito,system-ui;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 12px #0008}
+#slow.ask{border-color:#fff06e;color:#fff06e;box-shadow:0 0 0 5px #ffe16b55,0 0 18px #ffe16b}
+#slow.on{background:#2f9e5a;border-color:#c9ffd8;color:#fff}
+#scoop[hidden]~#slow,#trip.scene #slow{display:none!important}

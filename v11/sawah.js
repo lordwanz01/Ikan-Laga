@@ -3,7 +3,9 @@
 // The rules (newSawah, sawahStep, sawahScoop) never touch the page. T.x, T.y is where the player stands and T.a is
 // where he looks; one unit is about two metres. The basket lands AHEAD of him.
 // The field is COLS by ROWS plots of PLOT by DEEP2, wide enough to get lost in.
-const COLS=8,ROWS=5,PLOT=4,DEEP2=3.3,FIELD_W=COLS*PLOT,FIELD_H=ROWS*DEEP2,WADE=.42,CREEP=WADE*CALM/RUN,GRAB=.27,AHEAD=1.5,SAWAH_TIME=360,SAWAH_SCOOPS=18;
+const COLS=8,ROWS=5,PLOT=4,DEEP2=3.3,FIELD_W=COLS*PLOT,FIELD_H=ROWS*DEEP2,WADE=.68,CREEP=.26,GRAB=.27,AHEAD=1.5,SAWAH_TIME=360,SAWAH_SCOOPS=18;
+// How fast a push of the stick walks: up to the green ring is calm, beyond it fast. The Perlahan button (T.slow) never goes past calm.
+const gait=(T,m)=>{const ring=CALM/RUN;return m<.12?0:T.slow?m*CREEP*.96:m<ring?m/ring*CREEP:CREEP+(m-ring)/(1-ring)*(WADE-CREEP)};
 const hop=(a,b,c,d)=>Math.hypot(a-c,b-d);
 function newSawah(rnd=Math.random,sky=skyNow()){
  const T=newTrip(0,rnd);
@@ -114,14 +116,14 @@ function sawahStep(T,dt,input,rnd=Math.random){
    T.a+=(T.turn||0)+input.x*Math.abs(input.x)*1.1*dt;T.turn=0;
    // In practice the view leans towards the bubble by itself while the player walks.
    if(T.aim){const off=turnTo(T,T.aim);if(Math.abs(off)<1&&(Math.hypot(input.x,input.y)>.12||Math.abs(off)<.35))T.a+=off*Math.min(1,dt*2)}
-   const m=Math.min(1,Math.hypot(input.x,input.y)),want=m<.12?0:m*WADE;let thick=0;
+   const m=Math.min(1,Math.hypot(input.x,input.y)),want=gait(T,m);let thick=0;
    for(const g of T.tufts){const n=hop(g.x,g.y,T.x+cos(T.a)*.25,T.y+sin(T.a)*.25)<.34;if(n){thick++;if(!g.near&&T.v>.05)T.events.push(['brush'])}g.near=n}
    T.thick=(T.thick||0)+((thick?1:0)-(T.thick||0))*Math.min(1,dt*4);
    T.v+=(want*(1-T.thick*.3)*(T.leech?.6:1)-T.v)*Math.min(1,dt*(want>T.v?3.2:5));
    if(want)T.dir=T.a+Math.atan2(input.x*.75,-input.y);
    if(T.v>.01){
     // Mud holds the foot: each stride surges, then slows.
-    const was=Math.floor(T.step);T.step+=T.v*dt*3.1;const push=.62+.76*Math.abs(sin(T.step*PI))**1.5,d=T.dir??T.a,s=T.v*push*dt,nx=T.x+cos(d)*s,ny=T.y+sin(d)*s;
+    const was=Math.floor(T.step);T.step+=T.v*dt*2.6;const push=.62+.76*Math.abs(sin(T.step*PI))**1.5,d=T.dir??T.a,s=T.v*push*dt,nx=T.x+cos(d)*s,ny=T.y+sin(d)*s;
     if(!onBank(T,nx,ny))T.x=nx,T.y=ny;else if(!onBank(T,nx,T.y))T.x=nx;else if(!onBank(T,T.x,ny))T.y=ny;else T.v*=.8;
     if(Math.floor(T.step)!==was){const side=Math.floor(T.step)%2?1:-1,q={x:T.x+cos(T.a)*.45-sin(T.a)*side*.16,y:T.y+sin(T.a)*.45+cos(T.a)*side*.16};T.events.push(['wade',T.v>CREEP]);T.rings.push({...q,t:0,big:T.v>CREEP});T.mud.push({...q,t:T.v>CREEP?0:1.6})}
    }
@@ -169,7 +171,7 @@ function sawahStep(T,dt,input,rnd=Math.random){
  for(const [k,n] of [['mud',4],['rings',1.5],['used',40]])T[k]=T[k].filter(o=>(o.t+=dt)<n)
 }
 function sawahScoop(T,rnd=Math.random){
- const p=spotOf(T),f=T.fish.filter(o=>hop(o.x,o.y,p.x,p.y)<GRAB).sort((a,b)=>b.kind-a.kind)[0],stale=T.used.some(o=>hop(o.x,o.y,p.x,p.y)<.3);
+ T.slow=false;const p=spotOf(T),f=T.fish.filter(o=>hop(o.x,o.y,p.x,p.y)<GRAB).sort((a,b)=>b.kind-a.kind)[0],stale=T.used.some(o=>hop(o.x,o.y,p.x,p.y)<.3);
  for(const o of T.fish)if(o!==f&&!o.hidden&&!o.guard&&hop(o.x,o.y,p.x,p.y)<.8){o.fear+=.5;if(o.fear>=1)bolt(T,o,rnd)}
  T.used.push({...p,t:0});
  // The python's fish only comes up after a full, quiet hold.
@@ -277,6 +279,11 @@ function drawFoam(f,x,y,Z,S){
 function drawHands(x,y,r,tilt=0,flat=1){
  const im=art.hands;if(!loaded(im))return;const k=r/256.3;pc.save();pc.translate(x,y);pc.rotate(tilt);pc.scale(1,flat);pc.drawImage(im,-556.5*k,-270*k,im.naturalWidth*k,im.naturalHeight*k);pc.restore()
 }
+// The button for walking slowly. It glows when the player hurries towards something that is easily frightened.
+function slowLook(T){
+ const b=$('slow'),on=!!T.slow,ask=!on&&T.mode==='walk'&&(T.snake?.phase==='circle'&&hop(T.snake.x,T.snake.y,T.x,T.y)<3||T.fish.some(f=>f.kind>=0&&!f.hidden&&!f.guard&&hop(f.x,f.y,T.x,T.y)<2.6&&Math.abs(turnTo(T,f))<.8));
+ if(b.hidden)b.hidden=false;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('ask',ask)
+}
 function drawSawah(T,W,H){
  const S=H;T.shake=(T.shake||0)*.88;if(!T.life)T.life={fry:[],leaves:[],drops:[],fly:null,wait:3,frog:2,bug:1};
  const walk=T.v/WADE,bob=Math.abs(sin(T.step*PI))*.013*walk,swing=sin(T.step*PI),hz=(SKY+bob+T.shake*cos(t*53)*.012+sin(t*1.1)*.0015)*S,F=LENS*S,ca=cos(T.a),sa=sin(T.a);
@@ -316,7 +323,7 @@ function drawSawah(T,W,H){
   if(down>.2&&!lift){const q=(down-.2)/.8;pc.save();pc.globalAlpha=q*.66;pc.fillStyle='#69602c';pc.beginPath();pc.ellipse(x,y,r*.99,r*.97*flat,0,0,2*PI);pc.fill();pc.globalAlpha=q*.85;pc.strokeStyle='#f6fff2';pc.lineWidth=5;pc.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*PI,e=1.03+.035*sin(a*7+t*20);pc.lineTo(x+cos(a)*r*e,y+sin(a)*r*e*flat)}pc.stroke();pc.restore()}
  }
  drawSkyFx(T,W,H,hz,S,see);if(T.peek)drawPeek(T.peek,see,at,S,F);
- $('scoop').classList.toggle('near',near);
+ $('scoop').classList.toggle('near',near);slowLook(T);
  const v=pc.createRadialGradient(W/2,H*.5,H*.5,W/2,H*.5,W*.68);v.addColorStop(0,'#0a140400');v.addColorStop(1,'#0a140480');pc.fillStyle=v;pc.fillRect(0,0,W,H);
  if(T.leech&&T.mode==='walk')drawLeech(T,W,H);
  if(T.mode==='walk')drawGaze(T,W,H);
