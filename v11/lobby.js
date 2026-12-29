@@ -84,8 +84,9 @@ $('missions').onclick=()=>{
  const goals=goalList(),have=kinds();
  // Rewards that wait come first, then what is next, then what is done.
  const rank=n=>user.claimed.includes(n)?2:have>=n?0:1;
- show('Misi & Ganjaran',giftBox()+'<div class="goals">'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
- giftWire();
+ const daily=!learning()&&user.owned.length?taskBox():'',first=giftReady();
+ show('Misi & Ganjaran',(first?'':daily)+giftBox()+(first?daily:'')+'<div class="goals">'+[...goals].sort((a,b)=>rank(a)-rank(b)||a-b).map(n=>{const k=rank(n);return '<article class="g'+k+'">'+icon(k===2?'tick':k?'chest':'reward')+'<span><b>Kumpul '+n+' jenis ikan</b><u class="meter"><i style="width:'+Math.min(100,100*have/n)+'%"></i></u></span><button data-goal="'+n+'" class="'+(k?'':'gold')+'" '+(k?'disabled':'')+'>'+(k===2?'Siap':k?have+' / '+n:'Tuntut '+goalPrize(n)+icon('coin'))+'</button></article>'}).join('')+'</div>');
+ giftWire();taskWire();
  for(const b of $('inside').querySelectorAll('[data-goal]'))b.onclick=()=>{const n=+b.dataset.goal,y=panel.scrollTop;if(kinds()>=n&&!user.claimed.includes(n)){user.claimed.push(n);user.coins+=goalPrize(n);save();$('missions').click();panel.scrollTop=y}}
 };
 syncLobby();

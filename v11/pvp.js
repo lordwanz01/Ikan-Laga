@@ -106,7 +106,7 @@ async function pvpStart(id,f){
  $('hub').hidden=true;$('arena').hidden=false;$('arena').classList.add('pvp');arenaOn=true
 }
 async function pvpFinish(){
- const d=duel,win=d.result==='win',r=record(d.id);if(d.sent)return;d.sent=true;
+ const d=duel,win=d.result==='win',r=record(d.id);if(d.sent)return;d.sent=true;did('laga');if(win)did('menang');
  r.health=Math.max(15,r.health-(win?3:7));r.joy=clamp(r.joy+(win?6:-4),0,100);save();
  $('call').textContent='Menyimpan...';let a=null;for(let k=0;k<4&&!a;k++){try{a=await call('pvp_end',{p_id:d.fight.id,p_won:win})}catch{await new Promise(ok=>setTimeout(ok,1500))}}
  closeArena();foe2=null;

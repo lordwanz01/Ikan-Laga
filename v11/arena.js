@@ -210,6 +210,7 @@ function enterDuel(foe){
 function closeArena(){duel=null;arenaOn=false;$('arena').hidden=true;$('arena').classList.remove('pvp');mainMenu()}
 function finishDuel(){
  if(duel.pvp)return pvpFinish();if(duel.practice)return learnDone();if(duel.learn&&duel.result==='win')user.trained.laga=1;
+ did('laga');if(duel.result==='win')did('menang');
  const d=duel,r=record(d.id),win=d.result==='win',first=win&&d.rung===user.arena.rung,prize=win?(first?rivals[d.rung][7]:repeatPrize(d.rung)):0;
  r.health=Math.max(15,r.health-(win?4:12));
  if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first){window.onRival?.(d.rung);user.arena.rung++}}

@@ -44,7 +44,7 @@ const PEEK_ODDS=.25,PEEK=1.7;
 // One trip in two hundred holds the Mythic, at any hour and in any place.
 const LEGEND_ODDS=.05,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
-const BUBBLE_ODDS=[58,22,20],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
+const BUBBLE_ODDS=[45,20,35],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
 // Is this spot the kind of place a group keeps to?
 function inZone(T,zone,x,y){
  const p=clamp(Math.floor(y/DEEP2),0,ROWS-1)*COLS+clamp(Math.floor(x/PLOT),0,COLS-1);
@@ -71,7 +71,7 @@ function addFish(T,rnd,kind,start=false){
   // Rare kinds only come up where they like to be.
   let group='';if(kind===1){const l=groupsNow(T.sky).filter(k=>inZone(T,zones[k],x,y));if(!l.length)continue;group=l[Math.floor(rnd()*l.length)];if(group==='siang'&&rnd()<.4)return null}
   if(kind===2&&!(T.legend&&inZone(T,T.legend.zone,x,y)))continue;
-  const roll=kind===0?pick(BUBBLE_ODDS,rnd):kind<0?pick(STIR_ODDS,rnd):2,rank=kind>0?kind+1:rnd()<(kind<0?.12:.18)?1:0;
+  const roll=kind===0?pick(BUBBLE_ODDS,rnd):kind<0?pick(STIR_ODDS,rnd):2,rank=kind>0?kind+1:rnd()<(kind<0?.12:.103)?1:0;
   // Some bubbles are only gas from the mud, and some stirs are only a frog.
   const f={x,y,kind,life,full:life,fear:0,scares:0,seed:rnd()*9,a:rnd()*2*PI,v:.04,turn:rnd()*2,stir:rnd()*4,gas:roll<2?['trash','useful'][roll]:'',data:roll<2?null:wildFish(0,rank,rnd,T.sky,group)};
   T.fish.push(f);if(kind>=0)T.events.push(['bubble',f]);return f

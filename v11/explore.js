@@ -224,7 +224,7 @@ function nextScoop(){
 }
 function reveal(){
  const T=trip,f=T.basket.fish,keep=!T.train||T.train==='cedok'&&!user.trained.cedok;
- if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;T.mode='show';save();tripHud();
+ if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train)did('ikan');T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
  const last=user.trip.bucket.length>=BUCKET||T.scoops<1||T.time<=0;
  $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
@@ -276,7 +276,8 @@ function tripEvent([name,x]){
   if(B.fish){B.pic=new Image;B.pic.src='fish/'+(BABY+1)+'.webp'} // what it is stays secret until it is grown
  }
  if(name==='swipe')sfx('swipe');
- if(name==='litter'){(T.floats??=[]).push({x:x.x,y:x.y,t:0,text:'+5'});sfx('coin')}
+ if(name==='lift'&&!T.train)did('cedok');
+ if(name==='litter'){if(!T.train)did('sampah');(T.floats??=[]).push({x:x.x,y:x.y,t:0,text:'+5'});sfx('coin')}
  if(name==='open'){
   $('sweepAll').hidden=true;
   if(x.what==='fish')say('Ada ikan!',1);

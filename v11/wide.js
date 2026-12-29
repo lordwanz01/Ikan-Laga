@@ -179,8 +179,10 @@ function nextStep(){
  if(r.food<=(g?50:25))return ['Beri makan ikan',care];
  if(user.claimed.length<goalsReady())return ['Ambil ganjaran misi',()=>$('missions').click()];
  if(giftReady())return ['Ambil hadiah harian',()=>$('missions').click()];
+ if(taskWaits())return ['Ambil ganjaran misi harian',()=>$('missions').click()];
  if(legendNow(skyNow())&&nets()>0&&user.owned.length<user.slots)return ['Legendary sedang keluar di sawah!',()=>tripMenu()];
  if(g&&g.size>=MID&&user.arena.rung<=YOUNG_RUNG&&r.health>=SICK)return ['Lawan '+rivals[user.arena.rung][0],()=>arenaMenu()];
+ const job=nextTask();if(job)return job;
  if(user.owned.length<2&&user.owned.length<user.slots&&user.coins>=FRY_COST[0])return ['Beli seekor lagi anak ikan',shopView];
  if(nets()>0&&user.owned.length<user.slots)return ['Cari ikan di Sawah Padi',()=>tripMenu()];
  if(g)return [g.size<MID?'Besarkan anak ikan':'Besarkan ikan sampai dewasa',care];

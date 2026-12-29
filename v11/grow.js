@@ -31,6 +31,7 @@ const grownPrize=r=>r.gen>1||r.wild?50:GROWN_PRIZE;
 function finishGrow(r){delete r.grow;user.coins+=grownPrize(r)}
 // One bite. Answers 'mid' or 'grown'.
 function growFish(r,food){
+ window.did?.('makan');
  const g=r.grow;if(!g)return [];
  return addGrow(g,...growth[food]).map(v=>{if(v!=='full')return v;finishGrow(r);return 'grown'})
 }
