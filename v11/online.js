@@ -59,7 +59,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=259';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=260';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -210,9 +210,9 @@ function chatRows(){
  const rows=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
   :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>'
-  :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed'+(f.how==='baru'?'':' proud')+'" data-cheer="'+f.id+'"'+(f.crowd?' data-crowd="1"':'')+'>'+(f.how==='rank'?'<img class="mdl" alt="" src="pvp/r'+f.fish+'.webp">':f.how==='juara'?'<img class="mdl" alt="" src="pvp/cup.webp">':'')+(f.crowd?crowdLine(f.crowd):esc(line(f)))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
+  :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed'+(f.how==='baru'?'':' proud')+'" data-cheer="'+f.id+'">'+(f.how==='rank'?'<img class="mdl" alt="" src="pvp/r'+f.fish+'.webp">':f.how==='juara'?'<img class="mdl" alt="" src="pvp/cup.webp">':'')+(f.crowd?crowdLine(f.crowd):esc(line(f)))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
  if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;
- for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f&&me&&e.dataset.crowd)sendTalk('Selamat datang pemain baru! 🎉');else if(f&&me&&f.tag!==me.tag)sendTalk((f.how==='baru'?'Selamat datang ':f.how==='sokong'?'Terima kasih ':'Tahniah ')+realName(f)+'! 🎉')};
+ for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f)profileView(f)};
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}
 }
@@ -226,14 +226,10 @@ function chatView(){
  if($('login'))$('login').onclick=login;poll()
 }
 function sayMenu(f){
- if(!f||f.tag===me?.tag&&!me.admin)return;
- const act=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args})){feed=feed.filter(x=>a==='mute'||x.id!==f.id&&(a!=='ban'||x.tag!==f.tag));notify(msg)}chatView()};
- show(realName(f),'<p>'+esc(f.body)+'</p>'+(me&&f.tag!==me.tag?'<button id="sayBad">Laporkan mesej</button>':'')+(me?.admin?'<button id="sayHide">Padam mesej</button>'+(f.tag!==me.tag?'<button id="sayMute">Senyapkan 1 jam</button><button id="sayBan">Ban pemain</button>':''):'')+'<button id="sayBack">Kembali</button>');
- $('sayBack').onclick=chatView;
- if($('sayBad'))$('sayBad').onclick=async()=>{if(await ask('report',{p_id:f.id}))notify('Laporan dihantar. Terima kasih');chatView()};
- if($('sayHide'))$('sayHide').onclick=act('hide',{id:f.id},'Mesej dipadam');
- if($('sayMute'))$('sayMute').onclick=act('mute',{tag:f.tag,mins:60},'Disenyapkan 1 jam');
- if($('sayBan'))$('sayBan').onclick=act('ban',{tag:f.tag},'Pemain diban')
+ if(!f)return;if(f.kind==='chat')return profileView(f);
+ if(!me?.admin)return;
+ show('Pengumuman','<p>'+esc(f.body)+'</p><button id="sayHide">Padam mesej</button><button id="sayBack">Kembali</button>');
+ $('sayBack').onclick=chatView;$('sayHide').onclick=async()=>{if(await ask('admin',{p_action:'hide',p_args:{id:f.id}})){feed=feed.filter(x=>x.id!==f.id);notify('Mesej dipadam')}chatView()}
 }
 // Typing happens in an upright box at the top of the phone, above the keyboard, even while the game lies on its side.
 function typeBox(title,max,send,first='',go='Hantar'){

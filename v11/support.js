@@ -92,8 +92,8 @@ function supOne(l){
   const reveal=()=>{
    if(!opening3)return;opening3=false;clearTimeout(wait);sfx('found4');poll();if(!panel.open)return;
    const id=user.owned.find(n=>user.records[n]?.no===d.no&&user.records[n].look===l),left=sup.mine.picks>0;
-   show(catalog[l],'<div class="numbered"><img class="big pop q3" alt="" src="fish/'+(l+1)+'.webp"><b>'+noText(d.no,d.total)+'</b></div><p>Nombor ini milik awak seorang. Ikan sudah masuk akuarium.</p>'+(left?'<button id="again" class="gold">Pilih lagi · '+sup.mine.picks+'</button>':'')+'<button id="seeIt" class="'+(left?'':'gold')+'">Lihat ikan</button>');
-   if(left)$('again').onclick=supportView;$('seeIt').onclick=()=>id===undefined?panel.close():viewFish(id)
+   show(catalog[l],'<div class="numbered"><img class="big pop q3" alt="" src="fish/'+(l+1)+'.webp"><b>'+noText(d.no,d.total)+'</b></div><p>Nombor ini milik awak seorang. Ikan sudah masuk akuarium.</p>'+(left?'<button id="again" class="gold">Pilih lagi · '+sup.mine.picks+'</button>':'')+'<button id="seeIt" class="'+(left?'':'gold')+'">Lihat ikan</button><button id="supShare">Kongsi</button>');
+   $('supShare').onclick=()=>shareView({look:l,power:70,no:[d.no,d.total]},supportView);if(left)$('again').onclick=supportView;$('seeIt').onclick=()=>id===undefined?panel.close():viewFish(id)
   },wait=setTimeout(reveal,1500);
   $('inside').querySelector('.crate').onclick=reveal
  }

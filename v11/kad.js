@@ -1,0 +1,73 @@
+// Two cards. The player's card: tap a name in the talk to see who it is and the best fish (server/profil.sql).
+// The fish card: a tall picture of a grown fish, made on the phone, to share outside the game.
+const cardInk=['#d9f3ec','#6cc0ff','#cf9bff','#ffd24a','#ff6a56','#8fe6a0'],cardOrder=[4,3,2,1,5,0];
+const GAME_LINK='https://ikan-laga.ikanlaga.workers.dev/';
+// Best first: rarity, then strength. One of each kind. Fish that are only sold count only with a number from the server.
+function bestFish(d){
+ const nos=new Map((d.nos||[]).map(([f,no,of])=>[f,[no,of]])),by=new Map;
+ for(const [look,power,main] of d.fish||[]){if(!catalog[look]||look===BABY||supFish.includes(look)&&!nos.has(look))continue;const was=by.get(look);if(!was||main||(power||0)>was.power)by.set(look,{look,power:Math.max(power||0,was?.power||0),main:main||was?.main,no:nos.get(look)})}
+ for(const [look,no] of nos)if(!by.has(look)&&catalog[look])by.set(look,{look,power:70,no});
+ return [...by.values()].sort((a,b)=>cardOrder.indexOf(rarity(a.look))-cardOrder.indexOf(rarity(b.look))||b.power-a.power)
+}
+// f: the line in the talk that was tapped. back: where Kembali goes.
+async function profileView(f,back=chatView){
+ if(!me)return login();
+ show(realName(f),'<p class="wait2">Sekejap...</p>');
+ const d=await ask('profile',{p_tag:+f.tag});if(!panel.open||$('heading').textContent!==realName(f))return;if(!d)return back();
+ const l=bestFish(d),own=d.tag===me.tag,hero=l[0],from=f.kind==='find'&&!plain3.has(f.how)?Math.max(0,l.findIndex(h=>h.look===+f.fish)):0,rank=d.pvp?.rank||0,saved=f.kind==='chat'&&!own;
+ const cheer=own?'':f.how==='baru'?'Selamat datang':f.how==='sokong'?'Terima kasih':f.kind==='find'?'Tahniah':'';
+ const medal=(pic,a,b)=>'<div><img alt="" src="'+pic+'"><span><b>'+a+'</b><small>'+b+'</small></span></div>';
+ const draw=n=>{const h=l[n]||null;
+  return h?'<figure class="q'+rarity(h.look)+'"><img alt="" src="fish/'+(h.look+1)+'.webp"><figcaption><b>'+catalog[h.look]+'</b><em class="r'+rarity(h.look)+'">'+types[h.look]+(h.no?' · '+noText(...h.no):h.power?' · Kekuatan '+h.power:'')+'</em></figcaption></figure>':'<figure><img class="young" alt="" src="fish/'+(BABY+1)+'.webp"><figcaption><b>Masih bela anak ikan</b><em>Belum ada ikan dewasa</em></figcaption></figure>'};
+ show(realName(d),'<div class="pCard"><div id="pHero">'+draw(from)+'</div><section>'+(d.owner?'<em class="chip boss2">OWNER ★</em>':d.sup?'<em class="chip sup'+d.sup+'">PENYOKONG</em>':'')+(d.words?'<q>'+esc(d.words)+'</q>':'')
+  +medal('pvp/r'+rank+'.webp',RANKS[rank][0],d.pvp?d.pvp.points+' mata · Menang '+d.pvp.wins:'Belum masuk Arena')+medal('ui/album.webp',l.length+' jenis ikan','Main '+d.days+' hari')
+  +(cheer?'<button id="pCheer" class="gold">'+cheer+'! 🎉</button>':'')+(own&&hero?'<button id="pShare" class="gold">Kongsi ikan ini</button>':'')+'</section></div>'
+  +(l.length>1?'<div class="pRow">'+l.slice(0,Math.max(12,from+1)).map((h,n)=>'<button data-look="'+n+'" class="q'+rarity(h.look)+(n===from?' on':'')+'"><img alt="'+catalog[h.look]+'" src="thumb/'+(h.look+1)+'.webp"></button>').join('')+(l.length>Math.max(12,from+1)?'<span>+'+(l.length-Math.max(12,from+1))+'</span>':'')+'</div>':'')
+  +(saved?'<button id="sayBad">Laporkan mesej</button>':'')+(me.admin&&f.kind==='chat'?'<button id="sayHide">Padam mesej</button>':'')+(me.admin&&!own?'<button id="sayMute">Senyapkan 1 jam</button><button id="sayBan">Ban pemain</button>':'')+'<button id="pBack">Kembali</button>');
+ let on=from;$('inside').querySelector('.pRow .on')?.scrollIntoView({block:'nearest',inline:'center'});for(const b of $('inside').querySelectorAll('[data-look]'))b.onclick=()=>{on=+b.dataset.look;$('pHero').innerHTML=draw(on);for(const e of $('inside').querySelectorAll('[data-look]'))e.classList.toggle('on',e===b);sfx('swipe')};
+ $('pBack').onclick=back;
+ if($('pCheer'))$('pCheer').onclick=async()=>{$('pCheer').disabled=true;await sendTalk(cheer+' '+realName(d)+'! 🎉');chatView()};
+ if($('pShare'))$('pShare').onclick=()=>shareView({look:l[on].look,power:l[on].power,no:l[on].no},()=>profileView(f,back));
+ const act=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args})){feed=feed.filter(x=>a==='mute'||x.id!==f.id&&(a!=='ban'||x.tag!==f.tag));notify(msg)}chatView()};
+ if($('sayBad'))$('sayBad').onclick=async()=>{if(await ask('report',{p_id:f.id}))notify('Laporan dihantar. Terima kasih');chatView()};
+ if($('sayHide'))$('sayHide').onclick=act('hide',{id:f.id},'Mesej dipadam');
+ if($('sayMute'))$('sayMute').onclick=act('mute',{tag:f.tag,mins:60},'Disenyapkan 1 jam');
+ if($('sayBan'))$('sayBan').onclick=act('ban',{tag:f.tag},'Pemain diban')
+}
+
+// ---- The fish card ----
+const cardPics={},cardPic=src=>cardPics[src]??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete cardPics[src];no()};i.src=src});
+async function fishCard(o){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=rarity(o.look),ink=cardInk[k];
+ const [fish,back]=await Promise.all([cardPic('fish/'+(o.look+1)+'.webp'),cardPic(CARD_BACK).catch(()=>cardPic('lagoon.webp')),document.fonts?.load('80px Lilita'),document.fonts?.load('900 40px Nunito')]);
+ const s=Math.max(W/back.naturalWidth,H/back.naturalHeight);x.drawImage(back,(W-back.naturalWidth*s)/2,(H-back.naturalHeight*s)/2,back.naturalWidth*s,back.naturalHeight*s);
+ let g=x.createRadialGradient(W/2,600,60,W/2,600,560);g.addColorStop(0,ink+'70');g.addColorStop(1,ink+'00');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,600);x.globalCompositeOperation='lighter';x.fillStyle=ink+'1c';for(let i=0;i<16;i++){x.rotate(PI/8);x.beginPath();x.moveTo(0,0);x.lineTo(760,-62);x.lineTo(760,62);x.fill()}x.restore();
+ g=x.createLinearGradient(0,880,0,H);g.addColorStop(0,'#00121600');g.addColorStop(.35,'#001216c0');g.addColorStop(1,'#001216e8');x.fillStyle=g;x.fillRect(0,880,W,H-880);
+ if(!cardFramed()){x.lineWidth=26;x.strokeStyle='#3a1c06';x.strokeRect(13,13,W-26,H-26);x.lineWidth=8;x.strokeStyle='#e9b64c';x.strokeRect(30,30,W-60,H-60)}
+ const put=(t,y,size,fill,font='Lilita,Georgia,serif',most=900)=>{x.font=(font[0]==='N'?'900 ':'')+size+'px '+font;const w=x.measureText(t).width,q=Math.min(1,most/w);x.save();x.translate(W/2,y);x.scale(q,q);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size*.2;x.strokeStyle='#04161c';x.strokeText(t,0,0);x.fillStyle=fill;x.fillText(t,0,0);x.restore()},plain='Nunito,system-ui,sans-serif';
+ put('IKAN LAGA',138,96,'#ffd868');put(o.no?'LEGENDARY LIMITED':types[o.look].toUpperCase(),238,58,ink);
+ const fw=830,fh=fw*fish.naturalHeight/fish.naturalWidth,q=Math.min(1,680/fh);x.save();x.shadowColor='#000a';x.shadowBlur=50;x.shadowOffsetY=26;x.drawImage(fish,W/2-fw*q/2,625-fh*q/2,fw*q,fh*q);x.restore();
+ put(catalog[o.look],1030,92,'#fff6dc');
+ put([o.no?noText(...o.no):'',o.power?'Kekuatan '+o.power:'',o.who?'Tuan: '+o.who:''].filter(Boolean).join('  ·  '),1120,40,'#ffe9a8',plain);
+ put('Main percuma dalam telefon',1200,36,'#d9f3ec',plain);put('ikan-laga.ikanlaga.workers.dev',1252,40,'#ffd868',plain);
+ return new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))
+}
+const CARD_BACK='ui/kad.webp',cardFramed=()=>!!cardPics[CARD_BACK];
+const shareText=o=>(o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+' dalam Ikan Laga! 🐟 Cuba, percuma: '+GAME_LINK;
+// The picture is made first, because a phone opens its share sheet only straight after a tap.
+async function shareView(o,back=()=>panel.close()){
+ if(me&&!plainPlayer.test(user.name))o.who??=realName(me);
+ show('Kongsi ikan','<div class="sCard"><div class="sPic q'+rarity(o.look)+'"><p>Sedang buat kad...</p></div><div><p>Tunjuk <b class="r'+rarity(o.look)+'">'+catalog[o.look]+'</b> pada kawan-kawan.</p><button id="sGo" class="gold" disabled>Kongsi</button><button id="sSave" disabled>Simpan gambar</button><button id="sText">Salin ayat dan link</button><button id="sBack">Kembali</button></div></div>');
+ $('sBack').onclick=back;$('sText').onclick=async()=>{try{await navigator.clipboard.writeText(shareText(o));notify('Ayat dan link disalin')}catch{notify('Tak dapat salin di sini')}};
+ let blob;try{blob=await fishCard(o)}catch{}const box=$('inside').querySelector('.sPic');if(!box)return;if(!blob){box.innerHTML='<p>Kad tak dapat dibuat. Cuba lagi.</p>';return}
+ const url=URL.createObjectURL(blob),file=new File([blob],'Ikan Laga '+catalog[o.look].replace(/[^\w ]/g,'')+'.jpg',{type:'image/jpeg'}),can=!!navigator.canShare?.({files:[file]});
+ box.innerHTML='<img alt="Kad '+catalog[o.look]+'" src="'+url+'">';panel.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+ const keep=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();notify('Gambar disimpan')};
+ $('sSave').disabled=false;$('sSave').onclick=keep;$('sGo').disabled=false;
+ $('sGo').onclick=async()=>{
+  // Some apps' own browsers cannot send a picture: then the words and the link go, or the picture is saved.
+  try{if(can)await navigator.share({files:[file],text:shareText(o)});else if(navigator.share)await navigator.share({text:shareText(o)});else keep()}catch(e){if(e?.name!=='AbortError')keep()}
+ }
+}
+const shareOf=id=>{const r=record(id);return {look:designOf(id),power:strength(genes(id)),no:r.no?[r.no,r.of]:undefined}};
