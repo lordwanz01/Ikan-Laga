@@ -190,7 +190,7 @@ function startTrip(i,practice=null){
  if(!i&&!user.trained.cedok&&!window.allPlaces)return trainAsk()}
  loadArt([...(i?['map'+(i+1)]:['sawah','pano','hands','bank1','bank2','bank3','bank4','rice1','rice2','rice3','rice4','snakeside','snaketurn','snakestare','snake2','eye2','eye3','foam','lay1','lay2','dragonfly','splash','eel','leech']),'walk1','walk2','walk3','walk4','scoop','basket','coin','tuft1','tuft2','tuft3',...covers,...litter]);
  if(!practice){ownNets()?user.trip.nets--:user.trip.extra--;save()}
- $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;$('slow').hidden=true;tripOn=true;
+ $('tripName').textContent=places[i][0];$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;$('slow').hidden=$('hurry').hidden=true;tripOn=true;
  if(panel.open)panel.close();
  clearTimeout(timer);$('notice').textContent='';
  stick=null;trip=practice?practice():i?newTrip(i):newSawah();if(!practice&&!i&&!user.trip.lucky)firstTrip(trip);trip.last=0;rainSound(trip.sky?.wet);
@@ -256,7 +256,7 @@ function tripEvent([name,x]){
  if(name==='snake'){sfx('danger');$('trip').classList.add('scene');$('tripTip').textContent='';stick=look=peel=null}
  if(name==='hiss')sfx('snake');if(name==='warn')sfx('beware');
  if(name==='look')sfx('stare');
- if(name==='sceneEnd'){$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Keluar kuning, lepas!',4)}
+ if(name==='sceneEnd'){if(!T.train)T.slow=true;$('trip').classList.remove('scene');say('Dekat perlahan-lahan. Tahan Sodok. Keluar kuning, lepas!',4)}
  if(name==='sneaked'){if(!T.train&&!user.trained.ular){user.trained.ular=1;save()}$('scoop').hidden=true;sfx('scoop');say('Senyap gila! Dapat!',1.4)}
  if(name==='snakeGone')say('Ular dah pergi, ikan pun lari',2.4);
  if(name==='bite'){sfx('bitten');$('scoop').hidden=true;$('tripTip').textContent='';stick=look=null;const b=T.train?[]:user.trip.bucket,f=b.length?b.splice(Math.floor(Math.random()*b.length),1)[0]:null;if(f)T.got.fish=Math.max(0,T.got.fish-1);T.biteNews=f?'Seekor anak ikan '+ranks[f.rank]+' terlepas':'Nasib baik baldi kosong';save();tripHud()}

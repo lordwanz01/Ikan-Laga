@@ -45,3 +45,9 @@
 #slow.ask{border-color:#fff06e;color:#fff06e;box-shadow:0 0 0 5px #ffe16b55,0 0 18px #ffe16b}
 #slow.on{background:#2f9e5a;border-color:#c9ffd8;color:#fff}
 #scoop[hidden]~#slow,#trip.scene #slow{display:none!important}
+
+#hurry{position:absolute;z-index:2;top:19%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;padding:6px 18px;border:3px solid var(--ink,#fff);border-radius:24px;background:#04191ee8;box-shadow:0 0 22px var(--ink,#fff);pointer-events:none;animation:hurry .5s infinite alternate}
+#hurry b{font:400 25px/1.1 Lilita,Georgia;color:#ffe14a}#hurry span{font:900 15px Nunito,system-ui;color:#fff}@keyframes hurry{to{transform:translateX(-50%) scale(1.06)}}
+#hurry:not([hidden])~#tripTip,#trip:has(#hurry:not([hidden])) #tripTip,#trip.scene #hurry,#scoop[hidden]~#hurry{display:none!important}
+#slow.now{background:#ffd24a;color:#2a1602;animation:slowNow .35s infinite alternate}@keyframes slowNow{to{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){#hurry,#slow.now{animation:none}}

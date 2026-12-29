@@ -279,10 +279,19 @@ function drawFoam(f,x,y,Z,S){
 function drawHands(x,y,r,tilt=0,flat=1){
  const im=art.hands;if(!loaded(im))return;const k=r/256.3;pc.save();pc.translate(x,y);pc.rotate(tilt);pc.scale(1,flat);pc.drawImage(im,-556.5*k,-270*k,im.naturalWidth*k,im.naturalHeight*k);pc.restore()
 }
-// The button for walking slowly. It glows when the player hurries towards something that is easily frightened.
+// The button for walking slowly. It glows near anything that is easily frightened, and who hurries towards it is told in time.
+const HURRY=3.4,hurryText=['BUIH di depan','Buih UNGU di depan','Buih EMAS di depan','Buih MERAH! MYTHIC!'];
+function ahead(T){
+ if(T.mode!=='walk')return null;const s=T.snake;
+ if(s?.phase==='circle'&&hop(s.cx,s.cy,T.x,T.y)<HURRY)return {id:s,text:'ULAR SAWA di depan',ink:'#ffc22e'};
+ const f=T.fish.filter(f=>f.kind>=0&&!f.hidden&&!f.guard&&!(f.dash>0)&&hop(f.x,f.y,T.x,T.y)<HURRY&&Math.abs(turnTo(T,f))<.8).sort((a,b)=>b.kind-a.kind||hop(a.x,a.y,T.x,T.y)-hop(b.x,b.y,T.x,T.y))[0];
+ return f?{id:f,text:hurryText[f.kind],ink:signs[f.kind][2]}:null
+}
 function slowLook(T){
- const b=$('slow'),on=!!T.slow,ask=!on&&T.mode==='walk'&&(T.snake?.phase==='circle'&&hop(T.snake.x,T.snake.y,T.x,T.y)<3||T.fish.some(f=>f.kind>=0&&!f.hidden&&!f.guard&&hop(f.x,f.y,T.x,T.y)<2.6&&Math.abs(turnTo(T,f))<.8));
- if(b.hidden)b.hidden=false;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('ask',ask)
+ const b=$('slow'),e=$('hurry'),on=!!T.slow,it=on?null:ahead(T),fast=!!it&&T.v>CREEP*1.05&&!T.train&&!peril(T);
+ if(b.hidden)b.hidden=false;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('ask',!!it);b.classList.toggle('now',fast);
+ if(e.hidden===fast)e.hidden=!fast;
+ if(fast){if(e.dataset.say!==it.text){e.dataset.say=it.text;e.style.setProperty('--ink',it.ink);e.lastElementChild.textContent=it.text}if(T.hurried!==it.id){T.hurried=it.id;sfx('beware')}}
 }
 function drawSawah(T,W,H){
  const S=H;T.shake=(T.shake||0)*.88;if(!T.life)T.life={fry:[],leaves:[],drops:[],fly:null,wait:3,frog:2,bug:1};
