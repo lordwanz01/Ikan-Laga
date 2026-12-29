@@ -170,7 +170,7 @@ function tripMenu(){
 }
 // The Mythic is teased, never shown: a shadow with a beam that uncovers a little at a time. Who has raised one sees it whole.
 function mythPic(size){const id=looksOf(4)[0],src=(size==='big'?'fish/':'thumb/')+(id+1)+'.webp';return foundKind(id)?'<span class="myth '+size+'"><img alt="'+catalog[id]+'" src="'+src+'"></span>':'<span class="myth '+size+' hid"><img alt="" src="'+src+'"><img class="lit" alt="" src="'+src+'"></span>'}
-function mythBar(){const id=looksOf(4)[0],met=foundKind(id);return '<button id="mythBar">'+mythPic('small')+'<span><b>'+(met?catalog[id]:'Siapa ikan ini?')+'</b><small>'+(met?'Mythic · Awak antara yang bertuah!':'Mythic · Ikan paling langka di sawah')+'</small></span></button>'}
+function mythBar(){const id=looksOf(4)[0],met=foundKind(id);return '<button id="mythBar">'+mythPic('small')+'<span><b>'+(met?catalog[id]:'Ikan Misteri')+'</b><small>'+(met?'Mythic · Awak antara yang bertuah!':'Mythic · Paling susah dijumpai di sawah')+'</small></span></button>'}
 function mythView(){
  const id=looksOf(4)[0],met=foundKind(id);
  show(met?catalog[id]:'Mythic misteri',mythPic('big')+'<p>'+(met?'Awak dah jumpa ikan paling langka di Sawah Padi.':'Lebih kurang <b>sekali dalam 200 trip</b>, bila-bila masa dan di mana-mana.')+' Nampak <b>kelibat merah</b> melompat? Dia mungkin lalu saja, tapi kadang-kadang <b>buih merah</b> menyusul. Pergi perlahan, dia mudah terkejut.</p><button id="mythBack" class="gold">Kembali</button>');
