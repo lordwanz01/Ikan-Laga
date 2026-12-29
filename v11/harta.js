@@ -116,7 +116,7 @@ function keyFound(){
 // The server counts the chests and gives Pusaka Emas its number (server/peti.sql). Without a server (preview) this phone plays its part.
 const PETI_SURE=20,PETI_TRIAL=20;let petiInfo=null,opening5=false;
 const petiAsk=async()=>{
- if(NET)return me?ask('peti_open',{}):null;
+ if(NET){if(me)return ask('peti_open',{});notify('Masuk dengan Google dahulu');return null}
  const l=user.petiTry??={n:0,no:null};l.n++;const won=!l.no&&(l.n>=PETI_TRIAL||Math.random()<.03);if(won)l.no=7;return {n:l.n,no:l.no,won,all:7}
 };
 // The fish that belongs to the account's number is always in the tank, also on a new phone or when the answer was lost on the way.
