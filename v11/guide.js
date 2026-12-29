@@ -73,7 +73,8 @@ const plan={
   return inn('[data-rung="0"]:enabled')?[inn('[data-rung="0"]'),'Pilih lawan pertama']:inn('#arenaCare')?(nextTut(4),shut3):inn('#again')&&$('heading').textContent!=='Pakej Limited'?[inn('#again'),'Tak apa, cuba sekali lagi']:shut3
  },
  5(){
-  const one=user.claimed.includes(1),gift=user.day===today();
+  // With a login the server keeps the daily gift and user.day never changes: nobody may wait here for it.
+  const one=user.claimed.includes(1),gift=NET&&me?!giftReady():user.day===today();
   if(one&&gift){finishTut();return}
   if(!panel.open)return [tileOf(5),'Awak ada hadiah! Tekan <u>Misi & Ganjaran</u>'];
   return !gift&&inn('#free')?[inn('#free'),'Hadiah percuma setiap hari']:!one&&inn('[data-goal="1"]')?[inn('[data-goal="1"]'),'Ambil ganjaran misi']:shut3
