@@ -19,7 +19,17 @@ function giftSync(){
  if(fish){adopt({look:GIFT_FISH,sex:'Jantan',hpG:66,atkG:66,quiet:true});user.slots=Math.min(MAX_SLOTS,user.slots+1)}
  if(news.length||fish)save();return news
 }
-{const was=window.onHello;window.onHello=()=>{was?.();loadGift().then(giftSync)}}
+// Gifts of the owner to everybody (server/gifts.sql). Added once, told when the player is back in the main menu.
+let thanks=[];
+function thanksSync(d){
+ if(!d?.gifts||!giftSafe())return;user.gifts??=[];
+ for(const g of d.gifts)if(!user.gifts.includes(g.id)){user.gifts.push(g.id);user.coins+=g.coins;thanks.push(g);save()}
+}
+setInterval(()=>{
+ if(!thanks.length||document.hidden||!idle()||noName())return;const g=thanks.shift();sfx('found2');mainMenu(false);
+ show('Hadiah untuk awak!','<p class="purse">'+icon('coin')+'+'+g.coins+'</p><p>'+esc(g.note)+'</p><button id="thanksOk" class="gold">Terima kasih</button>');$('thanksOk').onclick=()=>panel.close()
+},900);
+{const was=window.onHello;window.onHello=()=>{was?.();loadGift().then(d=>{giftSync();thanksSync(d)})}}
 function giftReady(){
  if(!NET||!me)return user.day!==today();
  if(gift&&Date.now()>gift.until){gift.until=Infinity;loadGift()}

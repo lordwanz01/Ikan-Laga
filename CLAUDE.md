@@ -126,3 +126,6 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 
 ## v244: feeding was broken from v240 to v243
 - `rack.js` had a `function pour` that replaced the one in `feed.js`, so nobody could drop food and new players stuck at tut 1. All scripts share one global scope: before every release check for repeated function names (`work/dupes.sh`) and run `work/fd.py` (real taps in the feeding room) and `work/q1.py` (the whole tutorial).
+
+## v245: gifts to everybody
+- `server/gifts.sql`: insert a row in `ikan_gifts` (coins, note) and every account older than the row gets it once at its next login (`thanksSync` in gift.js, `user.gifts`). Test: `work/gf.py`.
