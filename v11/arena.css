@@ -24,7 +24,7 @@
 @keyframes hintOn{to{transform:scale(1.12);opacity:.5}}
 @keyframes ultOn{to{transform:scale(1.1);box-shadow:0 0 26px #ffb52e}}
 @media(prefers-reduced-motion:reduce){#moves .full{animation:none;box-shadow:0 0 22px #ffb52e}#moves .hint::before{animation:none}}
-.how{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;text-align:left}.how>div{display:flex;align-items:center;gap:9px;font:700 13px/1.25 Nunito,system-ui}.how img{width:50px;height:50px;flex:none}.how b{display:block;font:400 16px/1.1 Lilita,system-ui;color:#ffe08a}.how i{width:34px;height:34px;margin:0 8px;box-sizing:border-box;flex:none;border:4px solid #ffd766;border-radius:50%}.how .heavy{border-color:#ff6a55}.how .fake{border-style:dashed}.how .guard{border-color:#c9f8ff;background:radial-gradient(circle,#0000 40%,#6fdcf799)}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;text-align:left}.how>div{display:flex;align-items:center;gap:9px;font:700 13px/1.25 Nunito,system-ui}.how img{width:50px;height:50px;flex:none}.how b{display:block;font:400 16px/1.1 Lilita,system-ui;color:#ffe08a}.how i{width:34px;height:34px;margin:0 8px;box-sizing:border-box;flex:none;border:4px solid #ffd766;border-radius:50%}.how .heavy{border-color:#ff6a55}.how .go{border-color:#4dff7c;background:#4dff7c40}.how .fake{border-style:dashed}.how .guard{border-color:#c9f8ff;background:radial-gradient(circle,#0000 40%,#6fdcf799)}
 #retreat{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);height:38px;font-size:13px}
 .ladder{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #inside .ladder button{margin:0;padding:6px 10px;border-radius:14px;display:flex;align-items:center;gap:9px;text-align:left}

@@ -5,7 +5,7 @@ const RANKS=[['Kayu',0],['Gangsa',100],['Perak',300],['Emas',600],['Berlian',100
 const rankOfPts=p=>{let k=0;RANKS.forEach(([,n],i)=>{if(p>=n)k=i});return k};
 // Half of what lies between a fish and strength 60 counts, for both sides. Wins at home do not count; care does.
 // Found with bal.mjs: an ordinary player wins about half in the middle ranks.
-const PVP_TUNE={hp:1.45,foeHp:[1.6,.8],foeAtk:[2.3,1.9],gap:[1.75,.45],warn:[.92,.26],dodge:[.05,.11]};
+const PVP_TUNE={hp:1.45,foeHp:[1.6,.8],foeAtk:[2.4,2.3],gap:[1.75,.45],warn:[.92,.26],dodge:[.05,.11]};
 function pvpStats(f){
  const g=k=>60+((f[k]||55)-60)*.5;
  return {hp:Math.round((50+g('hpG'))*PVP_TUNE.hp*(.8+.2*(f.health??95)/100)),atk:.09*(50+g('atkG'))*(.88+.12*(f.joy??85)/100)*(1+.06*(f.vigor||0)/100)}

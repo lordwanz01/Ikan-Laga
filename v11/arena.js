@@ -100,7 +100,7 @@ function arenaStep(d,dt,rnd=Math.random){
 // Two cards: players or the computer. While the Arena is closed for this player there is only the computer.
 const twoWays=()=>!learning()&&!!window.pvpFree;
 function lagaMenu(){
- if(!twoWays()||!user.owned.length)return arenaMenu();if(!user.trained.laga&&!learnLater)return learnAsk();
+ if(!twoWays()||!user.owned.length)return arenaMenu();if(!user.trained.laga)return learnAsk();
  const n=user.arena.rung,card=(id,pic,name,text,extra)=>'<button id="'+id+'" class="way"><img class="art" alt="" src="laga/'+pic+'.webp"><span><b>'+name+'</b><small>'+text+'</small></span>'+(extra||'')+'</button>',p=arena2;
  show('Laga Ikan','<section class="ways">'+card('pvpDoor','arena','ARENA','Lawan pemain lain<br>'+(p?p.points.toLocaleString('en-US')+' mata · '+(p.left?'tinggal '+p.left+' lawan':'datang lagi esok'):'Naik rank dan masuk Papan Juara'),p?rankPic(rankOfPts(p.points)):'')
   +card('soloDoor','cabaran','CABARAN',n<rivals.length?'Lawan komputer<br>Seterusnya: '+rivals[n][0]:'Lawan komputer<br>Semua dah ditewaskan!')+'</section>');
@@ -109,7 +109,7 @@ function lagaMenu(){
 }
 function arenaMenu(){
  if(!user.owned.length)return confirmFish(requested);
- if(!learning()&&!user.trained.laga&&!learnLater)return learnAsk();
+ if(!learning()&&!user.trained.laga)return learnAsk(); // nobody fights before the lesson
  const id=user.fish,r=record(id),young=growOf(id);
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
@@ -122,7 +122,7 @@ function arenaMenu(){
 // A half-grown fish may only meet the first rivals.
 const YOUNG_RUNG=2,repeatPrize=i=>20+i*5;
 function arenaHelp(){
- show('Cara main','<div class="how">'+howRows()+'<div><i></i><span><b>Bulatan kuning</b>Dia nak serang. Elak!</span></div><div><i class="heavy"></i><span><b>Bulatan merah</b>Serangan kuat. Mesti elak!</span></div><div><i class="fake"></i><span><b>Bulatan putus-putus</b>Tipu saja. Tunggu yang sebenar</span></div><div><i class="guard"></i><span><b>Perisai biru</b>Lawan pasang lepas menyerang. Pecahkan dengan Libas</span></div></div><button id="arenaLearn" class="gold">Latihan laga</button><button id="arenaBack">Pilih lawan</button>');
+ show('Cara main','<div class="how">'+howRows()+'<div><i></i><span><b>Bulatan kuning</b>Dia nak serang. Tunggu...</span></div><div><i class="heavy"></i><span><b>Bulatan merah</b>Serangan kuat. Mesti elak!</span></div><div><i class="go"></i><span><b>Jadi hijau</b>Tekan Elak sekarang!</span></div><div><i class="fake"></i><span><b>Bulatan putus-putus</b>Tipu saja. Tunggu yang sebenar</span></div><div><i class="guard"></i><span><b>Perisai biru</b>Lawan pasang lepas menyerang. Pecahkan dengan Libas</span></div></div><button id="arenaLearn" class="gold">Latihan laga</button><button id="arenaBack">Pilih lawan</button>');
  $('arenaLearn').onclick=startLearn;
  $('arenaBack').onclick=arenaMenu
 }
@@ -131,10 +131,9 @@ const howRows=()=>[['bite','Gigit','Serang biasa, laju'],['dodge','Elak','Lari d
 
 // ---- Lesson: one button at a time. Time waits for the player, nobody can lose. d.learn={n:step,c:count,rest:pause after a good press}
 const lesson=['bite','dodge','bite','flare','lash','ult'];
-let learnLater=false;
 function learnAsk(){
- show('Cara laga baru!','<div class="hero"><img alt="" src="laga/ult.webp"><div><h3>Latihan 1 minit</h3><p>Belajar 5 butang laga satu-satu. Ikan tak letih, tak boleh kalah, dan dapat <b>100 syiling</b>.</p></div></div><button id="learnGo" class="gold">Mula latihan</button><button id="learnNo">Nanti dulu</button>');
- $('learnGo').onclick=startLearn;$('learnNo').onclick=()=>{learnLater=true;lagaMenu()}
+ show('Belajar dulu, baru laga','<div class="hero"><img alt="" src="laga/ult.webp"><div><h3>Latihan 1 minit</h3><p>Belajar 5 butang laga satu-satu. Ikan tak letih, tak boleh kalah, dan dapat <b>100 syiling</b>.</p></div></div><button id="learnGo" class="gold">Mula latihan</button>');
+ $('learnGo').onclick=startLearn
 }
 async function startLearn(){
  const id=user.fish;if(loading||duel)return;loading=1;
@@ -169,7 +168,7 @@ function learnTell(d){
  if(L.rest>0)return [null,L.n===1&&L.miss?'Tak apa, <u>cuba lagi</u>':'Bagus!'];
  return [d.me.ult>0||d.me.flare>0?null:b,[
   L.c?'Kena! <u>GIGIT</u> sekali lagi':'Tekan <u>GIGIT</u> untuk serang',
-  d.me.dodge>0?'Pandai!':L.now?'<u>SEKARANG!</u> Tekan <u>ELAK</u>':L.c?'Cuba sendiri. Tunggu bulatan <u>hampir rapat</u>...':'Bulatan kuning: dia nak serang! <u>Tunggu</u> ia mengecil...',
+  d.me.dodge>0?'Pandai!':L.now?'<u>HIJAU!</u> Tekan <u>ELAK</u> sekarang':L.c?'Cuba sendiri. Tunggu bulatan jadi <u>hijau</u>...':'Dia nak serang! <u>Tunggu</u> bulatan jadi <u>hijau</u>...',
   'Dia terbuka! <u>GIGIT</u> cepat, lebih sakit',
   L.c?'Tengok, <u>bar biru</u> dan <u>JURUS</u> terisi':'Tenaga habis! <u>KEMBANG</u> untuk isi bar biru',
   'Dia <u>pasang perisai</u>! Tekan <u>LIBAS</u> untuk pecahkan',
@@ -221,6 +220,7 @@ function finishDuel(){
  $('again').onclick=arenaMenu;$('tend').onclick=care
 }
 // The light of a Jurus: dark water, turning rays behind the own fish, then a burst on the rival.
+const PRESS=.46,dodgeNow=d=>d.it.tell>0&&!d.it.fake&&d.me.dodge<=0&&(d.learn?!!d.learn.now:d.it.tell<=PRESS); // the ring is green while a dodge works
 function ultGlow(d,W,H,pos,size){
  const u=d.me.ult>0?1-d.me.ult/ULT.time:0,on=d.me.ult>0,[x,y]=pos[on?0:1],a=on?Math.min(1,u*4):d.boom,R=size*(on?.75+.35*u:1.5-d.boom*.8);
  rg.save();rg.globalAlpha=a*.62;rg.fillStyle='#02070d';rg.fillRect(-20,-20,W+40,H+40);
@@ -268,8 +268,8 @@ function drawArena(now){
  });
  if(d.it.tell>0){
   const [x,y]=pos[1],u=d.it.tell/d.it.warn,r=size*.17;
-  rg.lineWidth=5;rg.strokeStyle=d.it.heavy?'#ff6a55':'#ffd766';rg.setLineDash(d.it.fake?[9,11]:[]);
-  rg.beginPath();rg.arc(x-size*.42,y,r,0,PI*2);rg.globalAlpha=.4;rg.stroke();rg.globalAlpha=1;
+  const go=dodgeNow(d);rg.lineWidth=go?9:5;rg.strokeStyle=go?'#4dff7c':d.it.heavy?'#ff6a55':'#ffd766';rg.setLineDash(d.it.fake?[9,11]:[]);
+  rg.beginPath();rg.arc(x-size*.42,y,r,0,PI*2);if(go){rg.globalAlpha=.3;rg.fillStyle='#4dff7c';rg.fill()}rg.globalAlpha=.4;rg.stroke();rg.globalAlpha=1;
   rg.beginPath();rg.arc(x-size*.42,y,r*(1+u*1.5),0,PI*2);rg.stroke();rg.setLineDash([])
  }
  if(d.it.guard>0&&!d.result){ // a bubble of light around the whole rival
@@ -294,7 +294,7 @@ function drawArena(now){
  if(d.result&&d.over>1.7)finishDuel()
 }
 // The first rivals, and the lowest rank of the Arena: the right button glows.
-const helpMove=d=>!(d.pvp?rankOfPts(arena2?.points||0)<1:d.rung<3)?'':d.it.tell>0&&!d.it.fake&&d.it.tell<.46?'dodge':d.it.guard>0?'lash':d.me.en<18?'flare':'';
+const helpMove=d=>!(d.pvp?rankOfPts(arena2?.points||0)<1:d.rung<3)?'':dodgeNow(d)?'dodge':d.it.guard>0?'lash':d.me.en<18?'flare':'';
 const press=key=>{if(duel&&!panel.open&&(!duel.learn||learnMove(duel)===key))duelMove(duel,key)};
 for(const b of $('moves').children){
  const go=()=>press(b.dataset.move);

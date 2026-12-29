@@ -21,7 +21,7 @@ function endTrain(done){
  if(done)user.trained[kind]=1;if(first)user.coins+=100;save();mainMenu();if(!done)return;
  const bag=user.trip.bucket.length;sfx('found2');
  show(kind==='cedok'?'Dah pandai cedok!':'Ular pun kalah!',(first?'<p class="purse">'+icon('coin')+'+100</p>':'')+(kind==='cedok'
-  ?'<p><b>Buih putih</b> ikan biasa. <b class="r2">Buih ungu</b> pasti Epic. <b class="r3">Buih emas</b> pasti Legendary. Jalan laju dekat buih, ikan lari.</p><p>Kadang-kadang <b>ular sawa</b> datang menjaga ikan Epic. Nak belajar cara curi ikan dia?</p><button id="trainNext" class="gold">Latihan ular</button>'
+  ?'<p><b>Buih putih</b> mungkin ikan, mungkin syiling atau sampah. <b class="r2">Buih ungu</b> pasti Epic. <b class="r3">Buih emas</b> pasti Legendary. <b class="r4">Buih merah</b> pasti Mythic. Jalan laju dekat buih, ikan lari.</p><p>Kadang-kadang <b>ular sawa</b> datang menjaga ikan Epic. Nak belajar cara curi ikan dia?</p><button id="trainNext" class="gold">Latihan ular</button>'
   :'<p>Ingat tiga warna: <b class="r5">hijau</b> tahan, <b class="r3">kuning</b> lepas, <b class="r4">merah</b> diam. Dalam sawah betul, kalau kena patuk awak hilang 15 saat dan seekor ikan dalam baldi.</p>')
   +'<button id="trainEnd" class="'+(kind==='ular'?'gold':'')+'">'+(bag?'Simpan ikan':'Pergi ke sawah')+'</button>');
  if($('trainNext'))$('trainNext').onclick=()=>startTrain('ular');$('trainEnd').onclick=tripMenu
@@ -51,7 +51,7 @@ function trainStep(T){
   T.away=Math.abs(off)>(T.away?.3:.8);if(T.away){const to=off<0?'kiri':'kanan';return ['kanan','Buih di sebelah '+to+'. Seret sini <u>ke '+to+'</u> sampai nampak anak panah']}
   if(left<-GRAB*.6)return ['undur','Terlebih sikit! Seret <u>ke bawah</u> untuk undur'];
   if(T.v>CREEP*1.2&&left<.5)return ['kiri','<u>Perlahan!</u> Seret sikit saja, nanti ikan lari'];
-  return ['kiri',left>.45?'Itu buih, ada ikan! Seret <u>ke atas</u> untuk <u>maju</u>':'Maju <u>sikit lagi</u>, sampai bulatan kena buih']
+  return ['kiri',left>.45?'Itu buih, mungkin ada ikan! Seret <u>ke atas</u> untuk <u>maju</u>':'Maju <u>sikit lagi</u>, sampai bulatan kena buih']
  }
  return snakeCoach(T)
 }
