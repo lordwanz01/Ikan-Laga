@@ -70,6 +70,7 @@ function render(now){
  if(now-drawn<(menuOn?still():10)){requestAnimationFrame(render);return}
  drawn=now;
  if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
+ if(typeof rackOn!=='undefined'&&rackOn){last=now;drawTanks(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
  if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
  if(typeof farmOn!=='undefined'&&farmOn){last=now;drawFarm(now);requestAnimationFrame(render);return}

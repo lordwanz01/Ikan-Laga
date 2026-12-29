@@ -15,22 +15,56 @@ window.closeRack=()=>{if(!rackOn)return;rackOn=false;$('rack').hidden=true;$('ra
 function rackTank(k){
  const id=user.owned[k],[x,y,w,h]=holes[k%RACK],at='style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"';
  if(k>=user.slots)return '<button class="cell shut" data-slot="'+k+'" '+at+' aria-label="Tambah tangki"><img alt="" src="rack/tambah.webp">'+(k===user.slots?'<b>'+SLOT_COST+'</b>':'')+'</button>';
- if(id===undefined)return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="Tangki kosong"><img class="glass" alt="" src="rack/tank.webp"><b class="none">Kosong</b></button>';
- const r=record(id),dirty=murky(id),shot=!!(shots[id]&&growOf(id)),flip=!shot&&bounds[designOf(id)][4],need=r.health<SICK?'medicine':r.food<=25?'bowl':'';
- return '<button class="cell'+(dirty?' old':'')+'" data-slot="'+k+'" '+at+' aria-label="'+esc(fishName(id))+'"><img class="glass" alt="" src="rack/'+(dirty?'tank':'tank2')+'.webp"><span class="swim" style="animation-delay:-'+(k*1.7%5).toFixed(1)+'s"><img class="'+(flip?'flip':'')+'" style="scale:'+(.62+.38*Math.min(1,sizeOf(id))).toFixed(2)+'" alt="" src="'+thumbImg(id)+'"></span>'+(need?'<i>'+icon(need)+'</i>':'')+(id===user.fish?'<u></u>':'')+'</button>'
+ if(id===undefined)return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="Tangki kosong"><b class="none">Kosong</b></button>';
+ return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="'+esc(fishName(id))+'">'+(id===user.fish?'<u></u>':'')+'</button>'
+}
+// Everything that moves is painted on one canvas. As separate animated layers the tanks slid off the shelf on some phones.
+const rackPics={};let rackFx=null,rackDrawn=0;
+function rackPic(src){let i=rackPics[src];if(!i){i=rackPics[src]=new Image;i.src=src}return i.complete&&i.naturalWidth?i:null}
+function drawTanks(now){
+ const cv=$('tanks');if(!cv||now-rackDrawn<30&&cv.width!==300)return;rackDrawn=now;
+ const W=cv.clientWidth,H=cv.clientHeight,k=Math.min(2,devicePixelRatio);if(!W||!H)return;
+ if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){cv.width=Math.round(W*k);cv.height=Math.round(H*k)}
+ const g=cv.getContext('2d'),T=now/1000,fx=rackFx&&(now-rackFx.at)/1000;if(fx>1.2)rackFx=null;
+ g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);
+ for(let i=0;i<RACK;i++){
+  const n=rackPage*RACK+i,id=user.owned[n];if(n>=user.slots)continue;
+  const [hx,hy,hw,hh]=holes[i],x=hx*W/100,y=hy*H/100,w=hw*W/100,h=hh*H/100,r=id===undefined?null:record(id),dirty=r&&murky(id),glass=rackPic('rack/'+(!r?'tank':dirty?'tank3':'tank2')+'.webp');
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=glass?'#1d1009':'#2b7f7a';g.fillRect(x,y,w,h);if(glass)g.drawImage(glass,x-1,y-1,w+2,h+2);
+  if(r){
+   const shot=!!(shots[id]&&growOf(id)),pic=rackPic(thumbImg(id)),bw=w*.92,bh=h*.75;
+   if(pic){
+    const s=Math.min(bw/pic.naturalWidth,bh/pic.naturalHeight)*(.62+.38*Math.min(1,sizeOf(id))),a=T*.63+n*1.7;
+    g.save();g.translate(x+w/2+sin(a)*w*.03,y+h*.535+sin(a*1.7)*h*.022);g.rotate(sin(a)*.022);if(!shot&&bounds[designOf(id)][4])g.scale(-1,1);
+    g.drawImage(pic,-pic.naturalWidth*s/2,-pic.naturalHeight*s/2,pic.naturalWidth*s,pic.naturalHeight*s);g.restore()
+   }
+   const need=r.health<SICK?'medicine':r.food<=25?'bowl':'';
+   if(need){
+    const R=w*.12,cx=x+w*.95-R,cy=y+h*.05+R-Math.abs(sin(T*2.8+n))*R*.16,ic=rackPic('ui/'+need+'.webp');
+    g.fillStyle='#fff6dc';g.beginPath();g.arc(cx,cy,R,0,PI*2);g.fill();
+    if(ic){const q=Math.min(R*1.56/ic.naturalWidth,R*1.56/ic.naturalHeight);g.drawImage(ic,cx-ic.naturalWidth*q/2,cy-ic.naturalHeight*q/2,ic.naturalWidth*q,ic.naturalHeight*q)}
+   }
+   if(rackFx?.ids.has(id)){
+    if(rackFx.kind==='rain')for(let j=0;j<6;j++){const v=clamp(fx*1.05-[0,.12,.04,.2,.09,.16][j],0,1);g.globalAlpha=1-v*v;g.fillStyle='#a8541f';g.beginPath();g.arc(x+w*(.23+.11*j),y+h*(.2+.68*v*v),w*.028,0,PI*2);g.fill()}
+    else{const v=Math.min(1,fx/.65);g.globalAlpha=fx>.65?clamp(1-(fx-.65)/.4,0,1)*.8:.8;g.fillStyle='#8ff0f0';g.fillRect(x,y+h*(1-v),w,h*v)}
+   }
+  }
+  g.restore()
+ }
 }
 function drawRack(){
  if(!rackOn)return;user.owned.forEach(id=>decay(record(id)));
  const pages=rackPages();rackPage=clamp(rackPage,0,pages-1);const from=rackPage*RACK,hungry=user.owned.filter(starved).length,old=user.owned.filter(murky).length;
  const act=(id,pic,text,n)=>'<button id="'+id+'"><img alt="" src="rack/'+pic+'.webp"><span>'+text+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>';
  $('rack').innerHTML='<h2>Farm Saya</h2><button id="rackBack" class="round" aria-label="Kembali"><img alt="" src="rack/kiri.webp"></button><p id="rackInfo">'+purse().replace(/<\/?p[^>]*>/g,'')+'<span>'+icon('tank')+user.owned.length+'/'+user.slots+'</span></p>'
-  +'<div id="shelf">'+Array.from({length:RACK},(_,i)=>rackTank(from+i)).join('')+'</div>'
+  +'<div id="shelf"><canvas id="tanks"></canvas>'+Array.from({length:RACK},(_,i)=>rackTank(from+i)).join('')+'</div>'
   +(pages>1?'<button id="rackPrev" class="round" aria-label="Rak sebelum" '+(rackPage?'':'disabled')+'><img alt="" src="rack/kiri.webp"></button><button id="rackNext" class="round" aria-label="Rak seterusnya" '+(rackPage<pages-1?'':'disabled')+'><img alt="" src="rack/kanan.webp"></button><small id="rackAt">Rak '+(rackPage+1)+'/'+pages+'</small>':'')
   +'<div id="rackActs">'+act('rackFeed','pelet','Beri Makan',hungry)+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+'</div><div id="rackSay" role="status"></div>';
  $('rackBack').onclick=()=>{closeRack();mainMenu(false)};
  if(pages>1){$('rackPrev').onclick=()=>{rackPage--;sfx('swipe');drawRack()};$('rackNext').onclick=()=>{rackPage++;sfx('swipe');drawRack()}}
  $('rackFeed').onclick=feedAll;$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;
- for(const b of $('shelf').children)b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
+ drawTanks(performance.now());
+ for(const b of $('shelf').querySelectorAll('button'))b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
 }
 let rackTimer=0;
 function rackSay(text){clearTimeout(rackTimer);if(!$('rackSay'))return;$('rackSay').textContent=text;rackTimer=setTimeout(()=>{if($('rackSay'))$('rackSay').textContent=''},2800)}
@@ -38,10 +72,7 @@ const emptyTank=()=>{show('Tangki kosong','<p>Isi tangki ini dengan anak ikan da
 // How many pellets bring one fish to full, and giving them.
 const pelletsFor=id=>Math.max(0,Math.ceil((FULL-record(id).food)/foods.pellet.fill));
 function feedOne(id){let n=0;while(pelletsFor(id)>0&&takeFood('pellet')){const r=record(id);r.food=Math.min(100,r.food+foods.pellet.fill);growFish(r,'pellet');n++}return n}
-function pourFx(cls,ids){
- // Pellets fall, or the water runs, only in the tanks on the screen.
- for(const b of $('shelf').children)if(ids.includes(user.owned[+b.dataset.slot]))b.insertAdjacentHTML('beforeend','<s class="'+cls+'">'+'<i></i>'.repeat(cls==='rain'?6:1)+'</s>')
-}
+function pourFx(kind,ids){rackFx={kind,ids:new Set(ids),at:performance.now()}} // pellets fall ('rain') or water runs ('pour')
 function after(ms,then){rackBusy=1;setTimeout(()=>{rackBusy=0;if(rackOn){drawRack();then?.()}},ms)}
 function feedAll(){
  if(rackBusy)return;const ids=user.owned.filter(starved);
