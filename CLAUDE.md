@@ -134,3 +134,9 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - `v11/push.js`, `v11/sw.js` (at the root of the site, no file cache), `server/push.sql`, `server/ikan-push.ts` (edge function `ikan-push`), cron job `ikan-push` every two minutes. FRUIT MY's `push-send` and `fruitmy-push` are separate; never touch them.
 - `ikan_h_push` reads the save: full grown, hatched, hungry, daily gift. Its growth numbers repeat `pace`/`HUNGRY` (grow.js) and EGG+FRY (breed.js); change both together. Asked once after the tutorial (`user.trained.notif`); on an iPhone only inside the installed app. The keys made themselves and live in `ikan_push_keys`. Test: `work/pn.py`.
 - Tile 2 is called Kedai.
+
+## v247: Arena (PvP)
+- `v11/pvp.js`, `v11/pvp.css`, `v11/pvp/` (art), `server/pvp.sql`. Matches are against copies of other players' fish (or the computer, tagged Lawan Latihan, half the points). The match engine is `arena.js`; `d.row` replaces a `rivals` line.
+- The opponent plays at the level of the player's own points (`PVP_TUNE`), so people climb to where they win about half. After any change run `node work/bal.mjs`; rules of points are tested by `work/pq.py`, the screens by `work/pv.py` (wide) and `pw.py` (upright phone).
+- `RANKS` (pvp.js) and `ikan_h_rank`/`ikan_h_step` (pvp.sql) hold the same steps. Kayu to Perak never drop; from Emas three losses are forgiven (shield). Seasons are two months, weeks start Monday. Coins go through `ikan_pvp_pay` and `user.pvpPaid`.
+- `ikan_cfg.pvp` opens it for everybody; until then only the owner sees the door (`window.pvpFree`).

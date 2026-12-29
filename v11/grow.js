@@ -52,7 +52,7 @@ function grownNow(id){finishGrow(record(id));save();choose(user.fish);grownView(
 async function growRedraw(id){try{await shoot(id);if(growOf(id)&&active===id){source.clearRect(0,0,1000,1000);source.drawImage(await growPicture(id),0,0)}}catch{}updateHeader()}
 const growSeen={};
 function growTick(){
- if(opening||farmOn||arenaOn||tripOn||rackOn)return;
+ if(opening||farmOn||arenaOn||tripOn||rackOn||pvpOn)return;
  const watching=panel.open&&$('growNote');
  for(const id of user.owned){
   const r=record(id),g=r.grow;if(!g)continue;

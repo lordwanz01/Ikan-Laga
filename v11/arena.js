@@ -7,7 +7,9 @@ const rivals=[
  ['Suar Galaksi',13,156,11.4,1.5,.72,.15,340,'twin'],['Senja Merah',18,170,12.3,1.4,.68,.17,380,'feint'],['Hantu Emas',15,187,13.2,1.3,.63,.19,420,'rage'],
  ['Sakura Hitam',19,206,14.2,1.2,.58,.21,500,'boss']];
 const styles={calm:'Tenang',drain:'Curi tenaga',twin:'Serang dua kali',guard:'Suka bertahan',feint:'Suka mengacah',rage:'Mengamuk bila lemah',boss:'Banyak helah'};
-const has=(d,k)=>{const s=rivals[d.rung][8];return s===k||s==='boss'&&k!=='drain'&&k!=='guard'};
+// A match against a player (pvp.js) brings its own line of numbers in d.row.
+const rowOf=d=>d.row||rivals[d.rung];
+const has=(d,k)=>{const s=rowOf(d)[8];return s===k||s==='boss'&&k!=='drain'&&k!=='guard'};
 // Stand-in fish, used when the player brings the same fish as the rival.
 const standIns=[2,3,16,14,1,8,10,4,0,17],foeFish=(rung,mine)=>rivals[rung][1]===designOf(mine)?standIns[rung]:rivals[rung][1];
 const moves={bite:{cost:18,wait:.55},lash:{cost:40,wait:1.1},dodge:{cost:10,wait:.75},flare:{cost:0,wait:1.3}};
@@ -30,7 +32,7 @@ function hitRival(d,power,label,rnd){
   if(power<=1.5){it.hp=Math.max(0,it.hp-1);me.counter=0;d.events.push(['block',1,'Ditahan!']);return}
   it.guard=0;it.stun=1;label='Pecah! '
  }
- if(!open&&rnd()<rivals[d.rung][6]){d.events.push(['miss',1,'Elak!']);return}
+ if(!open&&rnd()<rowOf(d)[6]){d.events.push(['miss',1,'Elak!']);return}
  let n=me.atk*power*(.9+rnd()*.2);
  if(me.counter>0){n*=1.6;me.counter=0;label=label||'Balas! '}
  n=Math.max(1,Math.round(n));it.hp=Math.max(0,it.hp-n);d.events.push(['hit',1,label+n,power>1.5])
@@ -48,7 +50,7 @@ function duelMove(d,key,rnd=Math.random){
 function arenaStep(d,dt,rnd=Math.random){
  if(d.result){d.over+=dt;return}
  if(d.lead>0){d.lead-=dt;return}
- const {me,it}=d,[,,,,gap,warn]=rivals[d.rung];
+ const {me,it}=d,[,,,,gap,warn]=rowOf(d);
  d.time-=dt;
  for(const k of ['wait','dodge','counter'])me[k]=Math.max(0,me[k]-dt);
  me.en=Math.min(100,me.en+dt*9);
@@ -91,9 +93,9 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
  const tired=young&&young.size<MID?'Ikan masih kecil. Beri makan sampai sederhana dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+Math.round(r.food)+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
+ show('Laga Ikan',(learning()||!window.pvpFree?'':pvpDoor())+'<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+Math.round(r.food)+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
- $('arenaHelp').onclick=arenaHelp;
+ $('arenaHelp').onclick=arenaHelp;if($('pvpDoor'))$('pvpDoor').onclick=openPvp;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
 }
 // A half-grown fish may only meet the first rivals.
@@ -128,8 +130,9 @@ async function startDuel(rung){
  if(panel.open)panel.close();
  $('hub').hidden=true;$('arena').hidden=false;arenaOn=true
 }
-function closeArena(){duel=null;arenaOn=false;$('arena').hidden=true;mainMenu()}
+function closeArena(){duel=null;arenaOn=false;$('arena').hidden=true;$('arena').classList.remove('pvp');mainMenu()}
 function finishDuel(){
+ if(duel.pvp)return pvpFinish();
  const d=duel,r=record(d.id),win=d.result==='win',first=win&&d.rung===user.arena.rung,prize=win?(first?rivals[d.rung][7]:repeatPrize(d.rung)):0;
  r.health=Math.max(15,r.health-(win?4:12));
  if(win){r.wins++;user.arena.wins++;user.coins+=prize;r.joy=Math.min(100,r.joy+6);if(first){window.onRival?.(d.rung);user.arena.rung++}}
@@ -202,6 +205,6 @@ for(const b of $('moves').children){
 addEventListener('keydown',e=>{const k={KeyA:'bite',KeyS:'lash',KeyD:'dodge',KeyF:'flare'}[e.code];if(k&&duel&&!panel.open&&!e.repeat)duelMove(duel,k)});
 $('retreat').onclick=()=>{
  if(!duel||duel.result)return;
- show('Berundur?','<p>Perlawanan ini dikira kalah.</p><button id="yes">Ya, berundur</button><button id="no">Sambung lawan</button>');
+ show('Berundur?','<p>Perlawanan ini dikira kalah.'+(duel.pvp?' Mata arena akan turun.':'')+'</p><button id="yes">Ya, berundur</button><button id="no">Sambung lawan</button>');
  $('yes').onclick=()=>{panel.close();if(duel&&!duel.result)duel.result='lose'};$('no').onclick=()=>panel.close()
 };

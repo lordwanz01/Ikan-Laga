@@ -100,7 +100,7 @@ function tickBrood(){
  const s=broodStage(),el=panel.open&&$('wait');
  if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
  updateBadge();
- if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn&&!rackOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn&&!rackOn&&!pvpOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
 }
 const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
 if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;

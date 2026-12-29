@@ -58,7 +58,7 @@ window.addEventListener('resize',()=>{
 let stayThin=false;
 const thin=()=>wideScreen()&&!document.fullscreenElement&&document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches&&document.activeElement?.tagName!=='INPUT'&&innerHeight<Math.min(screen.width,screen.height)*.82;
 function checkThin(){
- const d=$('widen'),busy=opening||$('typing').open||$('naming').open||typeof tripOn!=='undefined'&&(tripOn||arenaOn||farmOn||rackOn);
+ const d=$('widen'),busy=opening||$('typing').open||$('naming').open||typeof tripOn!=='undefined'&&(tripOn||arenaOn||farmOn||rackOn||pvpOn);
  if(d.open){if(!thin())d.close()}else if(!stayThin&&!busy&&thin())d.showModal()
 }
 $('widen').onclick=async e=>{if(e.target.id==='widenNo'){stayThin=true;$('widen').close();return}await immersive();if(!document.fullscreenElement)stayThin=true;$('widen').close()};

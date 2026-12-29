@@ -29,7 +29,7 @@ setInterval(()=>{
  if(!thanks.length||document.hidden||!idle()||noName())return;const g=thanks.shift();sfx('found2');mainMenu(false);
  show('Hadiah untuk awak!','<p class="purse">'+icon('coin')+'+'+g.coins+'</p><p>'+esc(g.note)+'</p><button id="thanksOk" class="gold">Terima kasih</button>');$('thanksOk').onclick=()=>panel.close()
 },900);
-{const was=window.onHello;window.onHello=()=>{was?.();loadGift().then(d=>{giftSync();thanksSync(d)})}}
+{const was=window.onHello;window.onHello=()=>{was?.();loadGift().then(d=>{if(d)window.pvpFree=!!d.pvp;giftSync();thanksSync(d)})}}
 function giftReady(){
  if(!NET||!me)return user.day!==today();
  if(gift&&Date.now()>gift.until){gift.until=Infinity;loadGift()}

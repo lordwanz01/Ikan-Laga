@@ -9,7 +9,7 @@ if(!user.ids){
  if(user.records)user.records=Object.fromEntries(Object.entries(user.records).map(([id,r])=>[move(id),r]));
  user.ids=BRED
 }
-let timer,rackOn=false; // rackOn: the Farm Saya screen (rack.js) is open
+let timer,rackOn=false,pvpOn=false; // rackOn: the Farm Saya screen (rack.js) is open, pvpOn: the Arena (pvp.js)
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2800)}
 function save(){
  if(window.saveOff)return;user.peak=Math.max(user.peak||0,user.owned.length);try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{notify('Simpanan peranti tidak tersedia.')}
@@ -30,7 +30,7 @@ function show(title,html){const fresh=!panel.open||$('heading').textContent!==ti
 $('close').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel&&e.clientY<panel.getBoundingClientRect().top)panel.close()};
 function viewFish(id){
- window.closeRack?.(); if(panel.open)panel.close();mode(false);choose(id);
+ window.closeRack?.();window.closePvp?.(); if(panel.open)panel.close();mode(false);choose(id);
  if(user.owned.includes(id)){user.fish=id;save()}mainMenu(false)
 }
 // Straight into the tank, for the owner's tests.

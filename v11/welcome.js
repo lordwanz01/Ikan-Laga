@@ -65,7 +65,7 @@ function appHello(){
  $('helloIn').onclick=login;$('helloNew').onclick=()=>panel.close()
 }
 // The name first; the app is offered once, to players who know the game and are doing nothing else.
-const idle=()=>!opening&&$('turn').hidden&&!$('hub').hidden&&!panel.open&&!tripOn&&!arenaOn&&!farmOn&&!rackOn&&!choice&&!$('typing').open&&!$('widen').open&&!$('naming').open&&!cloud.startsWith('Menyambung');
+const idle=()=>!opening&&$('turn').hidden&&!$('hub').hidden&&!panel.open&&!tripOn&&!arenaOn&&!farmOn&&!rackOn&&!pvpOn&&!choice&&!$('typing').open&&!$('widen').open&&!$('naming').open&&!cloud.startsWith('Menyambung');
 let askedAt=0;
 setInterval(()=>{
  if(document.hidden||!idle())return;
