@@ -220,7 +220,7 @@ function care(){
  if(sick)$('heal').onclick=()=>user.items.medicine?treat('medicine'):shopView();
  if(bored)$('playpet').onclick=()=>user.items.toy?treat('toy'):shopView()
 }
-const shortcuts=[care,()=>breedMenu(),()=>shopView(),()=>showMenu(),()=>openRack(),()=>$('missions').click(),()=>tripMenu(),()=>arenaMenu()];
+const shortcuts=[care,()=>breedMenu(),()=>shopView(),()=>showMenu(),()=>openRack(),()=>$('missions').click(),()=>tripMenu(),()=>lagaMenu()];
 const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
 [0,1,2,4,3,5,6,7].forEach((i,k)=>{
  const b=document.createElement('button'),title=labels[i];b.dataset.tile=i;const ic=document.createElement('i'),[x,y]=coords[k];

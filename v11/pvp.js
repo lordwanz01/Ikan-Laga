@@ -39,7 +39,6 @@ function wholeFish(im,look){
 }
 const faceOf=look=>'<i class="face"><img alt="" src="thumb/'+(look+1)+'.webp"></i>';
 const ago=s=>s>=86400?Math.floor(s/86400)+' hari'+(Math.floor(s%86400/3600)?' '+Math.floor(s%86400/3600)+' jam':''):spell(s/60);
-function pvpDoor(){return '<button id="pvpDoor"><img alt="" src="pvp/duel.webp"><span><b>ARENA</b><small>Lawan ikan pemain lain, naik rank, masuk Papan Juara</small></span>'+(arena2?rankPic(rankOfPts(arena2.points),false):'')+'</button>'}
 async function pvpLoad(){
  if(!NET||!me)return null;const n=++pvpAsk;
  try{const d=await call('pvp_info',{p_fish:pvpCard(pvpFish())});if(n===pvpAsk)pvpTake(d);return d}catch{return null}
@@ -68,7 +67,7 @@ function pvpLobby(){
   +'<div id="myRank"><button id="rankInfo">'+rankPic(k)+'</button><b>'+RANKS[k][0]+'</b>'+rankBar(d?.points||0)+(k>2?'<p class="shields">'+[1,2,3].map(i=>'<img class="'+(i<=d.shield?'':'gone')+'" alt="" src="pvp/shield.webp">').join('')+'</p>':'')+'</div>'
   +'<button id="mini"><b>Minggu ini</b><ol>'+(d?rowsOf(d.board,1,3):'<li class="empty"><b>Menyambung...</b></li>')+'</ol></button>'
   +'<div id="pvpActs"><button id="toBoard">Papan Juara</button><button id="toFind" '+(!d||id===undefined?'disabled':'')+'>'+(tired||'Cari Lawan')+'<small>'+(!d?'Menyambung...':d.left?'Tinggal '+d.left+' lawan hari ini':'Lawan baru dalam '+ago(Math.max(0,(d.morn-Date.now())/1000)))+'</small></button><button id="toPick">Pilih Ikan</button></div>');
- $('pvpBack').onclick=()=>{closePvp();mainMenu(false)};$('rankInfo').onclick=rankView;$('mini').onclick=$('toBoard').onclick=pvpBoard;$('toPick').onclick=pvpPick;
+ $('pvpBack').onclick=()=>{closePvp();mainMenu(false);lagaMenu()};$('rankInfo').onclick=rankView;$('mini').onclick=$('toBoard').onclick=pvpBoard;$('toPick').onclick=pvpPick;
  $('toFind').onclick=()=>{if(tired){closePvp();viewFish(id);return care()}if(!arena2.left)return notify('Lawan hari ini dah habis. Datang esok!');pvpFind()}
 }
 function rankView(){

@@ -97,6 +97,16 @@ function arenaStep(d,dt,rnd=Math.random){
 }
 
 // ---- Lobby ----
+// Two cards: players or the computer. While the Arena is closed for this player there is only the computer.
+const twoWays=()=>!learning()&&!!window.pvpFree;
+function lagaMenu(){
+ if(!twoWays()||!user.owned.length)return arenaMenu();if(!user.trained.laga&&!learnLater)return learnAsk();
+ const n=user.arena.rung,card=(id,pic,name,text,extra)=>'<button id="'+id+'" class="way"><img class="art" alt="" src="laga/'+pic+'.webp"><span><b>'+name+'</b><small>'+text+'</small></span>'+(extra||'')+'</button>',p=arena2;
+ show('Laga Ikan','<section class="ways">'+card('pvpDoor','arena','ARENA','Lawan pemain lain<br>'+(p?p.points.toLocaleString('en-US')+' mata · '+(p.left?'tinggal '+p.left+' lawan':'datang lagi esok'):'Naik rank dan masuk Papan Juara'),p?rankPic(rankOfPts(p.points)):'')
+  +card('soloDoor','cabaran','CABARAN',n<rivals.length?'Lawan komputer<br>Seterusnya: '+rivals[n][0]:'Lawan komputer<br>Semua dah ditewaskan!')+'</section>');
+ $('pvpDoor').onclick=openPvp;$('soloDoor').onclick=arenaMenu;
+ if(!p)pvpLoad().then(d=>{if(d&&!d.error&&panel.open&&$('soloDoor'))lagaMenu()})
+}
 function arenaMenu(){
  if(!user.owned.length)return confirmFish(requested);
  if(!learning()&&!user.trained.laga&&!learnLater)return learnAsk();
@@ -104,9 +114,9 @@ function arenaMenu(){
  decay(r);
  const p=fishPower(id),top=Math.min(user.arena.rung,young?YOUNG_RUNG:rivals.length-1);
  const tired=young&&young.size<MID?'Ikan masih kecil. Beri makan sampai sederhana dahulu.':r.food<20?'Ikan lapar. Beri makan dahulu.':r.health<40?'Ikan perlu dirawat dahulu.':'';
- show('Laga Ikan',(learning()||!window.pvpFree?'':pvpDoor())+'<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+Math.round(r.food)+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button><section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
+ show(twoWays()?'Cabaran':'Laga Ikan','<p>'+esc(fishName(id))+' · Semangat '+p.hp+' · Serangan '+p.atk.toFixed(1)+' · Kenyang '+Math.round(r.food)+'%</p><p>'+(tired||'Setiap perlawanan guna 15% kenyang. Ikan yang penat akan mengalah.')+'</p>'+(tired?'<button id="arenaCare">Jaga ikan</button>':'')+'<button id="arenaHelp">Cara main</button>'+(twoWays()?'<button id="waysBack">Kembali</button>':'')+'<section class="ladder">'+rivals.map((v,i)=>'<button data-rung="'+i+'" '+(i>top||tired?'disabled':'')+'><img loading="lazy" alt="" src="thumb/'+(foeFish(i,id)+1)+'.webp"><span>'+(i+1)+'. '+v[0]+'<em>'+(i<user.arena.rung?'Menang ✓ · Ulang '+repeatPrize(i):i>top?young&&i<=user.arena.rung?'Tunggu ikan dewasa':'Terkunci':'Hadiah '+v[7]+' syiling')+'<br>'+styles[v[8]]+'</em></span></button>').join('')+'</section>');
  if(tired)$('arenaCare').onclick=care;
- $('arenaHelp').onclick=arenaHelp;if($('pvpDoor'))$('pvpDoor').onclick=openPvp;
+ $('arenaHelp').onclick=arenaHelp;if($('waysBack'))$('waysBack').onclick=lagaMenu;
  for(const b of $('inside').querySelectorAll('[data-rung]'))b.onclick=()=>startDuel(+b.dataset.rung)
 }
 // A half-grown fish may only meet the first rivals.
@@ -124,7 +134,7 @@ const lesson=['bite','dodge','bite','flare','lash','ult'];
 let learnLater=false;
 function learnAsk(){
  show('Cara laga baru!','<div class="hero"><img alt="" src="laga/ult.webp"><div><h3>Latihan 1 minit</h3><p>Belajar 5 butang laga satu-satu. Ikan tak letih, tak boleh kalah, dan dapat <b>100 syiling</b>.</p></div></div><button id="learnGo" class="gold">Mula latihan</button><button id="learnNo">Nanti dulu</button>');
- $('learnGo').onclick=startLearn;$('learnNo').onclick=()=>{learnLater=true;arenaMenu()}
+ $('learnGo').onclick=startLearn;$('learnNo').onclick=()=>{learnLater=true;lagaMenu()}
 }
 async function startLearn(){
  const id=user.fish;if(loading||duel)return;loading=1;
@@ -168,7 +178,7 @@ function learnTell(d){
 function learnDone(){
  const first=!user.trained.laga;user.trained.laga=1;if(first)user.coins+=100;save();closeArena();
  show('Awak dah pandai laga!',(first?'<p class="purse">'+icon('coin')+'+100</p>':'')+'<div class="how">'+howRows()+'</div><button id="learnEnd" class="gold">Pilih lawan</button>');
- $('learnEnd').onclick=arenaMenu
+ $('learnEnd').onclick=lagaMenu
 }
 
 // ---- Match view ----
