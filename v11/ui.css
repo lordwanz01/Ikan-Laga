@@ -302,3 +302,10 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 main:not(.live)>#lubuk{display:none}
 #panel .twoUp p{font-size:13.5px;line-height:1.35}#panel .twoUp .codeTip{font-size:12.5px;white-space:nowrap;padding:4px 9px}
 #panel #inside .raja3>img{height:min(47vmin,200px);object-fit:cover;object-position:46% 60%;background:url(lubuk2.webp) center/cover}
+/* Owners of Raja Lubuk in the talk (`king`, server/raja.sql) */
+#chatList .row.king{border:1.5px solid #e3b23c;background:linear-gradient(135deg,#0d4a2c,#07301f 60%,#0b3d27);box-shadow:0 0 0 1px #3a2405,0 0 9px #2fd07d66}#chatList .row.king>i{box-shadow:0 0 0 2px #ffd24a,0 0 0 4px #0c6b3c}
+#panel #inside #chatList .row .mdl.king27{width:26px;height:26px;vertical-align:-8px}.chip.kingC{background:linear-gradient(90deg,#ffe9a0,#e0a32c);color:#07301f}
+#chatList .thanks.kingB{height:96px;border-radius:0;overflow:visible;padding:14px 62px 0 0;margin:5px 0}#chatList .thanks.kingB:before{border-width:0 64px 0 132px;border-image:url(ui/raja2.webp) 0 134 0 275 fill/0 64px 0 132px stretch}#panel #inside #chatList .thanks.kingB img{width:56px;height:50px;margin:0 44px 0 14px}#chatList .thanks.kingB small{color:#8ff0b8}#chatList .thanks.kingB:after{display:none}
+#shout.kingS{border-color:#ffd24a;background:linear-gradient(90deg,#0c6b3cf5,#04231af5 70%)}
+.pCard .kingP{padding:3px 12px 3px 4px;border:1.5px solid #e3b23c;border-radius:12px;background:linear-gradient(90deg,#0d5a35,#07301f)}
+#chatList .thanks.kingB{height:104px;padding-top:18px}#chatList .thanks.kingB b{line-height:1.1}#panel #inside #chatList .thanks.kingB img{height:54px}
