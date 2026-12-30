@@ -1,4 +1,4 @@
--- The locked chest of the rice field and its fish, Pusaka Emas. Run after profil.sql.
+-- The locked chest of the rice field and its fish, Pusaka Hitam. Run after profil.sql.
 -- The server counts the chests of each player and gives out the running number, so no two are alike and nobody picks his own. One for each player.
 create table public.ikan_peti (
   user_id uuid primary key references public.ikan_players on delete cascade,

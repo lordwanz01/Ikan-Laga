@@ -70,7 +70,7 @@ let newsTold=false; // one at a time, the next on another visit
 let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
 function newsView(){newsTold=true;user.news=NEWS;save();sfx('found2');newsHarta()}
 function newsHarta(){
- show('3 benda baru di sawah!','<div class="news harta3"><img alt="" src="explore/h21.webp"><ul><li><img alt="" src="explore/h1.webp"><span><b>1. Harta Kampung</b>Ikut cahaya emas, cari 12 barang lama. Siap satu set, dapat ikan khas!</span></li><li><img alt="" src="explore/k3.webp"><span><b>2. Peti berkunci tiga</b>Sodok merata cari 3 kunci. Boleh dapat Pusaka Emas, ikan Legendary bernombor</span></li><li><img alt="" src="rack/jaring.webp"><span><b>3. Sawah lebih bebas</b>Boleh langkah batas ke mana-mana, dan Epic lebih kerap keluar</span></li></ul></div><button id="newsGo" class="gold">Pergi ke sawah</button><button id="newsBook">Buku Sawah</button>');
+ show('3 benda baru di sawah!','<div class="news harta3"><img alt="" src="explore/h21.webp"><ul><li><img alt="" src="explore/h1.webp"><span><b>1. Harta Kampung</b>Ikut cahaya emas, cari 12 barang lama. Siap satu set, dapat ikan khas!</span></li><li><img alt="" src="explore/k3.webp"><span><b>2. Peti berkunci tiga</b>Sodok merata cari 3 kunci. Boleh dapat Pusaka Hitam, ikan Legendary bernombor</span></li><li><img alt="" src="rack/jaring.webp"><span><b>3. Sawah lebih bebas</b>Boleh langkah batas ke mana-mana, dan Epic lebih kerap keluar</span></li></ul></div><button id="newsGo" class="gold">Pergi ke sawah</button><button id="newsBook">Buku Sawah</button>');
  $('newsGo').onclick=tripMenu;$('newsBook').onclick=()=>hartaBook()
 }
 setInterval(()=>{

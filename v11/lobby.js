@@ -63,6 +63,7 @@ function list(){
  // Common first, Mythic last.
  const rows=[0,5,1,2,3,4].map(k=>{const l=catalog.map((_,i)=>i).filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
  show('Koleksi · '+n+'/'+catalog.length,'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>'+homeBred()+rows);
+ window.ownerAll?.();
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{
   const i=+b.dataset.id;if(user.owned.includes(i))return viewFish(i);
   if(!seen.has(i)&&giftFish.has(i))return $('missions').click();
