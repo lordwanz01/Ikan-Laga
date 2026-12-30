@@ -185,3 +185,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v278: a touch during a turn is remembered (`GS.wish`).
 - v279: the flare is the drawing instead of the film (the owner found the film odd there). Tests: work/gt8.py, gt9.py.
 - v281: Raja 2027 is called Raja Lubuk, "Ikan laga gergasi" (never "betta" in player texts), no closing date, fireworks only in its window. Waiting for artwork: window background, icon, a main menu background for this fish.
+- v282: the window of Raja Lubuk reminds to paste the code.

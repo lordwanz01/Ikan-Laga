@@ -294,3 +294,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #board #edisi small{display:block;letter-spacing:0}
 #panel #inside .fwBox{height:min(44vmin,200px)}#panel #inside .fwBox #giOne{position:absolute;inset:0;width:100%;height:100%}
 .twoUp{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}#panel #inside .twoUp .fwBox{height:min(62vmin,250px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#ffc45c,#b1461f 48%,#3a0f1c 96%)}@container (max-width:460px){.twoUp{grid-template-columns:1fr}}
+#panel .codeTip{display:inline-block;margin-top:5px;padding:4px 10px;border:1px dashed #ffd24a;border-radius:9px;background:#ffd24a1f;color:#ffe9a8}#panel .codeTip b{color:#fff}
