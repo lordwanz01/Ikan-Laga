@@ -59,7 +59,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=267';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=268';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -192,7 +192,7 @@ function shoutNext(){
  if(!shouts.length||opening||typeof trip!=='undefined'&&trip?.snake)return;
  const f=shouts.shift();if(f.kind==='news')try{localStorage.setItem('ikan-news',f.id)}catch{}
  shouting=Date.now()+(shouts.length>3?3000:5500);
- e.className='on '+(f.kind==='news'?'news':champ(f)?'r3':'r'+f.rank);
+ e.className='on '+(f.kind==='news'?'told':champ(f)?'r3':'r'+f.rank);
  e.innerHTML=champ(f)?'<img alt="" src="pvp/'+(f.how==='juara'?'cup':'rank5')+'.webp"><span><b>'+(f.how==='juara'?'JUARA MINGGU LEPAS!':'JUARA ARENA!')+'</b>'+esc(realName(f))+(f.how==='juara'?' paling hebat di Arena':' sampai ke rank tertinggi')+'</span>':f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(realName(f))+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):f.how==='siri'?' '+esc(noText(f.body)):''):'jumpa anak ikan rahsia')+'</span>';
  if(f.kind==='find')sfx(f.rank>3?'found4':'found3')
 }
@@ -209,7 +209,7 @@ function chatRows(){
  const hue=f=>(+f.tag*137)%360,list=welcomes(talkList());
  const rows=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+'"><i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i><p>'+(f.sup?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
-  :f.kind==='news'?'<div class="news"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+esc(f.body)+'</div>'
+  :f.kind==='news'?'<div class="notice"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+'<span><small>PENGUMUMAN<time>'+clock(f.at)+'</time></small>'+esc(f.body)+'</span></div>'
   :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed'+(f.how==='baru'?'':' proud')+'" data-cheer="'+f.id+'">'+(f.how==='rank'?'<img class="mdl" alt="" src="pvp/r'+f.fish+'.webp">':f.how==='juara'?'<img class="mdl" alt="" src="pvp/cup.webp">':'')+(f.crowd?crowdLine(f.crowd):esc(line(f)))+'</div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
  if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;
  for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f)profileView(f)};
