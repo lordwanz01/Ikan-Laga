@@ -9,25 +9,28 @@ function bestFish(d){
  for(const [look,no] of nos)if(!by.has(look)&&catalog[look])by.set(look,{look,power:70,no});
  return [...by.values()].sort((a,b)=>cardOrder.indexOf(rarity(a.look))-cardOrder.indexOf(rarity(b.look))||b.power-a.power)
 }
+// Rare youngsters (Epic and up) still growing: the rarity was already told in the talk, the design stays a secret.
+const rareFry=d=>(d.fry||[]).filter(([l])=>catalog[l]&&[2,3,4].includes(rarity(l))).map(([l,size])=>({young:rarity(l),size})).sort((a,b)=>b.young-a.young||b.size-a.size);
 // f: the line in the talk that was tapped. back: where Kembali goes.
 async function profileView(f,back=chatView){
  if(!me)return login();
  show(realName(f),'<p class="wait2">Sekejap...</p>');
  const d=await ask('profile',{p_tag:+f.tag});if(!panel.open||$('heading').textContent!==realName(f))return;if(!d)return back();
- const l=bestFish(d),own=d.tag===me.tag,hero=l[0],from=f.kind==='find'&&!plain3.has(f.how)?Math.max(0,l.findIndex(h=>h.look===+f.fish)):0,rank=d.pvp?.rank||0,saved=f.kind==='chat'&&!own;
+ const grown=bestFish(d),fry=rareFry(d),l=[...fry.filter(h=>h.young===4),...grown,...fry.filter(h=>h.young<4)],own=d.tag===me.tag,hero=grown[0],told=(...t)=>Math.max(0,...t.map(w=>l.findIndex(w)).filter(n=>n>=0).slice(0,1)),from=f.kind!=='find'||plain3.has(f.how)?0:+f.fish===999?told(h=>h.young===+f.rank,h=>!h.young&&rarity(h.look)===+f.rank):told(h=>h.look===+f.fish),rank=d.pvp?.rank||0,saved=f.kind==='chat'&&!own;
  const cheer=own?'':f.how==='baru'?'Selamat datang':f.how==='sokong'?'Terima kasih':f.kind==='find'?'Tahniah':'';
  const medal=(pic,a,b)=>'<div><img alt="" src="'+pic+'"><span><b>'+a+'</b><small>'+b+'</small></span></div>';
  const draw=n=>{const h=l[n]||null;
+  if(h?.young)return '<figure class="q'+h.young+'"><img class="young" alt="" src="fish/'+(BABY+1)+'.webp"><figcaption><b>Anak ikan '+ranks[h.young].toUpperCase()+'</b><em class="r'+h.young+'">Sedang membesar · '+h.size+'%</em></figcaption></figure>';
   return h?'<figure class="q'+rarity(h.look)+'"><img alt="" src="fish/'+(h.look+1)+'.webp"><figcaption><b>'+catalog[h.look]+'</b><em class="r'+rarity(h.look)+'">'+types[h.look]+(h.no?' · '+noText(...h.no):h.power?' · Kekuatan '+h.power:'')+'</em></figcaption></figure>':'<figure><img class="young" alt="" src="fish/'+(BABY+1)+'.webp"><figcaption><b>Masih bela anak ikan</b><em>Belum ada ikan dewasa</em></figcaption></figure>'};
  show(realName(d),'<div class="pCard"><div id="pHero">'+draw(from)+'</div><section>'+(d.owner?'<em class="chip boss2">OWNER ★</em>':d.sup?'<em class="chip sup'+d.sup+'">PENYOKONG</em>':'')+(d.words?'<q>'+esc(d.words)+'</q>':'')
-  +medal('pvp/r'+rank+'.webp',RANKS[rank][0],d.pvp?d.pvp.points+' mata · Menang '+d.pvp.wins:'Belum masuk Arena')+medal('ui/album.webp',l.length+' jenis ikan','Main '+d.days+' hari')
+  +medal('pvp/r'+rank+'.webp',RANKS[rank][0],d.pvp?d.pvp.points+' mata · Menang '+d.pvp.wins:'Belum masuk Arena')+medal('ui/album.webp',grown.length+' jenis ikan','Main '+d.days+' hari')
   +(cheer?'<button id="pCheer" class="gold">'+cheer+'! 🎉</button>':'')+(own&&hero?'<button id="pShare" class="gold">Kongsi ikan ini</button>':'')+'</section></div>'
-  +(l.length>1?'<div class="pRow">'+l.slice(0,Math.max(12,from+1)).map((h,n)=>'<button data-look="'+n+'" class="q'+rarity(h.look)+(n===from?' on':'')+'"><img alt="'+catalog[h.look]+'" src="thumb/'+(h.look+1)+'.webp"></button>').join('')+(l.length>Math.max(12,from+1)?'<span>+'+(l.length-Math.max(12,from+1))+'</span>':'')+'</div>':'')
+  +(l.length>1?'<div class="pRow">'+l.slice(0,Math.max(12,from+1)).map((h,n)=>'<button data-look="'+n+'" class="q'+(h.young||rarity(h.look))+(n===from?' on':'')+'"><img alt="'+(h.young?'Anak ikan '+ranks[h.young]:catalog[h.look])+'" src="thumb/'+((h.young?BABY:h.look)+1)+'.webp"></button>').join('')+(l.length>Math.max(12,from+1)?'<span>+'+(l.length-Math.max(12,from+1))+'</span>':'')+'</div>':'')
   +(saved?'<button id="sayBad">Laporkan mesej</button>':'')+(me.admin&&f.kind==='chat'?'<button id="sayHide">Padam mesej</button>':'')+(me.admin&&!own?'<button id="sayMute">Senyapkan 1 jam</button><button id="sayBan">Ban pemain</button>':'')+'<button id="pBack">Kembali</button>');
  let on=from;$('inside').querySelector('.pRow .on')?.scrollIntoView({block:'nearest',inline:'center'});for(const b of $('inside').querySelectorAll('[data-look]'))b.onclick=()=>{on=+b.dataset.look;$('pHero').innerHTML=draw(on);for(const e of $('inside').querySelectorAll('[data-look]'))e.classList.toggle('on',e===b);sfx('swipe')};
  $('pBack').onclick=back;
  if($('pCheer'))$('pCheer').onclick=async()=>{$('pCheer').disabled=true;await sendTalk(cheer+' '+realName(d)+'! 🎉');chatView()};
- if($('pShare'))$('pShare').onclick=()=>shareView({look:l[on].look,power:l[on].power,no:l[on].no},()=>profileView(f,back));
+ if($('pShare'))$('pShare').onclick=()=>l[on].young?notify('Tunggu dia besar dulu, baru boleh kongsi'):shareView({look:l[on].look,power:l[on].power,no:l[on].no},()=>profileView(f,back));
  const act=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args})){feed=feed.filter(x=>a==='mute'||x.id!==f.id&&(a!=='ban'||x.tag!==f.tag));notify(msg)}chatView()};
  if($('sayBad'))$('sayBad').onclick=async()=>{if(await ask('report',{p_id:f.id}))notify('Laporan dihantar. Terima kasih');chatView()};
  if($('sayHide'))$('sayHide').onclick=act('hide',{id:f.id},'Mesej dipadam');
