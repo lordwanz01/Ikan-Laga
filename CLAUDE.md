@@ -175,3 +175,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v271: on the title inside Threads, TikTok, Facebook (Android), new visitors get "Buka dalam Chrome" first and "Main di sini" below (`atDoor`, #stay). 30 Dec: 214 finished the tutorial inside an app, 137 pressed to leave, 58 arrived. Steps: keluar = pressed, pindah = arrived (also `?dari=app`). Test: work/dr.py.
 - v272: `atDoor` also for a visitor halfway through the tutorial; the fish travels in the link (`fishLink`).
 - v273: Pusaka Emas has its own artwork and is called Pusaka Hitam. Owner only: Koleksi has "Buka semua ikan" / "Tutup ikan percubaan" (`ownerAll` in owner.js; `user.tried` = the ids that were added, closing removes only those). Test: work/oa.py.
+- v274: the prize screen of the chest says PUSAKA HITAM too.

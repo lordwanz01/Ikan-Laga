@@ -143,7 +143,7 @@ function petiSync(d){
 const loadPeti=()=>NET&&me?call('peti_info').then(d=>{petiSync(d);return d}).catch(()=>null):Promise.resolve(petiInfo??=user.petiTry?{...user.petiTry,all:7}:{n:0,no:null,all:0});
 function pusakaView(done){
  const id=user.owned.find(n=>user.records[n]?.look===PUSAKA),r=id===undefined?null:user.records[id];if(!r)return done();sfx('found4');
- show('PUSAKA EMAS!','<div class="numbered"><img class="big grown pop q3" alt="" src="fish/'+(PUSAKA+1)+'.webp"><b>'+noText(r.siri)+'</b></div><p>Ikan <b class="r3">Legendary</b> dari peti harta. Nombor ini milik awak seorang, dan tak boleh dijual atau dibiakkan.</p><button id="pusOk" class="gold">Ambil</button><button id="pusShare">Kongsi</button>');
+ show('PUSAKA HITAM!','<div class="numbered"><img class="big grown pop q3" alt="" src="fish/'+(PUSAKA+1)+'.webp"><b>'+noText(r.siri)+'</b></div><p>Ikan <b class="r3">Legendary</b> dari peti harta. Nombor ini milik awak seorang, dan tak boleh dijual atau dibiakkan.</p><button id="pusOk" class="gold">Ambil</button><button id="pusShare">Kongsi</button>');
  $('pusOk').onclick=done;$('pusShare').onclick=()=>shareView(shareOf(id),done)
 }
 // What is inside: a youngster of Rare or better, one old thing (one still missing if there is any), three trips or two vitamins, a few coins.
