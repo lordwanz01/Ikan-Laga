@@ -83,12 +83,12 @@ function render(now){
  // Change direction outside the glass to preserve the exact side profile.
  const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
  const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
- const box=size*500/420;if(big&&!stop)giantLive(dt,focus?0:Math.max(.05,(w/2-size*.56)/box),'tangki');
+ const box=size*500/420;if(big&&!stop)giantLive(dt,focus?0:Math.max(.05,(w/2-size*.62)/box),'tangki');
  const x=big?w/2+GS.x*box*(1-blend)+pan*blend:w/2-face*drift*(w+size*1.2)*(1-blend)+pan*blend;
  const y=h*.505+(sin(t*.81)*h*.023+sin(t*.36)*h*.032)*(1-blend)+py*blend;
  const s=size/420*(1+.032*sin(t*.66)*(1-blend)+(scale-1)*blend);
  g.save();g.translate(x,y);g.scale(face*s,s);g.rotate(tilt);
- g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GA.box=[x,y,size];g.scale(face,1);giantAt(g,500,t,box*cv.width/w,original)}else g.drawImage(layer,-250,-250,500,500);g.restore();
+ g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GA.box=[x,y,size];g.scale(face,1);giantAt(g,500,box*cv.width/w,original)}else g.drawImage(layer,-250,-250,500,500);g.restore();
  requestAnimationFrame(render)
 }
 function mode(on){focus=on;pan=py=0;scale=on?1.1:1;$('zoom').value=scale*100;$('zoom').hidden=!on;
@@ -135,7 +135,7 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  // The fish of the three sets in Buku Sawah (harta.js).
  ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
  // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
- ["Raja 2027",[0,0,1016,661,false]]];
+ ["Raja 2027",[0,0,1016,707,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;

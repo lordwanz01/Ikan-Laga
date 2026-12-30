@@ -29,7 +29,7 @@
   $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
  };
  // In the collection: every fish to try, and one press takes back only what was added. user.tried = those fish, triedSlots = slots before.
- freshPusaka();try{if(localStorage.getItem('ikan-raja')!=='4')Promise.all(['fish/130.webp','thumb/130.webp','fish/130.mp4'].map(p=>fetch(p,{cache:'reload'}))).then(()=>localStorage.setItem('ikan-raja','4'),()=>{})}catch{} // its picture changed on 31 Dec
+ freshPusaka();try{if(localStorage.getItem('ikan-raja')!=='5')Promise.all(['fish/130.webp','thumb/130.webp','fish/130f.webp','fish/130f.json'].map(p=>fetch(p,{cache:'reload'}))).then(()=>localStorage.setItem('ikan-raja','5'),()=>{})}catch{} // its picture changed on 31 Dec
  window.ownerAll=()=>{
   const on=!!user.tried,b=document.createElement('button');b.id='ownAll';b.className='gold';b.textContent=on?'OWNER · Tutup ikan percubaan':'OWNER · Buka semua '+catalog.length+' ikan';
   b.onclick=()=>{
