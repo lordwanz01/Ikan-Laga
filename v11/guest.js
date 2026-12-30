@@ -11,6 +11,8 @@ function trailStep(k){
 }
 if(guestNow()&&!user.owned.length&&!user.by)trailStep('buka');
 try{if(sessionStorage.getItem('bawa')){sessionStorage.removeItem('bawa');trailStep('pindah');setTimeout(()=>notify('Ikan awak ikut sekali! Masuk dengan Google untuk simpan dia'),1200)}}catch{}
+// Came over from the title of the same game inside an app.
+if(location.search.includes('dari=app')){trailStep('pindah');history.replaceState(null,'',location.pathname)}
 setInterval(()=>{
  if(!stepsDone().includes('buka'))return;
  if(!opening)trailStep('main');if(user.owned.length)trailStep('ikan');if(user.tut>1)trailStep('makan');if(user.tut>4)trailStep('laga');if(user.tut>=DONE)trailStep('habis')

@@ -280,3 +280,6 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 
 /* An announcement in the talk. Its own class: .news is the big window about new things, whose picture fills half of it. */
 #chatList .notice{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #5cc8e6;border-radius:12px;background:linear-gradient(90deg,#0f5468,#0a2c38 75%);color:#eafaff;font-weight:800}#panel #inside #chatList .notice img{flex:none;width:38px;height:38px;max-height:none;margin:0;object-fit:contain}#chatList .notice span{flex:1;min-width:0}#chatList .notice small{display:block;margin-bottom:1px;color:#8fe4ff;font:900 10.5px/1.3 Nunito,system-ui;letter-spacing:.07em}#chatList .notice time{letter-spacing:0}
+
+/* Title inside Threads, TikTok or Facebook: Chrome first, or stay */
+#stay{position:absolute;top:92.5%;left:50%;transform:translate(-50%,-50%);height:44px;min-width:min(56vw,230px);padding:0 22px;border-radius:23px;border:1.5px solid #ffefaeb8;background:#00151ab8;color:#fff3d6;font:900 16px Nunito,system-ui}#stay[hidden]{display:none}#intro.door #play{top:75%}#intro.door #gateNote{top:81%}@media(min-aspect-ratio:1/1){#intro.door #play{top:72%}#intro.door #gateNote{top:80%}#stay{height:36px;font-size:14px}}
