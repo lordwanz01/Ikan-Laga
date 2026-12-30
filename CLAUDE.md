@@ -182,3 +182,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v275: Raja 2027 is on the live site but only the owner sees it (`hiddenFish`, `opens` 2099). `server/edisi.sql` applied.
 - v276: Raja 2027 has new artwork and the film; still only the owner sees it.
 - v277: Raja 2027 swims both ways with real turns; colours of the film matched to the pictures; still only the owner sees it. Test: work/gt8.py.
+- v278: a touch during a turn is remembered (`GS.wish`).

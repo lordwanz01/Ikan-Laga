@@ -34,7 +34,8 @@ function giantFrame(){const {g}=GA.gl||{};if(!g||GA.v.readyState<2)return false;
 function giantAct(act){
  if(GS.act||!GA.ok)return false;const v=GA.v;GS.act=act;GS.step='settle';GS.age=0;GS.shot=false;v.pause();v.playbackRate=act==='flare'?1:1.25;const t=GF.cut[giantClip()]+.005;if(Math.abs(v.currentTime-t)>.02)v.currentTime=t;return true
 }
-function giantTouch(loud=true){if(!giantLoad()||!giantAct('flare'))return false;if(loud)sfx('flare');return true}
+// A touch in the middle of a turn is kept: it flares as soon as the turn is over.
+function giantTouch(loud=true){if(!giantLoad())return false;if(GS.act&&GS.act!=='flare'){GS.wish=true;return false}if(!giantAct('flare'))return false;if(loud)sfx('flare');return true}
 // One moment of its life. lim: how far from the middle it may swim, in parts of side; 0 keeps it in place.
 function giantStep(dt,lim){
  giantLoad();const G=GS,v=GA.v,toward=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d);G.age+=dt;
@@ -50,7 +51,7 @@ function giantStep(dt,lim){
    if(v.paused&&!v.ended&&G.age>.5&&!document.hidden)v.play().catch(()=>{G.step='leave'});
    if(v.ended||v.currentTime>=end-.04||G.age>9)G.step='leave';
    if(G.step==='leave'){v.pause();const k=840/1e6;if(G.act==='right'){G.dir=1;G.x+=GF.dx*k;G.y+=GF.dy*k}else if(G.act==='left'){G.dir=-1;G.x-=GF.dx*k;G.y-=GF.dy*k}G.gone=G.act;G.sx=G.dir}
-  }else{G.mix=toward(G.mix,0,dt*8);if(!G.mix){G.act=G.step='';const t=GF.cut[G.dir<0?1:2]+.005;if(Math.abs(v.currentTime-t)>.02)v.currentTime=t}} // stands ready for the next turn
+  }else{G.mix=toward(G.mix,0,dt*8);if(!G.mix){G.act=G.step='';if(G.wish){G.wish=false;giantTouch();return}const t=GF.cut[G.dir<0?1:2]+.005;if(Math.abs(v.currentTime-t)>.02)v.currentTime=t}} // stands ready for the next turn
  }else{
   G.calm=toward(G.calm,0,dt*1.4);G.y=toward(G.y,0,dt*.01);
   const go=lim?G.dir*.052*(1-G.calm):0;G.v=toward(G.v,go,dt*.05);G.x+=G.v*dt;if(!lim)G.x=toward(G.x,0,dt*.05);
