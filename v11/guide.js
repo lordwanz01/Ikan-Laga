@@ -54,7 +54,7 @@ const plan={
    if(!fed||inWater&&n<3)return [$('farm'),have?'Sekarang tabur <u>jentik-jentik</u> dalam air':'Tunggu dia makan'];
    return [$('farmBack'),'Tengok, dia membesar! Tekan <u>Siap</u>']
   }
-  if(farmOn)return [null,'Bila jentik naik ke atas, <u>tekan dia</u>. Dapat '+(farm?.got||0)];
+  if(farmOn)return [null,'Tekan jentik yang <u>naik ke atas</u>! Dapat '+(farm?.got||0)+'/3'];
   if(fed){nextTut(3);return}
   if(!have&&wildStock('jentik')<3)user.wild={};
   return toCare('Makanan hidup buat dia cepat besar. Tekan <u>Penjagaan Ikan</u>')||(have?inn('#toFeed')?[inn('#toFeed'),'Dapat! Sekarang beri dia makan']:inn('#feed')&&[inn('#feed'),'Beri jentik-jentik tadi']:
