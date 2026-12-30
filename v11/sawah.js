@@ -46,7 +46,7 @@ function newSawah(rnd=Math.random,sky=skyNow()){
 }
 const PEEK_ODDS=.25,PEEK=1.7;
 // One trip in two hundred holds the Mythic, at any hour and in any place.
-const DRY=5,LEGEND_ODDS=.12,LEGEND_OFF=.015,MYTH_ODDS=.005;
+const DRY=5,LEGEND_ODDS=.08,LEGEND_OFF=.015,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
 const BUBBLE_ODDS=[45,20,35],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
 // Is this spot the kind of place a group keeps to?
