@@ -301,3 +301,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #panel .twoUp p{margin:0 0 6px}#panel #inside .twoUp button{padding-left:14px;padding-right:14px;margin:4px 4px 0 0;min-width:0}
 main:not(.live)>#lubuk{display:none}
 #panel .twoUp p{font-size:13.5px;line-height:1.35}#panel .twoUp .codeTip{font-size:12.5px;white-space:nowrap;padding:4px 9px}
+#panel #inside .raja3>img{height:min(47vmin,200px);object-fit:cover;object-position:46% 60%;background:url(lubuk2.webp) center/cover}

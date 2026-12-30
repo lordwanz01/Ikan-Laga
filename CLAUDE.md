@@ -187,3 +187,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v281: Raja 2027 is called Raja Lubuk, "Ikan laga gergasi" (never "betta" in player texts), no closing date, fireworks only in its window. Waiting for artwork: window background, icon, a main menu background for this fish.
 - v282: the window of Raja Lubuk reminds to paste the code.
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
+- v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.

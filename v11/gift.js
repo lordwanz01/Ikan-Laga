@@ -65,13 +65,13 @@ function giftFishView(){
 }}
 
 // What is new, told once to players who know the game. Raise NEWS and change the text for the next one.
-const NEWS=3,knows=()=>!learning()&&(user.news||0)<NEWS&&window.pvpFree;
+const NEWS=4,knows=()=>!learning()&&(user.news||0)<NEWS&&window.pvpFree&&!hiddenFish(EDISI)&&sup?.stock?.find(s=>s.fish===EDISI)?.left>0;
 let newsTold=false; // one at a time, the next on another visit
 let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
-function newsView(){newsTold=true;user.news=NEWS;save();sfx('found2');newsHarta()}
-function newsHarta(){
- show('3 benda baru di sawah!','<div class="news harta3"><img alt="" src="explore/h21.webp"><ul><li><img alt="" src="explore/h1.webp"><span><b>1. Harta Kampung</b>Ikut cahaya emas, cari 12 barang lama. Siap satu set, dapat ikan khas!</span></li><li><img alt="" src="explore/k3.webp"><span><b>2. Peti berkunci tiga</b>Sodok merata cari 3 kunci. Boleh dapat Pusaka Hitam, ikan Legendary bernombor</span></li><li><img alt="" src="rack/jaring.webp"><span><b>3. Sawah lebih bebas</b>Boleh langkah batas ke mana-mana, dan Epic lebih kerap keluar</span></li></ul></div><button id="newsGo" class="gold">Pergi ke sawah</button><button id="newsBook">Buku Sawah</button>');
- $('newsGo').onclick=tripMenu;$('newsBook').onclick=()=>hartaBook()
+function newsView(){
+ newsTold=true;user.news=NEWS;save();sfx('found2');
+ show('3 benda baru!','<div class="news raja3"><img alt="Raja Lubuk" src="fish/130f.webp"><ul><li><img alt="" src="thumb/'+(EDISI+1)+'.webp"><span><b>1. Raja Lubuk</b>Ikan laga gergasi, paling besar dalam game. 27 ekor sahaja, habis terus tutup!</span></li><li><img alt="" src="thumb/lubuk.webp"><span><b>2. Latar khas</b>Raja Lubuk bawa lubuk dia ke menu utama. Tekan dia, terus kembang!</span></li><li><img alt="" src="thumb/'+(PUSAKA+1)+'.webp"><span><b>3. Pusaka Hitam</b>Ikan dalam peti harta dapat rupa baru. Cari 3 kunci di sawah</span></li></ul></div><button id="newsGo" class="gold">Tengok Raja Lubuk</button><button id="newsNo">Nanti</button>');
+ $('newsGo').onclick=()=>supOne(EDISI);$('newsNo').onclick=()=>panel.close()
 }
 setInterval(()=>{
  if(!giftSafe()||opening)return;newcomer??=learning();
