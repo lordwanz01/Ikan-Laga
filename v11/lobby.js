@@ -54,15 +54,15 @@ function homeBred(){
 // Epic and better stay a question mark in the collection until they are found.
 const secret=i=>[2,3,4].includes(rarity(i));
 function list(){
- const seen=new Set(user.owned.map(designOf)),n=seen.size;
+ const seen=new Set(user.owned.map(designOf)),n=seen.size,all=catalog.map((_,i)=>i).filter(i=>!hiddenFish(i));
  const card=i=>{
   const mine=user.owned.includes(i),far=!mine&&!seen.has(i),head='<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">';
   if(far&&secret(i))return head+'<strong>?</strong><b>'+(hintOf(i)||(hartaFish(i)?hartaFrom(i):limitedFish.has(i)?'Limited · Sokong':'Belum jumpa'))+'</b></button>';
   return head+(mine?sexIcon(record(i)):far?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+'</small><b>'+catalog[i]+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':seen.has(i)?'Ada dalam Ikan awak':giftFish.has(i)?'Hadiah hari ke-5':hartaFish(i)?hartaFrom(i):limitedFish.has(i)?'Limited':wildOnly(i)?'Hanya di sawah':'Belum dimiliki')+'</button>'
  };
  // Common first, Mythic last.
- const rows=[0,5,1,2,3,4].map(k=>{const l=catalog.map((_,i)=>i).filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
- show('Koleksi · '+n+'/'+catalog.length,'<div class="meter wide-meter"><i style="width:'+100*n/catalog.length+'%"></i></div>'+homeBred()+rows);
+ const rows=[0,5,1,2,3,4].map(k=>{const l=all.filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
+ show('Koleksi · '+n+'/'+all.length,'<div class="meter wide-meter"><i style="width:'+100*n/all.length+'%"></i></div>'+homeBred()+rows);
  window.ownerAll?.();
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{
   const i=+b.dataset.id;if(user.owned.includes(i))return viewFish(i);

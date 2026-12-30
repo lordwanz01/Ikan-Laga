@@ -115,10 +115,10 @@ function drawLive(now){
  }
  if(active!==requested)return;
  const size=Math.min(w*.43,h*.69,h*.56*bounds[picOf(active)][2]/bounds[picOf(active)][3])*sizeOf(active);
- const side=size/.84,big=isGiant(active);pose(original,c,big?t*.75:t,8,side*cv.width/w);
+ const side=size/.84,big=isGiant(active);if(!big||!giantLoad())pose(original,c,t,8,side*cv.width/w);
  g.save();g.translate(w*(.5+.033*sin(t*.48)),h*(.44+.018*sin(t*.94)));g.rotate(tilt);
- if(big){GG.box=[w*.5,h*.44,size,true];giantLive(step,true,!panel.open);const near=GG.f<8?GG.f/8:GG.f>16?(24-GG.f)/8:1;g.translate(0,h*.05*near);g.scale(1-.15*near,1-.15*near); // from the front it is taller: it stays between the bars
-  giantAt(g,side,GG.f,t,()=>g.drawImage(layer,-side/2,-side/2,side,side))}
+ if(big){GG.box=[w*.5,h*.44,size,true];giantLive(step,true,!panel.open);const near=giantEase(GG.f<8?GG.f/8:GG.f>16?(24-GG.f)/8:1);g.translate(0,h*.05*near);g.scale(1-.15*near,1-.15*near); // from the front it is taller: it stays between the bars
+  giantAt(g,side,GG,t,()=>g.drawImage(layer,-side/2,-side/2,side,side))}
  else g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
 }
 function cycle(delta){

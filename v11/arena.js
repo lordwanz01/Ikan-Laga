@@ -267,7 +267,7 @@ function drawArena(now){
   rg.globalAlpha=1-f.fall*.35;
   if(flare){rg.shadowColor='#ffe08a';rg.shadowBlur=ult?60:26}else if(i&&d.it.mad){rg.shadowColor='#ff4a35';rg.shadowBlur=22}else if(f.hurt){rg.shadowColor='#ffffff';rg.shadowBlur=24*f.hurt}
   // The giant opens the fight: it looks at the player first, then turns to its rival. A flare shows the same face again.
-  if(G&&giantLoad()){G.t+=dt;if(G.go<1||!G.done||flare&&G.f!==8){if(flare&&G.f===0&&G.go===1)giantTurn(G,8);else if(G.f===8&&G.go===1&&!flare&&(G.done||G.t>1.35)){G.done=true;giantTurn(G,0)}else if(G.f===0&&G.go===1&&!G.done&&G.t>.2)giantTurn(G,8);if(G.go<1){G.go=Math.min(1,G.go+dt/.5);G.f=G.go===1?G.goal:G.from+(G.goal-G.from)*giantEase(G.go)}}else if(G.f===8&&!flare)giantTurn(G,0);giantAt(rg,s,G.f,t,()=>rg.drawImage(f.out,-s/2,-s/2,s,s))}
+  if(G&&giantLoad()){G.t+=dt;if(G.go<1||!G.done||flare&&G.f!==8){if(flare&&G.f===0&&G.go===1)giantTurn(G,8);else if(G.f===8&&G.go===1&&!flare&&(G.done||G.t>1.35)){G.done=true;giantTurn(G,0)}else if(G.f===0&&G.go===1&&!G.done&&G.t>.2)giantTurn(G,8);if(G.go<1){G.go=Math.min(1,G.go+dt/.75);G.f=G.go===1?G.goal:G.from+(G.goal-G.from)*giantEase(G.go)}}else if(G.f===8&&!flare)giantTurn(G,0);giantAt(rg,s,G,t,()=>rg.drawImage(f.out,-s/2,-s/2,s,s))}
   else rg.drawImage(f.out,-s/2,-s/2,s,s);rg.restore()
  });
  if(d.it.tell>0){

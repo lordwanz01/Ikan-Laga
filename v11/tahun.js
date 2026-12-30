@@ -16,7 +16,7 @@ function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
  },go=setInterval(step,40);step()
 }
 {
- const sky=document.createElement('canvas');sky.id='fwHub';$('board').prepend(sky);sparks(sky,{every:1,size:.8,sides:true,top:.45,on:()=>newYearNow()&&user.tut>=9&&!$('hub').hidden&&!panel.open&&!opening&&!tripOn&&!arenaOn&&!farmOn});
+ const sky=document.createElement('canvas');sky.id='fwHub';$('board').prepend(sky);sparks(sky,{every:1,size:.8,sides:true,top:.45,on:()=>newYearNow()&&!hiddenFish(EDISI)&&user.tut>=9&&!$('hub').hidden&&!panel.open&&!opening&&!tripOn&&!arenaOn&&!farmOn});
  const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan edisi Tahun Baru 2027');b.innerHTML='<canvas></canvas><img alt="" src="thumb/'+(EDISI+1)+'.webp"><b>2027</b><small></small>';$('board').append(b);
  sparks(b.querySelector('canvas'),{every:.9,size:1.5,top:.7,on:()=>!b.hidden&&!panel.open&&!$('hub').hidden});
  b.onclick=()=>{if(!sup?.stock)return supportView();supOne(EDISI)};

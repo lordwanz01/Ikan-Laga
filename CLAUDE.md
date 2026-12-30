@@ -176,6 +176,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v272: `atDoor` also for a visitor halfway through the tutorial; the fish travels in the link (`fishLink`).
 - `tahun.js`: main menu button #edisi and fireworks (31 Dec to 3 Jan). Take it out afterwards.
 - Branch `game/tahun-baru` (not live until the owner says so): "Raja 2027", the giant, fish 130 (`EDISI`=`GIANT`=129), 27 ever, one choice (RM5), closes for good on 4 Jan 2027 00:00 MYT. `server/edisi.sql` (not applied) adds `opens`/`until`/`cost` to `ikan_series`; only the owner sees the fish until `opens` is set. Tests: work/ed.py, gt.py, tp.py.
-- `giant.js`: the giant is 1.4 times as big and turns to the front (f 0-24: side, 8 and 16 front, 24 other side). `fish/130t.webp` holds the 21 steps between the three drawn poses (work/gi.py cuts, gm.py morphs, gx.py writes). Same strength as the other numbered fish.
+- `giant.js`: the giant is 1.4 times as big and turns to the front (f 0-24: side, 8 and 16 front, 24 other side). `fish/130.json` tells how each point travels between the three drawn poses; WebGL2 bends them, without it the fish only swims (work/gi.py cuts, gx.py writes pictures, gj.py the json). Same strength as the other numbered fish.
 - v273: Pusaka Emas has its own artwork and is called Pusaka Hitam. Owner only: Koleksi has "Buka semua ikan" / "Tutup ikan percubaan" (`ownerAll` in owner.js; `user.tried` = the ids that were added, closing removes only those). Test: work/oa.py.
 - v274: the prize screen of the chest says PUSAKA HITAM too.
+- v275: Raja 2027 is on the live site but only the owner sees it (`hiddenFish`, `opens` 2099). `server/edisi.sql` applied.

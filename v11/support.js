@@ -4,6 +4,8 @@ const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1
 // EDISI is a dated edition: shown first while the server lists it, and closed for good at its `until`.
 const EDISI=129,supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
 const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
+// Until the server lists the edition for this player, nothing in the game shows that it exists.
+const hiddenFish=i=>i===EDISI&&!sup?.stock?.some(s=>s.fish===EDISI)&&!user.owned.some(n=>designOf(n)===EDISI);
 const supAll=()=>[...(sup?.stock.some(s=>s.fish===EDISI&&(!supShut(s)||sup.mine?.got.some(g=>g.fish===EDISI)))?[EDISI]:[]),...supFish],supShut=s=>!!s?.until&&Date.parse(s.until)<=Date.now();
 const supEnds=s=>{const m=Math.max(0,Date.parse(s.until)-Date.now())/6e4,d=Math.floor(m/1440),h=Math.floor(m/60)%24;return d?d+' hari '+h+' jam lagi':h?h+' jam '+Math.floor(m%60)+' minit lagi':Math.ceil(m)+' minit lagi'};
 let sup=null,supAsk=0,supTier=1,opening3=false;

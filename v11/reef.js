@@ -79,7 +79,7 @@ function render(now){
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
  const big=isGiant(active);if(!stop&&!focus&&!(big&&!giantRest(GG)))phase+=dt/(8+3*w/size)*(big?.8:1);
- water();pose(original,c,big?t*.75:t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
+ water();if(!big||!giantLoad())pose(original,c,t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
  // Change direction outside the glass to preserve the exact side profile.
  const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
  const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
@@ -87,7 +87,7 @@ function render(now){
  const y=h*.505+(sin(t*.81)*h*.023+sin(t*.36)*h*.032)*(1-blend)+py*blend;
  const s=size/420*(1+.032*sin(t*.66)*(1-blend)+(scale-1)*blend);
  g.save();g.translate(x,y);g.scale(face*s,s);g.rotate(tilt);
- g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GG.box=[x,y,size,false];if(!stop)giantLive(dt,false,!focus&&Math.abs(u)<.12);const z=1+.06*(1-Math.abs(GG.f-8)/8);g.scale(z,z);giantAt(g,500,GG.f,t,()=>g.drawImage(layer,-250,-250,500,500))}else g.drawImage(layer,-250,-250,500,500);g.restore();
+ g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GG.box=[x,y,size,false];if(!stop)giantLive(dt,false,!focus&&Math.abs(u)<.12);const z=1+.06*(1-Math.min(8,Math.abs(GG.f-8))/8);g.scale(z,z);giantAt(g,500,GG,t,()=>g.drawImage(layer,-250,-250,500,500))}else g.drawImage(layer,-250,-250,500,500);g.restore();
  requestAnimationFrame(render)
 }
 function mode(on){focus=on;pan=py=0;scale=on?1.1:1;$('zoom').value=scale*100;$('zoom').hidden=!on;
