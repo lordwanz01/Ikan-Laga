@@ -1,5 +1,5 @@
-// New Year 2027, 31 December to 3 January: the button of the dated fish (support.js, EDISI) and fireworks. Can be taken out afterwards.
-const NEWYEAR=Date.parse('2027-01-01T00:00+08:00'),newYearNow=()=>Date.now()>NEWYEAR-864e5*1.1&&Date.now()<NEWYEAR+864e5*3;
+// The button of the special edition on the main menu (support.js, EDISI), the fireworks in its window (`sparks`), and the greeting at midnight, New Year 2027.
+const NEWYEAR=Date.parse('2027-01-01T00:00+08:00');
 const FWC=['255,210,74','255,106,77','94,224,255','141,255,154','214,160,255'],calmEyes=matchMedia('(prefers-reduced-motion:reduce)');
 // One small canvas with its own sparks; `on` says whether it may draw. No blur and no filter: phones pay for those.
 function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
@@ -16,13 +16,11 @@ function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
  },go=setInterval(step,40);step()
 }
 {
- const sky=document.createElement('canvas');sky.id='fwHub';$('board').prepend(sky);sparks(sky,{every:1,size:.8,sides:true,top:.45,on:()=>newYearNow()&&!hiddenFish(EDISI)&&user.tut>=9&&!$('hub').hidden&&!panel.open&&!opening&&!tripOn&&!arenaOn&&!farmOn});
- const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan edisi Tahun Baru 2027');b.innerHTML='<canvas></canvas><img alt="" src="thumb/'+(EDISI+1)+'.webp"><b>2027</b><small></small>';$('board').append(b);
- sparks(b.querySelector('canvas'),{every:.9,size:1.5,top:.7,on:()=>!b.hidden&&!panel.open&&!$('hub').hidden});
+ const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan Raja Lubuk, edisi 2027');b.innerHTML='<img alt="" src="thumb/'+(EDISI+1)+'.webp"><b>2027</b><small></small>';$('board').append(b);
  b.onclick=()=>{if(!sup?.stock)return supportView();supOne(EDISI)};
- const look=()=>{const s=sup?.stock.find(s=>s.fish===EDISI);b.hidden=!s||supShut(s)||user.tut<9;if(!b.hidden){const t=s.left?'Tinggal '+s.left+'/'+s.total:'HABIS';if(b.lastChild.textContent!==t)b.lastChild.textContent=t}};look();setInterval(look,1500);
+ const look=()=>{const s=sup?.stock.find(s=>s.fish===EDISI);b.hidden=!s?.left||supShut(s)||user.tut<9;if(!b.hidden){const t='Tinggal '+s.left+'/'+s.total;if(b.lastChild.textContent!==t)b.lastChild.textContent=t}};look();setInterval(look,1500);
  // The stock stays fresh for everybody while the edition runs, and visitors without support see it too.
- setInterval(()=>{if(!document.hidden&&me&&newYearNow()&&!$('hub').hidden&&!tripOn&&!arenaOn&&!farmOn)loadSup()},60000);
+ setInterval(()=>{if(!document.hidden&&me&&!hiddenFish(EDISI)&&!$('hub').hidden&&!tripOn&&!arenaOn&&!farmOn)loadSup()},60000);
  // Midnight, for those who are playing.
  let before=Date.now()<NEWYEAR;setInterval(()=>{if(before&&Date.now()>=NEWYEAR){before=false;sfx('found4');notify('Selamat Tahun Baru 2027! 🎆')}},1000)
 }

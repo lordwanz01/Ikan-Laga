@@ -135,7 +135,7 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  // The fish of the three sets in Buku Sawah (harta.js).
  ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
  // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
- ["Raja 2027",[0,0,1016,707,false]]];
+ ["Raja Lubuk",[0,0,1016,707,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
@@ -166,7 +166,7 @@ function choose(i){
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
-  $('number').textContent='Betta　·　'+String(designOf(id)+1).padStart(2,'0')+' / '+catalog.length;
+  $('number').textContent='Ikan laga　·　'+String(designOf(id)+1).padStart(2,'0')+' / '+catalog.length;
   cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();

@@ -1,4 +1,4 @@
-// Raja 2027, the giant (fish 130, GIANT): bigger than every other fish. In the main menu and the aquarium it swims about as fish do in the feeding room
+// Raja Lubuk, the giant (fish 130, GIANT): bigger than every other fish. In the main menu and the aquarium it swims about as fish do in the feeding room
 // (tankStep in feed.js): to the left, to the right, with a quick flip. Touched, it turns its head to the player and opens its gills.
 // Only two pictures, both the owner's drawings: 130.webp from the side and 130f.webp from the front (cut by work/gf.py). The side picture is bent into
 // the front one by the graphics chip; 130f.json tells how every point travels. Facing right both are mirrored.
