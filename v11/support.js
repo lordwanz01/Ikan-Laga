@@ -31,7 +31,7 @@ window.onHello=loadSup;
 // A reward that arrived while the player was away (or was matched by the owner) is told once: user.supTold is the last payment told.
 function supNews(){
  const m=sup?.mine;if(!m||!me||choice||window.saveOff||user.by!==me.uid)return false;if(!m.pays.length){user.supTold??=0;return false}
- const last=Math.max(...m.pays.map(p=>p.id)),can=m.picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish)),fresh=m.pays.filter(p=>p.id>(user.supTold||0));
+ const last=Math.max(...m.pays.map(p=>p.id)),can=m.picks>0&&sup.stock.some(s=>s.left>0&&(s.cost||1)<=m.picks&&!m.got.some(g=>g.fish===s.fish)),fresh=m.pays.filter(p=>p.id>(user.supTold||0));
  if(!fresh.length)return false;const told=user.supTold!==undefined;user.supTold=last;save();if(!told&&!can)return false;
  sfx('found4');show('Hadiah sokongan dah sampai! ❤️','<img class="petiBig" alt="" src="ui/sup'+(m.level||1)+'.webp"><p>Terima kasih sebab sokong Ikan Laga!'+(told?'<br><b>+'+fresh.reduce((n,p)=>n+p.coins,0).toLocaleString('ms-MY')+' syiling</b> dah masuk.':'')+(can?'<br><b>'+m.picks+' ikan Limited</b> menunggu untuk awak pilih.':'')+'</p><button id="supNow" class="gold">'+(can?'Pilih sekarang':'Lihat')+'</button><button id="supLater">Nanti</button>');
  $('supNow').onclick=supportView;$('supLater').onclick=()=>panel.close();return true
@@ -45,9 +45,9 @@ function supportView(){
 function drawSupport(off=false){
  if(sup?.mine?.pays.length&&user.by===me?.uid)user.supTold=Math.max(...sup.mine.pays.map(p=>p.id));
  const m=me&&sup?.mine,picks=m?.picks||0,stock=l=>sup?.stock.find(s=>s.fish===l),y=panel.scrollTop,same=!!$('supGo')&&panel.open;
- const canPick=picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish));
+ const canPick=picks>0&&sup.stock.some(s=>s.left>0&&(s.cost||1)<=m.picks&&!m.got.some(g=>g.fish===s.fish));
  show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>'+supAll().length+' ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
-  +'<section class="limited">'+supAll().map(l=>{const s=stock(l),shut=supShut(s),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+(l===EDISI?' edisi':'')+'">'+(l===EDISI?'<i class="ribbon">'+(shut?'EDISI TAMAT':'TAHUN BARU · '+supEnds(s))+'</i>':'')+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total:'HABIS')+'</em></button>'}).join('')+'</section>'
+  +'<section class="limited">'+supAll().map(l=>{const s=stock(l),shut=supShut(s),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left&&(s.cost||1)<=picks?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+(l===EDISI?' edisi':'')+'">'+(l===EDISI?'<i class="ribbon">'+(shut?'EDISI TAMAT':'TAHUN BARU · '+supEnds(s))+'</i>':'')+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total+(s.cost>1?' · Sokong RM10':''):'HABIS')+'</em></button>'}).join('')+'</section>'
   +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">Pilih '+n+' ikan Limited</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
   +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+(sup?.pay?'':' · Akan datang')+'</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
   +(me?.admin?'<div class="supRow"><button id="supTry">Cuba '+supTiers[supTier][1]+' (owner)</button><button id="supClear">Kosongkan ujian</button></div>':'')
@@ -96,9 +96,9 @@ function lostView(){
 }
 // One of the five, large; with a choice left this is where it is taken.
 function supOne(l){
- const m=me&&sup?.mine,s=sup?.stock.find(s=>s.fish===l),mine=m?.got.find(g=>g.fish===l),can=!mine&&m?.picks>0&&s?.left>0;
- show(catalog[l],'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp"><p><b class="r3">'+(l===EDISI?'Edisi Tahun Baru 2027':'Legendary Limited')+'</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+' daripada '+s.total+' ekor':'Semua '+s.total+' ekor dah habis')+' · Kekuatan 70'+(l===EDISI&&s&&!supShut(s)?'<br>Boleh dipilih sampai <b>3 Januari, 11:59 malam</b>. Lepas tu tak dibuka lagi.':'')+'</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':'')+'<button id="supBack">Kembali</button>');
- $('supBack').onclick=supportView;
+ const m=me&&sup?.mine,s=sup?.stock.find(s=>s.fish===l),mine=m?.got.find(g=>g.fish===l),can=!mine&&s?.left>0&&m?.picks>=(s.cost||1);
+ show(catalog[l],(l===EDISI?'<div class="fwBox">':'')+'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp">'+(l===EDISI?'<canvas id="fwOne"></canvas></div>':'')+'<p><b class="r3">'+(l===EDISI?'Edisi Tahun Baru 2027':'Legendary Limited')+'</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+' daripada '+s.total+' ekor':'Semua '+s.total+' ekor dah habis')+' · Kekuatan 70'+(l===EDISI&&s&&!supShut(s)?'<br>Boleh dipilih sampai <b>3 Januari, 11:59 malam</b>. Lepas tu tak dibuka lagi.<br>'+(mine?'':can?'Guna <b>2 pilihan</b> awak.':'Sokong <b>RM10</b> (2 pilihan) untuk dapat.'):'')+'</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':l===EDISI&&s?.left&&!mine?'<button id="supTen" class="gold">Sokong RM10</button>':'')+'<button id="supBack">Kembali</button>');
+ $('supBack').onclick=supportView;if($('fwOne'))sparks($('fwOne'),{every:.8,size:1.3,top:.6});if($('supTen'))$('supTen').onclick=()=>{supTier=2;sup?.pay||me?.admin?payView():notify('Bayaran belum dibuka')};
  if(can)$('supTake').onclick=async()=>{
   $('supTake').disabled=true;const d=await ask('support_pick',{p_fish:l});if(!d){await loadSup();return drawSupport()}
   opening3=true;show('Ikan awak','<div class="crate"><img alt="" src="ui/chest.webp"></div>');sfx('swipe');await loadSup();

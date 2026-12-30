@@ -1,22 +1,28 @@
 -- A dated edition among the numbered fish (run after match.sql). `opens`: before it only the owner sees the fish.
+-- `cost`: how many choices it takes (2 = RM10 of support).
 -- `until`: after it nobody can take one, however many are left. Both are promises to the players: never move `until` later, never raise `total`.
-alter table public.ikan_series add column opens timestamptz, add column until timestamptz;
-insert into public.ikan_series (fish, total, place, opens, until) values (129, 20, 0, '2099-01-01', '2027-01-04 00:00+08');
+alter table public.ikan_series add column opens timestamptz, add column until timestamptz, add column cost smallint not null default 1;
+insert into public.ikan_series (fish, total, place, opens, until, cost) values (129, 27, 0, '2099-01-01', '2027-01-04 00:00+08', 2);
 -- To open it: update public.ikan_series set opens = now() where fish = 129;
+
+-- Choices already used.
+create function public.ikan_h_used(u uuid, p_real boolean) returns int language sql stable set search_path = '' as $$
+  select coalesce(sum(s.cost), 0)::int from public.ikan_numbered n join public.ikan_series s using (fish) where n.user_id = u and not (p_real and n.test) $$;
+revoke execute on function public.ikan_h_used(uuid, boolean) from public, anon, authenticated;
 
 create or replace function public.ikan_support_info() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := auth.uid(); m jsonb;
 begin
   if exists (select 1 from public.ikan_players where user_id = u) then
     select jsonb_build_object('total', coalesce(sum(sen), 0), 'level', public.ikan_h_level(u), 'code', (select public.ikan_h_code(tag) from public.ikan_players where user_id = u),
-      'picks', coalesce(sum(picks), 0) - (select count(*) from public.ikan_numbered where user_id = u),
+      'picks', coalesce(sum(picks), 0) - public.ikan_h_used(u, false),
       'got', (select coalesce(jsonb_agg(jsonb_build_object('fish', fish, 'no', no) order by at), '[]') from public.ikan_numbered where user_id = u),
       'pays', coalesce(jsonb_agg(jsonb_build_object('id', id, 'coins', coins) order by id), '[]'),
       'words', (select words from public.ikan_wall where user_id = u)) into m
     from public.ikan_support where user_id = u;
   end if;
   return jsonb_build_object('pay', (select pay or exists (select 1 from public.ikan_players where user_id = u and tag = any (pay_tags)) from public.ikan_cfg), 'mine', m,
-    'stock', (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('fish', s.fish, 'total', s.total, 'until', s.until,
+    'stock', (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('fish', s.fish, 'total', s.total, 'until', s.until, 'cost', s.cost,
       'left', case when s.until <= now() then 0 else s.total - (select count(*) from public.ikan_numbered n where n.fish = s.fish and (not n.test or n.user_id = u)) end)) order by s.place) from public.ikan_series s
       where s.opens is null or s.opens <= now() or public.ikan_h_admin(u)),
     'count', (select count(distinct user_id) from public.ikan_support where not test or user_id = u),
@@ -33,9 +39,9 @@ begin
   if t is null or (s.opens > now() and not public.ikan_h_admin(p.user_id)) then return jsonb_build_object('error', 'Ikan itu tiada dalam siri ini.'); end if;
   if s.until <= now() then return jsonb_build_object('error', 'Edisi ini sudah ditutup. Pilih yang lain.'); end if;
   if exists (select 1 from public.ikan_numbered where user_id = p.user_id and fish = p_fish) then return jsonb_build_object('error', 'Awak dah ada ikan ini. Pilih yang lain.'); end if;
-  if (select count(*) from public.ikan_numbered where user_id = p.user_id) >= (select coalesce(sum(picks), 0) from public.ikan_support where user_id = p.user_id) then
-    return jsonb_build_object('error', 'Tiada pilihan lagi.'); end if;
-  tst := (select count(*) from public.ikan_numbered where user_id = p.user_id and not test) >= (select coalesce(sum(picks), 0) from public.ikan_support where user_id = p.user_id and not test);
+  if public.ikan_h_used(p.user_id, false) + s.cost > (select coalesce(sum(picks), 0) from public.ikan_support where user_id = p.user_id) then
+    return jsonb_build_object('error', case when s.cost > 1 then 'Ikan ini perlu ' || s.cost || ' pilihan.' else 'Tiada pilihan lagi.' end); end if;
+  tst := public.ikan_h_used(p.user_id, true) + s.cost > (select coalesce(sum(picks), 0) from public.ikan_support where user_id = p.user_id and not test);
   select min(g) into v from generate_series(1, t) g where not exists (select 1 from public.ikan_numbered where fish = p_fish and no = g and test = tst);
   if v is null then return jsonb_build_object('error', 'Alamak, ikan itu baru sahaja habis. Pilih yang lain.'); end if;
   insert into public.ikan_numbered (fish, no, user_id, test) values (p_fish, v, p.user_id, tst);
