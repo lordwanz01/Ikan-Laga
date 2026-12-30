@@ -115,7 +115,7 @@ function catchStep(K,dt,rnd=Math.random){
   for(const o of K.items){
    o.wait-=dt;
    if(o.state==='down'){o.y+=((.45+.35*((o.seed*7)%1))-o.y)*dt*1.4;o.x+=sin(t*9+o.seed*5)*.03*dt;if(o.wait<0)o.state='rise'}
-   else if(o.state==='rise'){o.y-=.17*dt;o.x+=sin(t*13+o.seed)*.16*dt;if(o.y<=SURFACE+.012){o.y=SURFACE+.012;o.state='air';o.wait=1.3+rnd()*1.7}}
+   else if(o.state==='rise'){o.y-=.17*dt;o.x+=sin(t*13+o.seed)*.16*dt;if(o.y<=SURFACE+.012){o.y=SURFACE+.012;o.state='air';o.wait=(1.3+rnd()*1.7)*(K.calm||1)}}
    else if(o.state==='air'){if(o.wait<0){o.state='flee';o.wait=.8}}
    else{o.y+=.42*dt;o.x+=sin(t*24+o.seed)*.3*dt;if(o.wait<0||o.y>.8){o.state='down';o.wait=1+rnd()*2.2}}
    const side=.215+.06*clamp((o.y-.5)/.35,0,1);o.x=clamp(o.x,K.w*side,K.w*(1-side));o.y=Math.min(o.y,.84)
@@ -159,7 +159,7 @@ const ready2=n=>yardArt[n].complete&&yardArt[n].naturalWidth>0;
 const farmTip=(text,time=2.2)=>{$('farmTip').textContent=text;$('farmTip').classList.toggle('low',!!farm?.room);if(farm)farm.tip=time};
 const yardSize=()=>({W:yard.clientWidth,H:yard.clientHeight});
 function openFarm(){if(panel.open)panel.close();$('hub').hidden=true;$('farm').hidden=false;farmOn=true;farmPops=[];$('notice').textContent=''}
-function closeFarm(){farm=null;farmOn=false;$('farm').hidden=true;save();growShots();mainMenu()}
+function closeFarm(){$('farm').classList.remove('catching');farm=null;farmOn=false;$('farm').hidden=true;save();growShots();mainMenu()}
 async function feedRoom(){
  if(!user.owned.length)return confirmFish(requested);
  const id=user.fish;decay(record(id));
@@ -171,7 +171,9 @@ async function feedRoom(){
 }
 function catchRoom(k){
  if(wildStock(k)<1)return foodMenu();
- openFarm();const {W,H}=yardSize();farm=newCatch(k,W/H);$('farmTray').hidden=true;$('farmName').textContent=foods[k].place;gauges();
+ openFarm();const {W,H}=yardSize();farm=newCatch(k,W/H);
+ // The larvae come up where the lesson's words used to stand: there the words go to the bottom, and beginners get more time.
+ $('farm').classList.toggle('catching',k==='jentik');farm.calm=user.tut===2?1.6:1;$('farmTray').hidden=true;$('farmName').textContent=foods[k].place;gauges();
  farmTip({kutu:'Tahan dan gerakkan jaring PERLAHAN ikut kumpulan kutu air',jentik:'Tunggu dia naik ambil nafas, kemudian tekan atas dia',cacing:'Tekan cacing, kemudian tarik PERLAHAN ke atas'}[k],4)
 }
 function tray(){

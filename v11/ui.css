@@ -247,3 +247,5 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #panel #inside .big.grown{height:min(36vmin,150px)}#panel #inside .pCard section button{margin:2px 0 0}
 #panel #inside .pCard{border-width:0;padding:10px 46px;background:linear-gradient(90deg,#0000 45%,#00151ab8 62%,#00151ab8 92%,#0000),url(ui/profil.webp) center/100% 100%}
 #gateNote{box-sizing:border-box;width:max-content;max-width:min(90vw,440px);background:#00151a8c;border-radius:14px;padding:3px 12px}@media(min-aspect-ratio:1/1){#gateNote{width:max-content;max-width:90vw}}
+/* Larvae are caught at the top of the jar, so the lesson stands below it. */
+#farm.catching #coach{top:auto;bottom:10px}
