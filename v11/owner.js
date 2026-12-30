@@ -28,6 +28,22 @@
    b.onclick=()=>{const v=ks[(ks.indexOf(f.slot||'auto')+1)%5];f.slot=v==='auto'?'':v;name()};c.onclick=()=>{const v=ws[(ws.indexOf(f.wet||'auto')+1)%4];f.wet=v==='auto'?'':v;name()};d.onclick=()=>{f.sure=!f.sure;name()};$('tBack').after(b,c,d)}
   $('tTime').onclick=()=>{user.brood.at=Date.now()-EGG-FRY;save();broodView()}
  };
+ // In the collection: every fish to try, and one press takes back only what was added. user.tried = those fish, triedSlots = slots before.
+ freshPusaka();
+ window.ownerAll=()=>{
+  const on=!!user.tried,b=document.createElement('button');b.id='ownAll';b.className='gold';b.textContent=on?'OWNER · Tutup ikan percubaan':'OWNER · Buka semua '+catalog.length+' ikan';
+  b.onclick=()=>{
+   if(on){
+    const t=new Set(user.tried);user.owned=user.owned.filter(i=>!t.has(i));
+    user.slots=Math.max(3,user.triedSlots||3,user.owned.length);delete user.tried;user.peak=Math.max(user.triedPeak||0,user.owned.length);delete user.triedSlots;delete user.triedPeak;
+    if(t.has(user.fish)&&user.owned.length)choose(user.fish=user.owned.at(-1));for(const i of t)delete user.records[i];
+   }else{
+    user.tried=catalog.map((_,i)=>i).filter(i=>!user.owned.includes(i));user.triedSlots=user.slots;user.triedPeak=user.peak||0;
+    user.slots=Math.max(user.slots,user.owned.length+user.tried.length+10);for(const i of user.tried){user.owned.push(i);record(i)}
+   }
+   save();list();notify(on?'Ikan percubaan ditutup':'Semua ikan dibuka. Tekan mana-mana ikan')
+  };$('inside').prepend(b)
+ };
  const row=document.createElement('div');row.style.cssText='position:absolute;left:3%;top:62px;display:flex;gap:7px;z-index:1';
  ['Putih','Ungu','Emas','Merah'].forEach((n,k)=>{const e=document.createElement('button');e.setAttribute('aria-label','Ujian buih '+n);e.style.cssText='width:30px;height:30px;min-width:0;padding:0;border:2px dashed '+signs[k][2]+';border-radius:50%;background:#04191e99';e.onclick=()=>{if(trip?.mode==='walk')spawnBubble(trip,Math.random,k)};row.append(e)});
  // Rice field only: snake, eel, leech.
