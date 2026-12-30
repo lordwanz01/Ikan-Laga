@@ -173,3 +173,4 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v269: a new supporter gets a banner on every screen (`big`, `shoutNext`), and `supNews` tells the supporter once that the reward is there (`user.supTold` = last payment told; opening Sokong counts as told). Test: work/sn.py.
 - v270: `LEGEND_ODDS` .12 to .08 (18 Legendary by 14 players between 18:00 and 22:30 on 30 Dec, 105 Epic). Outside the hours 1.5%, chest 4%, Mythic .5% unchanged. Review Mythic only after three days of 5 or more.
 - v271: on the title inside Threads, TikTok, Facebook (Android), new visitors get "Buka dalam Chrome" first and "Main di sini" below (`atDoor`, #stay). 30 Dec: 214 finished the tutorial inside an app, 137 pressed to leave, 58 arrived. Steps: keluar = pressed, pindah = arrived (also `?dari=app`). Test: work/dr.py.
+- v272: `atDoor` also for a visitor halfway through the tutorial; the fish travels in the link (`fishLink`).

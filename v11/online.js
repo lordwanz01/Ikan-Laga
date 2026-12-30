@@ -21,9 +21,9 @@ const home=()=>location.origin+location.pathname;
 // Google refuses a login inside TikTok, Facebook and the like: the game has to be opened in the phone's own browser first.
 const IN_OTHER=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|BytedanceWebview|trill|Snapchat|Barcelona|Line\/|; wv\)/i;
 const openChrome=u=>{location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'};
-// A first visit from inside such an app (Android) is offered Chrome on the title already: of those who finished the tutorial inside
+// A visitor inside such an app (Android), new or halfway through the tutorial, is offered Chrome on the title already: of those who finished the tutorial inside
 // the app, about three in four never came over for the login. iPhones have no link that opens Safari, so they play first as before.
-const atDoor=()=>IN_OTHER.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent)&&guestNow()&&opening&&!user.owned.length&&!user.by;let tried=false;
+const atDoor=()=>IN_OTHER.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent)&&guestNow()&&opening&&!mustLogin()&&user.owned.length<3&&!user.by;let tried=false;
 function outside(){
  trailStep('keluar');
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent),name=apple?'Safari':'Chrome';
@@ -63,7 +63,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=271';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=272';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -137,7 +137,7 @@ window.renameMe=async name=>{
 const playText=$('play').textContent;
 function badge(){
  const b=$('google'),gate=mustLogin(),wait=joining();b.hidden=!NET||!!me||!!cloud||gate||atDoor();
- $('play').textContent=wait?'Menyambung...':gate?'Masuk dengan Google':atDoor()?'Buka dalam Chrome':playText;$('stay').hidden=!atDoor();$('intro').classList.toggle('door',atDoor());$('play').classList.toggle('gate',gate||wait||atDoor());$('gateNote').hidden=!(guestNow()||wait);$('gateNote').textContent=gate&&user.owned.length&&!user.by?'Ikan awak menunggu. Masuk untuk simpan dia dan sambung main.':gate||wait?'Percuma. Ikan awak selamat dalam akaun.':atDoor()?(tried?'Tak terbuka? Tekan tiga titik di atas, pilih Buka dalam pelayar. Atau main di sini.':'Lebih lancar, dan ikan awak boleh disimpan.'):'Percuma. Terus main, tak perlu daftar dulu.';$('talk').hidden=!NET||shut}
+ $('play').textContent=wait?'Menyambung...':gate?'Masuk dengan Google':atDoor()?'Buka dalam Chrome':playText;$('stay').hidden=!atDoor();$('stay').textContent=user.owned.length?'Sambung di sini':'Main di sini';$('intro').classList.toggle('door',atDoor());$('play').classList.toggle('gate',gate||wait||atDoor());$('gateNote').hidden=!(guestNow()||wait);$('gateNote').textContent=gate&&user.owned.length&&!user.by?'Ikan awak menunggu. Masuk untuk simpan dia dan sambung main.':gate||wait?'Percuma. Ikan awak selamat dalam akaun.':atDoor()?(tried?'Tak terbuka? Tekan tiga titik di atas, pilih Buka dalam pelayar. Atau main di sini.':user.owned.length?'Ikan awak ikut sekali, dan terus boleh disimpan.':'Lebih lancar, dan ikan awak boleh disimpan.'):'Percuma. Terus main, tak perlu daftar dulu.';$('talk').hidden=!NET||shut}
 
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['baru','sokong','rank','koleksi','juara']),silent=new Set(['laga','besar']); // small lines, never announced; silent: not told any more
@@ -241,7 +241,7 @@ function typeBox(title,max,send,first='',go='Hantar'){
  $('typeNo').onclick=()=>d.close();
  $('typeForm').onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;$('typeOk').disabled=true;const ok=await send(v);$('typeOk').disabled=false;if(ok!==false)d.close();else $('typeName').textContent=$('notice').textContent||title}
 }
-{const go=$('play').onclick;$('play').onclick=()=>{if(joining())return notify('Sekejap, sedang menyambung...');if(atDoor()){trailStep('keluar');openChrome(home()+'?dari=app');setTimeout(()=>{tried=true;badge()},1500);return}mustLogin()?login():go()};$('stay').onclick=()=>go()}
+{const go=$('play').onclick;$('play').onclick=()=>{if(joining())return notify('Sekejap, sedang menyambung...');if(atDoor()){trailStep('keluar');openChrome(user.owned.length?fishLink():home()+'?dari=app');setTimeout(()=>{tried=true;badge()},1500);return}mustLogin()?login():go()};$('stay').onclick=()=>go()}
 $('talk').onclick=chatView;$('google').onclick=login;badge();
 if(NET){
  begin();poll();
