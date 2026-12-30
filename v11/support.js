@@ -1,8 +1,11 @@
 // Sokong: support the game and choose numbered fish. The server (server/support.sql) keeps the payments, the numbers and the stock;
 // this file shows them and puts what was given into the save. Paying happens on SociaBuzz: the player's code in the message says whose it is, and the server gives the reward (server/pay.sql). Open to all when sup.pay is true.
 const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1,500,'Nama warna <b>emas</b>'],[1000,'RM10',2,1200,'<b>Border emas</b> gambar profil'],[2000,'RM20',4,3000,'<b>Border berlian</b> bergerak']];
-const supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
+// EDISI is a dated edition: shown first while the server lists it, and closed for good at its `until`.
+const EDISI=129,supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
 const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
+const supAll=()=>[...(sup?.stock.some(s=>s.fish===EDISI&&(!supShut(s)||sup.mine?.got.some(g=>g.fish===EDISI)))?[EDISI]:[]),...supFish],supShut=s=>!!s?.until&&Date.parse(s.until)<=Date.now();
+const supEnds=s=>{const m=Math.max(0,Date.parse(s.until)-Date.now())/6e4,d=Math.floor(m/1440),h=Math.floor(m/60)%24;return d?d+' hari '+h+' jam lagi':h?h+' jam '+Math.floor(m%60)+' minit lagi':Math.ceil(m)+' minit lagi'};
 let sup=null,supAsk=0,supTier=1,opening3=false;
 // Players who never chose a name show their number instead of a row of random letters.
 const plainPlayer=/^Pemain( [0-9a-f]{8})?$/,realName=f=>plainPlayer.test(f.name)&&f.tag?'Pemain '+f.tag:f.name;
@@ -43,8 +46,8 @@ function drawSupport(off=false){
  if(sup?.mine?.pays.length&&user.by===me?.uid)user.supTold=Math.max(...sup.mine.pays.map(p=>p.id));
  const m=me&&sup?.mine,picks=m?.picks||0,stock=l=>sup?.stock.find(s=>s.fish===l),y=panel.scrollTop,same=!!$('supGo')&&panel.open;
  const canPick=picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish));
- show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>5 ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
-  +'<section class="limited">'+supFish.map(l=>{const s=stock(l),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+'">'+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total:'HABIS')+'</em></button>'}).join('')+'</section>'
+ show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>'+supAll().length+' ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
+  +'<section class="limited">'+supAll().map(l=>{const s=stock(l),shut=supShut(s),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+(l===EDISI?' edisi':'')+'">'+(l===EDISI?'<i class="ribbon">'+(shut?'EDISI TAMAT':'TAHUN BARU · '+supEnds(s))+'</i>':'')+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total:'HABIS')+'</em></button>'}).join('')+'</section>'
   +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">Pilih '+n+' ikan Limited</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
   +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+(sup?.pay?'':' · Akan datang')+'</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
   +(me?.admin?'<div class="supRow"><button id="supTry">Cuba '+supTiers[supTier][1]+' (owner)</button><button id="supClear">Kosongkan ujian</button></div>':'')
@@ -94,7 +97,7 @@ function lostView(){
 // One of the five, large; with a choice left this is where it is taken.
 function supOne(l){
  const m=me&&sup?.mine,s=sup?.stock.find(s=>s.fish===l),mine=m?.got.find(g=>g.fish===l),can=!mine&&m?.picks>0&&s?.left>0;
- show(catalog[l],'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp"><p><b class="r3">Legendary Limited</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+' daripada '+s.total+' ekor':'Semua '+s.total+' ekor dah habis')+' · Kekuatan 70</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':'')+'<button id="supBack">Kembali</button>');
+ show(catalog[l],'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp"><p><b class="r3">'+(l===EDISI?'Edisi Tahun Baru 2027':'Legendary Limited')+'</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+' daripada '+s.total+' ekor':'Semua '+s.total+' ekor dah habis')+' · Kekuatan 70'+(l===EDISI&&s&&!supShut(s)?'<br>Boleh dipilih sampai <b>3 Januari, 11:59 malam</b>. Lepas tu tak dibuka lagi.':'')+'</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':'')+'<button id="supBack">Kembali</button>');
  $('supBack').onclick=supportView;
  if(can)$('supTake').onclick=async()=>{
   $('supTake').disabled=true;const d=await ask('support_pick',{p_fish:l});if(!d){await loadSup();return drawSupport()}

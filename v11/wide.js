@@ -80,13 +80,13 @@ user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=200;
 user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
 // Chosen by the owner, one letter for each fish. The five numbered fish are all Legendary. The one Mythic is number 124.
-const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEEL'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEELL'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 // Numbers in saves, styles, sounds and on the server follow this list, so Uncommon came last. step() puts it between Common and Rare.
 const ranks=['Common','Rare','Epic','Legendary','Mythic','Uncommon'],step=r=>r===5?.5:r;
 // PUSAKA only comes out of the locked chest (harta.js), with a running number in record.siri.
 // setFish are the prizes of the three sets in Buku Sawah, one each; hartaFish(id): any fish that only the book gives.
 // Mythic and swampFish only live in the swamps; limitedFish only come from support.js, giftFish from the five-day gift (gift.js).
-const PUSAKA=125,setFish=[126,127,128],hartaFish=id=>id===PUSAKA||setFish.includes(id),giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,...giftFish,PUSAKA,...setFish]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
+const PUSAKA=125,setFish=[126,127,128],hartaFish=id=>id===PUSAKA||setFish.includes(id),giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,129,...giftFish,PUSAKA,...setFish]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }

@@ -132,7 +132,9 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Garnet Lace",[0,0,1016,834,true]],["Koi Confetti",[0,0,1016,666,true]],["Silver Phantom",[0,0,1016,656,true]],["Obsidian Mint",[0,0,1016,647,true]],
  ["Merdeka Star",[0,0,1016,695,true]],["Crimson Star",[0,0,1016,713,true]],["Pusaka Emas",[0,0,1016,867,true]],
  // The fish of the three sets in Buku Sawah (harta.js).
- ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]]];
+ ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
+ // New Year edition (support.js, server/edisi.sql). STAND-IN picture and box until the owner sends the artwork.
+ ["Bunga Api 2027",[0,0,1016,867,true]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;

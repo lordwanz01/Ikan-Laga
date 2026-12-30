@@ -283,3 +283,6 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 
 /* Title inside Threads, TikTok or Facebook: Chrome first, or stay */
 #stay{position:absolute;top:92.5%;left:50%;transform:translate(-50%,-50%);height:44px;min-width:min(56vw,230px);padding:0 22px;border-radius:23px;border:1.5px solid #ffefaeb8;background:#00151ab8;color:#fff3d6;font:900 16px Nunito,system-ui}#stay[hidden]{display:none}#intro.door #play{top:75%}#intro.door #gateNote{top:81%}@media(min-aspect-ratio:1/1){#intro.door #play{top:72%}#intro.door #gateNote{top:80%}#stay{height:36px;font-size:14px}}
+
+/* Dated edition on the support page: first, across the whole row */
+#panel #inside .limited .edisi{grid-column:1/-1;position:relative;border:2px solid #ffd24a;background:radial-gradient(ellipse at 50% 60%,#2b3f9c,#0a1030 72%)}.limited .edisi img:not(.ic){height:min(34vmin,150px)!important;width:auto!important;max-width:80%}.ribbon{display:block;width:max-content;margin:0 auto 4px;padding:3px 12px;border-radius:12px;background:linear-gradient(#ffe99b,#f0951c);color:#3b1503;font:900 12px Nunito,system-ui;letter-spacing:.03em}.limited .edisi.out .ribbon{background:#54616a;color:#fff}
