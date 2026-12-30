@@ -32,7 +32,7 @@ function water(){
 const layer=document.createElement('canvas'),c=layer.getContext('2d');
 layer.width=layer.height=1000;
 // px: how many real pixels wide the fish will be on the glass. Painting more than that only warms the phone.
-function pose(src=original,ctx=c,time=t,step=4,px=1000){
+function pose(src=original,ctx=c,time=t,step=4,px=1000,amp=1){ // amp 0: the fish as it was drawn
  const can=ctx.canvas,want=clamp(Math.ceil(px/100)*100,300,1000);
  if(want>can.width||want<can.width-200)can.width=can.height=want;
  const k=can.width/1000;ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,1000,1000);
@@ -47,7 +47,7 @@ function pose(src=original,ctx=c,time=t,step=4,px=1000){
   const phase=beat-4.1*u+1.1;
   const y=flex*(10+14*u)*sin(phase)+7*v*v*sin(beat*1.7-u);
   const sway=3.5*flex*(1-u)*sin(phase+.7);
-  return [x+sway-17*v*v*(1+cos(beat-2)),y,1-.041*v*v*(1+cos(beat-2))+.025*u*u*sin(beat-4*u)]
+  return [x+amp*(sway-17*v*v*(1+cos(beat-2))),amp*y,1+amp*(.025*u*u*sin(beat-4*u)-.041*v*v*(1+cos(beat-2)))]
  }
  // Every strip starts and ends exactly on a pixel, and the part of the photograph that belongs there is looked up for it.
  // Edges in the middle of a pixel show as lines across the fish on an iPhone.
@@ -78,8 +78,8 @@ function render(now){
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
- const big=isGiant(active);if(!stop&&!focus&&!(big&&!giantRest(GG)))phase+=dt/(8+3*w/size)*(big?.8:1);
- water();if(!big||!giantLoad())pose(original,c,t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
+ const big=isGiant(active);if(!stop&&!focus&&!(big&&(GA.on||GA.mix>0)))phase+=dt/(8+3*w/size)*(big?.8:1);
+ water();pose(original,c,t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w,big?1-GA.calm:1);
  // Change direction outside the glass to preserve the exact side profile.
  const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
  const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
@@ -87,7 +87,7 @@ function render(now){
  const y=h*.505+(sin(t*.81)*h*.023+sin(t*.36)*h*.032)*(1-blend)+py*blend;
  const s=size/420*(1+.032*sin(t*.66)*(1-blend)+(scale-1)*blend);
  g.save();g.translate(x,y);g.scale(face*s,s);g.rotate(tilt);
- g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GG.box=[x,y,size,false];if(!stop)giantLive(dt,false,!focus&&Math.abs(u)<.12);const z=1+.06*(1-Math.min(8,Math.abs(GG.f-8))/8);g.scale(z,z);giantAt(g,500,GG,t,()=>g.drawImage(layer,-250,-250,500,500))}else g.drawImage(layer,-250,-250,500,500);g.restore();
+ g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GA.box=[x,y,size];if(!stop)giantLive(dt);giantAt(g,500,()=>g.drawImage(layer,-250,-250,500,500))}else g.drawImage(layer,-250,-250,500,500);g.restore();
  requestAnimationFrame(render)
 }
 function mode(on){focus=on;pan=py=0;scale=on?1.1:1;$('zoom').value=scale*100;$('zoom').hidden=!on;
@@ -134,7 +134,7 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  // The fish of the three sets in Buku Sawah (harta.js).
  ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
  // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
- ["Raja 2027",[0,0,1016,614,false]]];
+ ["Raja 2027",[0,0,1016,661,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
