@@ -65,15 +65,18 @@ function onBank(T,x,y,r=.13){
  for(const [a,b,c,d] of T.banks){if(x<a-.6||x>c+.6||y<b-.6||y>d+.6)continue;const l=(c-a)**2+(d-b)**2,k=l?clamp(((x-a)*(c-a)+(y-b)*(d-b))/l,0,1):0;if(hop(x,y,a+(c-a)*k,b+(d-b)*k)<.15+r)return true}
  return false
 }
+// The net would land on a bank: nothing to scoop there, so no scoop is spent.
+function dryNet(T){if(!T.banks||T.train||guarded(T))return false;const p=spotOf(T);return onBank(T,p.x,p.y,-.03)&&!hartaNear(T)&&!T.fish.some(f=>hop(f.x,f.y,p.x,p.y)<GRAB)}
 function clearWay(T,x,y,a,b){const n=Math.ceil(hop(x,y,a,b)/.12);for(let i=1;i<=n;i++)if(onBank(T,x+(a-x)*i/n,y+(b-y)*i/n,.1))return false;return true}
 // kind -1: something moving on its own. 0 to 3: under white, purple, gold or red bubbles, mostly in front of the player.
+// From the top of a bank both sides are in reach, so there the way need not be free of banks.
 // ahead: only where the player can see it now, and the best of several such spots, with the least rice in the way.
 // first: the Epic of the very first trip. It comes up anywhere, waits long and cannot be frightened away.
 function addFish(T,rnd,kind,start=false,ahead=false,first=false){
- const life=first?75:kind<0?25+rnd()*30:signs[kind][0]*1.3,far=kind<0?3:AHEAD+clamp(CREEP*life*.75,.6,2.7),low=kind<0?(start?1.2:1.9):1.75,good=[];let group='';
+ const life=first?75:kind<0?25+rnd()*30:signs[kind][0]*1.3,far=kind<0?3:AHEAD+clamp(CREEP*life*.75,.6,2.7),low=kind<0?(start?1.2:1.9):1.75,good=[],high=onBank(T,T.x,T.y,.12);let group='';
  for(let i=0;i<(ahead?220:140)&&good.length<(ahead?7:1);i++){
   const a=T.a+(rnd()-.5)*(ahead?1.15:kind>=0&&rnd()<.8?1.7:2*PI),d=low+rnd()*(far-low),x=T.x+cos(a)*d,y=T.y+sin(a)*d;
-  if(onBank(T,x,y,.22)||kind>=0&&!clearWay(T,T.x,T.y,x,y)||T.fish.some(f=>hop(f.x,f.y,x,y)<.35))continue;
+  if(onBank(T,x,y,.22)||kind>=0&&!high&&!clearWay(T,T.x,T.y,x,y)||T.fish.some(f=>hop(f.x,f.y,x,y)<.35))continue;
   // Rare kinds only come up where they like to be.
   let g='';if(first){const l=groupsNow(T.sky);g=l[Math.floor(rnd()*l.length)]}else if(kind===1){const l=groupsNow(T.sky).filter(k=>inZone(T,zones[k],x,y));if(!l.length)continue;g=l[Math.floor(rnd()*l.length)];if(g==='siang'&&rnd()<.4)return null}
   if(kind===2&&!(T.legend&&(T.time<T.legendBy||inZone(T,T.legend.zone,x,y))))continue;

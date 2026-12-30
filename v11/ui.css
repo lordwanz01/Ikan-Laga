@@ -276,3 +276,4 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 /* The prize fish of a set */
 #panel #inside .setRow{grid-template-columns:84px 1fr auto;margin-top:12px}.setRow.q2{border-color:#b06cf2;background:radial-gradient(circle at 12% 50%,#4a2475,#160f24 62%)}.setRow.q3{border-color:#ffd24a;background:radial-gradient(circle at 12% 50%,#7a5a10,#1c1406 62%)}#panel #inside .setRow button{margin:0}#panel #inside .setRow>img{width:84px;height:64px;max-height:none;margin:0;object-fit:contain}
 #panel #inside .setBig{height:min(27vmin,130px)}
+#panel #inside .harta3>img{height:min(47vmin,200px);object-fit:contain;background:radial-gradient(circle,#6b4a14,#140d04 75%)}

@@ -65,17 +65,13 @@ function giftFishView(){
 }}
 
 // What is new, told once to players who know the game. Raise NEWS and change the text for the next one.
-const NEWS=2,knows=()=>!learning()&&(user.news||0)<NEWS&&window.pvpFree;
+const NEWS=3,knows=()=>!learning()&&(user.news||0)<NEWS&&window.pvpFree;
 let newsTold=false; // one at a time, the next on another visit
 let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
-function newsView(){
- newsTold=true;user.news=(user.news||0)+1;save();sfx('found2');if(user.news===2)return newsTasks();
- show('Baru: ARENA dibuka!','<div class="news"><img alt="" src="laga/arena.webp"><ul><li>'+icon('medal')+'<span><b>Lawan ikan pemain lain</b>5 lawan setiap hari, kuasa hampir sama</span></li><li><img alt="" src="pvp/r1.webp"><span><b>Naik rank, dapat syiling</b>Kayu, Gangsa, Perak, Emas, Berlian, Juara Arena</span></li><li><img alt="" src="pvp/cup.webp"><span><b>Papan Juara setiap minggu</b>10 terbaik menang sampai 1,500 syiling</span></li><li><img alt="" src="laga/ult.webp"><span><b>Cara laga baru</b>Butang baru dan serangan JURUS'+(user.trained.laga?'':'. Latihan dapat 100 syiling')+'</span></li></ul></div><button id="newsGo" class="gold">'+(user.trained.laga?'Pergi ke Arena':'Mula latihan')+'</button><button id="newsHow">Cara main</button>');
- $('newsGo').onclick=lagaMenu;$('newsHow').onclick=arenaHelp
-}
-function newsTasks(){
- show('Baru: Misi harian!','<div class="news"><img alt="" src="laga/cabaran.webp"><ul><li>'+icon('reward')+'<span><b>3 misi kecil setiap hari</b>Contoh: beri makan, berlaga, cari ikan</span></li><li>'+icon('coin')+'<span><b>Sampai 300 syiling sehari</b>50 setiap misi, bonus 150 bila siap semua</span></li><li><img alt="" src="rack/jaring.webp"><span><b>Ikan lebih senang di sawah</b>Buih putih sekarang lebih kerap ada ikan</span></li></ul></div><button id="newsGo" class="gold">Tengok misi</button>');
- $('newsGo').onclick=()=>$('missions').click()
+function newsView(){newsTold=true;user.news=NEWS;save();sfx('found2');newsHarta()}
+function newsHarta(){
+ show('3 benda baru di sawah!','<div class="news harta3"><img alt="" src="explore/h21.webp"><ul><li><img alt="" src="explore/h1.webp"><span><b>1. Harta Kampung</b>Ikut cahaya emas, cari 12 barang lama. Siap satu set, dapat ikan khas!</span></li><li><img alt="" src="explore/k3.webp"><span><b>2. Peti berkunci tiga</b>Sodok merata cari 3 kunci. Boleh dapat Pusaka Emas, ikan Legendary bernombor</span></li><li><img alt="" src="rack/jaring.webp"><span><b>3. Sawah lebih bebas</b>Boleh langkah batas ke mana-mana, dan Epic lebih kerap keluar</span></li></ul></div><button id="newsGo" class="gold">Pergi ke sawah</button><button id="newsBook">Buku Sawah</button>');
+ $('newsGo').onclick=tripMenu;$('newsBook').onclick=()=>hartaBook()
 }
 setInterval(()=>{
  if(!giftSafe()||opening)return;newcomer??=learning();

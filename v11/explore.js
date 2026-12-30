@@ -531,7 +531,7 @@ function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>in
 const doScoop=()=>{
  // Pressing under its eyes does nothing; only holding on does harm.
  if(trip?.fp&&!panel.open&&peril(trip)){sfx('no');return}
- if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){trip.held=true;return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
+ if(trip?.fp&&trip.mode==='walk'&&!panel.open&&guarded(trip)){trip.held=true;return}if(trip?.fp&&trip.mode==='walk'&&!panel.open&&dryNet(trip)){sfx('no');say('Itu batas tanah. Sodok di air',2);return}if(trip&&!panel.open&&startScoop(trip)){$('scoop').hidden=true;stick=null;sfx('scoop')}};
 const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;
