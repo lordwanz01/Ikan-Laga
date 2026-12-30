@@ -25,12 +25,22 @@ function supSync(){
  if(dirty)save()
 }
 window.onHello=loadSup;
+// A reward that arrived while the player was away (or was matched by the owner) is told once: user.supTold is the last payment told.
+function supNews(){
+ const m=sup?.mine;if(!m||!me||choice||window.saveOff||user.by!==me.uid)return false;if(!m.pays.length){user.supTold??=0;return false}
+ const last=Math.max(...m.pays.map(p=>p.id)),can=m.picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish)),fresh=m.pays.filter(p=>p.id>(user.supTold||0));
+ if(!fresh.length)return false;const told=user.supTold!==undefined;user.supTold=last;save();if(!told&&!can)return false;
+ sfx('found4');show('Hadiah sokongan dah sampai! ❤️','<img class="petiBig" alt="" src="ui/sup'+(m.level||1)+'.webp"><p>Terima kasih sebab sokong Ikan Laga!'+(told?'<br><b>+'+fresh.reduce((n,p)=>n+p.coins,0).toLocaleString('ms-MY')+' syiling</b> dah masuk.':'')+(can?'<br><b>'+m.picks+' ikan Limited</b> menunggu untuk awak pilih.':'')+'</p><button id="supNow" class="gold">'+(can?'Pilih sekarang':'Lihat')+'</button><button id="supLater">Nanti</button>');
+ $('supNow').onclick=supportView;$('supLater').onclick=()=>panel.close();return true
+}
+setInterval(()=>{if(!document.hidden&&sup?.mine&&idle()&&!learning())supNews()},1500);
 window.dressUp=()=>{$('portrait').className=user.level>2?'sup'+user.level:'';$('nick').classList.toggle('goldName',user.level>1)};
 function supportView(){
  if(!user.owned.length)return starterView();
  drawSupport();loadSup().then(d=>{if(panel.open&&$('supGo'))drawSupport(!d)})
 }
 function drawSupport(off=false){
+ if(sup?.mine?.pays.length&&user.by===me?.uid)user.supTold=Math.max(...sup.mine.pays.map(p=>p.id));
  const m=me&&sup?.mine,picks=m?.picks||0,stock=l=>sup?.stock.find(s=>s.fish===l),y=panel.scrollTop,same=!!$('supGo')&&panel.open;
  const canPick=picks>0&&sup.stock.some(s=>s.left>0&&!m.got.some(g=>g.fish===s.fish));
  show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>5 ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')

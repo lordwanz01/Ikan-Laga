@@ -59,7 +59,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=268';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=269';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -137,7 +137,7 @@ function badge(){
 
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['baru','sokong','rank','koleksi','juara']),silent=new Set(['laga','besar']); // small lines, never announced; silent: not told any more
-const ways={liar:'besarkan',biak:'ternak',beli:'dapat',besar:'berjaya besarkan',nombor:'ambil',siri:'dapat'},champ=f=>f.how==='juara'||f.how==='rank'&&f.fish===5,big=f=>f.kind==='find'&&(champ(f)||f.rank>2&&f.rank<5&&!plain3.has(f.how));
+const ways={liar:'besarkan',biak:'ternak',beli:'dapat',besar:'berjaya besarkan',nombor:'ambil',siri:'dapat'},champ=f=>f.how==='juara'||f.how==='rank'&&f.fish===5,big=f=>f.kind==='find'&&(champ(f)||f.how==='sokong'||f.rank>2&&f.rank<5&&!plain3.has(f.how));
 const rankOf=f=>(ranks[f.rank]||'').toUpperCase(),line=f=>lineOf({...f,name:f.name?realName(f):f.name}),lineOf=f=>f.kind!=='find'?f.body:f.how==='baru'?f.name+' baru masuk. Selamat datang!':f.how==='sokong'?f.name+' dah sokong Ikan Laga. Terima kasih! ❤️':f.how==='juara'?f.name+' JUARA Arena minggu lepas!':f.how==='koleksi'?f.name+' dah kumpul '+f.fish+' jenis ikan!':f.how==='rank'?f.fish===5?f.name+' sekarang Juara Arena!':f.name+' naik rank '+(RANKS[f.fish]?.[0]||'')+' di Arena!':f.how==='siri'?f.name+' buka peti harta dan dapat '+rankOf(f)+' '+catalog[f.fish]+' '+noText(f.body)+'!':f.how==='nombor'?f.name+' ambil '+catalog[f.fish]+' No. '+f.body+'!':f.name+(catalog[f.fish]?' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+catalog[f.fish]:' jumpa anak ikan '+rankOf(f))+'!';
 const tell=(fish,rank,how)=>{if(me)call('find',{p_fish:fish,p_rank:rank,p_how:how}).then(poll,()=>{})};
 // Epic and better from the wild or bred, and Rare or better raised from the shop. Common catches stay private.
@@ -166,7 +166,7 @@ async function poll(){
   shut=!!d.closed;if(!shut){
    d.list=d.list.filter(f=>!silent.has(f.how));const gone=new Set(d.gone),fresh=d.list.filter(f=>!had.has(f.id));for(const f of fresh)had.add(f.id);again=fresh.length>0;onlineNow=d.online;
    feed=[...feed,...fresh].filter(f=>!gone.has(f.id)).sort((a,b)=>a.id-b.id);const pin=feed.filter(f=>f.kind==='news').pop();feed=feed.slice(-80);if(pin&&!feed.includes(pin))feed.unshift(pin);if(fresh.length||first)lastId=Math.max(0,lastId,...fresh.map(f=>f.id));
-   if(!first)for(const f of fresh){if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else if(f.kind==='news')shouts.unshift(f);else if(big(f))shouts.push(f)}
+   if(!first)for(const f of fresh){if(f.how==='sokong'&&f.tag===me?.tag)loadSup();if(f.kind==='chat'){if(f.tag!==me?.tag&&!talking)unread++}else if(f.kind==='news')shouts.unshift(f);else if(big(f))shouts.push(f)}
    // A notice sent while this player was away still slides in once, on the next visit.
    const news=d.list.filter(f=>f.kind==='news').pop();
    if(news){try{if(first&&+(localStorage.getItem('ikan-news')||0)<news.id&&Date.now()-new Date(news.at)<86400000)shouts.unshift(news)}catch{}}
@@ -192,9 +192,9 @@ function shoutNext(){
  if(!shouts.length||opening||typeof trip!=='undefined'&&trip?.snake)return;
  const f=shouts.shift();if(f.kind==='news')try{localStorage.setItem('ikan-news',f.id)}catch{}
  shouting=Date.now()+(shouts.length>3?3000:5500);
- e.className='on '+(f.kind==='news'?'told':champ(f)?'r3':'r'+f.rank);
- e.innerHTML=champ(f)?'<img alt="" src="pvp/'+(f.how==='juara'?'cup':'rank5')+'.webp"><span><b>'+(f.how==='juara'?'JUARA MINGGU LEPAS!':'JUARA ARENA!')+'</b>'+esc(realName(f))+(f.how==='juara'?' paling hebat di Arena':' sampai ke rank tertinggi')+'</span>':f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(realName(f))+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):f.how==='siri'?' '+esc(noText(f.body)):''):'jumpa anak ikan rahsia')+'</span>';
- if(f.kind==='find')sfx(f.rank>3?'found4':'found3')
+ e.className='on '+(f.kind==='news'?'told':champ(f)||f.how==='sokong'?'r3':'r'+f.rank);
+ e.innerHTML=f.how==='sokong'?'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><b>PENYOKONG BARU!</b>Terima kasih '+esc(realName(f))+' ❤️</span>':champ(f)?'<img alt="" src="pvp/'+(f.how==='juara'?'cup':'rank5')+'.webp"><span><b>'+(f.how==='juara'?'JUARA MINGGU LEPAS!':'JUARA ARENA!')+'</b>'+esc(realName(f))+(f.how==='juara'?' paling hebat di Arena':' sampai ke rank tertinggi')+'</span>':f.kind==='news'?icon('gift')+'<span><b>Pengumuman</b>'+esc(f.body)+'</span>':'<img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp"><span><b>'+rankOf(f)+'!</b>'+esc(realName(f))+' '+(catalog[f.fish]?(ways[f.how]||'dapat')+' '+esc(catalog[f.fish])+(f.how==='nombor'?' No. '+esc(f.body):f.how==='siri'?' '+esc(noText(f.body)):''):'jumpa anak ikan rahsia')+'</span>';
+ if(f.kind==='find')sfx(f.rank>3||f.how==='sokong'?'found4':'found3')
 }
 // Newcomers who came one after another share one line, the latest first.
 function welcomes(l){
