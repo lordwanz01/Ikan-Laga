@@ -25,7 +25,7 @@ function wildStock(k){
 }
 
 // ---- Feeding ----
-const newTank=(id,w)=>({kind:'tank',id,w,items:[],murk:0,time:0,events:[],eaten:0,wasted:0,fish:{x:w*.5,y:.5,vx:0,vy:0,dir:-1,gulp:0,wait:0,tx:w*.3,ty:.45,tilt:0,size:.62*sizeOf(id)}});
+const newTank=(id,w)=>({kind:'tank',id,w,items:[],murk:0,time:0,events:[],eaten:0,wasted:0,fish:{x:w*.5,y:.5,vx:0,vy:0,dir:-1,gulp:0,wait:0,tx:w*.3,ty:.45,tilt:0,size:.62*Math.min(1.22,sizeOf(id))}});
 const TOP=.15,FLOOR=.83;
 function dropFood(K,k,x,y,rnd=Math.random){
  K.items.push({k,x:clamp(x,.12,K.w-.12),y:Math.max(TOP,Math.min(y,k==='pellet'?TOP:FLOOR)),vx:(rnd()-.5)*.05,vy:0,t:0,seed:rnd()*9,rest:0,up:false})
@@ -42,7 +42,7 @@ function eatFood(K,o){
  K.events.push(['eat',o]);
  window.coachEat?.(o.k);
  for(const what of growFish(r,o.k))K.events.push(['grow',what]);
- if(r.grow){const n=Math.floor((r.grow.hue+.01)/6);if(K.look!==undefined&&K.look!==n)K.events.push(['look']);K.look=n;K.fish.goal=.62*sizeOf(K.id)}
+ if(r.grow){const n=Math.floor((r.grow.hue+.01)/6);if(K.look!==undefined&&K.look!==n)K.events.push(['look']);K.look=n;K.fish.goal=.62*Math.min(1.22,sizeOf(K.id))}
 }
 function tankStep(K,dt,rnd=Math.random){
  K.time+=dt;const F=K.fish,r=record(K.id),full=r.food>=100;

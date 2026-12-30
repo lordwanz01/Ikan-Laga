@@ -105,7 +105,7 @@ function refreshPet(){
 }
 function wReset(){if($('pause').getAttribute('aria-pressed')==='true')$('pause').click()}
 function drawLive(now){
- t+=Math.min(.06,(now-last)/1000);last=now;
+ const step=Math.min(.06,(now-last)/1000);t+=step;last=now;
  g.clearRect(0,0,w,h);
  for(const [u,v,r] of particles){
   const x=w*u+6*sin(t+v*33),y=h*((v+1-t*(.016+.027*r)%1)%1);
@@ -115,9 +115,11 @@ function drawLive(now){
  }
  if(active!==requested)return;
  const size=Math.min(w*.43,h*.69,h*.56*bounds[picOf(active)][2]/bounds[picOf(active)][3])*sizeOf(active);
- const side=size/.84;pose(original,c,t,8,side*cv.width/w);
+ const side=size/.84,big=isGiant(active);pose(original,c,big?t*.75:t,8,side*cv.width/w);
  g.save();g.translate(w*(.5+.033*sin(t*.48)),h*(.44+.018*sin(t*.94)));g.rotate(tilt);
- g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
+ if(big){GG.box=[w*.5,h*.44,size,true];giantLive(step,true,!panel.open);const near=GG.f<8?GG.f/8:GG.f>16?(24-GG.f)/8:1;g.translate(0,h*.05*near);g.scale(1-.15*near,1-.15*near); // from the front it is taller: it stays between the bars
+  giantAt(g,side,GG.f,t,()=>g.drawImage(layer,-side/2,-side/2,side,side))}
+ else g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
 }
 function cycle(delta){
  const ids=user.owned,n=ids.length;
@@ -210,7 +212,7 @@ function care(){
  const extra=g?[]:[['shine','Warna cantik',r.shine||0,'kutu air'],['vigor','Tenaga laga',r.vigor||0,'jentik-jentik'],['ripe','Sedia biak',r.ripe||0,'cacing sutera']];
  const data=[['Umur',age+' hari'],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',((r.weight+older*.018)*big**2).toFixed(2)+' g'],['Panjang',((r.length+older*.03)*big).toFixed(1)+' cm'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],...r.no?[['Nombor',noOf(id)]]:kept(id)?[['Asal','Hadiah hari ke-5']]:[['Nilai jual',fishValue(id)+' syiling']]];
  const [say,label,act]=nextCare(id),at=g?g.size<MID?0:1:2;
- show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+big+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?'':types[designOf(id)]+(r.no?' · '+noOf(id):''))+'</em></figcaption></figure><div>'
+ show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+Math.min(1.12,big)+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?'':types[designOf(id)]+(r.no?' · '+noOf(id):''))+'</em></figcaption></figure><div>'
   +(g?'<ol class="steps">'+['Kecil','Sederhana','Dewasa'].map((n,k)=>'<li class="'+(k<at?'done':k===at?'now':'')+'">'+n+'</li>').join('')+'</ol>':'')
   +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')+'</div></div>'
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'

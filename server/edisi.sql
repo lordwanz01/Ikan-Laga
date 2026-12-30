@@ -1,8 +1,8 @@
 -- A dated edition among the numbered fish (run after match.sql). `opens`: before it only the owner sees the fish.
--- `cost`: how many choices it takes (2 = RM10 of support).
+-- `cost`: how many choices it takes (1 = RM5 of support).
 -- `until`: after it nobody can take one, however many are left. Both are promises to the players: never move `until` later, never raise `total`.
 alter table public.ikan_series add column opens timestamptz, add column until timestamptz, add column cost smallint not null default 1;
-insert into public.ikan_series (fish, total, place, opens, until, cost) values (129, 27, 0, '2099-01-01', '2027-01-04 00:00+08', 2);
+insert into public.ikan_series (fish, total, place, opens, until, cost) values (129, 27, 0, '2099-01-01', '2027-01-04 00:00+08', 1);
 -- To open it: update public.ikan_series set opens = now() where fish = 129;
 
 -- Choices already used.

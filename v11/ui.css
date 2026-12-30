@@ -292,3 +292,5 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #panel #inside .fwBox{position:relative}.fwBox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.learning #edisi,.learning #fwHub{display:none!important}
 #fwHub,#edisi canvas,.fwBox canvas{background:none!important;filter:none;touch-action:auto}#panel #inside .fwBox>img.big{height:min(40vmin,180px)}
 #board #edisi small{display:block;letter-spacing:0}
+#panel #inside .fwBox{height:min(44vmin,200px)}#panel #inside .fwBox #giOne{position:absolute;inset:0;width:100%;height:100%}
+.twoUp{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}#panel #inside .twoUp .fwBox{height:min(62vmin,250px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#3c62b8,#142052 62%,#0a1030)}@container (max-width:460px){.twoUp{grid-template-columns:1fr}}

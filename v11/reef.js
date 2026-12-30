@@ -78,8 +78,8 @@ function render(now){
  const dt=Math.min(.06,(now-last)/1000);last=now;if(!stop)t+=dt;
  blend+=(Number(focus)-blend)*(1-Math.exp(-dt*6));
  const size=Math.min(w*.85,h*(h<520?.59:.53))*(active<0?1:sizeOf(active));
- if(!stop&&!focus)phase+=dt/(8+3*w/size);
- water();pose(original,c,t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
+ const big=isGiant(active);if(!stop&&!focus&&!(big&&!giantRest(GG)))phase+=dt/(8+3*w/size)*(big?.8:1);
+ water();pose(original,c,big?t*.75:t,size*scale<h*.45?6:4,size*1.2*(1+(scale-1)*blend)*cv.width/w);
  // Change direction outside the glass to preserve the exact side profile.
  const trip=Math.floor(phase+.5),u=phase-trip,face=trip%2?-1:1;
  const drift=u*.34+Math.sign(u)*.39*(2*Math.abs(u))**6;
@@ -87,7 +87,7 @@ function render(now){
  const y=h*.505+(sin(t*.81)*h*.023+sin(t*.36)*h*.032)*(1-blend)+py*blend;
  const s=size/420*(1+.032*sin(t*.66)*(1-blend)+(scale-1)*blend);
  g.save();g.translate(x,y);g.scale(face*s,s);g.rotate(tilt);
- g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;g.drawImage(layer,-250,-250,500,500);g.restore();
+ g.shadowColor="#00121966";g.shadowBlur=16;g.shadowOffsetY=10;if(big){GG.box=[x,y,size,false];if(!stop)giantLive(dt,false,!focus&&Math.abs(u)<.12);const z=1+.06*(1-Math.abs(GG.f-8)/8);g.scale(z,z);giantAt(g,500,GG.f,t,()=>g.drawImage(layer,-250,-250,500,500))}else g.drawImage(layer,-250,-250,500,500);g.restore();
  requestAnimationFrame(render)
 }
 function mode(on){focus=on;pan=py=0;scale=on?1.1:1;$('zoom').value=scale*100;$('zoom').hidden=!on;
@@ -133,14 +133,14 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Merdeka Star",[0,0,1016,695,true]],["Crimson Star",[0,0,1016,713,true]],["Pusaka Hitam",[0,0,1016,891,true]],
  // The fish of the three sets in Buku Sawah (harta.js).
  ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
- // New Year edition (support.js, server/edisi.sql). STAND-IN picture and box until the owner sends the artwork.
- ["Bunga Api 2027",[0,0,1016,867,true]]];
+ // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
+ ["Raja 2027",[0,0,1016,614,false]]];
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
 const designOf=id=>id<BRED?id:growOf(id)?BABY:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
 // A growing fish: which picture its shape comes from, and how big it is next to a grown one.
-const picOf=id=>{const g=growOf(id);return g&&g.size>=MID?user.records[id].look:designOf(id)},sizeOf=id=>{const g=growOf(id);return g?.5+.5*g.size/100:user.owned.length?1:.5};
+const picOf=id=>{const g=growOf(id);return g&&g.size>=MID?user.records[id].look:designOf(id)},sizeOf=id=>{const g=growOf(id);return g?.5+.5*g.size/100:user.owned.length?isGiant(id)?BIG:1:.5};
 const fishImg=id=>shots[id]&&growOf(id)?shots[id]:'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>shots[id]&&growOf(id)?shots[id]:'thumb/'+(designOf(id)+1)+'.webp';
 const plainName=id=>growOf(id)?'Anak ikan':catalog[designOf(id)],fishName=id=>user.records?.[id]?.nickname||plainName(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
