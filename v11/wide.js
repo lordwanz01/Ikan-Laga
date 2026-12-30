@@ -104,7 +104,11 @@ function refreshPet(){
  $('older').hidden=$('newer').hidden=owned<2;
 }
 function wReset(){if($('pause').getAttribute('aria-pressed')==='true')$('pause').click()}
+// The background of the main menu that comes with Raja Lubuk. It lies under the water of the tank.
+const lubuk=document.createElement('div');lubuk.id='lubuk';$('tank').before(lubuk);let lubukOn=false;
+function lubukShow(on){if(on!==lubukOn){lubukOn=on;if(on)lubuk.classList.add('has');lubuk.classList.toggle('on',on)}}
 function drawLive(now){
+ lubukShow(isGiant(active));
  const step=Math.min(.06,(now-last)/1000);t+=step;last=now;
  g.clearRect(0,0,w,h);
  for(const [u,v,r] of particles){

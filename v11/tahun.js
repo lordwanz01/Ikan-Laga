@@ -16,7 +16,7 @@ function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
  },go=setInterval(step,40);step()
 }
 {
- const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan Raja Lubuk, edisi 2027');b.innerHTML='<img alt="" src="thumb/'+(EDISI+1)+'.webp"><b>2027</b><small></small>';$('board').append(b);
+ const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan Raja Lubuk, edisi 2027');b.innerHTML='<i></i><img class="f27" alt="" src="thumb/'+(EDISI+1)+'.webp"><img class="r27" alt="" src="ui/ring27.webp"><small></small>';$('board').append(b);
  b.onclick=()=>{if(!sup?.stock)return supportView();supOne(EDISI)};
  const look=()=>{const s=sup?.stock.find(s=>s.fish===EDISI);b.hidden=!s?.left||supShut(s)||user.tut<9;if(!b.hidden){const t='Tinggal '+s.left+'/'+s.total;if(b.lastChild.textContent!==t)b.lastChild.textContent=t}};look();setInterval(look,1500);
  // The stock stays fresh for everybody while the edition runs, and visitors without support see it too.
