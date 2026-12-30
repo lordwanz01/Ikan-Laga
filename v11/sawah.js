@@ -8,7 +8,7 @@ const COLS=8,ROWS=5,PLOT=4,DEEP2=3.3,FIELD_W=COLS*PLOT,FIELD_H=ROWS*DEEP2,WADE=.
 const gait=(T,m)=>{const ring=CALM/RUN;return m<.12?0:T.slow?m*CREEP*.96:m<ring?m/ring*CREEP:CREEP+(m-ring)/(1-ring)*(WADE-CREEP)};
 const hop=(a,b,c,d)=>Math.hypot(a-c,b-d);
 function newSawah(rnd=Math.random,sky=skyNow()){
- const T=newTrip(0,rnd);
+ const T=newTrip(0,rnd),off=!legendNow(sky)&&rnd()<LEGEND_OFF;if(off)sky={...sky,leg:legends[Math.floor(rnd()*legends.length)]};
  Object.assign(T,{fp:true,sky,time:SAWAH_TIME,scoops:SAWAH_SCOOPS,bubbles:[],fish:[],tufts:[],banks:[],clods:[],pools:[],far:[],spawn:6,next:6+rnd()*7,warned:0,a:0});
  const wall=(x1,y1,x2,y2)=>{T.banks.push([x1,y1,x2,y2]);const n=Math.max(1,Math.round(hop(x1,y1,x2,y2)/.2));for(let i=0;i<=n;i++)T.clods.push({x:x1+(x2-x1)*i/n+(rnd()-.5)*.05,y:y1+(y2-y1)*i/n+(rnd()-.5)*.05,pic:1+Math.floor(rnd()*4),s:.5+rnd()*.14,flip:rnd()<.5})};
  wall(0,0,FIELD_W,0);wall(0,FIELD_H,FIELD_W,FIELD_H);wall(0,0,0,FIELD_H);wall(FIELD_W,0,FIELD_W,FIELD_H);
@@ -36,7 +36,7 @@ function newSawah(rnd=Math.random,sky=skyNow()){
  addFish(T,rnd,-1,true);
  luckyTrip(T,rnd);
  // Some trips, when hour and weather are right, hold one Legendary. It comes up once the player is in its kind of place.
- T.legend=legendNow(sky);T.legendDue=T.legend&&(window.skyForce?.sure||rnd()<LEGEND_ODDS)?SAWAH_TIME-20-rnd()*120:-1;
+ T.legend=legendNow(sky);T.legendDue=T.legend&&(off||window.skyForce?.sure||rnd()<LEGEND_ODDS)?SAWAH_TIME-20-rnd()*120:-1;
  // Whoever has not walked to its place after a good minute still meets it: a Legendary that was drawn is never lost.
  T.legendBy=T.legendDue-75;
  T.mythDue=window.mythForce||rnd()<MYTH_ODDS?SAWAH_TIME-25-rnd()*170:-1;
@@ -46,7 +46,7 @@ function newSawah(rnd=Math.random,sky=skyNow()){
 }
 const PEEK_ODDS=.25,PEEK=1.7;
 // One trip in two hundred holds the Mythic, at any hour and in any place.
-const DRY=5,LEGEND_ODDS=.12,MYTH_ODDS=.005;
+const DRY=5,LEGEND_ODDS=.12,LEGEND_OFF=.015,MYTH_ODDS=.005;
 // Percent trash, useful, fish. A fish is meant to be an event: about one a trip for an ordinary player.
 const BUBBLE_ODDS=[45,20,35],STIR_ODDS=[80,15,5],BLIND_ODDS=[84,14.5,1.5,0];
 // Is this spot the kind of place a group keeps to?
