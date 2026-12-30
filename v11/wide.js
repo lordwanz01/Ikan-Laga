@@ -115,9 +115,9 @@ function drawLive(now){
  }
  if(active!==requested)return;
  const size=Math.min(w*.43,h*.69,h*.56*bounds[picOf(active)][2]/bounds[picOf(active)][3])*sizeOf(active);
- const side=size/.84,big=isGiant(active);pose(original,c,t,8,side*cv.width/w,big?1-GA.calm:1);
- g.save();g.translate(w*(.5+.033*sin(t*.48)),h*((big?.47:.44)+(big?.01:.018)*sin(t*.94)));g.rotate(tilt);
- if(big){GA.box=[w*.5,h*.47,size];giantLive(step);giantAt(g,side,()=>g.drawImage(layer,-side/2,-side/2,side,side))}
+ const side=size/.84,big=isGiant(active);if(!big)pose(original,c,t,8,side*cv.width/w);else giantLive(step,w*.075/side,'menu');
+ g.save();g.translate(big?w*.473+GS.x*side:w*(.5+.033*sin(t*.48)),h*((big?.46:.44)+(big?.01:.018)*sin(t*.94))+(big?GS.y*side:0));g.rotate(tilt);
+ if(big){GA.box=[w*.473+GS.x*side,h*.46,size];giantAt(g,side,t,side*cv.width/w,original)}
  else g.drawImage(layer,-side/2,-side/2,side,side);g.restore()
 }
 function cycle(delta){
