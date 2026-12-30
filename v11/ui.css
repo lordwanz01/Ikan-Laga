@@ -272,3 +272,7 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 .loot .r1x{border-color:#4fb3ff}.loot .r2x{border-color:#b06cf2;box-shadow:0 0 16px #b06cf2}.loot .r3x{border-color:#ffd24a;box-shadow:0 0 20px #ffd24a}.hSet button{font-size:13px}
 /* Larvae are caught at the top of the jar, so the lesson stands below it. */
 #farm.catching #coach{top:auto;bottom:10px}
+
+/* The prize fish of a set */
+#panel #inside .setRow{grid-template-columns:84px 1fr auto;margin-top:12px}.setRow.q2{border-color:#b06cf2;background:radial-gradient(circle at 12% 50%,#4a2475,#160f24 62%)}.setRow.q3{border-color:#ffd24a;background:radial-gradient(circle at 12% 50%,#7a5a10,#1c1406 62%)}#panel #inside .setRow button{margin:0}#panel #inside .setRow>img{width:84px;height:64px;max-height:none;margin:0;object-fit:contain}
+#panel #inside .setBig{height:min(27vmin,130px)}

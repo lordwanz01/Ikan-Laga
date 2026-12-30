@@ -13,7 +13,8 @@ const hartaAll=[ // name, tier (0 easy, 1 rare, 2 heirloom), what the player rea
  ['Radio Lama',1,'Kena ketuk sikit baru keluar suara.'],
  ['Wau Bulan',2,'Berdengung atas sawah selepas musim menuai.'],
  ['Tepak Sirih',2,'Tembaga lama, turun-temurun. Entah siapa yang tanam di sini.']];
-const hartaSets=[['Budak Kampung',0,{trips:3,vitamin:2}],['Rumah Nenek',1,{fish:2,trips:3}],['Pusaka',2,{fish:3}]];
+const hartaSets=[['Budak Kampung',0,{trips:3,vitamin:2}],['Rumah Nenek',1,{trips:3}],['Pusaka',2,{trips:3}]]; // and one fish each: setFish[k]
+const hartaFrom=i=>i===PUSAKA?'Dalam peti harta':'Set '+hartaSets[setFish.indexOf(i)][0];
 const prizeText=w=>[w.fish?'Anak ikan '+ranks[w.fish].toUpperCase():'',w.trips?'+'+w.trips+' trip':'',w.vitamin?'+'+w.vitamin+' vitamin':''].filter(Boolean).join(', ');
 // Fish from a prize wait in the bucket, and are sorted the next time the player opens Eksplorasi.
 // A Legendary lives at its own hour only, so a prize borrows the sky of one of them.
@@ -23,6 +24,9 @@ const HARTA_ODDS=[68,26,6],HARTA_NEW=[40,120,400],HARTA_OLD=[15,40,150],HARTA_RE
 const hartaName=['Biasa','Jarang jumpa','Pusaka'],hartaGlow=[5,1,3];
 const PETI=20,keyArt=['k1','k2','k3'],hartaPic=i=>'explore/h'+(i+1)+'.webp',hartaHas=i=>user.harta?.[i]||0,hartaCount=()=>hartaAll.filter((_,i)=>hartaHas(i)).length;
 const inSet=k=>hartaAll.map((_,i)=>i).filter(i=>hartaAll[i][1]===k),setFull=k=>inSet(k).every(hartaHas),setPaid=k=>!!user.hartaSet?.includes(k);
+// The fish of a set comes as a youngster straight into the tank, with a slot of its own. Sets paid before these fish existed get theirs too.
+const hasLook=l=>user.owned.some(id=>user.records[id]?.look===l);
+function setFishGive(k){if(hasLook(setFish[k]))return;user.slots=Math.min(MAX_SLOTS,user.slots+1);adopt({look:setFish[k],sex:Math.random()<.5?'Jantan':'Betina',hpG:[62,64,72][k],atkG:[64,62,72][k],grow:true,quiet:true});setTimeout(growShots,50)}
 const setWaits=()=>hartaSets.some((_,k)=>setFull(k)&&!setPaid(k));
 // ---- Rules (no page) ----
 // Something already found is drawn again once, so the book fills up instead of repeating.
@@ -84,13 +88,20 @@ function hartaFound(){
 // ---- Buku Sawah ----
 const hartaBar=()=>'<button id="hartaBar"><img alt="" src="'+(user.peti?petiPic():hartaPic(4))+'"><span><b>Buku Sawah '+hartaCount()+'/'+hartaAll.length+'</b><small>'+(petiReady()?'<b>3 kunci dah cukup! Buka peti</b>':setWaits()?'<b>Set lengkap! Ambil hadiah</b>':user.peti?'Peti berkunci: '+petiKeys()+'/3 kunci':'Cari cahaya emas di sawah')+'</small></span></button>';
 function hartaBook(fresh=true){
+ for(const k of user.hartaSet||[])setFishGive(k);
  if(fresh!==false){const was=JSON.stringify(petiInfo);loadPeti().then(d=>{if(d&&JSON.stringify(d)!==was&&panel.open&&$('hBack')){const y=panel.scrollTop;hartaBook(false);panel.scrollTop=y}})}
  show('Buku Sawah · '+hartaCount()+'/'+hartaAll.length,'<div class="petiRow pus"><img class="'+(petiInfo?.no?'':'hid9')+'" alt="" src="thumb/'+(PUSAKA+1)+'.webp"><div><b>Pusaka Emas'+(petiInfo?.no?' · '+noText(petiInfo.no):' · Ikan Legendary dalam peti')+'</b><small>'+(petiInfo?.no?'Milik awak seorang.':'Peti dibuka: '+(petiInfo?.n||0)+'/'+PETI_SURE+'. Peti ke-'+PETI_SURE+' pasti dapat!')+(petiInfo?.all?' '+petiInfo.all+' orang dah ada.':'')+'</small><u class="meter"><i style="width:'+(petiInfo?.no?100:Math.min(100,100*(petiInfo?.n||0)/PETI_SURE))+'%"></i></u></div></div>'+(user.peti?'<div class="petiRow"><img alt="" src="'+petiPic()+'"><div><b>Peti berkunci · '+petiKeys()+'/3 kunci</b>'+keyRow()+(petiReady()?'<button id="petiBook" class="gold">Buka peti!</button>':'')+'</div></div>':'')+hartaSets.map(([name,k,prize])=>{
   const l=inSet(k),n=l.filter(hartaHas).length,paid=setPaid(k),full=n===l.length;
-  return '<div class="hSet"><h3 class="r'+hartaGlow[k]+'">'+name+' · '+n+'/'+l.length+'</h3><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':(full?'Ambil: ':'')+prizeText(prize))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
- for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);prizeGive(hartaSets[k][2]);save();sfx('found3');const y=panel.scrollTop;hartaBook();panel.scrollTop=y;notify('Set '+hartaSets[k][0]+' lengkap! '+prizeText(hartaSets[k][2]))};
+  const f=setFish[k],q=rarity(f);return '<div class="petiRow setRow q'+q+'"><img alt="" src="thumb/'+(f+1)+'.webp"><div><b>Set '+name+' · '+n+'/'+l.length+'</b><small>Hadiah: <b class="r'+q+'">'+types[f]+' '+catalog[f]+'</b></small><small>'+(paid?'Ikan dah masuk akuarium':'dan '+prizeText(prize))+'</small></div><button data-set="'+k+'" class="'+(full&&!paid?'gold':'')+'" '+(full&&!paid?'':'disabled')+'>'+(paid?'Siap ✓':full?'Ambil!':'Tinggal '+(l.length-n))+'</button></div><section class="hGrid">'+l.map(i=>{const c=hartaHas(i);return '<article class="'+(c?'':'hid')+'"><img alt="" src="'+hartaPic(i)+'"><b>'+(c?hartaAll[i][0]:'?')+'</b><small>'+(c?hartaAll[i][2]:hartaName[k])+'</small>'+(c>1?'<i>x'+c+'</i>':'')+'</article>'}).join('')+'</section>'}).join('')+'<button id="hBack">Kembali</button>');
+ for(const b of $('inside').querySelectorAll('[data-set]'))b.onclick=()=>{const k=+b.dataset.set;if(!setFull(k)||setPaid(k))return;(user.hartaSet??=[]).push(k);prizeGive(hartaSets[k][2]);setFishGive(k);save();setView(k)};
  if($('petiBook'))$('petiBook').onclick=()=>petiOpen(()=>setTimeout(hartaBook));
  $('hBack').onclick=tripMenu
+}
+
+function setView(k){
+ const f=setFish[k],q=rarity(f);sfx(q>2?'found4':'found3');
+ show('Set '+hartaSets[k][0]+' lengkap!','<img class="big grown pop setBig q'+q+'" alt="" src="fish/'+(f+1)+'.webp"><p><b class="r'+q+'">'+types[f]+'</b> · <b>'+catalog[f]+'</b> · <b>'+prizeText(hartaSets[k][2])+'</b><br>Dia masuk akuarium sebagai <b>anak ikan</b>. Bela sampai besar untuk nampak warna penuh. Tak boleh dijual atau dibiakkan.</p><button id="setOk" class="gold">Lihat dia</button><button id="setBook">Buku Sawah</button>');
+ $('setOk').onclick=()=>viewFish(user.owned.find(id=>user.records[id]?.look===f));$('setBook').onclick=()=>hartaBook()
 }
 
 // ---- The locked chest ----

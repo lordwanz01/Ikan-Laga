@@ -39,7 +39,7 @@ function acquire(id){if(!user.owned.includes(id)){if(user.owned.length>=user.slo
 function confirmFish(id){
  if(!user.owned.length)return starterView();
  if(giftFish.has(id))return $('missions').click();
- if(id===PUSAKA)return hartaBook();
+ if(hartaFish(id))return hartaBook();
  if(limitedFish.has(id))return supportView();
  const k=rarity(id),sold=!wildOnly(id)&&id!==BABY&&[0,1,5].includes(k);
  show(catalog[id],'<img class="big dark q'+k+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+k+'">'+types[id]+'</b> · Belum ada. '+(id===BABY?'Ini rupa anak ikan masa kecil.':sold?'Besarkan anak ikan <b>'+types[id]+'</b> dari kedai, biakkan, atau cari di Sawah Padi.':'Cari di Sawah Padi. '+hintOf(id)+'.')+'</p>'+(sold?'<button id="toShop" class="gold">Pergi ke kedai</button>':''));
@@ -57,8 +57,8 @@ function list(){
  const seen=new Set(user.owned.map(designOf)),n=seen.size;
  const card=i=>{
   const mine=user.owned.includes(i),far=!mine&&!seen.has(i),head='<button data-id="'+i+'" class="q'+rarity(i)+(mine&&i===user.fish?' on':'')+(far?' far':'')+'">';
-  if(far&&secret(i))return head+'<strong>?</strong><b>'+(hintOf(i)||(i===PUSAKA?'Dalam peti harta':limitedFish.has(i)?'Limited · Sokong':'Belum jumpa'))+'</b></button>';
-  return head+(mine?sexIcon(record(i)):far?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+'</small><b>'+catalog[i]+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':seen.has(i)?'Ada dalam Ikan awak':giftFish.has(i)?'Hadiah hari ke-5':i===PUSAKA?'Dalam peti harta':limitedFish.has(i)?'Limited':wildOnly(i)?'Hanya di sawah':'Belum dimiliki')+'</button>'
+  if(far&&secret(i))return head+'<strong>?</strong><b>'+(hintOf(i)||(hartaFish(i)?hartaFrom(i):limitedFish.has(i)?'Limited · Sokong':'Belum jumpa'))+'</b></button>';
+  return head+(mine?sexIcon(record(i)):far?icon('lock'):'')+'<img loading="lazy" decoding="async" alt="" src="thumb/'+(i+1)+'.webp"><small>#'+(i+1)+'</small><b>'+catalog[i]+'</b>'+tag('',mine?i===user.fish?'Dalam akuarium':'Pamerkan':seen.has(i)?'Ada dalam Ikan awak':giftFish.has(i)?'Hadiah hari ke-5':hartaFish(i)?hartaFrom(i):limitedFish.has(i)?'Limited':wildOnly(i)?'Hanya di sawah':'Belum dimiliki')+'</button>'
  };
  // Common first, Mythic last.
  const rows=[0,5,1,2,3,4].map(k=>{const l=catalog.map((_,i)=>i).filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
@@ -66,7 +66,7 @@ function list(){
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{
   const i=+b.dataset.id;if(user.owned.includes(i))return viewFish(i);
   if(!seen.has(i)&&giftFish.has(i))return $('missions').click();
-  if(!seen.has(i)&&i===PUSAKA)return hartaBook();
+  if(!seen.has(i)&&hartaFish(i))return hartaBook();
   if(!seen.has(i)&&limitedFish.has(i))return supportView();
   if(!seen.has(i)&&secret(i))return notify(ranks[rarity(i)]+' di Sawah Padi. '+hintOf(i));
   confirmFish(i)
