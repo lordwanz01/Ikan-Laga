@@ -178,7 +178,7 @@ function kailLand(K,rnd=Math.random){
  if(twice)kailBest.today++;K.news={i,...s,pay,twice,clean:K.clean,fresh:!old,best:!!old&&s.kg>old.kg};kailBest.fish[i]={kg:Math.max(old?.kg||0,s.kg),cm:Math.max(old?.cm||0,s.cm),n:(old?.n||0)+1};kailBest.coins+=pay;kailBest.last=[[i,+s.kg.toFixed(2)],...kailBest.last].slice(0,3);
  if(K.learn&&!kailBest.learn)kailBest.learn=1;
  // The board wants to know about a new heaviest fish and about every Legendary or Mythic.
- if(i<JUNK){const top=!kailBest.top||s.kg>kailBest.top.g;if(top)kailBest.top={fish:i,g:+s.kg.toFixed(2),cm:+s.cm.toFixed(1)};if(top||kailFish[i][1]>3)pestaCatch(i,s.kg,s.cm).then(n=>{if(!n)return;const was=kailNo();kailBest.place=n;if(pesta)pesta.mine={n,fish:kailBest.top.fish,g:kailBest.top.g};kailRival.seen=n;if(top&&n<=10&&(!was||n<was)&&K===KL)K.rise=n})}
+ if(i<JUNK){const top=!kailBest.top||s.kg>kailBest.top.g;if(top)kailBest.top={fish:i,g:+s.kg.toFixed(2),cm:+s.cm.toFixed(1)};if(top||kailFish[i][1]>3||kailFish[i][1]===3&&!old)pestaCatch(i,s.kg,s.cm).then(n=>{if(!n)return;const was=kailNo();kailBest.place=n;if(pesta)pesta.mine={n,fish:kailBest.top.fish,g:kailBest.top.g};kailRival.seen=n;if(top&&n<=10&&(!was||n<was)&&K===KL)K.rise=n})}
  // The one in the aquarium is always the heaviest of its kind so far.
  if(old&&i<JUNK&&K.news.best)for(const id of user.owned)if(designOf(id)===KINDS+i&&user.records[id])Object.assign(user.records[id],{weight:+s.kg.toFixed(2),length:+s.cm.toFixed(1)});
  kailSave();if(!old)kailStock();

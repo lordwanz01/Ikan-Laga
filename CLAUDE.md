@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v326: a fished Epic is told in the chat, once for each player and kind (`ikan_kail_catch`); banner only for Legendary and Mythic. Test: kl36
 - v325: a phone with a slow clock keeps its login: after a 401 the session is renewed and the call repeated (`call` in online.js). Server: a home-bred Legendary is announced once for each player and kind (`ikan_find`). Test: kl35
 - v324: Joran Kabus 1,200 to 700, Joran Purba 3,600 to 4,100 (first new place after some 35 minutes, the third as late as before); 500 back, once, to who paid the old price (`kailRefund`, `pancing.murah`). Test: kl34
 - v323: the page never scrolls under the finger (iPhone: the game slid off the screen while tapping): body fixed, touchmove stopped except in what really scrolls, every stray scroll set back (end of lobby.js). Test: kl33
