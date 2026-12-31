@@ -139,7 +139,7 @@ function kailTop(){
   e.innerHTML=l.length?l.map(row).join('')+(m&&m.n>10?row({...m,name:user.name,me:1}):''):'<p>Belum ada tangkapan. Jadilah yang pertama!</p>'})
 }
 function kailHow(){
- kailWin('Cara memancing','<section class="klHow">'+[['joran0','1. Baling','Tahan skrin, lepas bila jarum di bahagian <b style="display:inline">hijau</b>. Makin tepat, makin bertuah.'],['pelampung','2. Goyang','Tekan butang GOYANG supaya ikan cepat makan umpan.'],['ikon','3. Tarik','Tahan untuk ke kanan, lepas untuk ke kiri. Kekalkan ikan dalam bar.'],['timbun','4. Kumpul','Ikan pertama masuk akuarium. Yang sama dijual, dan syilingnya beli joran untuk buka tempat baru.']].map(([p,h,x])=>'<div><img alt="" src="pancing/'+p+'.webp"><div><b>'+h+'</b>'+x+'</div></div>').join('')+'</section><button id="klOk" class="gold">Faham</button>');$('klOk').onclick=()=>panel.close()
+ kailWin('Cara memancing','<section class="klHow">'+[['joran0','1. Baling','Tahan skrin, lepas bila jarum di bahagian <b style="display:inline">hijau</b>. Makin tepat, makin bertuah.'],['pelampung','2. Goyang','Tekan butang GOYANG supaya ikan cepat makan umpan.'],['ikon2','3. Tarik','Tahan untuk ke kanan, lepas untuk ke kiri. Kekalkan ikan dalam bar.'],['timbun','4. Kumpul','Ikan pertama masuk akuarium. Yang sama dijual, dan syilingnya beli joran untuk buka tempat baru.']].map(([p,h,x])=>'<div><img alt="" src="pancing/'+p+'.webp"><div><b>'+h+'</b>'+x+'</div></div>').join('')+'</section><button id="klOk" class="gold">Faham</button>');$('klOk').onclick=()=>panel.close()
 }
 // The poster on the first visit
 function kailHello(){
