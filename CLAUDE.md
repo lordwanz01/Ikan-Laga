@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v294 (owner trial): the catch itself is the show: whirlpool, orb, pillar of light, white shape, reveal, title (`kailFx` timing, `kailGlsl` WebGL light with a plain fallback). Colour effects on the fish removed at his request. UJI plays each rank at once.
 - v293: the festival fishes for fighting fish: 15 of the 62 new ones (`v11/pancing/`, names are proposals) and seven effects drawn by code (`kailGlow`, `kailSkin`, `kailShow`). Test: work/kl2.py.
 - v292: Pesta Memancing, a trial for the owner (`v11/pancing.js`, loaded by owner.js, opened from Eksplorasi; `window.kailOn` in reef.js): cast, GOYANG, bar; records only on the phone. Test: work/kl1.py (bots and pictures).
 - v291: the stroke of the paddle as one round (T.cyc, T.sm, T.act in paya.js; `row2.webp` by work/paya/dayung.py), copies made ahead (`payaReady`), far things fade in. Test: work/py8.py.
