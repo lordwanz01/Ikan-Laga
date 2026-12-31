@@ -2,18 +2,21 @@
 // Three steps, by one finger: hold and let go to cast, touch GOYANG so that a fish comes sooner, then hold and let go to keep the fish inside the bar.
 // Rules first (newKail, kailStep, press, release), then drawing. All positions are parts of the height H of the screen.
 const kailRank=['Common','Uncommon','Rare','Epic','Legendary','Mythic'],kailInk=['#e9f1ec','#7fe08d','#5cb8ff','#c98bff','#ffd24a','#ff5a4a'];
-// name, rank, lightest kg, heaviest kg, cm of the lightest, cm of the heaviest, points, colours of the stand-in picture, what the old man says
+// Fighting fish from the owner's 62 new ones (names are only proposals). name, rank, lightest g, heaviest g, cm of both, points, picture, what the old man says
 const kailFish=[
- ['Puyu',0,.05,.35,9,24,2,'#6d7a4a,#3f4a2a','Kecik je, tapi degil!'],['Sepat',0,.04,.25,8,22,2,'#a99a72,#6a5b3c','Goreng garing ni, fuh!'],['Keli',0,.2,2.2,20,55,3,'#4d4a44,#26241f','Jaga jaga, sengat dia bisa!'],['Lampam',0,.2,2.5,15,40,3,'#d8d3c4,#d8622c','Boleh tahan sisik dia!'],
- ['Haruan',1,.4,3.5,28,75,5,'#5a5b3a,#2b2c1c','Haruan makan anak, atuk makan haruan!'],['Baung',1,.5,6,30,80,5,'#7b7a63,#a8442c','Masak tempoyak, dua pinggan nasi!'],['Tilapia',1,.3,3,18,45,4,'#e08a6a,#b34d35','Eh, lari dari kolam siapa ni?'],
- ['Patin',2,1.5,18,45,120,9,'#8a97a0,#4a5660','Patin! Panggil nenek siapkan kuali!'],['Toman',2,1.5,14,45,115,10,'#3d4a52,#1a2227','Gigi dia jangan main main!'],['Udang Galah',2,.1,.6,18,34,10,'#3f7fae,#1e466b','Ni bukan ikan, tapi atuk tak kisah!'],
- ['Sebarau',3,.8,7,35,75,18,'#c9c29a,#7a2f22','Kuat dia lari! Atuk pun hampir tercampak!'],['Kelah',3,1.5,12,45,95,20,'#d8963a,#8a3f1c','Kelah merah! Rezeki sungguh!'],
- ['Belida',4,1.5,9,55,105,35,'#b9c4c9,#4d5c66','Belida! Dah lama atuk tak jumpa!'],['Temoleh',4,8,60,70,160,40,'#9aa08a,#565c48','Besarnya! Ni ikan ke perahu?'],
- ['Tapah Gergasi',5,30,110,130,230,100,'#5a5148,#241f1a','MAK AI BESARNYA! Atuk tak sangka!'],['Selipar Jepun',0,.15,.4,22,29,1,'#4b8fc9,#2a5a86','Mana lagi sebelah? Ini selipar atuk dulu!']];
+ ['Senja Oren',0,1.6,4.8,4,6.8,2,'010','Cantik, macam langit nak Maghrib!'],['Kabus Pagi',0,1.6,4.6,4,6.8,2,'006','Lembutnya sirip dia, macam kabus!'],['Asap Dapur',0,1.5,4.6,4,6.6,2,'008','Kelabu asap, nenek suka ni!'],['Bara Kampung',0,1.7,5,4,7,3,'041','Merah menyala, panas tangan atuk!'],
+ ['Laut Malam',1,1.8,5.4,4.2,7.2,5,'012','Biru pekat! Macam laut waktu malam!'],['Pinggan Nenek',1,1.8,5.4,4.2,7.2,5,'028','Eh, corak pinggan nenek kau ni!'],['Kelopak Raya',1,1.8,5.4,4.2,7.2,5,'014','Kembang macam bunga raya!'],
+ ['Bunga Api',2,2,6,4.5,7.8,10,'061','Ekor dia meletup macam bunga api!'],['Tebuan Tanah',2,2,6,4.5,7.6,10,'062','Jaga jaga, garang macam tebuan!'],['Nasi Kunyit',2,2,6,4.5,7.6,10,'044','Lapar pula atuk tengok dia!'],
+ ['Merak Kayangan',3,2.2,6.8,4.8,8.4,20,'001','Fuh! Ni ikan ke burung merak?'],['Manik Nyonya',3,2.2,6.8,4.8,8.4,20,'043','Berkilau macam kasut manik!'],
+ ['Kilat Biru',4,2.6,7.8,5.2,9,45,'054','KILAT BIRU! Terketar tangan atuk!'],['Wau Bulan',4,2.6,7.8,5.2,9,45,'029','WAU BULAN! Cantiknya ekor dia!'],
+ ['Raja Sehari',5,3,10,6,10.5,120,'005','MAK AI! RAJA SEHARI! Atuk tak sangka!'],['Selipar Jepun',0,150,400,22,29,1,'','Mana lagi sebelah? Ini selipar atuk dulu!']];
+// An effect may lie on any fish, whatever its rank: name, chance in a thousand, colour, how many times the points. It changes how a fish looks, never how strong it is.
+const kailGlow=[['',0,'#fff',1],['Berkilat',80,'#ffffff',1.5],['Emas',40,'#ffd24a',3],['Ais',30,'#9fe8ff',3],['Api',20,'#ff7a2e',4],['Petir',10,'#9fb4ff',6],['Pelangi',5,'#ff8ad8',8],['Galaksi',2,'#b48cff',15]];
+const kailGlowPick=(clean,luck,rnd=Math.random)=>{let q=rnd()*1000/(clean?1.6:1)/(1+luck);for(let i=kailGlow.length-1;i;i--)if((q-=kailGlow[i][1])<0)return i;return 0};
 // Chance of each rank, in parts of a thousand; every tenth of luck moves some of it upwards.
 const kailOdds=[540,265,130,48,15,2],JUNK=15;
-const kailBest=(()=>{try{return JSON.parse(localStorage.getItem('ikan-pancing-uji'))||{}}catch{return {}}})();
-const kailSave=()=>{try{localStorage.setItem('ikan-pancing-uji',JSON.stringify(kailBest))}catch{}};
+const kailBest=(()=>{try{return JSON.parse(localStorage.getItem('ikan-pancing-uji2'))||{}}catch{return {}}})();
+const kailSave=()=>{try{localStorage.setItem('ikan-pancing-uji2',JSON.stringify(kailBest))}catch{}};
 kailBest.fish??={};kailBest.points??=0;kailBest.last??=[];
 function kailPick(luck,rnd=Math.random){
  if(rnd()<.03)return JUNK;const w=kailOdds.map((v,i)=>i?v*(1+luck*(.5+i*.35)):v);let q=rnd()*w.reduce((a,b)=>a+b,0),r=w.findIndex(v=>(q-=v)<0);if(r<0)r=0;
@@ -67,13 +70,13 @@ function kailStep(K,dt,wide,rnd=Math.random){
 }
 const KAIL_BAR=.3;
 function kailLand(K,rnd=Math.random){
- const i=K.next,s=kailSize(i,K.clean,rnd),old=kailBest.fish[i],pts=Math.round(kailFish[i][6]*(K.clean?1.5:1));
- K.news={i,...s,pts,clean:K.clean,fresh:!old,best:!!old&&s.kg>old.kg};kailBest.fish[i]={kg:Math.max(old?.kg||0,s.kg),n:(old?.n||0)+1};kailBest.points+=pts;kailBest.last=[[i,+s.kg.toFixed(2)],...kailBest.last].slice(0,3);kailSave();
+ const i=K.next,s=kailSize(i,K.clean,rnd),old=kailBest.fish[i],gl=i===JUNK?0:PUJ.glow??kailGlowPick(K.clean,K.luck,rnd),pts=Math.round(kailFish[i][6]*(K.clean?1.5:1)*kailGlow[gl][3]);
+ K.news={i,gl,newGlow:gl&&!old?.g?.includes(gl),...s,pts,clean:K.clean,fresh:!old,best:!!old&&s.kg>old.kg};kailBest.fish[i]={kg:Math.max(old?.kg||0,s.kg),n:(old?.n||0)+1,g:[...new Set([...(old?.g||[]),...(gl?[gl]:[])])]};kailBest.points+=pts;kailBest.last=[[i,+s.kg.toFixed(2)],...kailBest.last].slice(0,3);kailSave();
  kailTo(K,'naik');kailTouch(K,K.float.x,K.float.y);K.events.push('naik');kailSay(K,K.news.best&&rnd()<.5?'Pecah rekod sendiri! Power!':kailFish[i][8],5)
 }
 // ---- Screen ----
-let kailBox=null,kailCv=null,kx=null;const PUJ={fish:null,fast:false,win:false};
-const kailKg=v=>v>=1?v.toFixed(v<10?2:1).replace(/\.?0+$/,'')+' kg':Math.round(v*1000)+' g',kailCm=v=>v>=100?(v/100).toFixed(2)+' m':Math.round(v)+' cm';
+let kailBox=null,kailCv=null,kx=null;const PUJ={glow:null,fish:null,fast:false,win:false};
+const kailKg=v=>(v<100?v.toFixed(1):Math.round(v))+' g',kailCm=v=>v.toFixed(1)+' cm';
 function kailOpen(){
  if(!kailBox){
   kailBox=document.createElement('section');kailBox.id='kail';kailBox.setAttribute('aria-label','Pesta Memancing');kailBox.style.cssText='position:absolute;inset:0;z-index:7;background:#12383a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
@@ -90,23 +93,52 @@ function kailClose(){KL=null;window.kailOn=false;farmOn=false;kailBox.hidden=tru
 addEventListener('keydown',e=>{if(!KL||panel.open||e.code!=='Space'||e.repeat)return;e.preventDefault();const s=KL.shake?.[0];s?kailPress(KL,s.x,s.y):kailPress(KL,-9,-9)});addEventListener('keyup',e=>{if(KL&&e.code==='Space')kailRelease(KL)});
 function kailAlbum(){
  const n=Object.keys(kailBest.fish).length;
- show('Album Ikan Kampung · '+n+'/'+kailFish.length,'<p>Mata: <b>'+kailBest.points+'</b></p><section class="herd">'+kailFish.map((f,i)=>{const b=kailBest.fish[i];return '<div class="q'+[0,5,1,2,3,4][f[1]]+'">'+(b?'<img alt="" src="'+KA[i].src+'"><small>'+f[0]+'</small><em>'+kailKg(b.kg)+' · '+b.n+'x</em>':'<strong>?</strong><small>'+kailRank[f[1]]+'</small>')+'</div>'}).join('')+'</section><button id="klOk" class="gold">Sambung</button>');$('klOk').onclick=()=>panel.close()
+ show('Album Pancing · '+n+'/'+kailFish.length,'<p>Mata: <b>'+kailBest.points+'</b></p><section class="herd">'+kailFish.map((f,i)=>{const b=kailBest.fish[i];return '<div class="q'+[0,5,1,2,3,4][f[1]]+'">'+(b?'<img alt="" src="'+KA[i].src+'"><small>'+f[0]+'</small><em>'+kailKg(b.kg)+' · '+b.n+'x</em>'+(b.g?.length?'<em>'+b.g.map(g=>'<b style="display:inline;font:900 11px Nunito;color:'+kailGlow[g][2]+'">'+kailGlow[g][0]+'</b>').join(' ')+'</em>':''):'<strong>?</strong><small>'+kailRank[f[1]]+'</small>')+'</div>'}).join('')+'</section><button id="klOk" class="gold">Sambung</button>');$('klOk').onclick=()=>panel.close()
 }
 function kailTest(){
  const b=(k,v,s,on)=>'<button data-'+k+'="'+v+'" class="'+(on?'gold':'')+'" style="min-height:38px;padding:6px 12px;margin:0;font-size:13px">'+s+'</button>',row=l=>'<div style="display:flex;flex-wrap:wrap;gap:7px;margin:6px 0">'+l.join('')+'</div>';
- show('Ujian Memancing','<h3>Ikan seterusnya</h3>'+row([b('kf','','Rawak',PUJ.fish===null),...kailFish.map((f,i)=>b('kf',i,f[0],PUJ.fish===i))])+'<h3>Lain-lain</h3>'+row([b('ko','fast','Ikan cepat makan: '+(PUJ.fast?'YA':'TIDAK'),PUJ.fast),b('ko','win','Terus dapat: '+(PUJ.win?'YA':'TIDAK'),PUJ.win),b('ko','wipe','Kosongkan album')])+'<button id="klOk" class="gold">Sambung</button>');
+ show('Ujian Memancing','<h3>Ikan seterusnya</h3>'+row([b('kf','','Rawak',PUJ.fish===null),...kailFish.map((f,i)=>b('kf',i,f[0],PUJ.fish===i))])+'<h3>Kesan</h3>'+row([b('kg','','Rawak',PUJ.glow===null),...kailGlow.map((g,i)=>b('kg',i,g[0]||'Tiada',PUJ.glow===i))])+'<h3>Lain-lain</h3>'+row([b('ko','fast','Ikan cepat makan: '+(PUJ.fast?'YA':'TIDAK'),PUJ.fast),b('ko','win','Terus dapat: '+(PUJ.win?'YA':'TIDAK'),PUJ.win),b('ko','wipe','Kosongkan album')])+'<button id="klOk" class="gold">Sambung</button>');
  for(const e of $('inside').querySelectorAll('[data-kf]'))e.onclick=()=>{PUJ.fish=e.dataset.kf===''?null:+e.dataset.kf;if(KL.mode==='tunggu')KL.next=PUJ.fish??KL.next;panel.close()};
+ for(const e of $('inside').querySelectorAll('[data-kg]'))e.onclick=()=>{PUJ.glow=e.dataset.kg===''?null:+e.dataset.kg;kailTest()};
  for(const e of $('inside').querySelectorAll('[data-ko]'))e.onclick=()=>{const k=e.dataset.ko;if(k==='wipe'){Object.assign(kailBest,{fish:{},points:0,last:[]});kailSave()}else PUJ[k]=!PUJ[k];kailTest()};$('klOk').onclick=()=>panel.close()
 }
 // ---- Pictures: stand-ins until the artwork is here ----
 const KA=[];
 function kailArt(){
  if(KA.length)return;const far=new Image;far.src='paya/petang.webp';KA.far=far;
- kailFish.forEach(([n,r,,,,,,c],i)=>{const [a,b]=c.split(','),long=['Keli','Haruan','Toman','Belida','Tapah Gergasi','Patin','Baung'].includes(n);let s;
-  if(i===JUNK)s='<path d="M20 100Q20 50 110 52Q200 40 300 62Q385 78 380 112Q372 146 280 142Q190 134 110 150Q22 152 20 100Z" fill="'+a+'" stroke="'+b+'" stroke-width="8"/><path d="M290 66Q230 96 180 58M290 66Q240 116 190 140" stroke="#e9d36a" stroke-width="13" fill="none"/>';
-  else if(n==='Udang Galah')s='<path d="M60 110Q110 60 220 70Q300 74 318 104Q300 134 220 132Q120 140 60 110Z" fill="'+a+'" stroke="'+b+'" stroke-width="6"/><path d="M60 110L14 84M60 110L12 112M60 110L16 138" stroke="'+b+'" stroke-width="12"/><path d="M300 92Q370 30 392 20M306 112Q372 150 394 172M310 98Q380 90 396 70" stroke="#2f6fb0" stroke-width="9" fill="none"/><path d="M120 74v60M160 68v66M200 68v66" stroke="'+b+'" stroke-width="4"/><circle cx="300" cy="94" r="7" fill="#111"/>';
-  else{const h=long?38:62;s='<path d="M70 100L14 '+(100-h*.9)+'Q34 100 14 '+(100+h*.9)+'Z" fill="'+b+'"/><path d="M150 '+(104-h)+'Q200 '+(60-h*.7)+' 270 '+(106-h)+'Z" fill="'+b+'"/><path d="M190 '+(96+h)+'Q200 '+(130+h*.5)+' 240 '+(94+h)+'Z" fill="'+b+'"/><path d="M58 100Q140 '+(100-h*1.5)+' 270 '+(100-h*1.05)+'Q360 '+(100-h*.7)+' 386 100Q360 '+(100+h*.7)+' 270 '+(100+h*1.02)+'Q140 '+(100+h*1.45)+' 58 100Z" fill="'+a+'" stroke="'+b+'" stroke-width="5"/><path d="M100 100Q220 '+(100+h*1.1)+' 360 '+(108)+'Q220 '+(100+h*1.7)+' 100 100Z" fill="#fff" opacity=".22"/><circle cx="346" cy="92" r="11" fill="#f5e7a8"/><circle cx="348" cy="92" r="6" fill="#111"/><path d="M306 '+(100-h*.7)+'Q292 100 306 '+(100+h*.7)+'" stroke="'+b+'" stroke-width="4" fill="none"/>'+(long?'<path d="M372 104Q398 120 392 140M366 108Q380 132 366 150" stroke="'+b+'" stroke-width="4" fill="none"/>':'')}
-  const im=new Image;im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">'+s+'</svg>');KA.push(im)})
+ kailFish.forEach((f,i)=>{const im=new Image;im.src=f[7]?'pancing/'+f[7]+'.webp':'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200"><path d="M20 100Q20 50 110 52Q200 40 300 62Q385 78 380 112Q372 146 280 142Q190 134 110 150Q22 152 20 100Z" fill="#4b8fc9" stroke="#2a5a86" stroke-width="8"/><path d="M290 66Q230 96 180 58M290 66Q240 116 190 140" stroke="#e9d36a" stroke-width="13" fill="none"/></svg>');KA.push(im)})
+}
+// ---- A fish with its effect ----
+const kailOff=document.createElement('canvas');kailOff.width=720;kailOff.height=520;const ko=kailOff.getContext('2d');let kailSky=null;
+function kailStars(){if(kailSky)return kailSky;const c=kailSky=document.createElement('canvas');c.width=1024;c.height=520;const x=c.getContext('2d');x.fillStyle='#120a38';x.fillRect(0,0,1024,520);for(let i=0;i<26;i++){const X=Math.random()*1024,Y=Math.random()*520,r=70+Math.random()*130,g=x.createRadialGradient(X,Y,0,X,Y,r),k=['#6a2bd6','#c23bb0','#1f63e0','#19b7c9'][i%4];g.addColorStop(0,k+'cc');g.addColorStop(1,k+'00');x.fillStyle=g;x.fillRect(X-r,Y-r,2*r,2*r)}x.fillStyle='#fff';for(let i=0;i<420;i++){x.globalAlpha=.3+Math.random()*.7;const r=Math.random()**3*3+.6;x.beginPath();x.arc(Math.random()*1024,Math.random()*520,r,0,7);x.fill()}return c}
+// Paints the fish and what lies on its skin into kailOff.
+function kailSkin(im,gl){
+ const k=Math.min(660/im.naturalWidth,470/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x=360-w/2,y=260-h/2,one=(op,f,a=1)=>{ko.globalCompositeOperation=op;ko.globalAlpha=a;ko.fillStyle=f;ko.fillRect(0,0,720,520)},put=()=>ko.drawImage(im,x,y,w,h);
+ ko.globalCompositeOperation='source-over';ko.globalAlpha=1;ko.clearRect(0,0,720,520);put();
+ const lin=(...c)=>{const g=ko.createLinearGradient(0,0,720,520);c.forEach((v,i)=>g.addColorStop(i/(c.length-1),v));return g};
+ if(gl===2){one('color','#ffbf2e',.92);one('overlay',lin('#fff3b0','#d98a10','#fff0a0','#b86a08'),.6);one('screen',lin('#8a5a08','#c98a1a','#8a5200'),.62)}
+ if(gl===3){one('color','#7fd8ff',.8);one('screen',lin('#eafcff','#4aa8e0','#ffffff'),.38)}
+ if(gl===4){one('color','#ff5a1c',.55);const g=ko.createLinearGradient(0,60,0,480);g.addColorStop(0,'#ffe27a');g.addColorStop(.5,'#ff6a1c');g.addColorStop(1,'#a51208');one('overlay',g,.75)}
+ if(gl===5){one('color','#6f86ff',.6);one('screen','#5a6cff',.18+.22*Math.max(0,Math.sin(t*9)*Math.sin(t*3.7)))}
+ if(gl===6){const g=ko.createLinearGradient(-720+(t*170)%720,0,720+(t*170)%720,120);for(let i=0;i<=12;i++)g.addColorStop(i/12,'hsl('+i*60%360+' 100% 55%)');one('color',g,.85);one('overlay',g,.35)}
+ if(gl===7){const q=(t*22)%1024;ko.globalAlpha=.8;ko.globalCompositeOperation='hard-light';const c=kailStars();ko.drawImage(c,-q,0);ko.drawImage(c,1024-q,0);ko.globalCompositeOperation='luminosity';ko.globalAlpha=.42;put();ko.globalCompositeOperation='lighter';ko.globalAlpha=.55;ko.drawImage(c,-q*1.6%1024,0);one('multiply','#cbb6ff',.4)}
+ if(gl===1||gl===2||gl===3){const p=((t*.55)%1.5)*1000-200,g=ko.createLinearGradient(p-90,0,p+90,70);g.addColorStop(0,'#fff0');g.addColorStop(.5,'#fff');g.addColorStop(1,'#fff0');one('overlay',g,1);one('screen',g,.4)}
+ ko.globalCompositeOperation='destination-in';ko.globalAlpha=1;put();ko.globalCompositeOperation='source-over'
+}
+// x, y in pixels, w the width. front: also what flies about it.
+function kailShow(i,gl,x,y,w,{rot=0,age=9,still=false}={}){
+ const im=KA[i];if(!loaded(im))return;const s=w/720,ink=kailGlow[gl][2],f=(a,b)=>(((a*.61803+b)%1)+1)%1;kx.save();kx.translate(x,y);
+ if(gl>1){kx.globalCompositeOperation='lighter';const g=kx.createRadialGradient(0,0,0,0,0,w*.75);g.addColorStop(0,ink+'88');g.addColorStop(1,ink+'00');kx.fillStyle=g;kx.globalAlpha=.7+.2*Math.sin(t*4);kx.fillRect(-w,-w,2*w,2*w)}
+ const fire=(N,o,al)=>{for(let n=o;n<N+o;n++){const q=f(n,t*(.7+f(n*3,0)*.5)),X=(f(n*7,.3)-.5)*w*.86+Math.sin(t*3+n)*w*.02,Y=w*(.26-q*.78),r=w*.13*(1-q)*(.6+f(n*5,.1));kx.globalAlpha=(1-q)*al;const g=kx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'#fff2a0');g.addColorStop(.4,'#ff8a1e');g.addColorStop(1,'#ff2a0000');kx.fillStyle=g;kx.fillRect(X-r,Y-r*1.3,2*r,2.6*r)}};if(gl===4)fire(46,0,.85);
+ kx.globalCompositeOperation='source-over';kx.globalAlpha=1;kailSkin(im,gl);kx.rotate(rot);
+ // It swims: the picture in strips, the tail (left) moves most.
+ const n=30;for(let j=0;j<n;j++){const u=j/n,k=Math.max(0,.72-u),off=still?0:Math.sin(t*5.2+u*4.5)*k*w*.075;kx.drawImage(kailOff,u*720,0,720/n+1,520,-w/2+u*w,-260*s+off,w/n+1,520*s)}
+ kx.rotate(-rot);if(gl===4){kx.globalCompositeOperation='lighter';fire(16,50,.4);kx.globalCompositeOperation='source-over'}
+ if(gl===1||gl===2||gl===6)for(let j=0;j<12;j++){const q=f(j,t*.7),a=Math.sin(q*PI),X=(f(j*5+Math.floor(t*.7+j*.618),.2)-.5)*w*.85,Y=(f(j*9+Math.floor(t*.7+j*.618),.7)-.5)*w*.5,r=w*.035*a;kx.fillStyle=gl===6?'hsl('+(j*30+t*90)%360+' 100% 78%)':gl===2?'#fff2b0':'#fff';kx.beginPath();for(let e=0;e<8;e++){const R=e%2?r*.22:r,A=e*PI/4;kx.lineTo(X+Math.cos(A)*R,Y+Math.sin(A)*R)}kx.fill()}
+ if(gl===3)for(let j=0;j<18;j++){const q=f(j,t*.22),X=(f(j*5,.2)-.5)*w*1.05+Math.sin(t+j)*w*.02,Y=w*(-.38+q*.8),r=w*.016*(1+f(j*3,0));kx.globalAlpha=Math.sin(q*PI)*.95;kx.strokeStyle='#eafcff';kx.lineWidth=Math.max(1,w*.004);kx.beginPath();for(let e=0;e<3;e++){const A=e*PI/3+t*.6;kx.moveTo(X-Math.cos(A)*r,Y-Math.sin(A)*r);kx.lineTo(X+Math.cos(A)*r,Y+Math.sin(A)*r)}kx.stroke()}
+ if(gl===5){kx.globalCompositeOperation='lighter';for(let j=0;j<4;j++){const z=Math.floor(t*7+j*2.3),on=f(z*13+j,.1);if(on<.45)continue;let X=(f(z*7+j,.4)-.5)*w*.8,Y=-w*.3;kx.beginPath();kx.moveTo(X,Y);for(let e=1;e<8;e++){X+=(f(z*31+j*17+e*7,.2)-.5)*w*.16;Y+=w*.085;kx.lineTo(X,Y)}for(const [l,c,a] of [[w*.02,'#5a78ff',.4],[w*.006,'#f2f5ff',1]]){kx.lineWidth=l;kx.strokeStyle=c;kx.globalAlpha=a;kx.stroke()}}}
+ if(gl===7){kx.globalCompositeOperation='lighter';for(let j=0;j<26;j++){const A=j*2.4+t*.5,R=w*(.36+.2*f(j*3,0)),X=Math.cos(A)*R,Y=Math.sin(A)*R*.55;kx.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+j));kx.fillStyle=['#d9c6ff','#9fd8ff','#ffb8ee'][j%3];kx.beginPath();kx.arc(X,Y,w*.006*(1+f(j*7,0)),0,7);kx.fill()}}
+ kx.restore()
 }
 const kailText=(s,x,y,size,col,al='center',st=.18)=>{kx.font='900 '+Math.round(size)+'px Nunito,system-ui';kx.textAlign=al;kx.textBaseline='middle';kx.lineJoin='round';kx.lineWidth=Math.max(3,size*st);kx.strokeStyle='#00140ce0';kx.fillStyle=col;kx.strokeText(s,x,y);kx.fillText(s,x,y)};
 // The old man, drawn simply. Gives back where the tip of his rod is.
@@ -146,7 +178,10 @@ function kailDraw(now){
   if(m!=='naik'){const dip=m==='sambar'?H*.02:m==='tarik'?H*.012:Math.sin(t*2.4)*H*.003-K.jerk*H*.01;kx.save();kx.beginPath();kx.rect(fx-H*.1,fy-H*.2,H*.2,H*.2+H*.006);if(m!=='lontar')kx.clip();kx.translate(fx,fy+dip);kx.rotate(Math.sin(t*2)*.12+K.jerk*.4);kx.fillStyle='#e23a2a';kx.beginPath();kx.arc(0,-H*.008,H*.016,PI,0);kx.fill();kx.fillStyle='#fff';kx.beginPath();kx.arc(0,-H*.008,H*.016,0,PI);kx.fill();kx.fillStyle='#222';kx.fillRect(-H*.0025,-H*.045,H*.005,H*.022);kx.fillStyle='#e23a2a';kx.beginPath();kx.arc(0,-H*.047,H*.006,0,2*PI);kx.fill();kx.restore()}}
  else if(m==='siap'||m==='kuasa'){kx.strokeStyle='#fffdf0';kx.lineWidth=1.5;kx.beginPath();kx.moveTo(...tip);kx.lineTo(tip[0],tip[1]+H*.1);kx.stroke();kx.fillStyle='#e23a2a';kx.beginPath();kx.arc(tip[0],tip[1]+H*.11,H*.014,0,2*PI);kx.fill()}
  for(const p of K.drops){kx.globalAlpha=1-p.t;kx.fillStyle='#eafff8';kx.beginPath();kx.arc(p.x*H,p.y*H,H*.006*(1.4-p.t),0,2*PI);kx.fill()}kx.globalAlpha=1;
- if(m==='naik'||m==='kad'){const q=m==='naik'?Math.min(1,K.t/.95):1,e=1-(1-q)**2,x=(F.x+(wide*.5+.36-F.x)*e)*H,y=(F.y+(.6-F.y)*e-Math.sin(q*PI)*.3)*H,i=K.news.i,w=H*(.4+.05*rank)*(.6+.4*e);kx.save();kx.translate(x,y+(m==='kad'?Math.sin(t*2.2)*H*.008:0));kx.rotate((1-e)*-1.1+Math.sin(t*(m==='naik'?16:3))*(m==='naik'?.14:.03));if(loaded(KA[i]))kx.drawImage(KA[i],-w/2,-w*KA[i].naturalHeight/KA[i].naturalWidth/2,w,w*KA[i].naturalHeight/KA[i].naturalWidth);kx.restore()}
+ if(m==='naik'||m==='kad'){const q=m==='naik'?Math.min(1,K.t/.95):1,e=1-(1-q)**2,x=(F.x+(wide*.5+.36-F.x)*e)*H,y=(F.y+(.62-F.y)*e-Math.sin(q*PI)*.3)*H,w=H*(.5+.045*rank)*(.55+.45*e);
+  if(m==='kad'){const a=Math.min(1,K.t*2.5),R=H*(.42+.07*rank);kx.save();kx.translate(x,y);kx.rotate(t*.35);kx.globalCompositeOperation='lighter';kx.globalAlpha=a*(.16+.05*rank);const g=kx.createRadialGradient(0,0,H*.03,0,0,R);g.addColorStop(0,ink);g.addColorStop(1,ink+'00');kx.fillStyle=g;for(let j=0;j<12;j++){kx.rotate(PI/6);kx.beginPath();kx.moveTo(0,0);kx.lineTo(R,-R*.12);kx.lineTo(R,R*.12);kx.fill()}kx.restore()}
+  kailShow(K.news.i,m==='kad'?K.news.gl:0,x,y+(m==='kad'?Math.sin(t*1.8)*H*.008:0),w,{rot:(1-e)*-1.1+(m==='naik'?Math.sin(t*16)*.14:Math.sin(t*1.4)*.03),still:K.news.i===JUNK})
+  if(m==='kad'&&K.t<.35&&K.news.gl){kx.fillStyle=kailGlow[K.news.gl][2];kx.globalAlpha=(1-K.t/.35)*.75;kx.fillRect(-H,-H,W+2*H,3*H);kx.globalAlpha=1}}
  if(m==='sambar'){const q=Math.min(1,K.t/.18),k=1+.25*Math.sin(Math.min(1,K.t/.3)*PI),x=F.x*H,y=F.y*H-H*.19;kx.save();kx.translate(x,y);kx.scale(q*k,q*k);kailText('!',0,0,H*.24,ink);kx.restore()}
  kx.restore();kailFront(K,W,H,wide,rank,ink)
 }
@@ -158,8 +193,8 @@ function kailFront(K,W,H,wide,rank,ink){
  if(m==='tarik'){const w=Math.min(W*.66,H*1.5),h=H*.1,x=W/2-w/2,y=H*.8,B=K.bar,on=K.inside;box(x-6,y-6,w+12,h+12,H*.035,'#04191ef0','#fff6d8',3);box(x+B.x*w,y+4,KAIL_BAR*w,h-8,H*.022,on?'#f4fff6':'#ff8f78',on?'#7dff9a':'#d3200f',3);
   if(!on)kx.globalAlpha=1;const fx=x+K.fish.x*w;kx.fillStyle=on?'#0a2a3088':'#ffffff66';kx.fillRect(fx-H*.006,y,H*.012,h);const im=KA[K.next],q=H*.13;kx.save();kx.translate(fx,y+h/2);if(K.fish.v<0)kx.scale(-1,1);kx.filter='none';kx.globalCompositeOperation='source-over';const sh=on?'dark':'pale';if(loaded(KA[sh]??=kailShade(on?'#0a2a30':'#ffffff')))kx.drawImage(KA[sh],-q/2,-q/4,q,q/2);kx.restore();
   box(x,y+h+H*.022,w,H*.026,H*.013,'#04191ef0');box(x,y+h+H*.022,Math.max(H*.026,w*clamp(K.got,0,1)),H*.026,H*.013,K.got<.2?'#ff5a3c':K.got<.5?'#ffc22e':'#7dff9a');kailText(K.t<1.6?'TAHAN = kanan · LEPAS = kiri':K.clean?'Kekalkan ikan dalam bar!':on?'Bagus, tahan!':'Ikan keluar bar!',W/2,y-H*.05,H*.05,on||K.t<1.6?'#fff':'#ff9a80')}
- if(m==='kad'){const n=K.news,f=kailFish[n.i],k=Math.min(1,K.t/.25),w=H*1.12,h=H*.32,x=Math.max(H*.86,W/2-w/2+H*.3),y=H*.03-(1-k)*H*.3;kx.globalAlpha=k;const g=kx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#06222aF5');g.addColorStop(1,'#0c1a20F5');box(x,y,w,h,H*.03,g,ink,4);box(x+H*.02,y+H*.02,h-H*.04,h-H*.04,H*.02,ink+'30',ink,2);if(loaded(KA[n.i])){const q=h*.8;kx.drawImage(KA[n.i],x+H*.02+(h-H*.04)/2-q/2,y+h/2-q/4,q,q/2)}
-  const c=x+h+(w-h)/2;kailText((rank>3?'★ ':'')+kailRank[f[1]].toUpperCase()+(rank>3?' ★':''),c,y+h*.14,H*.042,ink);kailText(f[0],c,y+h*.33,H*.078,'#fff');kailText(kailKg(n.kg)+'  |  '+kailCm(n.cm)+'  |  +'+n.pts+' mata',c,y+h*.54,H*.046,'#fff');kailText(n.fresh?'IKAN BARU DALAM ALBUM!':n.best?'REKOD SENDIRI BARU!':n.clean?'TANGKAPAN SEMPURNA!':'Rekod awak '+kailKg(kailBest.fish[n.i].kg),c,y+h*.72,H*.04,'#ffd24a');kailText('Album '+Object.keys(kailBest.fish).length+'/'+kailFish.length+(n.clean&&(n.fresh||n.best)?' · Tangkapan sempurna':''),c,y+h*.88,H*.034,'#bfe0d6');kx.globalAlpha=1;if(K.t>1.4)kailText('Tekan untuk baling lagi',W/2,H*.95,H*.045,'#ffffffcc')}
+ if(m==='kad'){const n=K.news,f=kailFish[n.i],k=Math.min(1,K.t/.25),w=H*1.12,h=H*.32,x=Math.max(H*.86,W/2-w/2+H*.3),y=H*.03-(1-k)*H*.3;kx.globalAlpha=k;const g=kx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#06222aF5');g.addColorStop(1,'#0c1a20F5');box(x,y,w,h,H*.03,g,ink,4);box(x+H*.02,y+H*.02,h-H*.04,h-H*.04,H*.02,ink+'30',ink,2);if(loaded(KA[n.i])){const im=KA[n.i],q=Math.min(h*.8/im.naturalWidth,h*.74/im.naturalHeight);kx.drawImage(im,x+h/2-im.naturalWidth*q/2,y+h/2-im.naturalHeight*q/2,im.naturalWidth*q,im.naturalHeight*q)}
+  const c=x+h+(w-h)/2;if(!n.gl)kailText((rank>3?'★ ':'')+kailRank[f[1]].toUpperCase()+(rank>3?' ★':''),c,y+h*.14,H*.042,ink);if(n.gl){const s0=kailGlow[n.gl][0].toUpperCase();kailText(s0+' · x'+kailGlow[n.gl][3],c,y+h*.14,H*.044,kailGlow[n.gl][2])}kailText(f[0],c,y+h*.33,H*.078,n.gl?kailGlow[n.gl][2]:'#fff');kailText(kailKg(n.kg)+'  |  '+kailCm(n.cm)+'  |  +'+n.pts+' mata',c,y+h*.54,H*.046,'#fff');kailText(n.newGlow?'KESAN BARU DALAM ALBUM!':n.fresh?'IKAN BARU DALAM ALBUM!':n.best?'REKOD SENDIRI BARU!':n.clean?'TANGKAPAN SEMPURNA!':'Rekod awak '+kailKg(kailBest.fish[n.i].kg),c,y+h*.72,H*.04,'#ffd24a');kailText((n.gl?kailRank[f[1]]+' · ':'')+'Album '+Object.keys(kailBest.fish).length+'/'+kailFish.length+(n.clean&&(n.fresh||n.best)?' · Tangkapan sempurna':''),c,y+h*.88,H*.034,'#bfe0d6');kx.globalAlpha=1;if(K.t>1.4)kailText('Tekan untuk baling lagi',W/2,H*.95,H*.045,'#ffffffcc')}
  if(['siap','tunggu'].includes(m)&&kailBest.last.length){const x=H*.07,y=H*.3,w=H*.5;box(x,y,w,H*.05+kailBest.last.length*H*.045,H*.018,'#04191eb8');kx.lineWidth=3;kailText('TANGKAPAN TERAKHIR',x+w/2,y+H*.027,H*.028,'#ffd24a');kailBest.last.forEach(([i,kg],j)=>{kailText(kailFish[i][0],x+H*.02,y+H*.073+j*H*.045,H*.032,kailInk[kailFish[i][1]],'left');kailText(kailKg(kg),x+w-H*.02,y+H*.073+j*H*.045,H*.032,'#fff','right')})}
  if(m!=='kad'&&m!=='naik')kailText(kailBest.points+' mata',W-H*.12,H*.2,H*.04,'#ffe7a0');
  const line=K.sayT>0?K.say:m==='siap'?'Tahan untuk baling joran':m==='tunggu'?'Tekan GOYANG supaya ikan cepat makan':m==='sambar'?'Umpan disambar!':'';if(line)kailText(line,W/2,H*(m==='kad'?.87:m==='tarik'?.68:.9),H*.058,m==='sambar'?ink:'#fff')
@@ -167,6 +202,6 @@ function kailFront(K,W,H,wide,rank,ink){
 function kailShade(col){const im=KA[0];if(!loaded(im))return null;const c=document.createElement('canvas'),x=c.getContext('2d');c.width=200;c.height=100;x.drawImage(im,0,0,200,100);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,200,100);const i=new Image;i.src=c.toDataURL();return i}
 function kailSound(K,e){
  const r=K.next===null?0:kailFish[K.next][1];
- if(e==='ayun')sfx('tap');if(e==='lontar')sfx('swipe');if(e==='jatuh')sfx('plop');if(e==='goyang')sfx('rustle');if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik')sfx('splash');if(e==='kad')sfx('found'+[0,5,1,2,3,4][r])
+ if(e==='ayun')sfx('tap');if(e==='lontar')sfx('swipe');if(e==='jatuh')sfx('plop');if(e==='goyang')sfx('rustle');if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik')sfx('splash');if(e==='kad'){sfx('found'+[0,5,1,2,3,4][r]);if(K.news.gl)setTimeout(()=>sfx(K.news?.gl>4?'found4':'found3'),350)}
 }
 window.kailOpen=kailOpen;window.kailDraw=kailDraw;
