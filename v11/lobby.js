@@ -81,7 +81,7 @@ $('profile').onclick=()=>{
  $('nickname').value=user.name;cloudView();$('store').onclick=()=>renameMe($('nickname').value.trim()||user.name)
 };
 // Missions count different designs, so free wild fish cannot be repeated for coins.
-const goalList=()=>[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,95,110,catalog.length],goalsReady=()=>{const have=kinds();return goalList().filter(n=>have>=n||user.claimed.includes(n)).length};
+const goalList=()=>[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,95,110,KINDS],goalsReady=()=>{const have=kinds();return goalList().filter(n=>have>=n||user.claimed.includes(n)).length};
 const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?300:1000;
 $('missions').onclick=()=>{
  const goals=goalList(),have=kinds();

@@ -5,7 +5,7 @@ const supTiers=[[200,'RM2',0,200,'Tag <b>Penyokong</b> dalam chat'],[500,'RM5',1
 const EDISI=129,supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
 const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
 // Until the server lists the edition for this player, nothing in the game shows that it exists.
-const hiddenFish=i=>i===EDISI&&!sup?.stock?.some(s=>s.fish===EDISI)&&!user.owned.some(n=>designOf(n)===EDISI);
+const hiddenFish=i=>pancingFish(i)?!user.owned.some(n=>designOf(n)===i):i===EDISI&&!sup?.stock?.some(s=>s.fish===EDISI)&&!user.owned.some(n=>designOf(n)===EDISI);
 const supAll=()=>[...(sup?.stock.some(s=>s.fish===EDISI&&(!supShut(s)||sup.mine?.got.some(g=>g.fish===EDISI)))?[EDISI]:[]),...supFish],supShut=s=>!!s?.until&&Date.parse(s.until)<=Date.now();
 let sup=null,supAsk=0,supTier=1,opening3=false;
 // Players who never chose a name show their number instead of a row of random letters.
