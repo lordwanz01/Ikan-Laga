@@ -1,4 +1,4 @@
-// Pesta Memancing: two weeks of fishing from three platforms. Its own coins buy rods, a rod opens the next map. A trial: only loaded for the owner (owner.js), records stay on this phone.
+// Joran Atuk: two weeks of fishing from three platforms. Its own coins buy rods, a rod opens the next map. A trial: only loaded for the owner (owner.js), records stay on this phone.
 // Three steps, by one finger: hold and let go to cast, touch GOYANG so that a fish comes sooner, then hold and let go to keep the fish inside the bar.
 // Rules first (newKail, kailStep, press, release), then drawing. All positions are parts of the height H of the screen.
 {const l=document.createElement('link');l.rel='stylesheet';l.href='pancing.css'+(document.currentScript?.src.match(/\?.*/)?.[0]||'');document.head.append(l)}
@@ -112,7 +112,7 @@ let kailBox=null,kailCv=null,kx=null;const PUJ={fish:null,fast:false,win:false};
 const kailKg=v=>(v<100?v.toFixed(2):Math.round(v))+' g',kailCm=v=>v.toFixed(1)+' cm';
 function kailOpen(){
  if(!kailBox){
-  kailBox=document.createElement('section');kailBox.id='kail';kailBox.setAttribute('aria-label','Pesta Memancing');kailBox.style.cssText='position:absolute;inset:0;z-index:7;background:#12383a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
+  kailBox=document.createElement('section');kailBox.id='kail';kailBox.setAttribute('aria-label','Joran Atuk');kailBox.style.cssText='position:absolute;inset:0;z-index:7;background:#12383a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
   kailBox.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="klLeft" style="position:absolute;left:max(2.4%,env(safe-area-inset-left));top:10px;z-index:1;display:flex;gap:12px"><button id="klBack" class="klb" data-n="Pulang" aria-label="Pulang" style="background-image:url(pancing/i_pulang.webp)"></button><button id="klHelp" class="klb" data-n="Cara main" aria-label="Cara main" style="background-image:url(pancing/i_tanya.webp)"></button></div><div id="klBar" style="position:absolute;right:max(2.4%,env(safe-area-inset-right));top:10px;z-index:1;display:flex;gap:14px">'+[['klMap','Peta','peta'],['klShop','Kedai','kedai'],['klAlbum','Album','album'],['klTop','Juara','juara']].map(([i,n,f])=>'<button id="'+i+'" class="klb" data-n="'+n+'" aria-label="'+n+'" style="background-image:url(pancing/i_'+f+'.webp)"></button>').join('')+'</div><button id="klTest" style="position:absolute;left:3%;top:84px;height:34px;min-width:58px;padding:0 14px;border:2px dashed #ffdc89;border-radius:17px;background:#04191ed9;color:#ffe1a4;font:900 13px system-ui;z-index:1">UJI</button>';
   $('trip').after(kailBox);kailCv=kailBox.firstChild;kx=kailCv.getContext('2d');
   const at=e=>{const r=kailBox.getBoundingClientRect(),up=innerHeight>innerWidth,H=up?r.width:r.height;return up?[(e.clientY-r.top)/H,(r.right-e.clientX)/H]:[(e.clientX-r.left)/H,(e.clientY-r.top)/H]};
@@ -143,7 +143,7 @@ function kailHow(){
 }
 // The poster on the first visit
 function kailHello(){
- if($('klHello'))return;const e=document.createElement('section');e.id='klHello';e.innerHTML='<h1>PESTA MEMANCING<em>3 tempat · 24 ikan laga baru · 2 minggu sahaja</em></h1><div><button id="klStart" class="gold">Jom memancing!</button><button id="klLearn">Cara main</button></div>';kailBox.append(e);
+ if($('klHello'))return;const e=document.createElement('section');e.id='klHello';e.innerHTML='<h1>JORAN ATUK<em>3 tempat · 24 ikan laga baru · 2 minggu sahaja</em></h1><div><button id="klStart" class="gold">Jom memancing!</button><button id="klLearn">Cara main</button></div>';kailBox.append(e);
  const go=()=>{kailBest.seen=1;kailSave();sfx('splash');e.classList.add('go');setTimeout(()=>e.remove(),550)};$('klStart').onclick=go;$('klLearn').onclick=()=>{go();kailHow()}
 }
 function kailGo(m){kailBest.map=m;kailSave();kailPics();const k=newKail();k.shown=KL?.shown;k.last=KL?.last||0;KL=k;kailSay(KL,kailMaps[m][2],4);kailArrive=1;sfx('splash');if(panel.open)panel.close()}
@@ -286,7 +286,7 @@ function kailPlace(m,W,H){
   for(let i=0;i<26;i++){const x=(((i*.618+Math.sin(t*.3+i)*.02)%1)+1)%1*W,y=H*(m===1?.2+.55*((i*.41)%1)+Math.sin(t*.7+i*2)*.02:1-((i*.37+t*(.03+.02*(i%3)))%1)),a=.5+.5*Math.sin(t*2+i*1.7),R=H*.016;const q=kx.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,m===1?'#e6ff9a':'#ffb040');q.addColorStop(1,'#000');kx.globalAlpha=a;kx.fillStyle=q;kx.fillRect(x-R,y-R,2*R,2*R)}kx.restore()}
 }
 function kailDraw(now){
- const K=KL;if(!K)return;if(pesta?.end&&kailBest===user.pancing&&!pestaOpen()&&['siap','kad','putus','tunggu'].includes(K.mode)){if(panel.open)panel.close();kailClose();pesta.open=false;notify('Pesta Memancing dah tamat. Terima kasih!');setTimeout(pestaAsk,2500);return}kailLink();const W=kailCv.clientWidth,H=kailCv.clientHeight;if(!W||!H)return;const dt=K.last?clamp((now-K.last)/1000,0,.05):0;K.dt=dt;K.last=now;const d=Math.min(2,devicePixelRatio);if(kailCv.width!==Math.round(W*d)||kailCv.height!==Math.round(H*d)){kailCv.width=Math.round(W*d);kailCv.height=Math.round(H*d)}
+ const K=KL;if(!K)return;if(pesta?.end&&kailBest===user.pancing&&!pestaOpen()&&['siap','kad','putus','tunggu'].includes(K.mode)){if(panel.open)panel.close();kailClose();pesta.open=false;notify('Joran Atuk dah tamat. Terima kasih!');setTimeout(pestaAsk,2500);return}kailLink();const W=kailCv.clientWidth,H=kailCv.clientHeight;if(!W||!H)return;const dt=K.last?clamp((now-K.last)/1000,0,.05):0;K.dt=dt;K.last=now;const d=Math.min(2,devicePixelRatio);if(kailCv.width!==Math.round(W*d)||kailCv.height!==Math.round(H*d)){kailCv.width=Math.round(W*d);kailCv.height=Math.round(H*d)}
  const wide=W/H;if(!panel.open){t+=dt;kailStep(K,dt,wide);for(const e of K.events.splice(0))kailSound(K,e)}
  const m=K.mode,F=K.float,rank=K.next===null?0:kailFish[K.next][1],ink=kailInk[rank];
  const X=kailFx(K);

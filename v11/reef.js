@@ -137,7 +137,7 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Ais Kepal",[0,0,1016,871,false]],["Batik Nenek",[0,0,1016,867,false]],["Songket Merah",[0,0,944,1016,false]],
  // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
  ["Raja Lubuk",[0,0,1016,707,false]],
- // Pesta Memancing (pancing.js), in the order of kailFish. KINDS: how many there are without the festival.
+ // Joran Atuk (pancing.js), in the order of kailFish. KINDS: how many there are without the festival.
  ["Senja Oren",[0,0,1016,817,true]],["Kabus Pagi",[0,0,1016,825,true]],["Asap Dapur",[0,0,1016,737,true]],["Bara Kampung",[0,0,1016,949,true]],
  ["Pinggan Nenek",[0,0,1016,689,true]],["Kelopak Raya",[0,0,1016,911,true]],["Tebuan Tanah",[0,0,1016,763,true]],["Nasi Kunyit",[0,0,1016,779,true]],
  ["Embun Malam",[0,0,1016,728,true]],["Batu Sungai",[0,0,1016,846,true]],["Laut Malam",[0,0,1016,838,true]],["Bayang Rimba",[0,0,1016,966,true]],
@@ -175,7 +175,7 @@ function choose(i){
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
-  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))?'Pesta Memancing':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
+  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))?'Joran Atuk':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
   cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();
