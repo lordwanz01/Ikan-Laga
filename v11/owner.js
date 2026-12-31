@@ -1,6 +1,7 @@
 // Tools for the owner. paya.js is the swamp he is trying. Loaded by online.js only when the server says this account is the owner.
 {
- for(const f of ['paya.js','pancing.js']){const s=document.createElement('script');s.src=f+(document.querySelector('script[src^="online.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)}
+ for(const f of ['paya.js']){const s=document.createElement('script');s.src=f+(document.querySelector('script[src^="online.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)}
+ pestaLoad().catch(()=>{});
  const COPY='ikan-owner-copy',ROW='ikan-owner-row',rowOn=()=>!!localStorage.getItem(ROW),showRow=()=>{};
  window.testMenu=()=>{
   // Keep the progress from before the first test, so it can be put back.

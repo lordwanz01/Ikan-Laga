@@ -64,7 +64,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=300';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=301';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -194,7 +194,7 @@ setInterval(()=>{if(NET&&!document.hidden&&!opening&&!$('hub').hidden&&!panel.op
 const shouts=[];let shouting=0;
 function shoutNext(){
  const e=$('shout');if(shouting>Date.now())return;e.classList.remove('on');
- if(!shouts.length||opening||typeof trip!=='undefined'&&trip?.snake)return;
+ if(!shouts.length||opening||window.kailBusy?.()||typeof trip!=='undefined'&&trip?.snake)return;
  const f=shouts.shift();if(f.kind==='news')try{localStorage.setItem('ikan-news',f.id)}catch{}
  shouting=Date.now()+(shouts.length>3?3000:5500);
  e.className='on '+(f.kind==='news'?'told':f.how==='nombor'&&+f.fish===EDISI?'kingS':champ(f)||f.how==='sokong'?'r3':'r'+f.rank);
