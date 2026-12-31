@@ -4,7 +4,8 @@ import json,re,sys
 from PIL import Image
 V='/home/claude/repos/il/v11/';D='/home/claude/ikanbaru/art/explore2/';H='/home/claude/work/kail/'
 P=json.load(open(sys.argv[1]));L=json.load(open(D+'senarai.json'));Q=json.load(open(H+'quips.json'))
-LO=[1.6,1.8,2,2.2,2.8,3.2];HI=[4.8,5.4,6,6.6,8.2,10.5];CL=[4,4.2,4.5,4.6,5.4,6];CH=[6.8,7.2,7.6,8,9.2,10.8]
+# Each rank is heavier than the one before, without overlap: on the board a Mythic beats every Legendary, and Mythics are weighed against each other.
+LO=[1,2.5,4,6,9,13];HI=[2.4,3.9,5.9,8.9,12.9,20];CL=[3.4,4.4,5.4,6.6,8.2,10];CH=[4.6,5.6,6.8,8.2,9.8,12.4]
 MAPS=[[0,1,2],[0,1,2],[0,1,2],[1,2],[2],[2]];rows=[]
 for r in range(6):
     k=sorted(x for x,v in P.items() if len(v)>2 and v[2]=='joran' and v[0]==r);assert k,'tiada rank %d'%r
@@ -12,7 +13,7 @@ for r in range(6):
     for j,x in enumerate(k):
         t=m[j%len(m)];a=t if r<4 else 0;assert P[x][1],'tiada nama '+x
         assert x in Q,'tiada kata atuk '+x
-        rows.append((t,r,x,P[x][1],round(LO[r]+.2*a,1),round(HI[r]+.4*a,1),round(CL[r]+.2*a,1),round(CH[r]+.3*a,1),Q[x]))
+        rows.append((t,r,x,P[x][1],LO[r],HI[r],CL[r],CH[r],Q[x]))
 rows.sort(key=lambda t:t[:3]);n=len(rows);names=[t[3] for t in rows];assert len(set(names))==n
 js=lambda s:"'"+s.replace("'","\\'")+"'";f=lambda v:'%g'%v
 s=open(V+'pancing.js').read();a=s.index('const kailFish=[')+len('const kailFish=[');b=s.index(" ['Selipar Jepun'")
