@@ -61,6 +61,7 @@ const turnTo=(T,o)=>{const to=Math.atan2(o.y-T.y,o.x-T.x);return Math.atan2(sin(
 const spotOf=T=>({x:T.x+cos(T.a)*AHEAD,y:T.y+sin(T.a)*AHEAD});
 // True when a circle at x, y touches a bank.
 function onBank(T,x,y,r=.13){
+ if(T.paya)return payaSd(x,y)<r;
  if(x<.2||y<.2||x>FIELD_W-.2||y>FIELD_H-.2)return true;
  for(const [a,b,c,d] of T.banks){if(x<a-.6||x>c+.6||y<b-.6||y>d+.6)continue;const l=(c-a)**2+(d-b)**2,k=l?clamp(((x-a)*(c-a)+(y-b)*(d-b))/l,0,1):0;if(hop(x,y,a+(c-a)*k,b+(d-b)*k)<.15+r)return true}
  return false

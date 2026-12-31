@@ -1,5 +1,6 @@
-// Tools for the owner. Loaded by online.js only when the server says this account is the owner.
+// Tools for the owner. paya.js is the swamp he is trying. Loaded by online.js only when the server says this account is the owner.
 {
+ {const s=document.createElement('script');s.src='paya.js'+(document.querySelector('script[src^="online.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)}
  const COPY='ikan-owner-copy',ROW='ikan-owner-row',rowOn=()=>!!localStorage.getItem(ROW),showRow=()=>{};
  window.testMenu=()=>{
   // Keep the progress from before the first test, so it can be put back.
@@ -50,7 +51,7 @@
  [['Ular',()=>{for(let i=0;i<20&&!callSnake(trip);i++);}],['Belut',()=>{trip.mode='dip';trip.dip=.8;trip.checked=true;trip.basket=null;$('scoop').hidden=true;fillBasket(trip,'eel',null)}],['Lintah',()=>callLeech(trip)]].forEach(([n,f])=>{const e=document.createElement('button');e.textContent=n;e.style.cssText='height:30px;padding:0 9px;border:1px dashed #ffdc89;border-radius:15px;background:#04191e99;color:#ffe1a4;font:700 11px system-ui';e.onclick=()=>{if(trip?.fp&&trip.mode==='walk')f()};row.append(e)});
  $('trip').insertBefore(row,$('reveal'))
  // Out of the way while the snake is here.
- setInterval(()=>{row.style.display=trip?.snake||!rowOn()?'none':'flex'},120)
+ setInterval(()=>{row.style.display=trip?.snake||trip?.paya||!rowOn()?'none':'flex'},120)
 
  const panelView=async()=>{
   const d=await ask('admin',{p_action:'info'});if(!d)return;const run=(a,args,msg)=>async()=>{if(await ask('admin',{p_action:a,p_args:args||{}})){notify(msg);poll();panelView()}};

@@ -38,7 +38,7 @@ user.trip=Object.assign({nets:NETS,at:Date.now(),bucket:[]},user.trip,{v:2});
 if(oldSave)user.trip.ketapang=true;
 user.trip.nets=Math.min(NETS,user.trip.nets);if(!Array.isArray(user.trip.bucket))user.trip.bucket=[];
 // Only the first place is open to players for now; the others are being remade like it. The owner's test menu sets allPlaces.
-const OPEN_PLACES=1,placeOpen=i=>i<OPEN_PLACES||!!window.allPlaces;
+const OPEN_PLACES=1,placeOpen=i=>i<OPEN_PLACES||!!window.allPlaces||i===1&&!!window.payaTrip; // payaTrip: paya.js, only loaded for the owner
 let trip=null;
 const pond=$('pond'),pc=pond.getContext('2d');
 // Trips that wait. extra: trips given as a gift; they come on top and are used last.
@@ -121,7 +121,7 @@ function scoopAt(T,rnd=Math.random){
  fillBasket(T,what,what==='fish'?wildFish(T.place,rank,rnd):null,rnd)
 }
 function fillBasket(T,what,fish,rnd=Math.random){
- const key=T.fp&&(what==='trash'||what==='useful')?keyDraw(T,rnd):-1;if(key>=0)what='kunci';
+ const key=T.fp&&!T.paya&&(what==='trash'||what==='useful')?keyDraw(T,rnd):-1;if(key>=0)what='kunci';
  const B=T.basket={what,items:[],x:(rnd()-.5)*.5,y:(rnd()-.5)*.44,t:0,open:0,wiggle:.9+rnd()*1.4};
  if(what==='fish')B.fish=fish;if(key>=0)B.id=key;
  if(what==='eel')B.eel=newEel(rnd);
@@ -165,7 +165,7 @@ function tripMenu(){
  if(user.trip.bucket.length)return sortView();
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
- show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':!i&&user.trip.dry>=DRY?'<span class="r2">Trip ini: EPIC pasti keluar!</span>':!i&&user.trip.dry>1?'<span class="r2">EPIC pasti dalam '+(DRY+1-user.trip.dry)+' trip</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
+ show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':i===1&&window.payaTrip?'<span class="r3">Percubaan OWNER</span>':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':!i&&user.trip.dry>=DRY?'<span class="r2">Trip ini: EPIC pasti keluar!</span>':!i&&user.trip.dry>1?'<span class="r2">EPIC pasti dalam '+(DRY+1-user.trip.dry)+' trip</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
  $('mythBar').onclick=mythView;$('hartaBar').onclick=()=>hartaBook();$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
@@ -186,6 +186,7 @@ const art={};
 function loadArt(names){for(const n of names)if(!art[n]){const i=new Image;i.onerror=()=>delete art[n];i.src='explore/'+n+'.webp';art[n]=i}}
 const loaded=i=>i&&i.complete&&i.naturalWidth;
 function startTrip(i,practice=null){
+ if(i===1&&!practice&&window.payaTrip)return payaTrip();
  if(!practice){if(!placeOpen(i)||user.trip.bucket.length)return;
  if(!nets())return notify('Trip habis. Tunggu sekejap');
  if(!i&&!user.trained.cedok&&!window.allPlaces)return trainAsk()}
@@ -201,10 +202,10 @@ function say(text,time=1.8){$('tripTip').textContent=text;trip.tip=time}
 function tripHud(){
  const T=trip,s=Math.ceil(T.time),text=T.train?'Latihan':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  if($('tripTime').textContent!==text){$('tripTime').textContent=text;$('tripTime').classList.toggle('low',s<=15)}
- const bag='Sodok '+T.scoops+' · Baldi '+user.trip.bucket.length;if($('nets').textContent!==bag)$('nets').textContent=bag
+ const bag='Sodok '+T.scoops+' · Baldi '+(T.pail||user.trip.bucket).length;if($('nets').textContent!==bag)$('nets').textContent=bag
 }
 function endTrip(why=''){
- const T=trip;if(!T)return;if(T.train)return endTrain(false);
+ const T=trip;if(!T)return;if(T.paya)return payaEnd(why);if(T.train)return endTrain(false);
  const help=T.got.fish||T.got.coins?growBoost(8):'';
  user.coins+=T.got.coins;
  // Trips of a minute or more without an Epic or better are counted; after five of them the next one holds an Epic for sure.
@@ -226,6 +227,7 @@ function nextScoop(){
  T.mode='walk';$('scoop').hidden=false;tripHud()
 }
 function reveal(){
+ if(trip.paya)return payaReveal();
  const T=trip,f=T.basket.fish,keep=!T.train||T.train==='cedok'&&!user.trained.cedok;
  if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train){did('ikan');if([2,3,4].includes(f.rank)){T.got.epic=1;user.trip.dry=0}}if(T.gotFirst)user.trip.lucky=1;T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
@@ -250,7 +252,7 @@ function sortView(note=''){
 
 // ---- Events from the rules ----
 function tripEvent([name,x]){
- const T=trip;
+ const T=trip;if(T.paya){payaEvent([name,x]);if(trip!==T)return}
  if(name==='bubble'){if(x.tuft)sfx('swipe');else if(x.kind){say(signs[x.kind][3],3);sfx('sign'+x.kind)}else sfx('pop')}
  if(name==='slip')T.slipped=true;
  if(name==='lucky')say('Buih UNGU! Ikut anak panah, jalan perlahan',7);
@@ -282,8 +284,8 @@ function tripEvent([name,x]){
   if(B.fish){B.pic=new Image;B.pic.src='fish/'+(BABY+1)+'.webp'} // what it is stays secret until it is grown
  }
  if(name==='swipe')sfx('swipe');
- if(name==='lift'&&!T.train)did('cedok');
- if(name==='litter'){if(!T.train)did('sampah');(T.floats??=[]).push({x:x.x,y:x.y,t:0,text:'+5'});sfx('coin')}
+ if(name==='lift'&&!T.train&&!T.paya)did('cedok');
+ if(name==='litter'){if(!T.train&&!T.paya)did('sampah');(T.floats??=[]).push({x:x.x,y:x.y,t:0,text:'+5'});sfx('coin')}
  if(name==='open'){
   $('sweepAll').hidden=true;
   if(x.what==='fish')say('Ada ikan!',1);
@@ -498,14 +500,14 @@ function drawTrip(now){
  const T=trip;if(!T)return;
  const dt=T.last?clamp((now-T.last)/1000,0,.05):0;T.last=now;
  const W=pond.clientWidth,H=pond.clientHeight;if(!W||!H)return;
- if(T.fp&&dt){slow+=(dt-slow)*.03;if(slow>.034&&quality>.55&&T.time<SAWAH_TIME-2){quality-=.22;slow=.016}}
+ if(T.fp&&dt){slow+=(dt-slow)*.03;if(slow>.034&&quality>.55&&T.time<(T.paya?PAYA_TIME:SAWAH_TIME)-2){quality-=.22;slow=.016}}
  const k=Math.min(2,devicePixelRatio)*(T.fp?quality:1);
  if(pond.width!==Math.round(W*k)||pond.height!==Math.round(H*k)){pond.width=Math.round(W*k);pond.height=Math.round(H*k)}
  if(!panel.open){
   t+=dt;
   const kx=(held.KeyD||held.ArrowRight||0)-(held.KeyA||held.ArrowLeft||0),ky=(held.KeyS||held.ArrowDown||0)-(held.KeyW||held.ArrowUp||0),ks=(held.ShiftLeft||held.ShiftRight?1:CALM/RUN*.97)/(Math.hypot(kx,ky)||1);
   if(T.fp&&(held.KeyQ||held.KeyE))T.turn=(T.turn||0)+((held.KeyE||0)-(held.KeyQ||0))*1.5*dt;
-  (T.fp?sawahStep:walkStep)(T,dt,kx||ky?{x:kx*ks,y:ky*ks}:stick?{x:stick.dx,y:stick.dy}:{x:0,y:0});
+  (T.paya?payaStep:T.fp?sawahStep:walkStep)(T,dt,kx||ky?{x:kx*ks,y:ky*ks}:stick?{x:stick.dx,y:stick.dy}:{x:0,y:0});
   lifeStep(T,dt);
   // Water flies when the basket goes in and again when it comes out.
   if(T.mode==='dip'){const p=tip(T);if(T.wetAt!==T.scoops&&T.dip>.16){T.wetAt=T.scoops;T.shake=1;spray(T,T.fp?46:34,p.x,p.y,T.fp?1.5:1);T.rings.push({...p,t:0,big:true})}else if(T.upAt!==T.scoops&&T.dip>.5){T.upAt=T.scoops;T.shake=.5;spray(T,18,p.x,p.y,T.fp?1.1:.6);T.rings.push({...p,t:0,big:true})}}
@@ -518,7 +520,7 @@ function drawTrip(now){
   if(T.mode==='walk'&&T.time<=0)return endTrip('Masa tamat.')
  }
  pc.setTransform(k,0,0,k,0,0);
- T.fp?drawSawah(T,W,H):drawSwamp(T,W,H);
+ T.paya?drawPaya(T,W,H):T.fp?drawSawah(T,W,H):drawSwamp(T,W,H);
  if(T.mode==='basket')drawBasket(T,W,H);
  drawStick()
 }

@@ -117,7 +117,7 @@ function keyDraw(T,rnd){
  p.dry=0;const left=[0,1,2].filter(k=>!p.k[k]);return left[Math.floor(rnd()*left.length)]
 }
 const keyRow=(hot=-1)=>'<div class="keys3">'+[0,1,2].map(k=>'<span class="'+(k===hot?'hot':'')+'"><img class="'+(user.peti?.k[k]?'':'no3')+'" alt="'+keyName[k]+'" src="'+keyPic(k)+'"></span>').join('')+'</div>';
-function petiHud(){const e=$('petiHud'),p=user.peti;e.hidden=!p||!trip?.fp||!!trip.train;if(!e.hidden)e.innerHTML='<img alt="Peti" src="'+petiPic()+'">'+[0,1,2].map(k=>'<img class="'+(p.k[k]?'':'no3')+'" alt="" src="'+keyPic(k)+'">').join('')}
+function petiHud(){const e=$('petiHud'),p=user.peti;e.hidden=!p||!trip?.fp||!!trip.train||!!trip.paya;if(!e.hidden)e.innerHTML='<img alt="Peti" src="'+petiPic()+'">'+[0,1,2].map(k=>'<img class="'+(p.k[k]?'':'no3')+'" alt="" src="'+keyPic(k)+'">').join('')}
 function petiShow(img,glow,head,name,text,go){
  const T=trip;T.mode='show';save();tripHud();petiHud();$('sweepAll').hidden=true;$('tripTip').textContent='';
  $('reveal').innerHTML='<img alt="" src="'+img+'"><div><b class="r3">'+head+'</b><h3>'+name+'</h3>'+text+(go?'<button id="petiGo" class="gold">Buka peti!</button>':'')+'<button id="goOn" class="'+(go?'later':'')+'">'+(T.scoops<1||T.time<=0?'Pulang':'Teruskan')+'</button></div>';
