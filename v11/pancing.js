@@ -48,14 +48,15 @@ function kailPick(luck,rnd=Math.random,map=kailBest.map,rod=kailBest.rod){
 const kailSize=(i,perfect,rnd=Math.random)=>{const f=kailFish[i],q=Math.min(1,rnd()**(perfect?1.5:2.3)),kg=f[2]*(f[3]/f[2])**q;return {kg,cm:f[4]+(f[5]-f[4])*q**.9*(.96+rnd()*.08)}};
 // How a fish fights: [how fast it moves, how far each move goes, rest between moves]. Rarer is wilder.
 const kailFight=[[.45,.26,1.5],[.55,.32,1.4],[.68,.4,1.3],[.82,.47,1.2],[.87,.5,1.15],[.94,.55,1.08]];
+const GOYANG=3.6; // how long one button stays, in seconds
 // learn: the first visit is a lesson that must be finished (kailBest.learn: 1 = has caught the first fish, 2 = has read the pages)
-const newKail=()=>({mode:'siap',learn:!kailBest.learn,hits:0,t:0,power:0,luck:0,shake:[],wait:0,next:null,w:kailRods[kailBest.rod][3],bar:{x:.36,v:0},fish:{x:.5,v:0,to:.5,rest:0},got:.32,hold:false,clean:true,cast:null,say:'',sayT:0,cam:{x:0,y:0,z:1},float:{x:1.35,y:.72,up:0},rings:[],drops:[],news:null,events:[],pull:0,seed:0});
+const newKail=()=>({mode:'siap',learn:!kailBest.learn,hits:0,pops:[],combo:0,t:0,power:0,luck:0,shake:[],wait:0,next:null,w:kailRods[kailBest.rod][3],bar:{x:.36,v:0},fish:{x:.5,v:0,to:.5,rest:0},got:.32,hold:false,clean:true,cast:null,say:'',sayT:0,cam:{x:0,y:0,z:1},float:{x:1.35,y:.72,up:0},rings:[],drops:[],news:null,events:[],pull:0,seed:0});
 let KL=null;
 const kailSay=(K,s,t=2)=>{K.say=s;K.sayT=t};
 const kailTo=(K,m)=>{K.mode=m;K.t=0};
 function kailPress(K,x,y){
  if(K.mode==='siap'){kailTo(K,'kuasa');K.hold=true;K.events.push('ayun');return}
- if(K.mode==='tunggu'){const s=K.shake.find(s=>Math.hypot(s.x-x,s.y-y)<s.r*1.15);if(s){s.hit=.35;K.wait-=2.1;if(K.learn&&++K.hits>1)K.wait=.7;K.jerk=1;K.events.push('goyang');return}}
+ if(K.mode==='tunggu'){const s=K.shake.find(s=>Math.hypot(s.x-x,s.y-y)<s.r*1.15);if(s){s.hit=.35;K.wait-=1.9;K.combo=(K.combo||0)+1;K.shakeT=Math.min(K.shakeT,.42);K.pops.push({x:s.x,y:s.y,t:0,n:K.combo});if(K.learn&&++K.hits>1)K.wait=.7;K.jerk=1;K.events.push('goyang');return}}
  if(K.mode==='naik'&&K.t>1.2&&K.beat===2&&K.t>kailFx(K).C+.5){kailTo(K,'kad');K.events.push('kad');return}
  if(K.mode==='kad'&&K.t>.7){K.news=null;kailTo(K,'siap');if(K.learn){K.learn=false;kailGuide(1,true);return}if(K.rich){kailSay(K,'Syiling cukup! Beli '+K.rich+' di Kedai',4);K.events.push('kaya');K.rich=null}return}
  if(K.mode==='putus'&&K.t>.9){kailTo(K,'siap');return}
@@ -67,16 +68,16 @@ function kailRelease(K){
 }
 const kailTouch=(K,x,y)=>{K.rings.push({x,y,t:0});for(let i=0;i<16;i++){const a=Math.random()*7,v=.1+Math.random()*.3;K.drops.push({x,y,vx:Math.cos(a)*v*.7,vy:-.25-Math.random()*.45,t:0})}};
 function kailStep(K,dt,wide,rnd=Math.random){
- K.t+=dt;K.sayT=Math.max(0,K.sayT-dt);K.jerk=Math.max(0,(K.jerk||0)-dt*4);for(const r of K.rings)r.t+=dt;K.rings=K.rings.filter(r=>r.t<1.8);for(const d of K.drops){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=1.3*dt}K.drops=K.drops.filter(d=>d.t<1);
+ K.t+=dt;K.sayT=Math.max(0,K.sayT-dt);K.jerk=Math.max(0,(K.jerk||0)-dt*4);for(const r of K.rings)r.t+=dt;for(const o of K.pops)o.t+=dt;K.pops=K.pops.filter(o=>o.t<.7);K.rings=K.rings.filter(r=>r.t<1.8);for(const d of K.drops){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=1.3*dt}K.drops=K.drops.filter(d=>d.t<1);
  const F=K.float;
  if(K.mode==='kuasa')K.power=.5-.5*Math.cos(K.t*3.6);
  if(K.mode==='lontar'){
   const q=Math.min(1,K.t/.95),x0=K.tip?.[0]??.9,y0=K.tip?.[1]??.3,x1=wide*.5+(wide*.5-.28)*K.far*.86,y1=.66+.1*K.far;if(K.t<.22){F.x=x0;F.y=y0}else{const u=(K.t-.22)/.73;F.x=x0+(x1-x0)*Math.min(1,u);F.y=y0+(y1-y0)*Math.min(1,u)-Math.sin(Math.min(1,u)*Math.PI)*.22}
-  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(8+rnd()*6)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=1.1;K.shake=[];K.next=PUJ.fish??kailPick(K.luck,rnd);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
+  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(8+rnd()*6)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=.8;K.shake=[];K.combo=0;K.next=PUJ.fish??kailPick(K.luck,rnd);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
  }
  if(K.mode==='tunggu'){
-  K.wait-=dt;if((K.shakeT-=dt)<0&&K.shake.length<1&&K.wait>1){K.shakeT=.35+rnd()*.5;const r=.12;K.shake.push(K.learn?{x:wide*.5+(K.hits?.3:-.3),y:.5,r:.14,t:0}:{x:.42+rnd()*(wide-.95),y:.3+rnd()*.46,r,t:0})}
-  for(const s of K.shake){s.t+=dt;if(s.hit)s.hit-=dt}if(K.learn)for(const s of K.shake)if(!s.hit)s.t=Math.min(s.t,1);K.shake=K.shake.filter(s=>s.t<2.1&&!(s.hit<=0));
+  K.wait-=dt;if((K.shakeT-=dt)<0&&K.shake.length<1&&K.wait>1){K.shakeT=.3+rnd()*.3;const r=.12;K.shake.push(K.learn?{x:wide*.5+(K.hits?.3:-.3),y:.5,r:.14,t:0}:{x:.42+rnd()*(wide-.95),y:.3+rnd()*.46,r,t:0})}
+  for(const s of K.shake){s.t+=dt;if(s.hit)s.hit-=dt}if(K.learn)for(const s of K.shake)if(!s.hit)s.t=Math.min(s.t,1);K.shake=K.shake.filter(s=>s.t<GOYANG&&!(s.hit<=0));
   if((K.rip=(K.rip||0)-dt)<0){K.rip=1.1+rnd();K.rings.push({x:F.x,y:F.y,t:.3,small:1})}
   if(K.wait<=0){K.shake=[];kailTo(K,'sambar');kailTouch(K,F.x,F.y);K.events.push('sambar')}
  }
@@ -299,7 +300,7 @@ function kailPlace(m,W,H){
 }
 function kailDraw(now){
  const K=KL;if(!K)return;if(pesta?.end&&kailBest===user.pancing&&!pestaOpen()&&['siap','kad','putus','tunggu'].includes(K.mode)){if(panel.open)panel.close();kailClose();pesta.open=false;notify('Joran Atuk dah tamat. Terima kasih!');setTimeout(pestaAsk,2500);return}kailLink();const W=kailCv.clientWidth,H=kailCv.clientHeight;if(!W||!H)return;const dt=K.last?clamp((now-K.last)/1000,0,.05):0;K.dt=dt;K.last=now;const d=Math.min(2,devicePixelRatio);if(kailCv.width!==Math.round(W*d)||kailCv.height!==Math.round(H*d)){kailCv.width=Math.round(W*d);kailCv.height=Math.round(H*d)}
- const wide=W/H;if(!panel.open){t+=dt;kailStep(K,dt,wide);for(const e of K.events.splice(0))kailSound(K,e)}
+ const wide=W/H;if(!panel.open){t+=dt;kailStep(K,dt,wide);kailFeel(K,dt);for(const e of K.events.splice(0))kailSound(K,e)}
  const m=K.mode,F=K.float,rank=K.next===null?0:kailFish[K.next][1],ink=kailInk[rank];
  const X=kailFx(K);
  if(!kailReady()){kx.setTransform(d,0,0,d,0,0);kx.fillStyle='#0b3036';kx.fillRect(0,0,W,H);kailText('Menyiapkan jeti'+'.'.repeat(1+Math.floor(t*2)%3),W/2,H/2,H*.07,'#ffe9b0');K.mode==='siap'||kailTo(K,'siap');return}
@@ -320,8 +321,8 @@ function kailDraw(now){
  else if(m==='siap'||m==='kuasa'){kx.strokeStyle='#fffdf0';kx.lineWidth=1.5;kx.beginPath();kx.moveTo(...tip);kx.lineTo(tip[0],tip[1]+H*.1);kx.stroke();if(loaded(kailPic.pelampung))kx.drawImage(kailPic.pelampung,tip[0]-H*.016,tip[1]+H*.095,H*.032,H*.0723)}
  for(const p of K.drops){kx.globalAlpha=1-p.t;kx.fillStyle='#eafff8';kx.beginPath();kx.arc(p.x*H,p.y*H,H*.006*(1.4-p.t),0,2*PI);kx.fill()}kx.globalAlpha=1;
  if(m==='naik'||m==='kad'){
-  const i=K.news.i,rk=X.r,end={x:wide*.5+.36,y:.62,w:.5+.045*rk},top={x:rk<3?end.x:wide*.5+(rk===5?.13:0),y:rk<3?end.y:rk===5?.36:.43,w:rk<3?end.w:.72+.06*rk},up=X.up,P=m==='naik'?{x:F.x+(top.x-F.x)*up,y:F.y+(top.y-F.y)*up-(rk<3?Math.sin(up*PI)*.3:Math.sin(up*PI)*.1),w:top.w*(.25+.5*up+.25*(1-X.white)*(rk<3?1:ez(up)))+(rk<3?top.w*.25*up*X.white:0)}:K.fp||top;
-  if(m==='kad')for(const k of ['x','y','w'])P[k]+=(end[k]-P[k])*Math.min(1,dt*4.5);K.fp={...P};
+  const i=K.news.i,rk=X.r,end={x:wide*.5+.24,y:.41,w:1.02+.03*rk},top={x:rk<3?end.x:wide*.5+(rk===5?.13:0),y:rk<3?end.y:rk===5?.37:.42,w:rk<3?end.w:rk===5?1.06:1.08},up=X.up,P=m==='naik'?{x:F.x+(top.x-F.x)*up,y:F.y+(top.y-F.y)*up-(rk<3?Math.sin(up*PI)*.3:Math.sin(up*PI)*.1),w:top.w*(.25+.5*up+.25*(1-X.white)*(rk<3?1:ez(up)))+(rk<3?top.w*.25*up*X.white:0)}:K.fp||top;
+  if(m==='kad')for(const k of ['x','y','w'])P[k]+=(end[k]-P[k])*Math.min(1,dt*4.5);const pop=m==='kad'?1+.13*Math.exp(-K.t*6)*Math.sin(K.t*17):1;K.fp={...P};
   const sx=x=>wide/2+(x-hx)*C.z+jig/H,sy=y=>.5+(y-hy)*C.z+jig2/H;
   // The world goes dark in the colour of the rank, then the light lies over it.
   kx.save();kx.setTransform(d,0,0,d,0,0);if(X.dark>0){const [c,a]=kailMood[rk];kx.globalCompositeOperation='multiply';kx.globalAlpha=X.dark*a;kx.fillStyle=c;kx.fillRect(0,0,W,H);kx.globalAlpha=1}
@@ -340,7 +341,7 @@ function kailDraw(now){
   if(X.beam>.05){kx.save();kx.globalCompositeOperation='lighter';const n=14+rk*9;for(let j=0;j<n;j++){const q=kailBit(j,t*(.55+.5*kailBit(j*3,.1))),bx=F.x+(kailBit(j*7,.4)-.5)*(.17+.05*rk)*(1+q*.5),by=F.y-q*(.75+.05*rk),z=(.006+.013*kailBit(j*5,.2))*(1-q*.5);kx.globalAlpha=X.beam*Math.sin(q*PI)*.9;const g=kx.createRadialGradient(bx*H,by*H,0,bx*H,by*H,z*H*1.6);g.addColorStop(0,'#fff');g.addColorStop(.45,ink);g.addColorStop(1,ink+'00');kx.fillStyle=g;kx.fillRect((bx-z*1.6)*H,(by-z*1.6)*H,z*3.2*H,z*3.2*H)}kx.restore()}
   // The ball of light over the float while the water turns
   if(m==='naik'&&rk>2&&K.t<X.A){const q=K.t/X.A,R=H*(.012+.05*q*q)*(1+.12*Math.sin(t*26)),bx=F.x*H,by=(F.y-.03-.07*q)*H;kx.save();kx.globalCompositeOperation='lighter';for(const [k,c] of [[3.2,ink+'66'],[1.7,ink],[1,'#ffffff']]){const g=kx.createRadialGradient(bx,by,0,bx,by,R*k);g.addColorStop(0,c);g.addColorStop(1,ink+'00');kx.fillStyle=g;kx.fillRect(bx-R*k,by-R*k,2*R*k,2*R*k)}for(let j=0;j<18;j++){const v=1-kailBit(j,t*1.3),A=j*2.4+v*4;kx.globalAlpha=(1-v)*q;kx.fillStyle='#fff';kx.beginPath();kx.arc(bx+Math.cos(A)*v*H*.26,by+Math.sin(A)*v*H*.13,H*.004,0,7);kx.fill()}kx.restore()}
-  if(m==='kad'||X.up>.02)kailShow(i,P.x*H,(P.y+(m==='kad'?Math.sin(t*1.8)*.008:0))*H,P.w*H,{rot:m==='naik'&&rk<3?(1-up)*-1.1+Math.sin(t*16)*.1:m==='naik'?(1-up)*-.9+Math.sin(t*2)*.04:Math.sin(t*1.4)*.03,white:X.white,still:i===JUNK,ink});
+  if(m==='kad'||X.up>.02)kailShow(i,P.x*H,(P.y+(m==='kad'?Math.sin(t*1.8)*.008:0))*H,P.w*pop*H,{rot:m==='naik'&&rk<3?(1-up)*-1.1+Math.sin(t*16)*.1:m==='naik'?(1-up)*-.9+Math.sin(t*2)*.04:Math.sin(t*1.4)*.03,white:X.white,still:i===JUNK,ink});
   if(rk===5)kailNaga(K,H,wide,say,leave,true);
   if(m==='naik'&&rk>2&&K.t>X.C-.12){const q=(K.t-X.C+.12)/.8;if(q<1){const w=H*(rk===5?3:2.4)*(.3+.9*ez(q*2.2));kailGleam('bintang',glow,P.x*H,P.y*H,w,(1-q)*1.1,{rot:q*.5,heart:.7});kailGleam('bintang','#ffffff',P.x*H,P.y*H,w*.6,1-q,{rot:.78-q*.4,heart:0})}}
   if(m==='naik'&&rk<3){const q=K.t/kailLong[rk];if(q>.6)kailGleam('bintang',glow,P.x*H,P.y*H,H*(.5+.25*rk)*ez((q-.6)*4),(1-q)*2,{rot:q,heart:1})}
@@ -354,18 +355,20 @@ function kailDraw(now){
 function kailFront(K,W,H,wide,rank,ink){
  const m=K.mode,box=(x,y,w,h,r,c,s,l=2)=>{kx.beginPath();kx.roundRect?kx.roundRect(x,y,w,h,r):kx.rect(x,y,w,h);kx.fillStyle=c;kx.fill();if(s){kx.strokeStyle=s;kx.lineWidth=l;kx.stroke()}};
  if(m==='kuasa'){const w=H*.05,h=H*.42,x=H*.98,y=H*(K.learn?.29:.12),p=K.power;box(x,y,w,h,w/2,'#04191ee0','#fff6d8',3);const g=kx.createLinearGradient(0,y+h,0,y);g.addColorStop(0,'#e2452f');g.addColorStop(.55,'#ffc22e');g.addColorStop(.92,'#7dff8e');kx.save();kx.beginPath();kx.roundRect?.(x+4,y+4,w-8,h-8,w/2);kx.clip();kx.fillStyle=g;kx.fillRect(x,y+h*(1-p),w,h*p);kx.fillStyle='#7dff8e66';kx.fillRect(x,y,w,h*.09);kx.restore();kx.fillStyle='#fff';kx.fillRect(x-H*.012,y+h*(1-p)-2,w+H*.024,4);kailText('Lepas di hijau!',x+w/2,y+h+H*.05,H*.045,p>.93?'#8dff9a':'#fff')}
- if(m==='tunggu')for(const s of K.shake){const a=Math.min(1,s.t*6,(2.1-s.t)*4),k=s.hit?1+(.35-s.hit)*1.6:(.85+.15*Math.min(1,s.t*5))*(1+.04*Math.sin(t*10)),r=s.r*H*k;kx.save();kx.globalAlpha=Math.max(0,s.hit?s.hit*2.8:a);kx.translate(s.x*H,s.y*H);kx.beginPath();kx.arc(0,0,r,0,2*PI);kx.fillStyle='#ffc93a';kx.fill();kx.lineWidth=5;kx.strokeStyle='#fff7d6';kx.stroke();kx.beginPath();kx.arc(0,0,r+7,-PI/2,-PI/2+2*PI*(1-s.t/2.1));kx.strokeStyle='#ffffffcc';kx.lineWidth=4;kx.stroke();kailText('GOYANG',0,0,H*.05,'#fff');kx.restore()}
+ if(m==='tunggu')for(const s of K.shake){const a=Math.min(1,s.t*6,(GOYANG-s.t)*4),k=s.hit?1+(.35-s.hit)*1.6:(.85+.15*Math.min(1,s.t*5))*(1+.04*Math.sin(t*10)),r=s.r*H*k;kx.save();kx.globalAlpha=Math.max(0,s.hit?s.hit*2.8:a);kx.translate(s.x*H,s.y*H);kx.beginPath();kx.arc(0,0,r,0,2*PI);kx.fillStyle='#ffc93a';kx.fill();kx.lineWidth=5;kx.strokeStyle='#fff7d6';kx.stroke();kx.beginPath();kx.arc(0,0,r+7,-PI/2,-PI/2+2*PI*(1-s.t/GOYANG));kx.strokeStyle='#ffffffcc';kx.lineWidth=4;kx.stroke();kailText('GOYANG',0,0,H*.05,'#fff');kx.restore()}
+ for(const o of K.pops){const q=o.t/.7,e=1-(1-q)**3,X0=o.x*H,Y0=o.y*H;kx.save();kx.globalAlpha=1-q;kx.strokeStyle='#ffe58a';kx.lineWidth=H*.02*(1-q)+1;kx.beginPath();kx.arc(X0,Y0,H*(.1+.13*e),0,2*PI);kx.stroke();for(let j=0;j<12;j++){const a=j*.5236+o.n,v=H*(.08+.17*e);kx.fillStyle=j%3?'#ffd24a':'#fff';kx.beginPath();kx.arc(X0+Math.cos(a)*v,Y0+Math.sin(a)*v,H*.013*(1-q),0,2*PI);kx.fill()}kx.restore();kx.globalAlpha=Math.min(1,(1-q)*2);kailText(o.n>1?o.n+'x':'Mantap!',X0,Y0-H*(.08+.1*e),H*(.06+.006*Math.min(6,o.n)),'#ffe58a');kx.globalAlpha=1}
  if(m==='tarik'){const w=Math.min(W*.66,H*1.5),h=H*.1,x=W/2-w/2,y=H*.8,B=K.bar,on=K.inside;box(x-6,y-6,w+12,h+12,H*.035,'#04191ef0','#fff6d8',3);box(x+B.x*w,y+4,K.w*w,h-8,H*.022,on?'#f4fff6':'#ff8f78',on?'#7dff9a':'#d3200f',3);
   if(!on)kx.globalAlpha=1;const fx=x+K.fish.x*w;kx.fillStyle=on?'#0a2a3088':'#ffffff66';kx.fillRect(fx-H*.006,y,H*.012,h);const im=KA[K.next],q=H*.13;kx.save();kx.translate(fx,y+h/2);if(K.fish.v<0)kx.scale(-1,1);kx.filter='none';kx.globalCompositeOperation='source-over';const sh=on?'dark':'pale';if(loaded(KA[sh]??=kailShade(on?'#0a2a30':'#ffffff')))kx.drawImage(KA[sh],-q/2,-q/4,q,q/2);kx.restore();
   box(x,y+h+H*.022,w,H*.026,H*.013,'#04191ef0');box(x,y+h+H*.022,Math.max(H*.026,w*clamp(K.got,0,1)),H*.026,H*.013,K.got<.2?'#ff5a3c':K.got<.5?'#ffc22e':'#7dff9a');kailText(K.t<1.6?'TAHAN = kanan · LEPAS = kiri':K.clean?'Kekalkan ikan dalam bar!':on?'Bagus, tahan!':'Ikan keluar bar!',W/2,y-H*.05,H*.05,on||K.t<1.6?'#fff':'#ff9a80')}
- if(m==='kad'){const n=K.news,f=kailFish[n.i],k=Math.min(1,K.t/.25),w=H*1.12,h=H*.32,x=Math.max(H*.86,W/2-w/2+H*.3),y=H*.045-(1-k)*H*.34;kx.globalAlpha=k;const g=kx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#06222aF5');g.addColorStop(1,'#0c1a20F5');box(x,y,w,h,H*.03,g,ink,4);{const fr=kailPic['k'+f[1]],cx=x+h*.47,cy=y+h/2,fh=h*1.12,im=KA[n.i];if(loaded(fr)){const fw=fh*fr.naturalWidth/fr.naturalHeight,g2=kx.createRadialGradient(cx,cy,0,cx,cy,fh*.5);g2.addColorStop(0,kailDeep[f[1]]);g2.addColorStop(1,'#03171c');kx.fillStyle=g2;kx.fillRect(cx-fw*.4,cy-fh*.42,fw*.8,fh*.84);if(loaded(im)){const q=Math.min(fw*.74/im.naturalWidth,fh*.6/im.naturalHeight);kx.drawImage(im,cx-im.naturalWidth*q/2,cy-im.naturalHeight*q/2,im.naturalWidth*q,im.naturalHeight*q)}kx.drawImage(fr,cx-fw/2,cy-fh/2,fw,fh)}}
-  const c=x+h+(w-h)/2;kailText((rank>3?'★ ':'')+kailRank[f[1]].toUpperCase()+(rank>3?' ★':''),c,y+h*.14,H*.042,ink);kailText(f[0],c,y+h*.33,H*.078,'#fff');kailText(kailKg(n.kg)+'  |  '+kailCm(n.cm)+(n.pay?'  |  +'+n.pay+' syiling'+(n.twice?' (x2)':''):''),c,y+h*.54,H*.046,'#fff');kailText(n.fresh?'IKAN BARU! MASUK AKUARIUM':n.best?'REKOD BARU! · auto jual':n.clean?'SEMPURNA! x1.5 · auto jual':'Auto jual · rekod awak '+kailKg(kailBest.fish[n.i].kg),c,y+h*.72,H*.04,'#ffd24a');kailText((f[6]<0?'Bukan ikan pun…':kailMaps[f[6]][0]+' '+kailGot(f[6])+'/8')+(n.clean&&(n.fresh||n.best)?' · Tangkapan sempurna':''),c,y+h*.88,H*.034,'#bfe0d6');kx.globalAlpha=1;if(K.t>1.4)kailText('Tekan untuk baling lagi',W/2,H*.95,H*.045,'#ffffffcc')}
+ if(m==='kad'){const n=K.news,f=kailFish[n.i],k=ez(K.t/.3),cx=W/2,g=kx.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'#02141a00');g.addColorStop(.45,'#02141ab8');g.addColorStop(1,'#02141af0');kx.globalAlpha=k;kx.fillStyle=g;kx.fillRect(0,H*.6,W,H*.4);const up=(1-k)*H*.08,z=1+.16*Math.exp(-K.t*7)*Math.cos(K.t*15);
+  kailText((rank>3?'★ ':'')+kailRank[f[1]].toUpperCase()+(rank>3?' ★':''),cx,H*.725+up,H*.044,ink);kailText(f[0],cx,H*.79+up,H*.094*z,'#fff');kailText(kailKg(n.kg)+'   ·   '+kailCm(n.cm)+(n.pay?'   ·   +'+n.pay+' syiling'+(n.twice?' (x2)':''):''),cx,H*.868+up,H*.05,'#ffe58a');
+  kailText(n.fresh?'IKAN BARU! MASUK AKUARIUM':n.best?'REKOD BARU! · auto jual':n.clean?'SEMPURNA! x1.5 · auto jual':'Auto jual · rekod awak '+kailKg(kailBest.fish[n.i].kg),cx,H*.923+up,H*.037,n.fresh||n.best||n.clean?'#8dff9a':'#bfe0d6');kx.globalAlpha=1;if(K.t>1)kailText('Tekan untuk baling lagi',cx,H*.97,H*.03,'#ffffffaa')}
  if(['siap','tunggu'].includes(m)&&!K.learn&&kailBest.last.length){const x=H*.06,y=H*.75,w=H*.5;box(x,y,w,H*.05+kailBest.last.length*H*.045,H*.018,'#04191eb8');kx.lineWidth=3;kailText('TANGKAPAN TERAKHIR',x+w/2,y+H*.027,H*.028,'#ffd24a');kailBest.last.forEach(([i,kg],j)=>{kailText(kailFish[i][0],x+H*.02,y+H*.073+j*H*.045,H*.032,kailInk[kailFish[i][1]],'left');kailText(kailKg(kg),x+w-H*.02,y+H*.073+j*H*.045,H*.032,'#fff','right')})}
- if(m!=='naik'&&!K.learn){K.shown=K.shown??kailBest.coins;K.shown+=(kailBest.coins-K.shown)*.12;if(Math.abs(kailBest.coins-K.shown)<.6)K.shown=kailBest.coins;const s0=Math.round(K.shown).toLocaleString('en'),nx=kailRods[kailBest.own+1],y=m==='kad'?H*.42:H*.255,w=H*.42,x=W*.97-w,up=K.shown<kailBest.coins;box(x,y-H*.035,w,H*.07,H*.035,'#04191ed9',up?'#ffd24a':'#c99b3a',2);if(loaded(kailPic.syiling)){const q=H*.075*(up?1.25:1);kx.drawImage(kailPic.syiling,x+H*.034-q/2,y-q/2,q,q)}kailText(s0+(nx?' / '+nx[1].toLocaleString('en'):''),x+w/2+H*.025,y,H*.036,'#ffe7a0');if(m==='siap'||m==='kuasa'||m==='tunggu')kailText(kailMaps[kailBest.map][0]+(kailDay().today<KAIL_X2?' · x2 lagi '+(KAIL_X2-kailBest.today):'')+(kailBest.bait?' · Umpan '+kailBest.bait:''),x+w,y+H*.07,H*.034,'#fff','right')}
+ if(m!=='naik'&&!K.learn){K.shown=K.shown??kailBest.coins;K.shown+=(kailBest.coins-K.shown)*.12;if(Math.abs(kailBest.coins-K.shown)<.6)K.shown=kailBest.coins;const s0=Math.round(K.shown).toLocaleString('en'),nx=kailRods[kailBest.own+1],y=m==='kad'?H*.085:H*.255,w=H*.42,x=W*.97-w,up=K.shown<kailBest.coins;box(x,y-H*.035,w,H*.07,H*.035,'#04191ed9',up?'#ffd24a':'#c99b3a',2);if(loaded(kailPic.syiling)){const q=H*.075*(up?1.25:1);kx.drawImage(kailPic.syiling,x+H*.034-q/2,y-q/2,q,q)}kailText(s0+(nx?' / '+nx[1].toLocaleString('en'):''),x+w/2+H*.025,y,H*.036,'#ffe7a0');if(m==='siap'||m==='kuasa'||m==='tunggu')kailText(kailMaps[kailBest.map][0]+(kailDay().today<KAIL_X2?' · x2 lagi '+(KAIL_X2-kailBest.today):'')+(kailBest.bait?' · Umpan '+kailBest.bait:''),x+w,y+H*.07,H*.034,'#fff','right')}
  if(kailArrive>0){kailArrive-=.016;kx.globalAlpha=Math.min(1,kailArrive*2.2);kx.fillStyle='#000';if(kailArrive>.55)kx.fillRect(0,0,W,H);else{kx.globalAlpha=kailArrive/.55;kx.fillRect(0,0,W,H)}kx.globalAlpha=1}
  if(m==='naik'){const X=kailFx(K);if(X.title>0){const q=Math.min(1,X.title/.2),z=(3-2*(1-(1-q)**3))*(1+.02*Math.sin(t*9)),S=H*(rank===5?.2:.165);kx.save();kx.translate(W/2,H*.86);kx.scale(z,z);kx.globalAlpha=q;kx.font='400 '+Math.round(S)+'px Lilita,Nunito,system-ui';kx.textAlign='center';kx.textBaseline='middle';kx.lineJoin='round';const s0=(rank>3?'★ ':'')+kailRank[rank].toUpperCase()+'!'+(rank>3?' ★':'');kx.shadowColor=ink;kx.shadowBlur=H*.06;kx.lineWidth=S*.2;kx.strokeStyle='#140408';kx.strokeText(s0,0,0);kx.shadowBlur=0;const g=kx.createLinearGradient(0,-S*.5,0,S*.5);g.addColorStop(0,'#fff');g.addColorStop(.45,ink);g.addColorStop(1,kailDeep[rank]);kx.fillStyle=g;kx.fillText(s0,0,0);kx.restore()}if(rank>2)return}
  if(K.learn&&m!=='kad'){kailCoach(K,W,H,wide,box);return}
- const line=K.sayT>0?K.say:m==='siap'?'Tahan untuk baling joran':m==='tunggu'?'Tekan GOYANG supaya ikan cepat makan':m==='sambar'?'Umpan disambar!':'';if(line)kailText(line,W/2,H*(m==='kad'?.87:m==='tarik'?.68:.9),H*.058,m==='sambar'?ink:'#fff')
+ const line=K.sayT>0?K.say:m==='siap'?'Tahan untuk baling joran':m==='tunggu'?'Tekan GOYANG supaya ikan cepat makan':m==='sambar'?'Umpan disambar!':'';if(line)kailText(line,W/2,H*(m==='kad'?.09:m==='tarik'?.68:.9),H*(m==='kad'?.048:.058),m==='sambar'?ink:'#fff')
 }
 // The lesson: what atuk says, how far it has come, and where the finger goes
 function kailCoach(K,W,H,wide,box){
@@ -378,8 +381,33 @@ function kailCoach(K,W,H,wide,box){
  const q=p[2]===1?.5+.5*Math.sin(t*6):p[2]?1:0,R=H*.07;kx.save();kx.globalAlpha=.9;if(p[2]<2){kx.strokeStyle='#ffd24a';kx.lineWidth=4;kx.beginPath();kx.arc(p[0],p[1],R*(p[2]?1.25-q*.5:.75+.08*Math.sin(t*12)),0,2*PI);kx.stroke()}kx.font=Math.round(H*.15)+'px system-ui';kx.textAlign='center';kx.textBaseline='top';kx.fillStyle='#fff';kx.fillText('👆',p[0],p[1]-H*.02+q*H*.05);kx.restore();if(m==='tarik')kailText(p[2]?'LEPAS':'TAHAN',p[0],p[1]-H*.1,H*.055,p[2]?'#9fd8ff':'#ffd24a')
 }
 function kailShade(col){const im=KA[0];if(!loaded(im))return null;const c=document.createElement('canvas'),x=c.getContext('2d');c.width=200;c.height=100;x.drawImage(im,0,0,200,100);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,200,100);const i=new Image;i.src=c.toDataURL();return i}
+// Small sounds made on the spot: each GOYANG climbs a scale, the reel ticks while the finger is down, the bar rings when the fish is in it.
+const KAIL_SCALE=[523,587,659,784,880,1047,1175,1319,1568];
+const kailBuzz=n=>{if(buzzOn&&navigator.vibrate)try{navigator.vibrate(n)}catch{}};
+function kailBlip(kind,n=0){
+ if(!soundOn||!audio||audio.state!=='running')return;
+ if(kind==='goyang'){const f=KAIL_SCALE[Math.min(KAIL_SCALE.length-1,n)];tone(170,62,.11,.42);tone(f*.75,f*1.5,.075,.2);tone(f*2,f*2,.3,.085,'triangle',.035);tone(f*3,f*3,.22,.03,'sine',.05);hiss(2200,5600,.06,.16,0,1.4);for(let i=0;i<3;i++)tone(900+Math.random()*900,1700+Math.random()*600,.045,.035,'sine',.07+i*.045)}
+ if(kind==='pegang'){tone(210,120,.06,.16);tone(620,820,.05,.06,'triangle')}
+ if(kind==='kekili'){hiss(2600+1900*n,2200+1500*n,.02,.13,0,4);tone(1050+850*n,800+700*n,.016,.028,'square')}
+ if(kind==='masuk'){tone(784,1175,.09,.085);tone(1568,1568,.16,.03,'triangle',.04)}
+ if(kind==='keluar')tone(330,190,.13,.09,'triangle');
+ if(kind==='naik'){const f=[659,784,988][n];tone(f,f,.2,.11,'triangle');tone(f*1.5,f*1.5,.26,.07,'triangle',.07)}
+ if(kind==='kuasa')tone(260+620*n,300+700*n,.035,.045,'triangle');
+ if(kind==='cun'){chord([784,1047,1319,1568],.055,.34,.12,'triangle');hiss(3000,7000,.5,.05,.1)}
+ if(kind==='jatuh'){tone(210,48,.22,.5);tone(420,980,.1,.12,'sine',.05);hiss(900,3200,.3,.22)}
+ if(kind==='dapat'){tone(120,46,.28,.55);chord([523,784,1047,1568],.045,.42,.13,'triangle');hiss(1800,6500,.55,.13,.03);for(let i=0;i<6;i++)tone(1400+Math.random()*1500,2300,.06,.03,'sine',.12+i*.06)}
+}
+function kailFeel(K,dt){
+ const m=K.mode;K.tick=(K.tick||0)-dt;
+ if(m==='kuasa'&&K.tick<=0){K.tick=.055;kailBlip('kuasa',K.power)}
+ if(m!=='tarik'){K.was=null;return}
+ if(K.hold&&!K.held){kailBlip('pegang');kailBuzz(7)}K.held=K.hold;
+ if(K.hold&&K.tick<=0){K.tick=.075-.03*clamp(K.got,0,1);kailBlip('kekili',clamp(K.got,0,1))}
+ if(K.was!==null&&K.inside!==K.was){kailBlip(K.inside?'masuk':'keluar');if(K.inside)kailBuzz(9)}K.was=K.inside;
+ const step=K.got>.9?3:K.got>.7?2:K.got>.5?1:0;if(step>(K.step||0))kailBlip('naik',step-1);K.step=step
+}
 function kailSound(K,e){
  const r=K.next===null?0:kailFish[K.next][1];
- if(e==='kaya')sfx('found3');if(e==='aum'){sfx('rage');sfx('danger')}if(e==='ayun')sfx('tap');if(e==='lontar')sfx('swipe');if(e==='jatuh')sfx('plop');if(e==='goyang')sfx('rustle');if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){sfx('splash');if(r>2)sfx('stare')}if(e==='letup'){sfx('hitBig');sfx(r>4?'thunder':'splash')}if(e==='dapat'){sfx('found'+[0,5,1,2,3,4][r]);if(r>3)sfx('ult')}if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
+ if(e==='kaya')sfx('found3');if(e==='aum'){sfx('rage');sfx('danger')}if(e==='ayun')sfx('tap');if(e==='lontar'){sfx('swipe');if(K.quality===3){kailBlip('cun');kailBuzz([12,30,18])}}if(e==='jatuh'){kailBlip('jatuh');kailBuzz(12)}if(e==='goyang'){kailBlip('goyang',(K.combo||1)-1);kailBuzz(16)}if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){sfx('splash');kailBlip('dapat');kailBuzz([18,40,28]);if(r>2)sfx('stare')}if(e==='letup'){sfx('hitBig');sfx(r>4?'thunder':'splash')}if(e==='dapat'){sfx('found'+[0,5,1,2,3,4][r]);if(r>3)sfx('ult')}if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
 }
 window.kailBusy=()=>!!KL&&!['siap','tunggu'].includes(KL.mode);window.kailOpen=kailOpen;window.kailDraw=kailDraw;
