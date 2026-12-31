@@ -123,9 +123,9 @@ function kailOpen(){
   kailCv.onpointerup=kailCv.onpointercancel=()=>{if(KL)kailRelease(KL)};
   $('klBack').onclick=kailClose;$('klAlbum').onclick=kailAlbum;$('klMap').onclick=kailMapView;$('klShop').onclick=kailShop;$('klTop').onclick=kailTop;$('klHelp').onclick=kailHow;$('klTest').onclick=kailTest
  }
- if(panel.open)panel.close();kailLink();kailStock();kailArt();KL=newKail();kailSay(KL,'Tahan untuk baling joran',4);kailBox.hidden=false;$('hub').hidden=true;farmOn=true;window.kailOn=true;KL.last=0;$('klTest').hidden=kailLive();pestaAsk().then(()=>{const T=kailBest.top,m=pesta?.mine;if(T&&(!m||+m.g<T.g))pestaCatch(T.fish,T.g,T.cm)});if(!kailBest.seen)kailHello();else if(kailBest.learn===1)kailGuide(1,true)
+ if(panel.open)panel.close();kailLink();kailStock();kailArt();KL=newKail();kailSay(KL,'Tahan untuk baling joran',4);kailBox.hidden=false;$('hub').hidden=true;farmOn=true;window.kailOn=true;KL.last=0;$('klTest').hidden=kailLive();pestaAsk().then(()=>{const T=kailBest.top,m=pesta?.mine;if(T&&(!m||+m.g<T.g))pestaCatch(T.fish,T.g,T.cm)});setTimeout(()=>{if(audio)kailHall(audio)},1200);if(!kailBest.seen)kailHello();else if(kailBest.learn===1)kailGuide(1,true)
 }
-function kailClose(){KL=null;kailMust=null;window.kailOn=false;farmOn=false;kailBox.hidden=true;mainMenu()}
+function kailClose(){kailHush();KL=null;kailMust=null;window.kailOn=false;farmOn=false;kailBox.hidden=true;mainMenu()}
 addEventListener('keydown',e=>{if(!KL||panel.open||e.code!=='Space'||e.repeat)return;e.preventDefault();const s=KL.shake?.[0];s?kailPress(KL,s.x,s.y):kailPress(KL,-9,-9)});addEventListener('keyup',e=>{if(KL&&e.code==='Space')kailRelease(KL)});
 const kailGot=m=>kailFish.filter((f,i)=>f[6]===m&&kailBest.fish[i]).length,kailCoin=n=>'<img alt="" src="pancing/syiling.webp" style="width:26px;height:26px;vertical-align:-7px;margin-right:5px"><b style="color:#ffd24a">'+n.toLocaleString('en')+'</b> syiling pancing';
 const kailQ=[0,5,1,2,3,4],kailRow='display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border-radius:14px;background:#04191eb0;border:2px solid ';
@@ -409,8 +409,59 @@ function kailFeel(K,dt){
  if(K.was!==null&&K.inside!==K.was){kailBlip(K.inside?'masuk':'keluar');if(K.inside)kailBuzz(9)}K.was=K.inside;
  const step=K.got>.9?3:K.got>.7?2:K.got>.5?1:0;if(step>(K.step||0))kailBlip('naik',step-1);K.step=step
 }
+// ---- The music of a great catch: it grows tense while the water turns, breaks out with the pillar, climbs three chords and lands on the last one when the fish shows itself.
+// c: any audio context, out: where it goes. Everything is timed from the start of the show with kailBeat.
+let kailRoom=null,kailBand=null;
+const kailHall=c=>{if(!kailRoom||kailRoom.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*2.8);kailRoom=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=kailRoom.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.6}}};
+function kailScore(c,out,r){
+ const T=c.currentTime+.03,[A,,C]=kailBeat[r],myth=r===5,bird=r===4,bus=c.createGain(),wet=c.createGain(),rev=c.createConvolver();
+ kailHall(c);
+ rev.buffer=kailRoom;wet.gain.value=.3;bus.gain.value=1;const lo=c.createBiquadFilter(),mid=c.createBiquadFilter(),hi=c.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=135;lo.gain.value=-8;mid.type='peaking';mid.frequency.value=950;mid.Q.value=.6;mid.gain.value=4;hi.type='highshelf';hi.frequency.value=2600;hi.gain.value=6;bus.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(out);hi.connect(rev); // a phone cannot play the lowest tones: the weight is moved up to where it can
+ rev.connect(wet);wet.connect(out);
+ const nb=noise;
+ const env=(v,t,a,len,vol,hold=0)=>{v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+a);if(hold)v.gain.setValueAtTime(vol,t+a+hold);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(len,a+hold+.02))},side=(node,p)=>{if(!c.createStereoPanner||!p)return node;const q=c.createStereoPanner();q.pan.value=p;node.connect(q);return q};
+ const osc=(type,f0,f1,at,len,vol,{a=.008,det=0,pan=0,cut=0,cut1=0,q=.7,hold=0,vib=0}={})=>{const t=T+at,o=c.createOscillator(),v=c.createGain();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+len);if(vib){const l=c.createOscillator(),g=c.createGain();l.frequency.value=5.4;g.gain.value=vib;l.connect(g);g.connect(o.detune);l.start(t+.12);l.stop(t+len+.05)}env(v,t,a,len,vol,hold);let n=o;if(cut){const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=q;f.frequency.setValueAtTime(cut,t);if(cut1)f.frequency.exponentialRampToValueAtTime(cut1,t+len);o.connect(f);n=f}n.connect(v);side(v,pan).connect(bus);o.start(t);o.stop(t+len+.05)};
+ const wind=(type,f0,f1,at,len,vol,{a=.01,q=.8,pan=0}={})=>{const t=T+at,s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=nb;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);env(v,t,a,len,vol);s.connect(f);f.connect(v);side(v,pan).connect(bus);s.start(t,Math.random());s.stop(t+len+.05)};
+ const hz=n=>440*2**((n-69)/12);
+ // Many slightly different saws at once: wide and warm like a brass and string section
+ const wall=(notes,at,len,vol,{a=.02,from=700,to=5200,hold=0}={})=>{for(const n of notes)for(const [d,p] of [[-11,-.7],[-4,-.25],[5,.3],[12,.75]])osc('sawtooth',hz(n),hz(n),at,len,vol/notes.length*.82,{a,det:d,pan:p,cut:from,cut1:to,q:.6,hold})};
+ const bell=(n,at,vol,len=.9,pan=0)=>{osc('sine',hz(n),hz(n),at,len,vol,{a:.004,pan});osc('sine',hz(n)*2.76,hz(n)*2.76,at,len*.45,vol*.35,{a:.003,pan});osc('triangle',hz(n)*2,hz(n)*2,at,len*.7,vol*.3,{a:.004,pan})};
+ const boom=(at,vol,low=34)=>{osc('sine',150,low,at,1.3,vol*.8,{a:.004});osc('triangle',420,92,at,.32,vol*.75,{a:.003});osc('sawtooth',260,70,at,.24,vol*.3,{a:.003,cut:1900,cut1:300});osc('triangle',88,low+4,at,.7,vol*.5,{a:.004});wind('lowpass',9000,260,at,1.5,vol*.55,{a:.004,q:.3});wind('highpass',5200,7800,at,1.1,vol*.13,{a:.004,q:.3});osc('square',62,40,at,.11,vol*.3,{a:.002,cut:900})};
+ // I: 0 Epic in C, Legendary in D, Mythic in E. Three chords: the sixth, the seventh, home.
+ const key=[60,62,64][r-3],up=[[key-4,key,key+3],[key-2,key+2,key+5]],home=[key,key+4,key+7,key+12],M=(A+C)/2;
+ const later=c===audio?(i,f)=>setTimeout(f,i*45):(i,f)=>f(); // made in small pieces, long before they sound, so that the picture does not stop
+ // 1. The water turns: a heart that beats faster, air and strings that rise
+ for(let i=0,n=6+(r-3)*2;i<n;i++){const at=A*(1-(1-i/n)**.62)*.97;osc('sine',92,42,at,.24,.34+.3*i/n,{a:.005});osc('sine',70,38,at+.11,.2,.2+.2*i/n,{a:.005})}
+ wind('bandpass',260,5200,0,A-.05,.7,{a:A*.7,q:1.1});wind('highpass',2500,9000,A*.4,A*.58,.13,{a:A*.5,q:.5});
+ for(const [n,d,p] of [[key-12,-7,-.5],[key-12,7,.5],[key-5,0,0],...myth?[[key-24,5,0]]:[]])osc('sawtooth',hz(n),hz(n+12),0,A-.04,.18,{a:A*.85,det:d,pan:p,cut:220,cut1:4200,q:2.5});
+ later(1,()=>{for(let i=0;i<14;i++)bell(key+24+[0,3,7,10,12][i%5]-(myth?12:0),A*(.3+.66*(i/14)**.7),.02+.035*i/14,.35,i%2?.6:-.6)});
+ // 2. It breaks out: the first chord, then the second
+ later(2,()=>{boom(A,.95+(r-3)*.05);wall([up[0][0]-12,...up[0],up[0][0]+12],A,M-A+.25,.6,{a:.012,from:3400,to:2200,hold:(M-A)*.75});osc('sawtooth',hz(up[0][0]-24),hz(up[0][0]-24),A,M-A+.12,.3,{cut:420,hold:(M-A)*.7});
+ });later(4,()=>{boom(M,.62);wall([up[1][0]-12,...up[1],up[1][0]+12],M,C-M+.02,.74,{a:.012,from:2200,to:6800,hold:(C-M)*.86});osc('sawtooth',hz(up[1][0]-24),hz(up[1][0]-24),M,C-M,.34,{cut:520,hold:(C-M)*.8});
+ });later(6,()=>{ // notes run up over them
+ {const run=[...up[0],...up[0].map(n=>n+12),...up[1].map(n=>n+12),...up[1].map(n=>n+24)],n=run.length;run.forEach((k,i)=>{const at=A+(C-A-.1)*(i/n);bell(k+12,at,.1+.05*i/n,.5,Math.sin(i*1.3)*.6);osc('sawtooth',hz(k),hz(k),at,.17,.085,{cut:2600,cut1:900,pan:Math.sin(i)*.4})});}
+ });later(8,()=>{if(r===3)for(let i=0;i<18;i++)bell(key+12+[0,2,4,7,9,12,14,16,19][i%9]+(i>8?12:0),A+.1+i*.075,.055,.7,(i%5-2)/2.5); // petals
+ if(bird)for(let i=0,at=A+.05;at<C;i++,at+=.31){wind('bandpass',420,1500,at,.27,.42,{a:.12,q:1.3,pan:i%2?.35:-.35});osc('sine',78,52,at+.05,.2,.24,{a:.06})} // wings
+ if(bird){osc('sawtooth',hz(key+24),hz(key+31),A+.35,.5,.1,{a:.05,cut:3600,vib:35});osc('sawtooth',hz(key+31),hz(key+26),A+.85,.55,.1,{a:.03,cut:4200,vib:40})}
+ if(myth)for(const [at,len,vol,k] of [[A+.55,1.5,1,1],[C+.62,1.7,.85,.86]]){ // the dragon roars
+  for(const [f,d] of [[58,0],[58,28],[87,-20],[43,10]]){osc('sawtooth',f*k*1.5,f*k*.72,at,len,.3*vol,{a:.14,det:d,cut:380,cut1:1500,q:5,vib:140});osc('square',f*k*.75,f*k*.5,at,len*.9,.1*vol,{a:.18,cut:620,vib:200})}
+  wind('bandpass',480,980,at,len,.62*vol,{a:.2,q:2.2});wind('bandpass',1500,620,at+.08,len*.85,.34*vol,{a:.16,q:3});wind('lowpass',700,180,at,len*1.1,.5*vol,{a:.1,q:.6})}
+ wind('highpass',1200,8500,C-.6,.6,.42,{a:.55,q:.4});for(const d of [-9,9])osc('sawtooth',hz(key),hz(key+12),M,C-M,.2,{a:(C-M)*.85,det:d,pan:d/14,cut:900,cut1:6000,q:1.5});for(let i=0,n=Math.round((C-M)/.13);i<n;i++)osc('sine',120,55,M+i*.13,.1,.12+.3*i/n,{a:.004});
+ });
+ // 3. Home: the greatest blow, the wide chord, a call on top, and gold dust
+ later(11,()=>{boom(C,1.15,30);if(r>3)boom(C+.5,.55,38);
+ wall([key-24,key-12,...home,key+16],C,4.4+(r-3)*.5,1.05,{a:.01,from:7200,to:1100,hold:1.15+(r-3)*.25});osc('sine',hz(key-24),hz(key-24),C,3.4,.46,{a:.02,hold:1});osc('sawtooth',hz(key-24),hz(key-24),C,2.4,.3,{cut:600,cut1:200});
+ });later(14,()=>{const call=r===3?[[0,7,.2],[.2,12,.2],[.4,16,.9]]:r===4?[[0,7,.15],[.16,7,.15],[.32,12,.2],[.52,16,.2],[.72,19,1.3]]:[[0,0,.2],[.22,7,.2],[.44,12,.2],[.66,16,.2],[.88,19,.24],[1.14,24,1.6]];
+ for(const [at,n,len] of call){for(const [d,p] of [[-8,-.35],[0,0],[8,.35]])osc('sawtooth',hz(key+n),hz(key+n),C+at,len+.32,.125,{a:.016,det:d,pan:p,cut:5200,cut1:1900,hold:len*.55,vib:len>.5?16:0});osc('square',hz(key+n),hz(key+n),C+at,len+.2,.045,{a:.012,cut:3200,hold:len*.5});bell(key+12+n,C+at,.15,1.3)}
+ });for(let q=0;q<3;q++)later(17+q*2,()=>{for(let i=q,n=[24,34,46][r-3];i<n;i+=3)bell(key+24+[0,2,4,7,9,12,14,16][Math.floor(Math.random()*8)],C+.12+(i/n)**1.35*(2.2+(r-3)*.5),.07*(1-i/n*.7),.8,Math.random()*1.6-.8)});
+ later(23,()=>{ wind('highpass',6500,9500,C,2.4,.1,{a:.02,q:.3});
+ if(r>3)for(const [m,v] of [[1,.3],[1.48,.17],[2.02,.14],[2.74,.1],[3.76,.07]])osc('sine',(myth?82:110)*m,(myth?81:109)*m,C,4,v,{a:.01})}); // a gong under it
+ return bus
+}
+function kailMusic(r){if(!soundOn||!audio||audio.state!=='running')return;kailHush(.08);kailBand=kailScore(audio,master,r)}
+function kailHush(s=.5){if(!kailBand||!audio)return;const b=kailBand;kailBand=null;b.gain.cancelScheduledValues(audio.currentTime);b.gain.setTargetAtTime(0,audio.currentTime,s/3);setTimeout(()=>b.disconnect(),s*1500+200)}
 function kailSound(K,e){
  const r=K.next===null?0:kailFish[K.next][1];
- if(e==='kaya')sfx('found3');if(e==='aum'){sfx('rage');sfx('danger')}if(e==='ayun')sfx('tap');if(e==='lontar'){sfx('swipe');if(K.quality===3){kailBlip('cun');kailBuzz([12,30,18])}}if(e==='jatuh'){kailBlip('jatuh');kailBuzz(12)}if(e==='goyang'){kailBlip('goyang',(K.combo||1)-1);kailBuzz([22,18,12])}if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){sfx('splash');kailBlip('dapat');kailBuzz([18,40,28]);if(r>2)sfx('stare')}if(e==='letup'){sfx('hitBig');sfx(r>4?'thunder':'splash')}if(e==='dapat'){sfx('found'+[0,5,1,2,3,4][r]);if(r>3)sfx('ult')}if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
+ if(e==='kaya')sfx('found3');if(e==='aum')kailBuzz([60,40,120]);if(e==='ayun')sfx('tap');if(e==='lontar'){sfx('swipe');if(K.quality===3){kailBlip('cun');kailBuzz([12,30,18])}}if(e==='jatuh'){kailBlip('jatuh');kailBuzz(12)}if(e==='goyang'){kailBlip('goyang',(K.combo||1)-1);kailBuzz([22,18,12])}if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){if(r>2){kailMusic(r);sfx('splash')}else{sfx('splash');kailBlip('dapat')}kailBuzz([18,40,28])}if(e==='letup')kailBuzz([90,40,60]);if(e==='dapat')kailBuzz(r>4?[200,60,120,60,260]:[160,50,120]);if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
 }
 window.kailBusy=()=>!!KL&&!['siap','tunggu'].includes(KL.mode);window.kailOpen=kailOpen;window.kailDraw=kailDraw;
