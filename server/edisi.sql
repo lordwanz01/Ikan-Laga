@@ -48,3 +48,6 @@ begin
   if not tst then insert into public.ikan_feed (kind, user_id, fish, rank, how, body) values ('find', p.user_id, p_fish, 3, 'nombor', lpad(v::text, 2, '0') || '/' || t); end if;
   return jsonb_build_object('fish', p_fish, 'no', v, 'total', t);
 end $$;
+
+-- 31 Dec 2026, the owner's decision: closes at midnight after 1 January.
+-- update public.ikan_series set until = '2027-01-02 00:00+08' where fish = 129;

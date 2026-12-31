@@ -70,7 +70,7 @@ let newsTold=false; // one at a time, the next on another visit
 let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
 function newsView(){
  newsTold=true;user.news=NEWS;save();sfx('found2');
- show('3 benda baru!','<div class="news raja3"><img alt="Raja Lubuk" src="fish/130f.webp"><ul><li><img alt="" src="thumb/'+(EDISI+1)+'.webp"><span><b>1. Raja Lubuk</b>Ikan laga gergasi, paling besar dalam game. 27 ekor sahaja, habis terus tutup!</span></li><li><img alt="" src="thumb/lubuk.webp"><span><b>2. Latar khas</b>Raja Lubuk bawa lubuk dia ke menu utama. Tekan dia, terus kembang!</span></li><li><img alt="" src="thumb/'+(PUSAKA+1)+'.webp"><span><b>3. Pusaka Hitam</b>Ikan dalam peti harta dapat rupa baru. Cari 3 kunci di sawah</span></li></ul></div><button id="newsGo" class="gold">Tengok Raja Lubuk</button><button id="newsNo">Nanti</button>');
+ show('3 benda baru!','<div class="news raja3"><img alt="Raja Lubuk" src="fish/130f.webp"><ul><li><img alt="" src="thumb/'+(EDISI+1)+'.webp"><span><b>1. Raja Lubuk</b>Ikan laga gergasi, paling besar dalam game. 27 ekor sahaja, sampai 1 Jan 11:59 malam!</span></li><li><img alt="" src="thumb/lubuk.webp"><span><b>2. Latar khas</b>Raja Lubuk bawa lubuk dia ke menu utama. Tekan dia, terus kembang!</span></li><li><img alt="" src="thumb/'+(PUSAKA+1)+'.webp"><span><b>3. Pusaka Hitam</b>Ikan dalam peti harta dapat rupa baru. Cari 3 kunci di sawah</span></li></ul></div><button id="newsGo" class="gold">Tengok Raja Lubuk</button><button id="newsNo">Nanti</button>');
  $('newsGo').onclick=()=>supOne(EDISI);$('newsNo').onclick=()=>panel.close()
 }
 setInterval(()=>{
