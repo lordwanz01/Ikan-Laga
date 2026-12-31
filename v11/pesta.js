@@ -23,7 +23,7 @@ function pestaEnd(){
   const live=pestaOpen(),on=(live||!!window.kailOpen&&!pesta?.over&&me?.admin)&&user.tut>=9;$('board').classList.toggle('pestaOn',on);{const im=b.querySelector('img');if(on&&!im.getAttribute('src'))im.src='pancing/logo.webp'};b.hidden=!on;if(on){const e=b.querySelector('span'),s=live?'Tinggal '+pestaLeft():'Ujian OWNER';if(e.textContent!==s)e.textContent=s}
   // Told once, when nothing else is going on.
   if(live&&on&&!document.hidden&&!user.pestaTold&&!user.pancing&&giftSafe()&&!opening&&!knows()&&!thanks.length&&idle()&&!noName()){
-   user.pestaTold=1;save();sfx('found4');show('Event baru! 🎣','<button id="kailDoor" style="height:min(40vmin,170px)">JORAN ATUK<small>3 tempat · '+KAIL+' ikan laga baru</small></button><p>Pancing bersama atuk, kumpul syiling, beli joran dan buka tempat baru. Hati hati, ada <b class="r4">naga</b> dalam lubuk tu! Tinggal <b>'+pestaLeft()+'</b>.</p><button id="pestaYes" class="gold">Jom memancing!</button><button id="pestaNo">Nanti</button>');
+   user.pestaTold=1;save();sfx('found4');show('Event baru! 🎣','<button id="kailDoor" style="height:min(40vmin,170px)">JORAN ATUK<small>3 tempat · '+KAIL+' ikan laga baru</small></button><p>Pancing bersama atuk, kumpul syiling, beli joran dan buka tempat baru. Lengkapkan semua '+KAIL+' ikan dan menang <b class="r3">IKAN GIANT misteri</b>! Tinggal <b>'+pestaLeft()+'</b>.</p><button id="pestaYes" class="gold">Jom memancing!</button><button id="pestaNo">Nanti</button>');
    $('kailDoor').onclick=$('pestaYes').onclick=pestaGo;$('pestaNo').onclick=()=>panel.close()}
  },1500);
  setInterval(()=>{if(!document.hidden&&me)pestaAsk()},300000)
