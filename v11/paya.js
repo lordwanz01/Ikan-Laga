@@ -56,16 +56,22 @@ function payaStep(T,dt,input,rnd=Math.random){
   T.time=Math.max(0,T.time-dt);
   const ring=CALM/RUN,m=Math.min(1,Math.abs(input.y)),fwd=input.y<0;let want=m<.12?0:m<ring||T.slow?Math.min(1,m/ring)*ROW_SLOW:ROW_SLOW+(m-ring)/(1-ring)*(ROW_FAST-ROW_SLOW);if(!fwd)want=-Math.min(want,.36);
   // The boat turns and stops slowly, like a boat.
-  T.spin+=(input.x*Math.abs(input.x)*1.15-T.spin)*Math.min(1,dt*2.6);T.a+=T.spin*dt+(T.turn||0)*.75;T.turn=0;
-  T.v+=(want-T.v)*Math.min(1,dt*(want?1.5:c0?3:.75));T.push=Math.hypot(input.x,input.y)>.12;
+  T.spin+=(input.x*Math.abs(input.x)*1.15-T.spin)*Math.min(1,dt*2.6);T.swing=(T.swing||0)+(T.turn||0)*.8;T.turn=0;{const d=T.swing*Math.min(1,dt*8);T.swing-=d;T.a+=T.spin*dt+d}
+  {const pull=T.act>.5&&want?1+.3*sin(2*PI*(T.cyc||0)):1;T.v+=(want*pull-T.v)*Math.min(1,dt*(want?1.7:c0?3:.75))}T.push=Math.hypot(input.x,input.y)>.12;
   const nx=T.x+cos(T.a)*T.v*dt,ny=T.y+sin(T.a)*T.v*dt;
   if(payaSd(nx,ny)>HULL||payaSd(nx,ny)>payaSd(T.x,T.y)){T.x=nx;T.y=ny}
   else{const e=.1,gx=payaSd(T.x+e,T.y)-payaSd(T.x-e,T.y),gy=payaSd(T.x,T.y+e)-payaSd(T.x,T.y-e),l=Math.hypot(gx,gy)||1,ux=gx/l,uy=gy/l,k=(cos(T.a)*ux+sin(T.a)*uy)*T.v*dt,ax=nx-ux*(k-.004),ay=ny-uy*(k-.004);
    if(Math.abs(T.v)>.55&&!(T.bump>0)){T.bump=1.2;T.noise=Math.min(1,T.noise+.18);T.shake=1;T.events.push(['pBump'])}T.v*=1-dt*1.6;if(payaSd(ax,ay)>HULL-.12){T.x=ax;T.y=ay}}
   T.bump=(T.bump||0)-dt;
-  const was=Math.floor(T.step);T.step+=(Math.abs(want)>.05?.35+Math.abs(want)*.95:0)*dt+Math.abs(T.spin)*dt*.3;
-  if(Math.floor(T.step)!==was){const fast=want>ROW_SLOW*1.08;T.side=T.spin>.12?-1:T.spin<-.12?1:-T.side;T.stroke=1;T.noise=Math.min(1,T.noise+(fast?.095:.006));const q={x:T.x+cos(T.a)*.5-sin(T.a)*T.side*.55,y:T.y+sin(T.a)*.5+cos(T.a)*T.side*.55};T.rings.push({...q,t:0,big:fast});T.events.push(['pRow',fast])}
-  T.stroke=Math.max(0,(T.stroke||0)-dt*1.25);T.noise=Math.max(0,T.noise-dt*.034);
+  // One stroke: cyc 0 to .5 the blade is in the water and pulls, .5 to 1 it comes back through the air. side -1 left, 1 right; sm follows it, so the change of sides takes its time.
+  const work=Math.abs(want)>.05||Math.abs(input.x)>.35,turn=Math.abs(T.spin)>.3?-Math.sign(T.spin):0;T.cyc??=.75;T.sm??=T.side;T.strokes??=0;T.act=clamp((T.act||0)+(work?dt*3.2:-dt*2.4),0,1);
+  if(T.cyc>.5){if(turn&&turn!==T.side){T.side=turn;T.strokes=0}else if(!turn&&T.strokes>4){T.side=-T.side;T.strokes=0}}
+  T.sm+=clamp(T.side-T.sm,-dt*4.4,dt*4.4);
+  if(work&&T.act>.6||T.cyc<.5||T.cyc>.5&&T.cyc<.72){
+   const hold=Math.abs(T.sm)<.98&&T.cyc>.72;if(!hold){const was=T.cyc;T.cyc+=dt*(.5+.46*Math.abs(want));
+    if(T.cyc>=1){T.cyc-=1;const fast=want>ROW_SLOW*1.08;T.strokes++;T.noise=Math.min(1,T.noise+(fast?.13:.008));const q={x:T.x+cos(T.a)*.75-sin(T.a)*T.side*.7,y:T.y+sin(T.a)*.75+cos(T.a)*T.side*.7};T.rings.push({...q,t:0,big:fast});T.events.push(['pRow',fast])}
+    else if(was<.5&&T.cyc>=.5)T.rings.push({x:T.x-sin(T.a)*T.side*.7,y:T.y+cos(T.a)*T.side*.7,t:.2,big:false})}}
+  T.noise=Math.max(0,T.noise-dt*.034);
   // Bubbles
   if((T.next-=dt)<0){T.next=7+rnd()*7;if(!c0&&T.fish.length<3)payaBubble(T,rnd)}
   const p=spotOf(T),port=payaPorts.find(q=>hop(q.x,q.y,T.x,T.y)<3.4);
@@ -134,7 +140,7 @@ function payaScoop(T,rnd){
 
 // ---- Screens ----
 function payaTrip(){
- loadArt(['sawah','pano','hands','bank1','bank2','bank3','bank4','foam','splash','coin','tuft1','tuft2','tuft3',...covers,...litter]);payaArt();payaWorld||makePaya();
+ loadArt(['sawah','pano','hands','bank1','bank2','bank3','bank4','foam','splash','coin','tuft1','tuft2','tuft3',...covers,...litter]);payaArt();payaWorld||makePaya();payaReady();
  $('tripName').textContent='Paya Ketapang';$('hub').hidden=true;$('trip').hidden=false;$('reveal').hidden=true;$('sweepAll').hidden=true;$('scoop').hidden=false;$('slow').hidden=$('hurry').hidden=true;tripOn=true;
  if(panel.open)panel.close();clearTimeout(timer);$('notice').textContent='';stick=null;trip=newPaya(Math.random,PU.sky||skyNow());trip.last=0;petiHud();rainSound(trip.sky?.wet);
  say('Seret kiri untuk mendayung. Dayung laju buat bising!',6);tripHud()
@@ -189,7 +195,7 @@ function payaButtons(T){
 $('water').addEventListener('pointerdown',e=>{const T=trip,l=T?.lizard;if(!T?.paya||!l||l.away||!l.at||T.mode!=='walk')return;const p=spot(e);if(Math.hypot(p.x-l.at[0],p.y-l.at[1])<Math.max(46,l.at[2])){l.hp--;if(l.hp<=0)l.away=.01;l.x+=cos(T.a)*.5;l.y+=sin(T.a)*.5;T.events.push(['pShoo',l]);e.stopImmediatePropagation()}},true);
 
 // ---- Pictures (paya/*.webp, the owner's, cut by work/paya/potong.py). Only pads, white lotus, dead branch and jetty are still stand-ins. ----
-const PA={},payaPics=['eye','snout','snoutR','side','jaws','dive','weye','wcalm','wside','wdive','tree1','tree2','giant','nipah1','nipah2','reed','arch','house','wreck','blue','nest','lizard','lizardF','otter','otterB','kingS','kingF','frog','frogJ','bow','row','hold','bait','petang','siang','malam','bulan'];
+const PA={},payaPics=['eye','snout','snoutR','side','jaws','dive','weye','wcalm','wside','wdive','tree1','tree2','giant','nipah1','nipah2','reed','arch','house','wreck','blue','nest','lizard','lizardF','otter','otterB','kingS','kingF','frog','frogJ','bow','row2','hold','bait','petang','siang','malam','bulan'];
 function payaArt(){
  for(const n of payaPics)if(!PA[n]){const i=new Image;i.onerror=()=>delete PA[n];i.src='paya/'+n+'.webp';PA[n]=i}
  if(PA.pads)return;const put=(n,w,h,b)=>{const i=new Image;i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+b+'</svg>');PA[n]=i};
@@ -206,9 +212,15 @@ function payaPano(n){ // the whole round, small, for the mirror in the water
 }
 // Smaller, hazier copies for things far off.
 const paCopies={};
-function paOf(n,h){
- const im=n==='tuft'?art.tuft1:n.startsWith('bank')?art[n]:PA[n];if(!loaded(im))return null;const l=paCopies[n]??=[],i=h>330?0:h>160?1:h>74?2:3;if(l[i])return l[i];
- const H=Math.min(im.naturalHeight,[600,330,160,74][i]),c=document.createElement('canvas');c.height=H;c.width=Math.max(1,Math.round(H*im.naturalWidth/im.naturalHeight));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,H);const z=/^(eye|snout|side|dive|w|king|otter|lizard|frog)/.test(n)?0:[0,.06,.18,.4][i];if(z){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(132,158,128,'+z+')';x.fillRect(0,0,c.width,H)}return l[i]=c
+const paSize=[600,400,260,170,110,70],paHaze=[0,.03,.07,.13,.21,.31];
+function paOf(n,h,make=-1){
+ const im=n==='tuft'?art.tuft1:n.startsWith('bank')?art[n]:PA[n];if(!loaded(im))return null;const l=paCopies[n]??=[];let i=make;if(i<0){i=0;while(i<5&&h<paSize[i+1])i++}if(l[i])return l[i];
+ const H=Math.min(im.naturalHeight,paSize[i]),c=document.createElement('canvas');c.height=H;c.width=Math.max(1,Math.round(H*im.naturalWidth/im.naturalHeight));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,H);const z=/^(eye|snout|side|dive|w|king|otter|lizard|frog)/.test(n)?0:paHaze[i];if(z){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(132,158,128,'+z+')';x.fillRect(0,0,c.width,H)}return l[i]=c
+}
+// All copies are made before the boat needs them, one at a time, so that nothing stutters on the way.
+function payaReady(){
+ const l=[...payaPics.filter(n=>!/^(petang|siang|malam|bulan|bow|row2|hold|bait|jaws)$/.test(n)),'pads','lotus','snag','jetty','tuft','bank1','bank2','bank3','bank4'].flatMap(n=>paSize.map((_,i)=>[n,i]));let tries=0;
+ const go=setInterval(()=>{if(!trip?.paya&&tries++>40)return clearInterval(go);const s=performance.now();while(l.length&&performance.now()-s<5){const [n,i]=l[0];if(!paOf(n,0,i)){if(tries++>400)l.shift();else l.push(l.shift());break}l.shift()}if(!l.length)clearInterval(go)},25)
 }
 let payaLake=null,payaTile=null,payaMap=null;
 function payaWater(T,W,H,hz,ex,ey){
@@ -221,12 +233,12 @@ function payaWater(T,W,H,hz,ex,ey){
 }
 function drawPaya(T,W,H){
  const S=H;T.shake=(T.shake||0)*.9;if(!T.life?.place)makeLife(T);if(hunted(T))T.life.frog=2.5; // frogs hold their breath
- const roll=sin(t*.9)*.006+T.spin*.018,hz=(SKY+sin(t*1.25)*.004+T.shake*cos(t*47)*.012)*S,F=LENS*S,ca=cos(T.a),sa=sin(T.a),ex=T.x,ey=T.y,see=(x,y)=>{const a=x-ex,b=y-ey;return [-a*sa+b*ca,a*ca+b*sa]},at=(X,Z)=>[W/2+X*F/Z,hz+EYE*S/Z];
+ const roll=sin(t*.9)*.006+T.spin*.018,hz=(SKY+sin(t*1.25)*.004+T.shake*cos(t*47)*.012+(T.act||0)*sin(2*PI*(T.cyc||0))*.0035)*S,F=LENS*S,ca=cos(T.a),sa=sin(T.a),ex=T.x,ey=T.y,see=(x,y)=>{const a=x-ex,b=y-ey;return [-a*sa+b*ca,a*ca+b*sa]},at=(X,Z)=>[W/2+X*F/Z,hz+EYE*S/Z];
  pc.save();pc.translate(W/2,hz);pc.rotate(roll);pc.scale(1.03,1.03);pc.translate(-W/2,-hz);
  pc.fillStyle='#9fb08a';pc.fillRect(0,0,W,H);
  {const n=payaFar(T),pw=2*PI*F/1.03/4,x0=W/2-((T.a%(2*PI)+2*PI)%(2*PI))/(2*PI)*pw*4;for(let i=-4;i<9;i++){const x=x0+i*pw,im=n==='malam'&&(i+4)%4===1&&loaded(PA.bulan)?PA.bulan:PA[n];if(x<W&&x+pw>0&&loaded(im))pc.drawImage(im,x,-S*.02,pw+1,hz+3+S*.02)}}
  payaWater(T,W,H,hz,ex,ey);
- const all=[],far=quality<.8?15:22,put=(o,k,x,y,lim)=>{const a=x-ex,b=y-ey;if(a>lim||a<-lim||b>lim||b<-lim)return;const Z=a*ca+b*sa;if(Z<.28||Z>lim)return;const X=-a*sa+b*ca;if(Math.abs(X)>Z*1.15+3)return;all.push([Z,X,o,k])};
+ const all=[],far=quality<.8?15:22,put=(o,k,x,y,lim)=>{const a=x-ex,b=y-ey;if(a>lim||a<-lim||b>lim||b<-lim)return;const Z=a*ca+b*sa;if(Z<.28||Z>lim)return;const X=-a*sa+b*ca;if(Math.abs(X)>Z*1.15+3)return;all.push([Z,X,o,k,clamp((lim-Z)/(lim*.16),0,1)])};
  for(const o of payaWorld)put(o,0,o.x,o.y,o.pic==='giant'?48:o.flat?9:o.edge?13:far);
  for(const p of payaPorts)put(p,1,p.x,p.y+.001,11);for(const f of T.fish)put(f,2,f.x,f.y,9);for(const c of T.crocs)if(c.up>.05)put(c,3,c.x,c.y,14);
  if(T.otter)put(T.otter,4,T.otter.x,T.otter.y,9);if(T.lizard)put(T.lizard,5,T.lizard.x,T.lizard.y,9);if(T.king)put(T.king,6,T.king.x,T.king.y,16);for(const f of payaFrogs){if(f.rest>0){f.rest-=.016;f.off=0;continue}if(f.off>0){if((f.off-=.016)<=0)f.rest=14;}else if(hop(f.x,f.y,ex,ey)<1.3||T.crocs.some(c=>c.state!=='roam'&&hop(c.x,c.y,f.x,f.y)<2.6)){f.off=.8;f.dir=Math.random()<.5?1:-1;if(hop(f.x,f.y,ex,ey)<4)sfx('plop')}put(f,9,f.x,f.y-.01,7)}
@@ -234,9 +246,9 @@ function drawPaya(T,W,H){
  all.sort((a,b)=>b[0]-a[0]);if(T.lizard)T.lizard.at=null;
  const pic=(n,x,y,h,{flip=false,lean=0,al=1,sink=0}={})=>{const im=paOf(n,h);if(!im)return;const w=h*im.width/im.height;if(x+w<0||x-w>W)return;pc.save();pc.translate(x,y);pc.transform(flip?-1:1,0,-lean,1,0,0);pc.globalAlpha=al;const k=1-sink;pc.drawImage(im,0,0,im.width,im.height*k,-w/2,-h*k,w,h*k);pc.restore()};
  const ripple=(x,y,w,a=.5)=>{pc.strokeStyle='#dff5e4';pc.lineWidth=2;for(let i=0;i<2;i++){const q=(t*.6+i/2)%1;pc.globalAlpha=(1-q)*a;pc.beginPath();pc.ellipse(x,y,w*(.5+q*.45),w*(.12+q*.12),0,0,2*PI);pc.stroke()}pc.globalAlpha=1};
- for(const [Z,X,o,k] of all){
+ for(const [Z,X,o,k,fade] of all){
   const [x,y]=at(X,Z),u=F/Z,near=clamp((Z-.5)/.7,0,1);
-  if(k===0){if(o.edge&&o.pic[0]==='b'){const im=paOf(o.pic,o.size*u);if(im){const s=o.size*u*1.35;pc.globalAlpha=near;pc.drawImage(im,x-s/2,y-s*.36,s,s*.5);pc.globalAlpha=1}}else pic(o.pic,x,y+(o.flat?u*.06:u*.03),(o.flat?o.size*(o.pic==='pads'?.26:.52)*1.25:o.size)*u,{flip:o.flip,lean:o.sway?sin(t*.8+o.sway)*(o.edge?.04:.008):0,al:o.size>2?clamp((Z-.7)/1.2,0,1):near})}
+  if(k===0){if(o.edge&&o.pic[0]==='b'){const im=paOf(o.pic,o.size*u);if(im){const s=o.size*u*1.35;pc.globalAlpha=near*fade;pc.drawImage(im,x-s/2,y-s*.36,s,s*.5);pc.globalAlpha=1}}else pic(o.pic,x,y+(o.flat?u*.06:u*.03),(o.flat?o.size*(o.pic==='pads'?.26:.52)*1.25:o.size)*u,{flip:o.flip,lean:o.sway?sin(t*.8+o.sway)*(o.edge?.04:.008):0,al:fade*(o.size>2?clamp((Z-.7)/1.2,0,1):near)})}
   else if(k===1){ // the ring of a port
    const col=o.myth?'#ff5a4a':'#6fd6ff',R=PORT_R*u,on=payaPort(spotOf(T).x,spotOf(T).y)===o;pc.save();pc.translate(x,y);pc.scale(1,.3);pc.globalAlpha=(on?.5:.26)+.07*sin(t*3);const g=pc.createRadialGradient(0,0,R*.3,0,0,R*1.1);g.addColorStop(0,col+'00');g.addColorStop(.8,col);g.addColorStop(1,col+'00');pc.fillStyle=g;pc.beginPath();pc.arc(0,0,R*1.1,0,2*PI);pc.fill();pc.restore();
    for(let i=0;i<7;i++){const q=(t*.3+i*.143)%1,a=i*2.4+t*.2;pc.globalAlpha=(1-q)*.8;pc.fillStyle=col;pc.beginPath();pc.arc(x+cos(a)*R*.8,y+sin(a)*R*.24-q*u*.8,Math.max(1.4,u*.018),0,2*PI);pc.fill()}pc.globalAlpha=1}
@@ -261,10 +273,16 @@ function drawPaya(T,W,H){
  pc.restore();
  // The boat, the paddle, the basket
  const bob=sin(t*1.25+.6)*.008*S,bw=H*.98;if(loaded(PA.bow)){pc.save();pc.translate(W/2,H+bob);pc.rotate(-roll*1.2);pc.drawImage(PA.bow,-bw/2,-H*.33,bw,bw*PA.bow.naturalHeight/PA.bow.naturalWidth);pc.restore()}
- if(T.mode==='walk'&&loaded(PA.row)&&loaded(PA.hold)){ // the stroke comes up from one side, sweeps back and sinks; between strokes the paddle lies across the knees
-  const k=T.stroke||0,q=1-k,on=k>0?sin(Math.min(1,q*1.15)*PI)**.6:0,rest=T.restA=(T.restA??1)+((k>0?0:1)-(T.restA??1))*.12,hw=H*.86,hh=hw*PA.hold.naturalHeight/PA.hold.naturalWidth;
-  if(rest>.03){pc.save();pc.translate(W/2,H*(1.0+.24*(1-rest))+bob);pc.rotate(-roll*2);pc.drawImage(PA.hold,-hw*.53,-hh*.62,hw,hh);pc.restore()}
-  if(on>.02){const w=H*.98,h=w*PA.row.naturalHeight/PA.row.naturalWidth;pc.save();pc.translate(W/2+T.side*H*(.7-.06*q),H*(1.0+.5*(1-on)-.02+.06*q)+bob);pc.scale(-T.side,1);pc.rotate(.1-.3*q);pc.drawImage(PA.row,-w*.08,-h*.55,w,h);pc.restore()}}
+ if(T.mode==='walk'&&loaded(PA.row2)&&loaded(PA.hold)){
+  const ez=x=>x*x*(3-2*x),act=ez(T.act||0),low=ez(clamp(1-Math.abs(T.sm??1),0,1)),up=act*(1-low),sd=(T.sm??1)<0?-1:1,p=T.cyc??.75,pull=p<.5;
+  // resting across the knees
+  const rest=1-act;if(rest>.01){const hw=H*.86,hh=hw*PA.hold.naturalHeight/PA.hold.naturalWidth;pc.save();pc.translate(W/2,H*(1+.3*(1-rest))+bob);pc.rotate(-roll*2);pc.drawImage(PA.hold,-hw*.53,-hh*.62,hw,hh);pc.restore()}
+  if(up>.01){
+   const w=H*.9,k=w/PA.row2.naturalWidth,c=cos(2*PI*p),lift=pull?0:sin((p-.5)*2*PI),bx=W/2+sd*H*(.63-.05*c+.03*lift),by=H*(.95-.085*c-.13*lift+.62*(1-up))+bob,in_=pull?Math.min(1,sin(2*PI*p)*2.4):0;
+   pc.save();if(in_>.02&&up>.9){const yw=by+H*(.045-.085*in_);pc.beginPath();pc.rect(0,0,W,yw);pc.rect(sd<0?bx+H*.13:0,yw,sd<0?W-bx-H*.13:bx-H*.13,H-yw);pc.clip()}
+   pc.translate(bx,by);pc.scale(-sd,1);pc.rotate(.05-.09*c+.1*lift);pc.drawImage(PA.row2,-75*k,-440*k,w,w*PA.row2.naturalHeight/PA.row2.naturalWidth);pc.restore();
+   if(in_>.05&&up>.8){const yw=by+H*(.045-.085*in_);pc.strokeStyle='#e9fff2';for(let i=0;i<3;i++){const q=(p*2+i/3)%1;pc.globalAlpha=in_*(1-q)*.6;pc.lineWidth=2.4-q;pc.beginPath();pc.ellipse(bx-sd*H*.0,yw,H*(.05+q*.12),H*(.012+q*.034),0,0,2*PI);pc.stroke()}pc.globalAlpha=1}
+  }}
  if(T.mode==='dip'){const dip=T.dip,mix=(a,b,k)=>a+(b-a)*k,out=Math.min(1,dip/.26)**.75,down=sin(clamp((dip-.12)/.52,0,1)*PI),lift=dip>.64?clamp((dip-.64)/.36,0,1)**.8:0,x=W/2,y=mix(mix(.905*S,ty+.02*S,out),.55*S,lift),r=mix(mix(.2,.17,out),.424,lift)*S,flat=mix(mix(.74,.62,out),1,lift);
   if(dip>.14&&dip<.62&&loaded(art.splash)){const q=(dip-.14)/.48,w=r*(2.1+q*1.3),h=w*art.splash.naturalHeight/art.splash.naturalWidth*(.5+sin(q*PI)*.9);pc.globalAlpha=Math.min(1,q*6,(1-q)*2)*.9;pc.drawImage(art.splash,x-w/2,y-h*.86-r*flat*.25,w,h);pc.globalAlpha=1}
   drawHands(x,y,r,0,flat);if(down>.2&&!lift){pc.globalAlpha=(down-.2)*.8;pc.fillStyle='#24493f';pc.beginPath();pc.ellipse(x,y,r*.99,r*.97*flat,0,0,2*PI);pc.fill();pc.globalAlpha=1}}
