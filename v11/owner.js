@@ -1,6 +1,6 @@
 // Tools for the owner. paya.js is the swamp he is trying. Loaded by online.js only when the server says this account is the owner.
 {
- for(const f of ['paya.js']){const s=document.createElement('script');s.src=f+(document.querySelector('script[src^="online.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)}
+ for(const f of ['paya.js','pilih.js']){const s=document.createElement('script');s.src=f+(document.querySelector('script[src^="online.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)}
  pestaLoad().catch(()=>{});
  const COPY='ikan-owner-copy',ROW='ikan-owner-row',rowOn=()=>!!localStorage.getItem(ROW),showRow=()=>{};
  window.testMenu=()=>{
@@ -92,5 +92,5 @@
  };
  // Always in reach on the main menu, between the profile and the chat.
  if(window.ownerButtons!==null){const b=document.createElement('button');b.id='owner';b.textContent='OWNER';b.onclick=panelView;$('board').append(b)}
- window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
+ window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu],['Pilih rarity 62 ikan',()=>pilihIkan()]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
 }

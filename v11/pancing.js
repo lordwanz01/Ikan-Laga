@@ -48,7 +48,7 @@ function kailPick(luck,rnd=Math.random,map=kailBest.map,rod=kailBest.rod){
 const kailSize=(i,perfect,rnd=Math.random)=>{const f=kailFish[i],q=Math.min(1,rnd()**(perfect?1.5:2.3)),kg=f[2]*(f[3]/f[2])**q;return {kg,cm:f[4]+(f[5]-f[4])*q**.9*(.96+rnd()*.08)}};
 // How a fish fights: [how fast it moves, how far each move goes, rest between moves]. Rarer is wilder.
 const kailFight=[[.45,.26,1.5],[.55,.32,1.4],[.68,.4,1.3],[.82,.47,1.2],[.87,.5,1.15],[.94,.55,1.08]];
-const GOYANG=3.6; // how long one button stays, in seconds
+const GOYANG=5; // how long one button stays, in seconds
 // learn: the first visit is a lesson that must be finished (kailBest.learn: 1 = has caught the first fish, 2 = has read the pages)
 const newKail=()=>({mode:'siap',learn:!kailBest.learn,hits:0,pops:[],combo:0,t:0,power:0,luck:0,shake:[],wait:0,next:null,w:kailRods[kailBest.rod][3],bar:{x:.36,v:0},fish:{x:.5,v:0,to:.5,rest:0},got:.32,hold:false,clean:true,cast:null,say:'',sayT:0,cam:{x:0,y:0,z:1},float:{x:1.35,y:.72,up:0},rings:[],drops:[],news:null,events:[],pull:0,seed:0});
 let KL=null;
@@ -56,7 +56,7 @@ const kailSay=(K,s,t=2)=>{K.say=s;K.sayT=t};
 const kailTo=(K,m)=>{K.mode=m;K.t=0};
 function kailPress(K,x,y){
  if(K.mode==='siap'){kailTo(K,'kuasa');K.hold=true;K.events.push('ayun');return}
- if(K.mode==='tunggu'){const s=K.shake.find(s=>Math.hypot(s.x-x,s.y-y)<s.r*1.15);if(s){s.hit=.35;K.wait-=1.9;K.combo=(K.combo||0)+1;K.shakeT=Math.min(K.shakeT,.42);K.pops.push({x:s.x,y:s.y,t:0,n:K.combo});if(K.learn&&++K.hits>1)K.wait=.7;K.jerk=1;K.events.push('goyang');return}}
+ if(K.mode==='tunggu'){const s=K.shake.find(s=>Math.hypot(s.x-x,s.y-y)<s.r*1.15);if(s){s.hit=.35;K.wait-=1.4;K.combo=(K.combo||0)+1;K.shakeT=Math.min(K.shakeT,.42);K.pops.push({x:s.x,y:s.y,t:0,n:K.combo});if(K.learn&&++K.hits>1)K.wait=.7;K.jerk=1;K.events.push('goyang');return}}
  if(K.mode==='naik'&&K.t>1.2&&K.beat===2&&K.t>kailFx(K).C+.5){kailTo(K,'kad');K.events.push('kad');return}
  if(K.mode==='kad'&&K.t>.7){K.news=null;kailTo(K,'siap');if(K.learn){K.learn=false;kailGuide(1,true);return}if(K.rich){kailSay(K,'Syiling cukup! Beli '+K.rich+' di Kedai',4);K.events.push('kaya');K.rich=null}return}
  if(K.mode==='putus'&&K.t>.9){kailTo(K,'siap');return}
@@ -73,7 +73,7 @@ function kailStep(K,dt,wide,rnd=Math.random){
  if(K.mode==='kuasa')K.power=.5-.5*Math.cos(K.t*3.6);
  if(K.mode==='lontar'){
   const q=Math.min(1,K.t/.95),x0=K.tip?.[0]??.9,y0=K.tip?.[1]??.3,x1=wide*.5+(wide*.5-.28)*K.far*.86,y1=.66+.1*K.far;if(K.t<.22){F.x=x0;F.y=y0}else{const u=(K.t-.22)/.73;F.x=x0+(x1-x0)*Math.min(1,u);F.y=y0+(y1-y0)*Math.min(1,u)-Math.sin(Math.min(1,u)*Math.PI)*.22}
-  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(8+rnd()*6)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=.8;K.shake=[];K.combo=0;K.next=PUJ.fish??kailPick(K.luck,rnd);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
+  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(10+rnd()*5)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=.8;K.shake=[];K.combo=0;K.next=PUJ.fish??kailPick(K.luck,rnd);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
  }
  if(K.mode==='tunggu'){
   K.wait-=dt;if((K.shakeT-=dt)<0&&K.shake.length<1&&K.wait>1){K.shakeT=.3+rnd()*.3;const r=.12;K.shake.push(K.learn?{x:wide*.5+(K.hits?.3:-.3),y:.5,r:.14,t:0}:{x:.42+rnd()*(wide-.95),y:.3+rnd()*.46,r,t:0})}
@@ -177,11 +177,11 @@ function kailShop(note=''){
 function kailTest(){
  for(const n of ['k3','k4','k5','naga','burung0','burung1','burung2','burung3','teratai0','teratai1','teratai2','teratai3'])kailSrc(n);KA.forEach((im,i)=>{if(!im.getAttribute('src'))im.src='pancing/'+(kailFish[i][7]||'selipar')+'.webp'});
  const b=(k,v,s,on)=>'<button data-'+k+'="'+v+'" class="'+(on?'gold':'')+'" style="min-height:38px;padding:6px 12px;margin:0;font-size:13px">'+s+'</button>',row=l=>'<div style="display:flex;flex-wrap:wrap;gap:7px;margin:6px 0">'+l.join('')+'</div>';
- kailWin('Ujian Memancing','<h3>Tengok saat dapat</h3>'+row(kailRank.slice(0,6).map((n,i)=>b('kr',i,n,i>2)))+'<h3>Ikan seterusnya</h3>'+row([b('kf','','Rawak',PUJ.fish===null),...kailFish.map((f,i)=>b('kf',i,f[0],PUJ.fish===i))])+'<h3>Lain-lain</h3>'+row([b('ko','fast','Ikan cepat makan: '+(PUJ.fast?'YA':'TIDAK'),PUJ.fast),b('ko','win','Terus dapat: '+(PUJ.win?'YA':'TIDAK'),PUJ.win),b('ko','wipe','Mula dari kosong'),b('ko','poster','Tunjuk poster'),b('ko','lesson','Ulang tutorial')])+'<h3>Syiling pancing: '+kailBest.coins.toLocaleString('en')+'</h3>'+row([b('kc',100,'+100'),b('kc',1000,'+1,000'),b('kc',7000,'+7,000')])+'<button id="klOk" class="gold">Sambung</button>');
+ kailWin('Ujian Memancing','<h3>Tengok saat dapat</h3>'+row(kailRank.slice(0,6).map((n,i)=>b('kr',i,n,i>2)))+'<h3>Ikan seterusnya</h3>'+row([b('kf','','Rawak',PUJ.fish===null),...kailFish.map((f,i)=>b('kf',i,f[0],PUJ.fish===i))])+'<h3>Lain-lain</h3>'+row([b('ko','fast','Ikan cepat makan: '+(PUJ.fast?'YA':'TIDAK'),PUJ.fast),b('ko','win','Terus dapat: '+(PUJ.win?'YA':'TIDAK'),PUJ.win),b('ko','wipe','Mula dari kosong'),b('ko','poster','Tunjuk poster'),b('ko','lesson','Ulang tutorial'),b('ko','pilih','Pilih rarity 62 ikan')])+'<h3>Syiling pancing: '+kailBest.coins.toLocaleString('en')+'</h3>'+row([b('kc',100,'+100'),b('kc',1000,'+1,000'),b('kc',7000,'+7,000')])+'<button id="klOk" class="gold">Sambung</button>');
  for(const e of $('inside').querySelectorAll('[data-kc]'))e.onclick=()=>{kailBest.coins+=+e.dataset.kc;kailSave();sfx('coin');kailTest()};
  for(const e of $('inside').querySelectorAll('[data-kr]'))e.onclick=()=>{const a=kailFish.map((f,i)=>i).filter(i=>i!==JUNK&&kailFish[i][1]===+e.dataset.kr),K=KL;panel.close();K.mode='tarik';K.clean=false;K.got=1;if(!K.float||K.float.x<1)K.float={x:1.45,y:.68,up:0};K.next=a[Math.floor(Math.random()*a.length)];kailLand(K)};
  for(const e of $('inside').querySelectorAll('[data-kf]'))e.onclick=()=>{PUJ.fish=e.dataset.kf===''?null:+e.dataset.kf;if(KL.mode==='tunggu')KL.next=PUJ.fish??KL.next;panel.close()};
- for(const e of $('inside').querySelectorAll('[data-ko]'))e.onclick=()=>{const k=e.dataset.ko;if(k==='lesson'){kailBest.learn=0;kailSave();panel.close();Object.assign(KL,newKail());return}if(k==='poster'){panel.close();return kailHello()}if(k==='wipe'){kailWipe();kailGo(0);return}else PUJ[k]=!PUJ[k];kailTest()};$('klOk').onclick=()=>panel.close()
+ for(const e of $('inside').querySelectorAll('[data-ko]'))e.onclick=()=>{const k=e.dataset.ko;if(k==='pilih')return window.pilihIkan?.();if(k==='lesson'){kailBest.learn=0;kailSave();panel.close();Object.assign(KL,newKail());return}if(k==='poster'){panel.close();return kailHello()}if(k==='wipe'){kailWipe();kailGo(0);return}else PUJ[k]=!PUJ[k];kailTest()};$('klOk').onclick=()=>panel.close()
 }
 // ---- Pictures: stand-ins until the artwork is here ----
 const KA=[];
@@ -385,7 +385,11 @@ const KAIL_SCALE=[523,587,659,784,880,1047,1175,1319,1568];
 const kailBuzz=n=>{if(buzzOn&&navigator.vibrate)try{navigator.vibrate(n)}catch{}};
 function kailBlip(kind,n=0){
  if(!soundOn||!audio||audio.state!=='running')return;
- if(kind==='goyang'){const f=KAIL_SCALE[Math.min(KAIL_SCALE.length-1,n)];tone(170,62,.11,.42);tone(f*.75,f*1.5,.075,.2);tone(f*2,f*2,.3,.085,'triangle',.035);tone(f*3,f*3,.22,.03,'sine',.05);hiss(2200,5600,.06,.16,0,1.4);for(let i=0;i<3;i++)tone(900+Math.random()*900,1700+Math.random()*600,.045,.035,'sine',.07+i*.045)}
+ if(kind==='goyang'){const f=KAIL_SCALE[Math.min(KAIL_SCALE.length-1,n)],big=1+Math.min(n,8)*.05;
+  // a round thump, a bubble that jumps up, a bell on the scale with its fifth, and water that sprays after it
+  tone(230,48,.2,.95);tone(120,60,.26,.55,'triangle');hiss(1500,6500,.07,.42,0,1.1);tone(f*.7,f*1.75,.1,.5);tone(f*1.1,f*2.1,.08,.26,'sine',.07);
+  tone(f*2,f*2,.62*big,.24,'triangle',.045);tone(f*3,f*3,.5*big,.11,'sine',.06);tone(f*4,f*4,.42,.05,'sine',.075);tone(f,f,.4,.15,'triangle',.045);hiss(3200,900,.38,.13,.05);
+  for(let i=0;i<5;i++)tone(1000+Math.random()*1000,2000+Math.random()*900,.055,.07,'sine',.1+i*.055)}
  if(kind==='pegang'){tone(210,120,.06,.16);tone(620,820,.05,.06,'triangle')}
  if(kind==='kekili'){hiss(2600+1900*n,2200+1500*n,.02,.13,0,4);tone(1050+850*n,800+700*n,.016,.028,'square')}
  if(kind==='masuk'){tone(784,1175,.09,.085);tone(1568,1568,.16,.03,'triangle',.04)}
@@ -407,6 +411,6 @@ function kailFeel(K,dt){
 }
 function kailSound(K,e){
  const r=K.next===null?0:kailFish[K.next][1];
- if(e==='kaya')sfx('found3');if(e==='aum'){sfx('rage');sfx('danger')}if(e==='ayun')sfx('tap');if(e==='lontar'){sfx('swipe');if(K.quality===3){kailBlip('cun');kailBuzz([12,30,18])}}if(e==='jatuh'){kailBlip('jatuh');kailBuzz(12)}if(e==='goyang'){kailBlip('goyang',(K.combo||1)-1);kailBuzz(16)}if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){sfx('splash');kailBlip('dapat');kailBuzz([18,40,28]);if(r>2)sfx('stare')}if(e==='letup'){sfx('hitBig');sfx(r>4?'thunder':'splash')}if(e==='dapat'){sfx('found'+[0,5,1,2,3,4][r]);if(r>3)sfx('ult')}if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
+ if(e==='kaya')sfx('found3');if(e==='aum'){sfx('rage');sfx('danger')}if(e==='ayun')sfx('tap');if(e==='lontar'){sfx('swipe');if(K.quality===3){kailBlip('cun');kailBuzz([12,30,18])}}if(e==='jatuh'){kailBlip('jatuh');kailBuzz(12)}if(e==='goyang'){kailBlip('goyang',(K.combo||1)-1);kailBuzz([22,18,12])}if(e==='sambar'){sfx('splash');sfx(r>3?'sign3':r===3?'sign2':r>1?'sign1':'alert')}if(e==='tarik')sfx('beware');if(e==='putus')sfx('miss');if(e==='naik'){sfx('splash');kailBlip('dapat');kailBuzz([18,40,28]);if(r>2)sfx('stare')}if(e==='letup'){sfx('hitBig');sfx(r>4?'thunder':'splash')}if(e==='dapat'){sfx('found'+[0,5,1,2,3,4][r]);if(r>3)sfx('ult')}if(e==='kad'){if(K.news?.pay)setTimeout(()=>sfx('coin'),350);if(r<3)sfx('found'+[0,5,1][r])}
 }
 window.kailBusy=()=>!!KL&&!['siap','tunggu'].includes(KL.mode);window.kailOpen=kailOpen;window.kailDraw=kailDraw;
