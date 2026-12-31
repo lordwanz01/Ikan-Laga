@@ -21,7 +21,10 @@ revoke all on public.ikan_kail_cfg, public.ikan_kail, public.ikan_kail_fish from
 create function public.ikan_h_kail_on() returns boolean language sql stable set search_path = '' as $$
   select coalesce(opens <= now() and now() < closes, false) from public.ikan_kail_cfg $$;
 
-create function public.ikan_kail_info() returns jsonb language plpgsql security definer set search_path = '' as $$
+-- Games left open since before the list of fish was final ask for ikan_kail_info and hear that it is closed, until they are loaded again.
+create function public.ikan_kail_info() returns jsonb language sql stable set search_path = '' as $$ select '{"open":false}'::jsonb $$;
+
+create function public.ikan_kail_now() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare p public.ikan_players := public.ikan_h_me(); c public.ikan_kail_cfg; live boolean := public.ikan_h_kail_on(); testing boolean; done boolean;
 begin
   select * into c from public.ikan_kail_cfg; done := coalesce(now() >= c.closes, false); testing := not live and not done and public.ikan_h_admin(p.user_id);
@@ -53,8 +56,8 @@ begin
     where not q.banned and k.trial = not live and (k.g > m.g or (k.g = m.g and k.at < m.at))));
 end $$;
 
-revoke execute on function public.ikan_h_kail_on(), public.ikan_kail_info(), public.ikan_kail_catch(int, numeric, numeric) from public, anon, authenticated;
-grant execute on function public.ikan_kail_info(), public.ikan_kail_catch(int, numeric, numeric) to authenticated;
+revoke execute on function public.ikan_h_kail_on(), public.ikan_kail_info(), public.ikan_kail_now(), public.ikan_kail_catch(int, numeric, numeric) from public, anon, authenticated;
+grant execute on function public.ikan_kail_info(), public.ikan_kail_now(), public.ikan_kail_catch(int, numeric, numeric) to authenticated;
 
 -- To open for two weeks:   delete from ikan_kail; update ikan_kail_cfg set opens = now(), closes = '2027-01-14 23:59+08';
 -- To close at once:        update ikan_kail_cfg set closes = now();

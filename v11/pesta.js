@@ -2,7 +2,7 @@
 let pesta=null;const PESTA_PRIZE=[3000,2000,1000];
 const pestaLeft=()=>{const m=Math.max(0,((pesta?.end||0)-Date.now())/60000);return m>=2880?Math.floor(m/1440)+' hari':m>=60?Math.floor(m/60)+' jam':Math.ceil(m)+' minit'};
 const pestaOpen=()=>!!pesta?.open&&pesta.end>Date.now();
-async function pestaAsk(){if(!NET||!me)return null;try{const d=await call('kail_info');pesta={...d,end:Date.now()+(d.left||0)*1000};if(pesta.over)pestaEnd()}catch{}return pesta}
+async function pestaAsk(){if(!NET||!me)return null;try{const d=await call('kail_now');pesta={...d,end:Date.now()+(d.left||0)*1000};if(pesta.over)pestaEnd()}catch{}return pesta}
 let pestaGot=null;
 function pestaLoad(){return pestaGot??=window.kailOpen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='pancing.js'+(document.querySelector('script[src^="pesta.js"]')?.src.match(/\?.*/)?.[0]||'');s.onload=ok;s.onerror=()=>{pestaGot=null;s.remove();no()};document.head.append(s)})}
 async function pestaGo(){
