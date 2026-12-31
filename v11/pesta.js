@@ -9,10 +9,6 @@ async function pestaGo(){
  if(!pestaOpen()&&!window.kailOpen)return;if(user.trip.bucket.length)return tripMenu();sfx('tap');
  try{await pestaLoad();if(panel.open)panel.close();kailOpen()}catch{notify('Tak dapat buka. Semak internet dan cuba lagi.')}
 }
-// The door in Eksplorasi. The owner sees it before anybody else.
-window.pestaDoor=()=>{
- const on=pestaOpen();if(!on&&!window.kailOpen)return;const e=document.createElement('button');e.id='kailDoor';e.innerHTML='PESTA MEMANCING<small>'+(on?'Tinggal '+pestaLeft()+' · 24 ikan baru':'Percubaan OWNER')+'</small>';e.onclick=pestaGo;$('inside').querySelector('.twoBars').before(e)
-};
 // A heavy or rare catch goes to the board.
 async function pestaCatch(fish,g,cm){try{const d=await call('kail_catch',{p_fish:fish,p_g:+g.toFixed(2),p_cm:+cm.toFixed(1)});if(d.closed&&pesta){pesta.open=false;pestaAsk()}return d.n||0}catch{return 0}}
 // After the end: what is left of its coins becomes ordinary coins, ten to one, and the first three get their prize. Once.
@@ -22,11 +18,11 @@ function pestaEnd(){
 }
 {
  const was=window.onHello;window.onHello=()=>{was?.();pestaAsk()};
- const b=document.createElement('button');b.id='pesta';b.hidden=true;b.setAttribute('aria-label','Pesta Memancing');b.innerHTML='<img alt="" src=""><small><b>EVENT</b><span></span></small>';$('board').append(b);b.onclick=pestaGo;
+ const b=document.createElement('button');b.id='pesta';b.hidden=true;b.setAttribute('aria-label','Pesta Memancing');b.innerHTML='<i></i><img alt="" src=""><small><b>PESTA MEMANCING</b><span></span></small>';$('board').append(b);b.onclick=pestaGo;
  setInterval(()=>{
-  const on=pestaOpen()&&user.tut>=9;if(on&&!b.firstChild.getAttribute('src'))b.firstChild.src='pancing/ikon.webp';b.hidden=!on;if(on){const e=b.querySelector('span'),s='Tinggal '+pestaLeft();if(e.textContent!==s)e.textContent=s}
+  const live=pestaOpen(),on=(live||!!window.kailOpen&&!pesta?.over&&me?.admin)&&user.tut>=9;$('board').classList.toggle('pestaOn',on);{const im=b.querySelector('img');if(on&&!im.getAttribute('src'))im.src='pancing/ikon.webp'};b.hidden=!on;if(on){const e=b.querySelector('span'),s=live?'Tinggal '+pestaLeft():'Ujian OWNER';if(e.textContent!==s)e.textContent=s}
   // Told once, when nothing else is going on.
-  if(on&&!document.hidden&&!user.pestaTold&&!user.pancing&&giftSafe()&&!opening&&!knows()&&!thanks.length&&idle()&&!noName()){
+  if(live&&on&&!document.hidden&&!user.pestaTold&&!user.pancing&&giftSafe()&&!opening&&!knows()&&!thanks.length&&idle()&&!noName()){
    user.pestaTold=1;save();sfx('found4');show('Event baru! 🎣','<button id="kailDoor" style="height:min(40vmin,170px)">PESTA MEMANCING<small>3 tempat · 24 ikan laga baru</small></button><p>Pancing bersama atuk, kumpul syiling, beli joran dan buka tempat baru. Hati hati, ada <b class="r4">naga</b> dalam lubuk tu! Tinggal <b>'+pestaLeft()+'</b>.</p><button id="pestaYes" class="gold">Jom memancing!</button><button id="pestaNo">Nanti</button>');
    $('kailDoor').onclick=$('pestaYes').onclick=pestaGo;$('pestaNo').onclick=()=>panel.close()}
  },1500);

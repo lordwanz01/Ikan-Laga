@@ -166,7 +166,6 @@ function tripMenu(){
  if(!user.trained.cedok&&!window.allPlaces)return trainAsk(); // the first visit is always the practice
  const n=nets(),wait=ownNets()<NETS?' · Tambah 1 dalam '+minutes(user.trip.at+NET_MS-Date.now()):'';
  show('Eksplorasi','<p>Trip '+n+'/'+NETS+wait+'</p>'+skyBar()+'<div class="twoBars">'+hartaBar()+mythBar()+'</div>'+'<section class="places">'+places.map(([name,,pic,,,,,note],i)=>{const shut=!placeOpen(i);return '<button data-place="'+i+'" '+(shut?'disabled':'')+' style="background-image:linear-gradient(#0010143a,#001014d9),url('+pic+')"><b>'+name+'</b><em>'+(shut?'Akan datang':i===1&&window.payaTrip?'<span class="r3">Percubaan OWNER</span>':!i&&!user.trip.lucky?'<span class="r2">Trip pertama: EPIC pasti keluar!</span>':!i&&user.trip.dry>=DRY?'<span class="r2">Trip ini: EPIC pasti keluar!</span>':!i&&user.trip.dry>1?'<span class="r2">EPIC pasti dalam '+(DRY+1-user.trip.dry)+' trip</span>':note)+'</em></button>'}).join('')+'</section><button id="tripHelp">Cara mencari ikan</button>');
- window.pestaDoor?.();
  $('mythBar').onclick=mythView;$('hartaBar').onclick=()=>hartaBook();$('tripHelp').onclick=tripHelp;$('skyList').onclick=skyList;
  for(const b of $('inside').querySelectorAll('[data-place]'))b.onclick=()=>startTrip(+b.dataset.place)
 }
