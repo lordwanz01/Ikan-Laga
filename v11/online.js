@@ -8,8 +8,11 @@ const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch{retu
 
 // ---- Calls ----
 async function token(){return sb?(await sb.auth.getSession()).data.session?.access_token:null}
-async function call(fn,args={},keep=false){
+let renewed=0;
+async function call(fn,args={},keep=false,again=true){
  const t=await token(),r=await fetch(NET.url+'/rest/v1/rpc/ikan_'+fn,{method:'POST',keepalive:keep,headers:{apikey:NET.key,'Content-Type':'application/json',...t?{Authorization:'Bearer '+t}:{}},body:JSON.stringify(args)});
+ // A phone whose clock is slow takes an old login for a good one. The server's word counts: renew it, at most once in half a minute, and ask again.
+ if(r.status===401&&t&&again&&!keep&&Date.now()-renewed>30000){renewed=Date.now();const {data,error}=await sb.auth.refreshSession();if(!error&&data.session&&data.session.access_token!==t)return call(fn,args,keep,false)}
  const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.code==='P0001'?d.message:'Server tidak dapat dihubungi.');return d
 }
 const ask=async(fn,args)=>{try{const d=await call(fn,args);if(d?.error){notify(d.error);return null}return d||{}}catch(e){notify(navigator.onLine===false?'Tiada internet.':e.message);return null}};
@@ -64,7 +67,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=324';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=325';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.

@@ -23,7 +23,8 @@ begin
   if not ((p_how in ('liar', 'biak', 'beli') and p_rank in (2, 3, 4)) or (p_how = 'koleksi' and p_rank = 0 and p_fish in (25, 50, 100))
      or (p_how = 'baru' and p_rank = 0 and p_fish = 0 and p.created_at > now() - interval '1 day')) then return '{}'; end if;
   perform 1 from public.ikan_players where user_id = p.user_id for update;
-  if p_how in ('baru', 'koleksi') and exists (select 1 from public.ikan_feed where user_id = p.user_id and how = p_how and fish = p_fish) then return '{}'; end if;
+  -- A home-bred Legendary is told once for each kind (as long as the feed remembers, a week): two Legendary parents give another one every few minutes.
+  if (p_how in ('baru', 'koleksi') or p_how = 'biak' and big) and exists (select 1 from public.ikan_feed where user_id = p.user_id and how = p_how and fish = p_fish) then return '{}'; end if;
   if (select count(*) from public.ikan_feed where user_id = p.user_id and kind = 'find' and (rank in (3, 4)) = big and at > now() - interval '1 hour') >= (case when big then 8 else 6 end) then return '{}'; end if;
   insert into public.ikan_feed (kind, user_id, fish, rank, how) values ('find', p.user_id, p_fish, p_rank, p_how);
   return '{"ok":true}';
