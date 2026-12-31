@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v306: the fish in the bar was missing in places 2 and 3 (its shape is made from fish 0, which must always load). Test: `work/kl16.py`.
 - v305: the first visit is a lesson that must be finished: one guided catch (`K.learn`, `kailCoach`), then three pages (places and ranks with chances, rods, coins). `kailBest.learn` 1 = caught, 2 = done; the same pages open from Cara main. Test: `work/kl15.py`.
 - v304: his own logo with the name (`pancing/logo.webp`) on the main menu, the round one (`ikon2.webp`) in the how-to and the end window. Cut by `work/kail/potong3.py`.
 - v303: the festival is called JORAN ATUK (he chose it; older notes say Pesta Memancing). Its icon is the old man pulling (`pancing/logo.webp`, cut from the poster) until his own logo comes; the name under it is text.

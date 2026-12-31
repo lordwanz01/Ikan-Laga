@@ -4,7 +4,7 @@
 #kail .klb{position:relative;width:50px;height:50px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none center/100% 100% no-repeat;box-shadow:none;color:#fff;font-size:0;filter:drop-shadow(0 2px 3px #0009)}
 #kail .klb:active{transform:scale(.92)}#kail .klb:after{content:attr(data-n);position:absolute;left:50%;top:46px;transform:translateX(-50%);font:900 11px/1 Nunito,system-ui;color:#fff;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 2px #000;white-space:nowrap}
 #kail .klb.hot:before{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid #ffd24a;box-shadow:0 0 14px #ffc22e;animation:klhot 1.1s ease-in-out infinite alternate}@keyframes klhot{to{transform:scale(1.1);opacity:.45}}
-#panel #inside .klGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px 6px}
+#panel #inside .klGrid{display:grid;margin-right:42px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px 6px}
 #panel #inside .klCard{position:relative;isolation:isolate;aspect-ratio:.79;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 #panel #inside .klCard:before{content:'';position:absolute;inset:7% 10%;z-index:-2;background:radial-gradient(circle at 50% 38%,var(--c),#03171c 72%);border-radius:6px}
 #panel #inside .klCard:after{content:'';position:absolute;inset:0;z-index:1;background:var(--k) center/100% 100% no-repeat;pointer-events:none}

@@ -236,7 +236,7 @@ const kailSrc=n=>{const im=kailPic[n]??=new Image;if(!im.getAttribute('src'))im.
 const kailReady=()=>['map'+kailBest.map,'jeti'+kailBest.map,'atuk','joran'+kailBest.rod].every(n=>loaded(kailPic[n]));
 function kailPics(){
  const m=kailBest.map;for(const n of ['map'+m,'jeti'+m,'atuk','joran'+kailBest.rod,'syiling','pelampung'])kailSrc(n);
- const more=()=>{for(const n of ['bulat','percik','bintang','pusar','k0','k1','k2',...m?['k3','teratai0','teratai1','teratai2','teratai3']:[],...m>1?['k4','k5','burung0','burung1','burung2','burung3','naga']:[]])kailSrc(n);KA.forEach((im,i)=>{if((kailFish[i][6]===m||i===JUNK)&&!im.getAttribute('src'))im.src='pancing/'+(kailFish[i][7]||'selipar')+'.webp'})};
+ const more=()=>{for(const n of ['bulat','percik','bintang','pusar','k0','k1','k2',...m?['k3','teratai0','teratai1','teratai2','teratai3']:[],...m>1?['k4','k5','burung0','burung1','burung2','burung3','naga']:[]])kailSrc(n);KA.forEach((im,i)=>{if((kailFish[i][6]===m||i===JUNK||!i)&&!im.getAttribute('src'))im.src='pancing/'+(kailFish[i][7]||'selipar')+'.webp'})};
  if(kailReady())more();else setTimeout(more,900)
 }
 function kailInked(n,col){const im=kailPic[n],k=n+col;if(!loaded(im))return null;if(!kailInks[k]){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);kailInks[k]=c}return kailInks[k]}
