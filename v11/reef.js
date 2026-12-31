@@ -138,13 +138,45 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  // New Year edition (support.js, server/edisi.sql), the giant (giant.js).
  ["Raja Lubuk",[0,0,1016,707,false]],
  // Joran Atuk (pancing.js), in the order of kailFish. KINDS: how many there are without the festival.
- ["Senja Oren",[0,0,1016,817,true]],["Kabus Pagi",[0,0,1016,825,true]],["Asap Dapur",[0,0,1016,737,true]],["Bara Kampung",[0,0,1016,949,true]],
- ["Pinggan Nenek",[0,0,1016,689,true]],["Kelopak Raya",[0,0,1016,911,true]],["Tebuan Tanah",[0,0,1016,763,true]],["Nasi Kunyit",[0,0,1016,779,true]],
- ["Embun Malam",[0,0,1016,728,true]],["Batu Sungai",[0,0,1016,846,true]],["Laut Malam",[0,0,1016,838,true]],["Bayang Rimba",[0,0,1016,966,true]],
- ["Bunga Api",[0,0,1016,998,true]],["Lembayung",[0,0,1016,922,true]],["Merak Kayangan",[0,0,1016,690,true]],["Manik Nyonya",[0,0,1016,707,true]],
- ["Arang Candi",[0,0,1016,927,true]],["Lumut Emas",[0,0,1016,854,true]],["Bara Purba",[0,0,1016,991,true]],["Api Unggun",[0,0,1016,986,true]],
- ["Mahkota Rimba",[0,0,1016,958,true]],["Kilat Biru",[0,0,1016,871,true]],["Wau Bulan",[0,0,1016,669,true]],["Raja Sehari",[0,0,1016,690,true]]];
-const KINDS=130,pancingFish=id=>id>=KINDS&&id<KINDS+24;
+ ["Kain Perca",[0,0,1016,837,true]],
+ ["Sirap Limau",[0,0,1016,916,true]],
+ ["Karat Besi",[0,0,1016,736,true]],
+ ["Zirah Laut",[0,0,1016,677,false]],
+ ["Kipas Merah",[0,0,1016,956,true]],
+ ["Kunyit Hutan",[0,0,1016,871,false]],
+ ["Sisik Arang",[0,0,1016,755,false]],
+ ["Topeng Putih",[0,0,1016,790,false]],
+ ["Kunyit Susu",[0,0,1016,718,false]],
+ ["Senja Oren",[0,0,1016,820,true]],
+ ["Lembayung",[0,0,1016,923,true]],
+ ["Duri Hitam",[0,0,1016,962,false]],
+ ["Bandung Ais",[0,0,1016,903,false]],
+ ["Jambu Air",[0,0,1016,703,true]],
+ ["Buluh Muda",[0,0,1016,776,false]],
+ ["Batik Biru",[0,0,1016,722,true]],
+ ["Saga Hitam",[0,0,1016,784,true]],
+ ["Kuih Lapis",[0,0,1016,749,false]],
+ ["Asap Dapur",[0,0,1016,741,true]],
+ ["Lumut Emas",[0,0,1016,857,true]],
+ ["Arang Candi",[0,0,1016,928,true]],
+ ["Bara Purba",[0,0,1016,991,true]],
+ ["Wau Bulan",[0,0,1016,674,true]],
+ ["Mahkota Rimba",[0,0,1016,959,false]],
+ ["Percik Tinta",[0,0,1016,800,true]],
+ ["Oren Tembikar",[0,0,1016,760,false]],
+ ["Kaca Biru",[0,0,1016,738,true]],
+ ["Titis Dakwat",[0,0,1016,855,false]],
+ ["Cat Tumpah",[0,0,1016,873,true]],
+ ["Cili Padi",[0,0,1016,732,true]],
+ ["Embun Malam",[0,0,1016,733,true]],
+ ["Batu Sungai",[0,0,1016,849,true]],
+ ["Laut Malam",[0,0,1016,841,true]],
+ ["Kilat Biru",[0,0,1016,873,true]],
+ ["Merak Kayangan",[0,0,1016,695,true]],
+ ["Bara Kampung",[0,0,1016,950,true]],
+ ["Api Unggun",[0,0,1016,986,true]],
+ ["Raja Sehari",[0,0,1016,695,true]]];
+const KINDS=130,KAIL=38,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL;
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
