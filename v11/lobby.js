@@ -93,3 +93,12 @@ $('missions').onclick=()=>{
  for(const b of $('inside').querySelectorAll('[data-goal]'))b.onclick=()=>{const n=+b.dataset.goal,y=panel.scrollTop;if(kinds()>=n&&!user.claimed.includes(n)){user.claimed.push(n);user.coins+=goalPrize(n);save();$('missions').click();panel.scrollTop=y}}
 };
 syncLobby();
+
+// The page itself never moves. Safari on the iPhone scrolls it under the finger even when it says overflow:hidden, and the game slides off the screen.
+// A finger may only move what is meant to scroll: a window or list with more in it than it shows.
+{const rolls=e=>{for(;e&&e!==document.body&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(e.matches('input,textarea,select')||/auto|scroll/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1||/auto|scroll/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1)return true}return false};
+ let free=false;document.addEventListener('touchstart',e=>{free=rolls(e.target)},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!free&&e.cancelable)e.preventDefault()},{passive:false});
+ const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),home2=()=>{if(typing())return;if(scrollX||scrollY)scrollTo(0,0);for(const e of [document.documentElement,document.body,document.querySelector('main')])if(e.scrollTop||e.scrollLeft)e.scrollTop=e.scrollLeft=0};
+ document.addEventListener('scroll',e=>{const x=e.target;if(x===document||x===document.body||x.tagName==='MAIN'||x.tagName==='HTML')home2();else if(x.nodeType===1&&(x.scrollTop||x.scrollLeft)&&/hidden|clip/.test(getComputedStyle(x).overflowY)&&!typing())x.scrollTop=x.scrollLeft=0},true);
+ document.addEventListener('focusout',()=>setTimeout(home2,250));addEventListener('orientationchange',()=>setTimeout(home2,350));window.visualViewport?.addEventListener('resize',()=>setTimeout(home2,120))}
