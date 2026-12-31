@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v313: twelve new Common fish 073-084 on the owner page, marked for Joran Atuk (078 not used: same fish as 081). Not in the festival yet
 - v312: ten new Uncommon fish 063-072 (`v11/baru`, cut at art/explore2 in game/ikan-baru) added to the owner page, marked for Joran Atuk (`NEW` in pilih.js). Not in the festival yet
 - v311 owner page "Pilih ikan": each of the 62 fish also gets a use (Joran Atuk, Ketapang, Event lain, Limited, Tak pakai), kept as user.pilih[k][2], with counts and filters
 - v310: `kailScore` is the music of an Epic, Legendary or Mythic catch, written in Web Audio on the times of `kailBeat` (riser, blow, three chords, call, bells; wings, dragon). Balanced for phone speakers (little below 135 Hz). `work/lagu.py` renders it offline, `work/ukur.py` measures it, `work/kl5.py` films the frames.
