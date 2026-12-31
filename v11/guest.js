@@ -25,6 +25,31 @@ function fishLink(){
  return home()+'?bawa='+btoa(unescape(encodeURIComponent(JSON.stringify(l)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
 }
 
+// ---- Login not finished ----
+// Whoever goes to Google and comes back without an account gets help, once for each try. Counted without names: google = went there, masuk = came back
+// with an account, balik = came back without; src "ikon" = the game was opened from its own icon on the phone.
+const LOGIN_KEY='ikan-login';
+function loginMark(k){
+ if(!NET||NET.guest)return;const l=stepsDone();if(l.includes(k))return;
+ try{localStorage.setItem(STEP_KEY,JSON.stringify([...l,k]))}catch{return}
+ fetch(NET.url+'/rest/v1/rpc/ikan_step',{method:'POST',keepalive:true,headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify({p_step:k,p_src:inApp()?'ikon':'web'})}).catch(()=>{})
+}
+function loginGo(){try{localStorage.setItem(LOGIN_KEY,Date.now())}catch{}loginMark('google')}
+function loginEnd(ok=false){let was;try{was=localStorage.getItem(LOGIN_KEY);localStorage.removeItem(LOGIN_KEY)}catch{}if(ok&&was)loginMark('masuk')}
+function loginStuck(sure=false){
+ let at=0;try{at=+localStorage.getItem(LOGIN_KEY)||0}catch{}
+ if(me){loginEnd(true);return}
+ if(document.hidden||joining()||!sure&&(!at||Date.now()-at<2500))return;
+ // The login was finished in another window of this phone: just join in.
+ if(localStorage.getItem(AUTH)){if(!sure&&!cloud)begin();return}
+ loginEnd();if(!sure&&Date.now()-at>36e5)return;loginMark('balik');walledAt=Date.now();
+ const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua),other=inApp()&&(apple||/Android/i.test(ua)),has=user.owned.length;
+ show('Login tak jadi?','<p>'+(has?'<b>Ikan awak masih selamat</b> dalam telefon ini. ':'')+'Cuba sekali lagi dan pilih akaun Google awak.'+(other?' Kalau masih tersangkut, buka dalam <b>'+(apple?'Safari':'Chrome')+'</b>.':'')+'</p><button id="lgAgain" class="gold">Cuba lagi</button>'+(other?'<button id="lgOut">'+(apple?'Salin link untuk Safari':'Buka dalam Chrome')+'</button>':'')+'<button id="lgLater">'+(mustLogin()?'Nanti':'Main dulu')+'</button><p class="fine">Lupa kata laluan Google? Pilih akaun lain yang ada dalam telefon. Masih tak boleh? Tekan gear, pilih Lapor masalah.</p>');
+ $('lgAgain').onclick=login;$('lgLater').onclick=()=>panel.close();
+ if($('lgOut'))$('lgOut').onclick=async()=>{if(!apple)return openChrome(fishLink());try{await navigator.clipboard.writeText(fishLink());$('lgOut').textContent='Disalin ✓ Tampal dalam Safari'}catch{outside()}}
+}
+addEventListener('pageshow',()=>setTimeout(()=>loginStuck(),700));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>loginStuck(),700)});
+
 // ---- The end of the trial ----
 let walledAt=0;
 function gateView(){

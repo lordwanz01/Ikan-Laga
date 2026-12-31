@@ -36,7 +36,7 @@ function outside(){
 const GUESTS=true,guestNow=()=>!!NET&&!NET.guest&&!me&&!localStorage.getItem(AUTH),mustLogin=()=>guestNow()&&(!GUESTS||!!user.by||!learning()),joining=()=>!me&&cloud.startsWith('Menyambung')&&location.search.includes('code=');
 async function login(){
  if(IN_OTHER.test(navigator.userAgent))return outside();
- try{save();await client();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:home(),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{notify('Login tidak dapat dibuka. Semak internet.')}
+ try{save();await client();loginGo();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:home(),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{loginEnd();notify('Login tidak dapat dibuka. Semak internet.')}
 }
 // The progress belongs to the account, so it leaves the phone with it. Never before it is safely online.
 async function logout(){
@@ -52,7 +52,8 @@ async function begin(){
  if(!back&&!localStorage.getItem(AUTH))return;
  cloud='Menyambung...';badge();
  try{await client();const {data:{session}}=await sb.auth.getSession();if(back)history.replaceState(null,'',home());
-  if(!session){cloud='';badge();if(q.has('error'))notify('Login dibatalkan.');return}
+  if(!session){cloud='';badge();if(back)window.loginStuck?.(true);return}
+  window.loginEnd?.(true);
   await hello(session.user.id)
  }catch(e){cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.';setTimeout(()=>{if(!me)begin()},30000)}
  badge()
@@ -63,7 +64,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=285';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=286';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
