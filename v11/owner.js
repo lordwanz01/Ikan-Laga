@@ -92,5 +92,5 @@
  };
  // Always in reach on the main menu, between the profile and the chat.
  if(window.ownerButtons!==null){const b=document.createElement('button');b.id='owner';b.textContent='OWNER';b.onclick=panelView;$('board').append(b)}
- window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu],['Pilih rarity 62 ikan',()=>pilihIkan()]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
+ window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['UJIAN',testMenu],['Pilih ikan (62)',()=>pilihIkan()]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
 }
