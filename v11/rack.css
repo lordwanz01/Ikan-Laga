@@ -16,8 +16,8 @@
 #rack .cell>b{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:800 max(11px,3.3cqh)/1 Nunito,system-ui;color:#ffe9af;text-shadow:0 1px 3px #000}
 #rack .cell>.none{bottom:42%;color:#eafff9;opacity:.8}
 #rack .shut{background:#1a0f08b0}#rack .shut>img{position:absolute;left:28%;top:20%;width:44%;height:50%;object-fit:contain;opacity:.92}
-#rackActs{position:absolute;left:0;right:0;bottom:max(1.6cqh,var(--sb));display:flex;justify-content:center;gap:3cqh;z-index:2}
-#rack #rackActs button{position:relative;width:min(54cqh,27cqw);height:15cqh;min-height:46px;display:flex;align-items:center;justify-content:center;gap:2cqh;background:url(rack/butang.webp) center/100% 100%;font:400 min(5.6cqh,2.9cqw)/1 Lilita,system-ui;text-shadow:0 2px 3px #000}
+#rackActs{position:absolute;left:0;right:0;bottom:max(1.6cqh,var(--sb));display:flex;justify-content:center;gap:1.6cqh;z-index:2}
+#rack #rackActs button{position:relative;width:min(48cqh,22.5cqw);height:15cqh;min-height:46px;display:flex;align-items:center;justify-content:center;gap:2cqh;background:url(rack/butang.webp) center/100% 100%;font:400 min(5.2cqh,2.4cqw)/1 Lilita,system-ui;text-shadow:0 2px 3px #000}
 #rackActs img{height:68%;width:auto;max-width:26%;object-fit:contain}
 #rackActs em{position:absolute;right:2%;top:-5%;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:12px;background:#d9362b;border:2px solid #fff3cf;color:#fff;font:900 12px/18px Nunito,system-ui;text-align:center;text-shadow:none}
 #rackSay{position:absolute;left:50%;bottom:20cqh;transform:translateX(-50%);z-index:3;white-space:nowrap;font:800 max(14px,4cqh)/1.2 Nunito,system-ui;color:#fff;pointer-events:none}

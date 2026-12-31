@@ -134,7 +134,7 @@ $('pet').onclick=()=>user.owned.length?care():confirmFish(requested);
 $('album').onclick=list;
 $('look').onclick=()=>enterTank();
 function slots(){
- show('Tangki ikan',purse()+'<div class="hero">'+icon('tank')+'<div><h3>'+user.owned.length+' / '+user.slots+' slot</h3><div class="meter"><i style="width:'+100*user.owned.length/user.slots+'%"></i></div><p>Tiga slot pertama percuma. Setiap ikan guna satu slot.</p></div></div><button id="upgrade" class="gold">Tambah 1 slot · 250'+icon('coin')+'</button><button id="mine">Buka Farm Saya</button>');
+ show('Tangki ikan',purse()+'<div class="hero">'+icon('tank')+'<div><h3>'+user.owned.length+' / '+user.slots+' slot</h3><div class="meter"><i style="width:'+100*user.owned.length/user.slots+'%"></i></div><p>Tiga slot pertama percuma. Setiap ikan guna satu slot.</p></div></div><button id="upgrade" class="gold">Tambah 1 slot · 250'+icon('coin')+'</button><button id="slotSell">Jual ikan</button><button id="mine">Buka Farm Saya</button>');$('slotSell').onclick=()=>sellView(slots);
  $('upgrade').disabled=user.slots>=MAX_SLOTS||user.coins<250;
  if(user.slots>=MAX_SLOTS)$('upgrade').textContent='Slot maksimum';
  $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
@@ -150,10 +150,26 @@ const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.
 const fishValue=id=>Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
 const kept=id=>!!record(id).no||giftFish.has(designOf(id))||hartaFish(record(id).look);
-function sell(id){
+// Selling many at once: grown fish only, the plainest first. One fish always stays, and the rare ones ask twice.
+const sellable=id=>!growOf(id)&&!kept(id);
+function sellView(back=null,done=0){
+ const ids=user.owned.filter(sellable).sort((a,b)=>step(rarity(a))-step(rarity(b))||fishValue(a)-fishValue(b)),pick=new Set;let sure=false;
+ show('Jual ikan',purse()+'<p>'+(done?'<b>+'+done.toLocaleString('en-US')+' syiling!</b> ':'')+(ids.length?'Tekan ikan yang nak dijual. Akuarium '+user.owned.length+'/'+user.slots+'.':'Belum ada ikan dewasa yang boleh dijual. Anak ikan boleh dijual bila dah besar.')+'</p><section class="babies" id="sellList">'+ids.map(id=>'<article data-pick="'+id+'" role="button" tabindex="0" aria-pressed="false" class="q'+rarity(id)+'"><img alt="" loading="lazy" src="'+fishImg(id)+'"><b>'+sexIcon(record(id))+esc(fishName(id))+'</b><em><span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span> · Kekuatan '+strength(genes(id))+(id===user.fish?' · Ikan utama':'')+'<br>'+icon('coin')+fishValue(id)+'</em></article>').join('')+'</section><div id="sellBar"><button id="sellGo" class="gold" disabled>Pilih ikan dahulu</button><button id="sellBack">Kembali</button></div>');
+ const total=()=>[...pick].reduce((n,id)=>n+fishValue(id),0),draw=()=>{sure=false;$('sellGo').disabled=!pick.size;$('sellGo').textContent=pick.size?'Jual '+pick.size+' ikan · '+total().toLocaleString('en-US')+' syiling':'Pilih ikan dahulu'};
+ for(const e of $('inside').querySelectorAll('[data-pick]')){e.onclick=()=>{const id=+e.dataset.pick;if(pick.has(id))pick.delete(id);else if(user.owned.length-pick.size<2){sfx('no');return notify('Simpan sekurang-kurangnya seekor ikan')}else pick.add(id);sfx('tap');e.setAttribute('aria-pressed',pick.has(id));draw()};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}}
+ $('sellGo').onclick=()=>{
+  if(!sure){const rare=[...pick].filter(id=>step(rarity(id))>=2).length;sure=true;sfx(rare?'no':'tap');$('sellGo').textContent=(rare?'Ada '+rare+' ikan Epic ke atas! ':'')+'Tekan sekali lagi untuk jual';return}
+  const out=[...pick].filter(id=>user.owned.includes(id)&&sellable(id));if(!out.length||user.owned.length-out.length<1)return;
+  const sum=out.reduce((n,id)=>n+fishValue(id),0);user.owned=user.owned.filter(id=>!pick.has(id)||!out.includes(id));for(const id of out)delete user.records[id];user.coins+=sum;
+  if(!user.owned.includes(user.fish)){user.fish=user.owned[0];choose(user.fish)}
+  save();sfx('coin');if(typeof rackOn!=='undefined'&&rackOn)drawRack();sellView(back,sum)
+ };
+ $('sellBack').onclick=back||(()=>panel.close())
+}
+function sell(id,back=care){
  const price=fishValue(id);
  show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
- $('sellNo').onclick=care;
+ $('sellNo').onclick=back;
  $('sellYes').onclick=()=>{
   if(user.owned.length<2||!user.owned.includes(id)||kept(id))return;
   user.owned=user.owned.filter(n=>n!==id);user.coins+=price;delete user.records[id];
@@ -220,8 +236,8 @@ function care(){
   +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')+'</div></div>'
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'
   +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'')+(sick?'<button id="heal">'+icon('medicine')+'Ubat · '+user.items.medicine+'</button>':'')+(bored?'<button id="playpet">'+icon('mirror')+'Cermin · '+user.items.toy+'</button>':'')+'</div>'
-  +'<button id="careHow">Cara jaga ikan</button>'
-  +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Beg Barang</button>'+(user.owned.length>1&&!kept(id)?'<button id="sellFish">Jual ikan</button>':'')+'</details>');
+  +'<button id="careHow">Cara jaga ikan</button>'+(user.owned.length>1&&sellable(id)?'<button id="sellFish">Jual ikan · '+fishValue(id)+icon('coin')+'</button>':'')
+  +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Beg Barang</button>'+(user.owned.length>1&&!kept(id)&&g?'<button id="sellFish">Jual anak ikan</button>':'')+'</details>');
  $('todoGo').onclick=act;$('careHow').onclick=careHelp;
  if(user.owned.length>1&&!kept(id))$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===plainName(id)?'':name;save();panel.close()};

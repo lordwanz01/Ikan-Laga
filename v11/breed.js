@@ -70,8 +70,8 @@ function broodView(){
  }
  b.told=true;updateBadge();
  const full=user.owned.length>=user.slots;
- show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+(x.grow?'Warna rahsia':catalog[x.look])+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
- if(full)$('moreSlots').onclick=slots;
+ show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button> <button id="moreRoom">Jual ikan lama</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+(x.grow?'Warna rahsia':catalog[x.look])+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
+ if(full){$('moreSlots').onclick=slots;$('moreRoom').onclick=()=>sellView(broodView)}
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
 }
