@@ -77,10 +77,10 @@ $('prefs').onclick=()=>{
  const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back);window.ownerButtons?.()
 };
 user.slots=Math.max(3,user.slots||0,user.owned.length);
-const MAX_SLOTS=200;
+const MAX_SLOTS=300;
 user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
 // Chosen by the owner, one letter for each fish. The five numbered fish are all Legendary. The one Mythic is number 124.
-const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEELLCCCCUUUURRRCCCCUUURRREEECCCUUURREELLLM'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEELLCCCCUUUUURRRRRRRRRCCCCUUUURRRRRRRREEEEEEEECCCCUUUURRRRRRRREEEEEEEELLLLLLLLLMMMMM'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 // Numbers in saves, styles, sounds and on the server follow this list, so Uncommon came last. step() puts it between Common and Rare.
 const ranks=['Common','Rare','Epic','Legendary','Mythic','Uncommon'],step=r=>r===5?.5:r;
 // PUSAKA only comes out of the locked chest (harta.js), with a running number in record.siri.
