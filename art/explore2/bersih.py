@@ -4,10 +4,10 @@ from PIL import Image
 from scipy import ndimage as nd
 from multiprocessing import Pool
 A='/home/claude/ikanbaru/art/explore2/';M=np.array([255,0,255.])
-WIDE={68:120,15:125,20:90,21:115,22:125,23:125,58:100,40:80} # bluish glass
-BODY={68:(535,440,1240,665),11:(80,60,1440,1090),14:(500,520,1220,760),15:(480,468,1240,700),17:(560,470,1235,725),20:(470,440,1235,680),21:(440,428,1240,697),22:(30,455,735,692),23:(430,466,1242,737),24:(490,463,1240,708),25:(560,510,1225,768),34:(380,452,1222,712),47:(50,455,822,702),49:(355,443,1208,720),52:(410,480,1205,720)} # the pink here is the fish's own
+WIDE={78:110,68:120,15:125,20:90,21:115,22:125,23:125,58:100,40:80} # bluish glass
+BODY={78:(80,415,905,690),68:(535,440,1240,665),11:(80,60,1440,1090),14:(500,520,1220,760),15:(480,468,1240,700),17:(560,470,1235,725),20:(470,440,1235,680),21:(440,428,1240,697),22:(30,455,735,692),23:(430,466,1242,737),24:(490,463,1240,708),25:(560,510,1225,768),34:(380,452,1222,712),47:(50,455,822,702),49:(355,443,1208,720),52:(410,480,1205,720)} # the pink here is the fish's own
 WHITE={29:(880,735),42:(958,713)} # white gaps between the fins
-STR={6:.0,13:.0,63:0,64:0,67:0,69:0,70:0,72:0}  # how much of the tint inside the fins is taken away (1 = all); set per fish after looking
+STR={73:0,74:0,75:0,76:0,77:0,79:0,80:0,81:0,82:0,83:0,84:0,6:.0,13:.0,63:0,64:0,67:0,69:0,70:0,72:0}  # how much of the tint inside the fins is taken away (1 = all); set per fish after looking
 def cut(i,info=False):
     C=np.array(Image.open(A+'%03d.webp'%i).convert('RGB')).astype(np.float32);bgc=np.median(np.concatenate([C[:12].reshape(-1,3),C[-12:].reshape(-1,3)]),0)
     m=np.minimum(C[...,0],C[...,2])-C[...,1];top=min(bgc[0],bgc[2])-bgc[1]
