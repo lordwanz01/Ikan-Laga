@@ -64,7 +64,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=316';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=317';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -142,7 +142,7 @@ function badge(){
 
 // ---- Feed: chat, finds and notices ----
 const plain3=new Set(['baru','sokong','rank','koleksi','juara']),silent=new Set(['laga','besar']); // small lines, never announced; silent: not told any more
-const ways={liar:'besarkan',biak:'ternak',beli:'dapat',besar:'berjaya besarkan',nombor:'ambil',siri:'dapat'},champ=f=>f.how==='juara'||f.how==='rank'&&f.fish===5,big=f=>f.kind==='find'&&(champ(f)||f.how==='sokong'||f.rank>2&&f.rank<5&&!plain3.has(f.how));
+const ways={liar:'besarkan',biak:'ternak',beli:'dapat',besar:'berjaya besarkan',nombor:'ambil',siri:'dapat',pancing:'berjaya pancing'},champ=f=>f.how==='juara'||f.how==='rank'&&f.fish===5,big=f=>f.kind==='find'&&(champ(f)||f.how==='sokong'||f.rank>2&&f.rank<5&&!plain3.has(f.how));
 const rankOf=f=>(ranks[f.rank]||'').toUpperCase(),line=f=>lineOf({...f,name:f.name?realName(f):f.name}),lineOf=f=>f.kind!=='find'?f.body:f.how==='baru'?f.name+' baru masuk. Selamat datang!':f.how==='sokong'?f.name+' dah sokong Ikan Laga. Terima kasih! ❤️':f.how==='juara'?f.name+' JUARA Arena minggu lepas!':f.how==='koleksi'?f.name+' dah kumpul '+f.fish+' jenis ikan!':f.how==='rank'?f.fish===5?f.name+' sekarang Juara Arena!':f.name+' naik rank '+(RANKS[f.fish]?.[0]||'')+' di Arena!':f.how==='siri'?f.name+' buka peti harta dan dapat '+rankOf(f)+' '+catalog[f.fish]+' '+noText(f.body)+'!':f.how==='nombor'?f.name+' ambil '+catalog[f.fish]+' No. '+f.body+'!':f.name+(catalog[f.fish]?' '+(ways[f.how]||'dapat')+' '+rankOf(f)+' '+catalog[f.fish]:' jumpa anak ikan '+rankOf(f))+'!';
 const tell=(fish,rank,how)=>{if(me)call('find',{p_fish:fish,p_rank:rank,p_how:how}).then(poll,()=>{})};
 // Epic and better from the wild or bred, and Rare or better raised from the shop. Common catches stay private.

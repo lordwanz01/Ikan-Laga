@@ -5,86 +5,86 @@
 const kailRank=['Common','Uncommon','Rare','Epic','Legendary','Mythic'],kailInk=['#e9f1ec','#7fe08d','#5cb8ff','#c98bff','#ffd24a','#ff5a4a'];
 // Fighting fish from the owner's new ones, chosen by him (pilih.js) and written here by work/kail/jana.py. name, rank, lightest g, heaviest g, cm of both, map, picture, what the old man says
 const kailFish=[
- ['Kain Perca',0,1.6,4.8,4,6.8,0,'073','Macam selimut kain perca nenek!'],
- ['Sirap Limau',0,1.6,4.8,4,6.8,0,'076','Haus pula atuk tengok dia!'],
- ['Oren Tembikar',0,1.6,4.8,4,6.8,0,'079','Macam tembikar baru dibakar!'],
- ['Kaca Biru',0,1.6,4.8,4,6.8,0,'082','Berkilat macam kaca biru!'],
- ['Pinggan Nenek',1,1.8,5.4,4.2,7.2,0,'028','Eh, corak pinggan nenek kau ni!'],
- ['Kipas Merah',1,1.8,5.4,4.2,7.2,0,'063','Macam kipas orang menari!'],
- ['Kunyit Hutan',1,1.8,5.4,4.2,7.2,0,'066','Kuning! Jangan nenek masak pula!'],
- ['Sisik Arang',1,1.8,5.4,4.2,7.2,0,'069','Sisik dia hitam macam arang!'],
- ['Topeng Putih',1,1.8,5.4,4.2,7.2,0,'072','Pakai topeng pula dia ni!'],
- ['Susu Pandan',2,2,6,4.5,7.6,0,'003','Putih hijau, wangi pandan!'],
- ['Embun Malam',2,2,6,4.5,7.6,0,'009','Sejuk mata atuk memandang!'],
- ['Batu Delima',2,2,6,4.5,7.6,0,'016','Merah menyala macam batu cincin!'],
- ['Ombak Biru',2,2,6,4.5,7.6,0,'023','Ekor dia beralun macam ombak!'],
- ['Gulai Lemak',2,2,6,4.5,7.6,0,'030','Kuning berlemak, lapar atuk!'],
- ['Kain Bendera',2,2,6,4.5,7.6,0,'036','Macam bendera depan rumah!'],
- ['Awan Petang',2,2,6,4.5,7.6,0,'040','Putih gebu macam awan!'],
- ['Batu Sungai',2,2,6,4.5,7.6,0,'053','Ingatkan batu tadi, rupanya ikan!'],
- ['Arang Candi',2,2,6,4.5,7.6,0,'057','Hitam putih, macam cerita lama!'],
- ['Duri Hitam',0,1.8,5.2,4.2,7.1,1,'074','Jaga tangan, berduri tu!'],
- ['Bandung Ais',0,1.8,5.2,4.2,7.1,1,'077','Macam air bandung nenek!'],
- ['Karat Besi',0,1.8,5.2,4.2,7.1,1,'080','Bukan karat, memang warna dia!'],
- ['Zirah Laut',0,1.8,5.2,4.2,7.1,1,'083','Macam pakai baju besi laut!'],
- ['Lampu Raya',1,2,5.8,4.4,7.5,1,'031','Terang macam lampu malam raya!'],
- ['Batik Biru',1,2,5.8,4.4,7.5,1,'064','Boleh buat baju batik ni!'],
- ['Saga Hitam',1,2,5.8,4.4,7.5,1,'067','Merah biji saga, garang ni!'],
- ['Kuih Lapis',1,2,5.8,4.4,7.5,1,'070','Lapis demi lapis warna dia!'],
- ['Kunyit Susu',2,2.2,6.4,4.7,7.9,1,'007','Kuning susu, sedap mata memandang!'],
- ['Senja Oren',2,2.2,6.4,4.7,7.9,1,'010','Cantik, macam langit nak Maghrib!'],
- ['Senja Pelabuhan',2,2.2,6.4,4.7,7.9,1,'019','Macam langit petang di pelabuhan!'],
- ['Malam Raya',2,2.2,6.4,4.7,7.9,1,'025','Gelap gelap ada bunga api!'],
- ['Lumut Emas',2,2.2,6.4,4.7,7.9,1,'033','Lumut pun boleh jadi emas!'],
- ['Daun Luruh',2,2.2,6.4,4.7,7.9,1,'037','Warna daun musim kering!'],
- ['Kompang Merah',2,2.2,6.4,4.7,7.9,1,'042','Pam pam pam! Meriah ikan ni!'],
- ['Lembayung',2,2.2,6.4,4.7,7.9,1,'055','Warna langit lepas hujan!'],
- ['Bara Purba',3,2.4,7,4.8,8.3,1,'004','Panas lagi bara dia!'],
- ['Langit Pagi',3,2.4,7,4.8,8.3,1,'015','Biru lembut, macam langit pagi!'],
- ['Ekor Bara',3,2.4,7,4.8,8.3,1,'018','Badan putih, ekor berapi!'],
- ['Layang Layang',3,2.4,7,4.8,8.3,1,'024','Putus tali, jatuh dalam lubuk!'],
- ['Tenun Merah',3,2.4,7,4.8,8.3,1,'032','Boleh buat pengantin ni!'],
- ['Bara Kampung',3,2.4,7,4.8,8.3,1,'041','Merah menyala, panas tangan atuk!'],
- ['Bunga Kertas',3,2.4,7,4.8,8.3,1,'052','Macam pokok bunga kertas nenek!'],
- ['Badut Rintik',3,2.4,7,4.8,8.3,1,'059','Ada titik satu badan, macam badut!'],
- ['Percik Tinta',0,2,5.6,4.4,7.4,2,'075','Terpercik tinta satu badan!'],
- ['Isi Langsat',0,2,5.6,4.4,7.4,2,'078','Halus betul sisik dia!'],
- ['Jambu Air',0,2,5.6,4.4,7.4,2,'081','Merah jambu, macam jambu air!'],
- ['Buluh Muda',0,2,5.6,4.4,7.4,2,'084','Hijau muda, macam rebung!'],
- ['Kain Pelikat',1,2.2,6.2,4.6,7.8,2,'034','Macam corak kain pelikat atuk!'],
- ['Titis Dakwat',1,2.2,6.2,4.6,7.8,2,'065','Siapa tumpah dakwat ni?'],
- ['Cat Tumpah',1,2.2,6.2,4.6,7.8,2,'068','Budak mana tumpah cat ni?'],
- ['Cili Padi',1,2.2,6.2,4.6,7.8,2,'071','Kecil kecil cili padi!'],
- ['Asap Dapur',2,2.4,6.8,4.9,8.2,2,'008','Kelabu asap, nenek suka ni!'],
- ['Pasar Malam',2,2.4,6.8,4.9,8.2,2,'011','Warna warni macam pasar malam!'],
- ['Gerimis Hutan',2,2.4,6.8,4.9,8.2,2,'020','Hijau gelap, macam hutan lepas hujan!'],
- ['Saga Rimba',2,2.4,6.8,4.9,8.2,2,'026','Merah saga dalam rimba!'],
- ['Hujan Arang',2,2.4,6.8,4.9,8.2,2,'035','Hitam putih, macam hujan arang!'],
- ['Payung Merah',2,2.4,6.8,4.9,8.2,2,'039','Kembang macam payung!'],
- ['Emas Lama',2,2.4,6.8,4.9,8.2,2,'051','Emas simpanan nenek ni!'],
- ['Pucuk Rebung',2,2.4,6.8,4.9,8.2,2,'056','Cantik corak, macam kain songket!'],
- ['Laut Malam',3,2.6,7.4,5,8.6,2,'012','Biru pekat! Macam laut waktu malam!'],
- ['Pesta Merdeka',3,2.6,7.4,5,8.6,2,'017','Merdeka! Merdeka! Merdeka!'],
- ['Kipas Merak',3,2.6,7.4,5,8.6,2,'022','Fuh, macam merak kembang ekor!'],
- ['Wau Bulan',3,2.6,7.4,5,8.6,2,'029','Tinggi terbang ekor dia, macam wau!'],
- ['Bara Hitam',3,2.6,7.4,5,8.6,2,'038','Nampak hitam, dalam dia berapi!'],
- ['Malam Ribut',3,2.6,7.4,5,8.6,2,'048','Gelap macam nak ribut!'],
- ['Kilat Biru',3,2.6,7.4,5,8.6,2,'054','Pancar macam kilat!'],
- ['Mahkota Rimba',3,2.6,7.4,5,8.6,2,'060','Raja hutan pun cemburu!'],
- ['Merak Kayangan',4,2.8,8.2,5.4,9.2,2,'001','MERAK KAYANGAN! Ni ikan ke burung?'],
- ['Porselin Raja',4,2.8,8.2,5.4,9.2,2,'002','PORSELIN RAJA! Jangan sampai pecah!'],
- ['Kabus Pagi',4,2.8,8.2,5.4,9.2,2,'006','KABUS PAGI! Hampir atuk tak nampak!'],
- ['Salji Kinabalu',4,2.8,8.2,5.4,9.2,2,'021','SALJI KINABALU! Sejuk satu badan!'],
- ['Batik Rimba',4,2.8,8.2,5.4,9.2,2,'027','BATIK RIMBA! Siapa lukis ni?'],
- ['Nasi Kunyit',4,2.8,8.2,5.4,9.2,2,'044','NASI KUNYIT! Rezeki kita hari ni!'],
- ['Wayang Kulit',4,2.8,8.2,5.4,9.2,2,'045','WAYANG KULIT! Tok dalang pun kagum!'],
- ['Topeng Naga',4,2.8,8.2,5.4,9.2,2,'046','TOPENG NAGA! Atuk ingat naga betul!'],
- ['Mahkota Api',4,2.8,8.2,5.4,9.2,2,'049','MAHKOTA API! Menggigil lutut atuk!'],
- ['Fajar Merah',5,3.2,10.5,6,10.8,2,'013','MAK AI! FAJAR MERAH! Nenek, tengok ni!'],
- ['Kelopak Raya',5,3.2,10.5,6,10.8,2,'014','MAK AI! KELOPAK RAYA! Kembang satu lubuk!'],
- ['Taring Naga',5,3.2,10.5,6,10.8,2,'047','MAK AI! TARING NAGA! Atuk tak percaya!'],
- ['Api Unggun',5,3.2,10.5,6,10.8,2,'058','MAK AI! API UNGGUN! Terbakar joran atuk!'],
- ['Bunga Api',5,3.2,10.5,6,10.8,2,'061','MAK AI! BUNGA API! Meletup lubuk ni!'],
+ ['Kain Perca',0,1,2.4,3.4,4.6,0,'073','Macam selimut kain perca nenek!'],
+ ['Sirap Limau',0,1,2.4,3.4,4.6,0,'076','Haus pula atuk tengok dia!'],
+ ['Oren Tembikar',0,1,2.4,3.4,4.6,0,'079','Macam tembikar baru dibakar!'],
+ ['Kaca Biru',0,1,2.4,3.4,4.6,0,'082','Berkilat macam kaca biru!'],
+ ['Pinggan Nenek',1,2.5,3.9,4.4,5.6,0,'028','Eh, corak pinggan nenek kau ni!'],
+ ['Kipas Merah',1,2.5,3.9,4.4,5.6,0,'063','Macam kipas orang menari!'],
+ ['Kunyit Hutan',1,2.5,3.9,4.4,5.6,0,'066','Kuning! Jangan nenek masak pula!'],
+ ['Sisik Arang',1,2.5,3.9,4.4,5.6,0,'069','Sisik dia hitam macam arang!'],
+ ['Topeng Putih',1,2.5,3.9,4.4,5.6,0,'072','Pakai topeng pula dia ni!'],
+ ['Susu Pandan',2,4,5.9,5.4,6.8,0,'003','Putih hijau, wangi pandan!'],
+ ['Embun Malam',2,4,5.9,5.4,6.8,0,'009','Sejuk mata atuk memandang!'],
+ ['Batu Delima',2,4,5.9,5.4,6.8,0,'016','Merah menyala macam batu cincin!'],
+ ['Ombak Biru',2,4,5.9,5.4,6.8,0,'023','Ekor dia beralun macam ombak!'],
+ ['Gulai Lemak',2,4,5.9,5.4,6.8,0,'030','Kuning berlemak, lapar atuk!'],
+ ['Kain Bendera',2,4,5.9,5.4,6.8,0,'036','Macam bendera depan rumah!'],
+ ['Awan Petang',2,4,5.9,5.4,6.8,0,'040','Putih gebu macam awan!'],
+ ['Batu Sungai',2,4,5.9,5.4,6.8,0,'053','Ingatkan batu tadi, rupanya ikan!'],
+ ['Arang Candi',2,4,5.9,5.4,6.8,0,'057','Hitam putih, macam cerita lama!'],
+ ['Duri Hitam',0,1,2.4,3.4,4.6,1,'074','Jaga tangan, berduri tu!'],
+ ['Bandung Ais',0,1,2.4,3.4,4.6,1,'077','Macam air bandung nenek!'],
+ ['Karat Besi',0,1,2.4,3.4,4.6,1,'080','Bukan karat, memang warna dia!'],
+ ['Zirah Laut',0,1,2.4,3.4,4.6,1,'083','Macam pakai baju besi laut!'],
+ ['Lampu Raya',1,2.5,3.9,4.4,5.6,1,'031','Terang macam lampu malam raya!'],
+ ['Batik Biru',1,2.5,3.9,4.4,5.6,1,'064','Boleh buat baju batik ni!'],
+ ['Saga Hitam',1,2.5,3.9,4.4,5.6,1,'067','Merah biji saga, garang ni!'],
+ ['Kuih Lapis',1,2.5,3.9,4.4,5.6,1,'070','Lapis demi lapis warna dia!'],
+ ['Kunyit Susu',2,4,5.9,5.4,6.8,1,'007','Kuning susu, sedap mata memandang!'],
+ ['Senja Oren',2,4,5.9,5.4,6.8,1,'010','Cantik, macam langit nak Maghrib!'],
+ ['Senja Pelabuhan',2,4,5.9,5.4,6.8,1,'019','Macam langit petang di pelabuhan!'],
+ ['Malam Raya',2,4,5.9,5.4,6.8,1,'025','Gelap gelap ada bunga api!'],
+ ['Lumut Emas',2,4,5.9,5.4,6.8,1,'033','Lumut pun boleh jadi emas!'],
+ ['Daun Luruh',2,4,5.9,5.4,6.8,1,'037','Warna daun musim kering!'],
+ ['Kompang Merah',2,4,5.9,5.4,6.8,1,'042','Pam pam pam! Meriah ikan ni!'],
+ ['Lembayung',2,4,5.9,5.4,6.8,1,'055','Warna langit lepas hujan!'],
+ ['Bara Purba',3,6,8.9,6.6,8.2,1,'004','Panas lagi bara dia!'],
+ ['Langit Pagi',3,6,8.9,6.6,8.2,1,'015','Biru lembut, macam langit pagi!'],
+ ['Ekor Bara',3,6,8.9,6.6,8.2,1,'018','Badan putih, ekor berapi!'],
+ ['Layang Layang',3,6,8.9,6.6,8.2,1,'024','Putus tali, jatuh dalam lubuk!'],
+ ['Tenun Merah',3,6,8.9,6.6,8.2,1,'032','Boleh buat pengantin ni!'],
+ ['Bara Kampung',3,6,8.9,6.6,8.2,1,'041','Merah menyala, panas tangan atuk!'],
+ ['Bunga Kertas',3,6,8.9,6.6,8.2,1,'052','Macam pokok bunga kertas nenek!'],
+ ['Badut Rintik',3,6,8.9,6.6,8.2,1,'059','Ada titik satu badan, macam badut!'],
+ ['Percik Tinta',0,1,2.4,3.4,4.6,2,'075','Terpercik tinta satu badan!'],
+ ['Isi Langsat',0,1,2.4,3.4,4.6,2,'078','Halus betul sisik dia!'],
+ ['Jambu Air',0,1,2.4,3.4,4.6,2,'081','Merah jambu, macam jambu air!'],
+ ['Buluh Muda',0,1,2.4,3.4,4.6,2,'084','Hijau muda, macam rebung!'],
+ ['Kain Pelikat',1,2.5,3.9,4.4,5.6,2,'034','Macam corak kain pelikat atuk!'],
+ ['Titis Dakwat',1,2.5,3.9,4.4,5.6,2,'065','Siapa tumpah dakwat ni?'],
+ ['Cat Tumpah',1,2.5,3.9,4.4,5.6,2,'068','Budak mana tumpah cat ni?'],
+ ['Cili Padi',1,2.5,3.9,4.4,5.6,2,'071','Kecil kecil cili padi!'],
+ ['Asap Dapur',2,4,5.9,5.4,6.8,2,'008','Kelabu asap, nenek suka ni!'],
+ ['Pasar Malam',2,4,5.9,5.4,6.8,2,'011','Warna warni macam pasar malam!'],
+ ['Gerimis Hutan',2,4,5.9,5.4,6.8,2,'020','Hijau gelap, macam hutan lepas hujan!'],
+ ['Saga Rimba',2,4,5.9,5.4,6.8,2,'026','Merah saga dalam rimba!'],
+ ['Hujan Arang',2,4,5.9,5.4,6.8,2,'035','Hitam putih, macam hujan arang!'],
+ ['Payung Merah',2,4,5.9,5.4,6.8,2,'039','Kembang macam payung!'],
+ ['Emas Lama',2,4,5.9,5.4,6.8,2,'051','Emas simpanan nenek ni!'],
+ ['Pucuk Rebung',2,4,5.9,5.4,6.8,2,'056','Cantik corak, macam kain songket!'],
+ ['Laut Malam',3,6,8.9,6.6,8.2,2,'012','Biru pekat! Macam laut waktu malam!'],
+ ['Pesta Merdeka',3,6,8.9,6.6,8.2,2,'017','Merdeka! Merdeka! Merdeka!'],
+ ['Kipas Merak',3,6,8.9,6.6,8.2,2,'022','Fuh, macam merak kembang ekor!'],
+ ['Wau Bulan',3,6,8.9,6.6,8.2,2,'029','Tinggi terbang ekor dia, macam wau!'],
+ ['Bara Hitam',3,6,8.9,6.6,8.2,2,'038','Nampak hitam, dalam dia berapi!'],
+ ['Malam Ribut',3,6,8.9,6.6,8.2,2,'048','Gelap macam nak ribut!'],
+ ['Kilat Biru',3,6,8.9,6.6,8.2,2,'054','Pancar macam kilat!'],
+ ['Mahkota Rimba',3,6,8.9,6.6,8.2,2,'060','Raja hutan pun cemburu!'],
+ ['Merak Kayangan',4,9,12.9,8.2,9.8,2,'001','MERAK KAYANGAN! Ni ikan ke burung?'],
+ ['Porselin Raja',4,9,12.9,8.2,9.8,2,'002','PORSELIN RAJA! Jangan sampai pecah!'],
+ ['Kabus Pagi',4,9,12.9,8.2,9.8,2,'006','KABUS PAGI! Hampir atuk tak nampak!'],
+ ['Salji Kinabalu',4,9,12.9,8.2,9.8,2,'021','SALJI KINABALU! Sejuk satu badan!'],
+ ['Batik Rimba',4,9,12.9,8.2,9.8,2,'027','BATIK RIMBA! Siapa lukis ni?'],
+ ['Nasi Kunyit',4,9,12.9,8.2,9.8,2,'044','NASI KUNYIT! Rezeki kita hari ni!'],
+ ['Wayang Kulit',4,9,12.9,8.2,9.8,2,'045','WAYANG KULIT! Tok dalang pun kagum!'],
+ ['Topeng Naga',4,9,12.9,8.2,9.8,2,'046','TOPENG NAGA! Atuk ingat naga betul!'],
+ ['Mahkota Api',4,9,12.9,8.2,9.8,2,'049','MAHKOTA API! Menggigil lutut atuk!'],
+ ['Fajar Merah',5,13,20,10,12.4,2,'013','MAK AI! FAJAR MERAH! Nenek, tengok ni!'],
+ ['Kelopak Raya',5,13,20,10,12.4,2,'014','MAK AI! KELOPAK RAYA! Kembang satu lubuk!'],
+ ['Taring Naga',5,13,20,10,12.4,2,'047','MAK AI! TARING NAGA! Atuk tak percaya!'],
+ ['Api Unggun',5,13,20,10,12.4,2,'058','MAK AI! API UNGGUN! Terbakar joran atuk!'],
+ ['Bunga Api',5,13,20,10,12.4,2,'061','MAK AI! BUNGA API! Meletup lubuk ni!'],
  ['Selipar Jepun',0,150,400,22,29,-1,'','Mana lagi sebelah? Ini selipar atuk dulu!']];
 const JUNK=kailFish.length-1,kailIn=m=>kailFish.filter(f=>f[6]===m).length,TRIAL=kailFish.map(f=>f[7]+f[1]).join(''),kailPay=[3,6,14,40,150,600]; // what one sold fish of each rank brings
 // The three maps: name, chance of each rank in parts of a thousand (the Mythic only bites the last rod), what is said on arrival
@@ -147,7 +147,7 @@ function kailStep(K,dt,wide,rnd=Math.random){
  if(K.mode==='kuasa')K.power=.5-.5*Math.cos(K.t*3.6);
  if(K.mode==='lontar'){
   const q=Math.min(1,K.t/.95),x0=K.tip?.[0]??.9,y0=K.tip?.[1]??.3,x1=wide*.5+(wide*.5-.28)*K.far*.86,y1=.66+.1*K.far;if(K.t<.22){F.x=x0;F.y=y0}else{const u=(K.t-.22)/.73;F.x=x0+(x1-x0)*Math.min(1,u);F.y=y0+(y1-y0)*Math.min(1,u)-Math.sin(Math.min(1,u)*Math.PI)*.22}
-  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(10+rnd()*5)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=.8;K.shake=[];K.combo=0;K.next=PUJ.fish??kailPick(K.luck,rnd);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
+  if(q>=1){F.x=x1;F.y=y1;kailTouch(K,x1,y1);K.events.push('jatuh');kailTo(K,'tunggu');K.wait=PUJ.fast?1:(10+rnd()*5)*kailRods[kailBest.rod][4]*(K.baited?.4:1);K.shakeT=.8;K.shake=[];K.combo=0;K.next=PUJ.fish??kailPick(K.luck,rnd);if(!K.learn&&typeof kailFishSrc==='function')kailFishSrc(K.next);if(K.learn){K.next=0;K.wait=99;K.hits=0;K.shakeT=.5}}
  }
  if(K.mode==='tunggu'){
   K.wait-=dt;if((K.shakeT-=dt)<0&&K.shake.length<1&&K.wait>1){K.shakeT=.3+rnd()*.3;const r=.12;K.shake.push(K.learn?{x:wide*.5+(K.hits?.3:-.3),y:.5,r:.14,t:0}:{x:.42+rnd()*(wide-.95),y:.3+rnd()*.46,r,t:0})}
@@ -179,6 +179,8 @@ function kailLand(K,rnd=Math.random){
  if(K.learn&&!kailBest.learn)kailBest.learn=1;
  // The board wants to know about a new heaviest fish and about every Legendary or Mythic.
  if(i<JUNK){const top=!kailBest.top||s.kg>kailBest.top.g;if(top)kailBest.top={fish:i,g:+s.kg.toFixed(2),cm:+s.cm.toFixed(1)};if(top||kailFish[i][1]>3)pestaCatch(i,s.kg,s.cm).then(n=>{if(n){kailBest.place=n;if(top&&n<=10&&K.mode!=='naik')kailSay(K,'Papan juara: tempat ke-'+n+'!',4)}})}
+ // The one in the aquarium is always the heaviest of its kind so far.
+ if(old&&i<JUNK&&K.news.best)for(const id of user.owned)if(designOf(id)===KINDS+i&&user.records[id])Object.assign(user.records[id],{weight:+s.kg.toFixed(2),length:+s.cm.toFixed(1)});
  kailSave();if(!old)kailStock();
  K.rich=!!next&&was<next[1]&&kailBest.coins>=next[1]?next[0]:null;
  K.beat=0;K.fp=null;K.growl=0;K.age=0;K.flap=0;kailTo(K,'naik');kailTouch(K,K.float.x,K.float.y);K.events.push('naik');K.quip=[K.news.best&&rnd()<.5?'Pecah rekod sendiri! Power!':kailFish[i][8],5];if(kailFish[i][1]<3)kailSay(K,...K.quip)
@@ -197,7 +199,7 @@ function kailOpen(){
   kailCv.onpointerup=kailCv.onpointercancel=()=>{if(KL)kailRelease(KL)};
   $('klBack').onclick=kailClose;$('klAlbum').onclick=kailAlbum;$('klMap').onclick=kailMapView;$('klShop').onclick=kailShop;$('klTop').onclick=kailTop;$('klHelp').onclick=kailHow;$('klTest').onclick=kailTest
  }
- if(panel.open)panel.close();kailLink();kailStock();kailArt();KL=newKail();kailSay(KL,'Tahan untuk baling joran',4);kailBox.hidden=false;$('hub').hidden=true;farmOn=true;window.kailOn=true;KL.last=0;$('klTest').hidden=kailLive();pestaAsk().then(()=>{const T=kailBest.top,m=pesta?.mine;if(T&&(!m||+m.g<T.g))pestaCatch(T.fish,T.g,T.cm)});setTimeout(()=>{if(audio)kailHall(audio)},1200);if(!kailBest.seen)kailHello();else if(kailBest.learn===1)kailGuide(1,true)
+ if(panel.open)panel.close();kailLink();kailStock();KL=newKail();kailArt();kailSay(KL,'Tahan untuk baling joran',4);kailBox.hidden=false;$('hub').hidden=true;farmOn=true;window.kailOn=true;KL.last=0;$('klTest').hidden=kailLive();pestaAsk().then(()=>{const T=kailBest.top,m=pesta?.mine;if(T&&(!m||+m.g<T.g))pestaCatch(T.fish,T.g,T.cm)});setTimeout(()=>{if(audio)kailHall(audio)},1200);if(!kailBest.seen)kailHello();else if(kailBest.learn===1)kailGuide(1,true)
 }
 function kailClose(){kailHush();KL=null;kailMust=null;window.kailOn=false;farmOn=false;kailBox.hidden=true;mainMenu()}
 addEventListener('keydown',e=>{if(!KL||panel.open||e.code!=='Space'||e.repeat)return;e.preventDefault();const s=KL.shake?.[0];s?kailPress(KL,s.x,s.y):kailPress(KL,-9,-9)});addEventListener('keyup',e=>{if(KL&&e.code==='Space')kailRelease(KL)});
@@ -222,7 +224,7 @@ function kailGuide(n=0,must=false){
  const pages=[['Cara memancing','<section class="klHow">'+row('joran0','1. Baling','Tahan skrin, lepas bila jarum di bahagian <u>hijau</u>. Makin tepat, makin bertuah.')+row('pelampung','2. Goyang','Tekan butang GOYANG supaya ikan cepat makan umpan.')+row('ikon2','3. Tarik','Tahan untuk ke kanan, lepas untuk ke kiri. Kekalkan ikan dalam bar sampai garis hijau penuh.')+'</section>'],
  ['Ikan apa, dapat di mana?','<p>Setiap tempat ada ikan sendiri. Lagi jauh, lagi rare. Peratus ikut joran awak: joran lebih kuat, lebih kerap dapat rare.</p>'+kailMaps.map((M,m)=>'<div class="klPlace"><img alt="" src="pancing/peta'+m+'.webp"><div><b>'+(m+1)+'. '+M[0]+'</b><span>'+(m?'Buka dengan <b>'+kailRods[m][0]+'</b>':'Terbuka dari awal')+'</span><p>'+kailOdds(m,i5(m)).map((v,i)=>i===5&&!v&&m===2?kailOdds(2,3)[5]:v).map((v,i)=>v?tag(i)+' '+kailPct(v)+(i===5&&kailBest.rod<3?' <small>dengan Joran Naga</small>':''):'').filter(Boolean).join(' · ')+'</p><div class="klMini">'+kailFish.map((f,i)=>f[6]===m?kailBest.fish[i]?'<img alt="" style="border-color:'+kailInk[f[1]]+'" src="thumb/'+(KINDS+1+i)+'.webp">':'<i style="border-color:'+kailInk[f[1]]+';color:'+kailInk[f[1]]+'">?</i>':'').join('')+'</div></div></div>').join('')],
  ['Fungsi joran','<p>Beli ikut turutan di Kedai. Joran baru membuka tempat baru <u>dan</u> lebih kuat.</p><section class="klPower"><div><b>Bar</b>Bar lebih lebar, ikan susah terlepas</div><div><b>Tuah</b>Lebih kerap jumpa ikan rare</div><div><b>Cepat makan</b>Kurang masa menunggu</div></section><section class="klHow">'+kailRods.map((R,i)=>row('joran'+i,R[0]+' · '+(i?R[1].toLocaleString('en-US')+' syiling':'percuma'),R[6]+(i?'<br><span>Bar +'+Math.round((R[3]/.3-1)*100)+'% · Tuah +'+Math.round(R[2]*100)+'% · Cepat makan +'+Math.round((1-R[4])*100)+'%</span>':''),'width:104px;transform:rotate(-7deg)')).join('')+'</section>'],
- ['Syiling dan hadiah','<section class="klHow">'+row('ikon','Ikan pertama disimpan','Setiap jenis yang pertama masuk akuarium awak dan boleh berlaga. Syiling tetap dapat!')+row('timbun','Ikan sama terus dijual',[0,1,2,3,4,5].map(i=>tag(i)+' '+kailPay[i]).join(' · ')+' syiling. '+KAIL_X2+' ikan pertama setiap hari bernilai <u>x2</u>.')+row('umpan','Umpan Wangi','Beli dengan syiling biasa. Ikan lebih cepat makan, peluang rare tetap sama.')+row('l_emas','Papan juara','Ikan <u>paling berat</u> menang bila event tamat. Setiap jenis ada berat sendiri.')+'</section>']];
+ ['Syiling dan hadiah','<section class="klHow">'+row('ikon','Ikan pertama disimpan','Setiap jenis yang pertama masuk akuarium awak dan boleh berlaga. Syiling tetap dapat!')+row('timbun','Ikan sama terus dijual',[0,1,2,3,4,5].map(i=>tag(i)+' '+kailPay[i]).join(' · ')+' syiling. '+KAIL_X2+' ikan pertama setiap hari bernilai <u>x2</u>.')+row('umpan','Umpan Wangi','Beli dengan syiling biasa. Ikan lebih cepat makan, peluang rare tetap sama.')+row('l_emas','Papan juara','Ikan <u>paling berat</u> menang bila event tamat. Lagi rare, lagi berat: Mythic paling berat ('+kailFish.find(f=>f[1]===5).slice(2,4).join(' hingga ')+' g).')+'</section>']];
  kailMust=must?n:null;kailWin(pages[n][0],(must?'<p class="klStep">Belajar '+n+'/3</p>':'<div class="klTabs">'+['Cara main','Tempat & ikan','Joran','Syiling'].map((h,i)=>'<button data-kg="'+i+'" class="'+(i===n?'gold':'')+'">'+h+'</button>').join('')+'</div>')+pages[n][1]+'<button id="klOk" class="gold">'+(!must?'Tutup':n<3?'Seterusnya':'Faham, jom pancing!')+'</button>'+(must&&n>1?'<button id="klPrev">Sebelum</button>':''));panel.classList.toggle('must',must);panel.scrollTop=0;
  for(const e of $('inside').querySelectorAll('[data-kg]'))e.onclick=()=>{sfx('tap');kailGuide(+e.dataset.kg)};if($('klPrev'))$('klPrev').onclick=()=>kailGuide(n-1,true);
  $('klOk').onclick=()=>{sfx('tap');if(must&&n<3)return kailGuide(n+1,true);if(must){kailMust=null;kailBest.learn=2;kailSave();sfx('found3');kailSay(KL,'Sekarang giliran awak! Kumpul '+kailRods[1][1].toLocaleString('en-US')+' syiling untuk '+kailRods[1][0],5)}panel.close()}
@@ -293,7 +295,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res.y;vec3 c=vec3(0
 let kailGl=null;
 function kailGlDraw(W,H,X,o,f,z){
  if(kailGl===null)try{const can=document.createElement('canvas'),g=can.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)throw 0;const pr=g.createProgram();for(const [k,src] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[g.FRAGMENT_SHADER,kailGlsl]]){const q=g.createShader(k);g.shaderSource(q,src);g.compileShader(q);if(!g.getShaderParameter(q,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(q));g.attachShader(pr,q)}g.linkProgram(pr);g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);const u={};for(const n of ['res','o','f','t','z','vort','beam','rays','ring','big','c1','c2'])u[n]=g.getUniformLocation(pr,n);can.addEventListener('webglcontextlost',()=>{kailGl=null});kailGl={can,g,u}}catch(e){kailGl=false;if(e)oops.push(('pancing: '+(e.message||e)).slice(0,140))}
- if(!kailGl)return false;const {can,g,u}=kailGl,k=Math.min(1,560/H),w=Math.round(W*k),h=Math.round(H*k);if(can.width!==w||can.height!==h){can.width=w;can.height=h;g.viewport(0,0,w,h)}
+ if(!kailGl)return false;const {can,g,u}=kailGl,k=Math.min(1,[560,360,220][kailLow]/H),w=Math.round(W*k),h=Math.round(H*k);if(can.width!==w||can.height!==h){can.width=w;can.height=h;g.viewport(0,0,w,h)}
  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);g.uniform2f(u.res,w,h);g.uniform2f(u.o,...o);g.uniform2f(u.f,...f);g.uniform1f(u.t,t%600);g.uniform1f(u.z,z);for(const n of ['vort','beam','rays','ring'])g.uniform1f(u[n],X[n]);g.uniform1f(u.big,X.r);g.uniform3f(u.c1,...rgb(kailBeam[X.r]));g.uniform3f(u.c2,...rgb(kailDeep[X.r]));g.drawArrays(g.TRIANGLES,0,3);return true
 }
 const kailCalm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -302,16 +304,21 @@ const kailOff=document.createElement('canvas');kailOff.width=720;kailOff.height=
 function kailShow(i,x,y,w,{rot=0,white=0,still=false,ink='#fff'}={}){
  const im=KA[i];if(!loaded(im))return;const k=Math.min(660/im.naturalWidth,470/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k,s=w/720;ko.globalCompositeOperation='source-over';ko.globalAlpha=1;ko.clearRect(0,0,720,520);ko.drawImage(im,360-iw/2,260-ih/2,iw,ih);if(white>0){ko.globalCompositeOperation='source-atop';ko.globalAlpha=white;const g=ko.createLinearGradient(0,30,0,490);g.addColorStop(0,ink);g.addColorStop(.34,'#fff');g.addColorStop(.62,'#fff');g.addColorStop(1,ink);ko.fillStyle=g;ko.fillRect(0,0,720,520)}
  kx.save();kx.translate(x,y);if(white>0){kx.globalCompositeOperation='lighter';kx.globalAlpha=white*.8;const g=kx.createRadialGradient(0,0,0,0,0,w*.62);g.addColorStop(0,ink);g.addColorStop(1,ink+'00');kx.fillStyle=g;kx.fillRect(-w,-w,2*w,2*w);kx.globalCompositeOperation='source-over';kx.globalAlpha=1}
- kx.rotate(rot);const n=30;for(let j=0;j<n;j++){const u=j/n,q=Math.max(0,.72-u),off=still?0:Math.sin(t*5.2+u*4.5)*q*w*.075;kx.drawImage(kailOff,u*720,0,720/n+1,520,-w/2+u*w,-260*s+off,w/n+1,520*s)}kx.restore()
+ kx.rotate(rot);const n=[30,20,14][kailLow];for(let j=0;j<n;j++){const u=j/n,q=Math.max(0,.72-u),off=still?0:Math.sin(t*5.2+u*4.5)*q*w*.075;kx.drawImage(kailOff,u*720,0,720/n+1,520,-w/2+u*w,-260*s+off,w/n+1,520*s)}kx.restore()
 }
 // ---- The guests of the show (his pictures): a lotus for Epic, a golden bird for Legendary, a dragon of fire for Mythic; a ring, a splash, a star and a spout in the colour of the rank ----
 const kailPic={},kailInks={};
 // Pictures come when they are needed: first the place, the man and his rod, then the show, and the fish of this place only.
-const kailSrc=n=>{const im=kailPic[n]??=new Image;if(!im.getAttribute('src'))im.src='pancing/'+n+'.webp'};
+// A picture that did not arrive is asked for again, or a short break in the net would leave the jetty waiting for ever.
+const kailLoad=(im,n)=>{if(im.getAttribute('src'))return;im.onerror=()=>{im.removeAttribute('src');setTimeout(()=>kailLoad(im,n),1500)};im.src='pancing/'+n+'.webp'};
+const kailSrc=n=>kailLoad(kailPic[n]??=new Image,n),kailFishSrc=i=>KA[i]&&kailLoad(KA[i],kailFish[i][7]||'selipar');
+// The fish of a place come one after another; the one that is about to bite goes first (kailFishSrc in kailStep).
+let kailLine=0;
+function kailQueue(m){const my=++kailLine,l=kailFish.map((f,i)=>i).filter(i=>(kailFish[i][6]===m||i===JUNK||!i)&&!KA[i].getAttribute('src')),go=()=>{if(my!==kailLine||!l.length||!KL)return;const im=KA[l.shift()];if(im.getAttribute('src'))return go();const n=kailFish[KA.indexOf(im)];im.addEventListener('load',go,{once:true});kailLoad(im,n[7]||'selipar')};go();go()}
 const kailReady=()=>['map'+kailBest.map,'jeti'+kailBest.map,'atuk','joran'+kailBest.rod].every(n=>loaded(kailPic[n]));
 function kailPics(){
  const m=kailBest.map;for(const n of ['map'+m,'jeti'+m,'atuk','joran'+kailBest.rod,'syiling','pelampung'])kailSrc(n);
- const more=()=>{for(const n of ['bulat','percik','bintang','pusar','k0','k1','k2',...m?['k3','teratai0','teratai1','teratai2','teratai3']:[],...m>1?['k4','k5','burung0','burung1','burung2','burung3','naga']:[]])kailSrc(n);KA.forEach((im,i)=>{if((kailFish[i][6]===m||i===JUNK||!i)&&!im.getAttribute('src'))im.src='pancing/'+(kailFish[i][7]||'selipar')+'.webp'})};
+ const more=()=>{for(const n of ['bulat','percik','bintang','pusar','k0','k1','k2',...m?['k3','teratai0','teratai1','teratai2','teratai3']:[],...m>1?['k4','k5','burung0','burung1','burung2','burung3','naga']:[]])kailSrc(n);kailQueue(m)};
  if(kailReady())more();else setTimeout(more,900)
 }
 function kailInked(n,col){const im=kailPic[n],k=n+col;if(!loaded(im))return null;if(!kailInks[k]){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);kailInks[k]=c}return kailInks[k]}
@@ -372,8 +379,11 @@ function kailPlace(m,W,H){
  if(m){kx.save();kx.globalCompositeOperation='screen';if(m===1)for(let i=0;i<7;i++){const x=(((i*.31+t*.008*(1+i%3))%1.4)-.2)*W,y=H*(.42+.05*(i%4)),R=H*.42;kx.save();kx.translate(x,y);kx.scale(1,.2);const q=kx.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,'#5a5f8e');q.addColorStop(1,'#000');kx.fillStyle=q;kx.fillRect(-R,-R,2*R,2*R);kx.restore()}
   for(let i=0;i<26;i++){const x=(((i*.618+Math.sin(t*.3+i)*.02)%1)+1)%1*W,y=H*(m===1?.2+.55*((i*.41)%1)+Math.sin(t*.7+i*2)*.02:1-((i*.37+t*(.03+.02*(i%3)))%1)),a=.5+.5*Math.sin(t*2+i*1.7),R=H*.016;const q=kx.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,m===1?'#e6ff9a':'#ffb040');q.addColorStop(1,'#000');kx.globalAlpha=a;kx.fillStyle=q;kx.fillRect(x-R,y-R,2*R,2*R)}kx.restore()}
 }
+// A slow phone gets a coarser picture instead of a stuttering one: after some thirty slow frames one step down, at most two. It stays so until the game is loaded again.
+let kailLow=0,kailLate=0;
+function kailPace(gap){if(gap<=0||gap>400||panel.open||document.hidden)return;kailLate=clamp(kailLate+(gap>30?1:-.5),0,30);if(kailLate>=30&&kailLow<2){kailLow++;kailLate=0}}
 function kailDraw(now){
- const K=KL;if(!K)return;if(pesta?.end&&kailBest===user.pancing&&!pestaOpen()&&['siap','kad','putus','tunggu'].includes(K.mode)){if(panel.open)panel.close();kailClose();pesta.open=false;notify('Joran Atuk dah tamat. Terima kasih!');setTimeout(pestaAsk,2500);return}kailLink();const W=kailCv.clientWidth,H=kailCv.clientHeight;if(!W||!H)return;const dt=K.last?clamp((now-K.last)/1000,0,.05):0;K.dt=dt;K.last=now;const d=Math.min(2,devicePixelRatio);if(kailCv.width!==Math.round(W*d)||kailCv.height!==Math.round(H*d)){kailCv.width=Math.round(W*d);kailCv.height=Math.round(H*d)}
+ const K=KL;if(!K)return;if(pesta?.end&&kailBest===user.pancing&&!pestaOpen()&&['siap','kad','putus','tunggu'].includes(K.mode)){if(panel.open)panel.close();kailClose();pesta.open=false;notify('Joran Atuk dah tamat. Terima kasih!');setTimeout(pestaAsk,2500);return}kailLink();const W=kailCv.clientWidth,H=kailCv.clientHeight;if(!W||!H)return;const dt=K.last?clamp((now-K.last)/1000,0,.05):0;const gap=now-(K.last||now);K.dt=dt;K.last=now;kailPace(gap);const d=Math.min([2,1.4,1][kailLow],devicePixelRatio);if(kailCv.width!==Math.round(W*d)||kailCv.height!==Math.round(H*d)){kailCv.width=Math.round(W*d);kailCv.height=Math.round(H*d)}
  const wide=W/H;if(!panel.open){t+=dt;kailStep(K,dt,wide);kailFeel(K,dt);for(const e of K.events.splice(0))kailSound(K,e)}
  const m=K.mode,F=K.float,rank=K.next===null?0:kailFish[K.next][1],ink=kailInk[rank];
  const X=kailFx(K);
@@ -490,7 +500,7 @@ const kailHall=c=>{if(!kailRoom||kailRoom.sampleRate!==c.sampleRate){const n=Mat
 function kailScore(c,out,r){
  const T=c.currentTime+.03,[A,,C]=kailBeat[r],myth=r===5,bird=r===4,bus=c.createGain(),wet=c.createGain(),rev=c.createConvolver();
  kailHall(c);
- rev.buffer=kailRoom;wet.gain.value=.3;bus.gain.value=1;const lo=c.createBiquadFilter(),mid=c.createBiquadFilter(),hi=c.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=135;lo.gain.value=-8;mid.type='peaking';mid.frequency.value=950;mid.Q.value=.6;mid.gain.value=4;hi.type='highshelf';hi.frequency.value=2600;hi.gain.value=6;bus.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(out);hi.connect(rev); // a phone cannot play the lowest tones: the weight is moved up to where it can
+ rev.buffer=kailRoom;wet.gain.value=.3;bus.gain.value=.42;const lo=c.createBiquadFilter(),mid=c.createBiquadFilter(),hi=c.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=135;lo.gain.value=-8;mid.type='peaking';mid.frequency.value=950;mid.Q.value=.6;mid.gain.value=4;hi.type='highshelf';hi.frequency.value=2600;hi.gain.value=6;bus.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(out);hi.connect(rev); // a phone cannot play the lowest tones: the weight is moved up to where it can
  rev.connect(wet);wet.connect(out);
  const nb=noise;
  const env=(v,t,a,len,vol,hold=0)=>{v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+a);if(hold)v.gain.setValueAtTime(vol,t+a+hold);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(len,a+hold+.02))},side=(node,p)=>{if(!c.createStereoPanner||!p)return node;const q=c.createStereoPanner();q.pan.value=p;node.connect(q);return q};
