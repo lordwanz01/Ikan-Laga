@@ -70,7 +70,7 @@ function drawSkyFx(T,W,H,hz,S,see){
  if(s.slot==='subuh'||rain&&!night){const k=s.slot==='subuh'?.72:.34,g=pc.createLinearGradient(0,hz*.35,0,hz+S*.34);g.addColorStop(0,'rgba(236,228,222,0)');g.addColorStop(.42,'rgba(236,228,222,'+k+')');g.addColorStop(1,'rgba(236,228,222,0)');pc.fillStyle=g;pc.fillRect(0,0,W,hz+S*.34)}
  if(night){
   if(!rain){stars??=Array.from({length:90},()=>[Math.random()*2*PI,Math.random(),Math.random()]);pc.fillStyle='#fff';for(const [a,y,r] of stars){const d=Math.atan2(sin(a-T.a),cos(a-T.a));if(Math.abs(d)>1.1)continue;pc.globalAlpha=(.35+.65*r)*(.7+.3*sin(t*2+a*9));pc.fillRect(W/2+Math.tan(d)*LENS*S,y*hz*.72,1+r*1.6,1+r*1.6)}
-   const d=Math.atan2(sin(.8-T.a),cos(.8-T.a));if(Math.abs(d)<1.1){const x=W/2+Math.tan(d)*LENS*S,y=hz*.3,r=S*.034;glow(x,y,r*4,'#fff3c4',.4);pc.globalAlpha=1;pc.fillStyle='#fff6d8';pc.beginPath();pc.arc(x,y,r,0,2*PI);pc.fill()}
+   const d=Math.atan2(sin(.8-T.a),cos(.8-T.a));if(!T.paya&&Math.abs(d)<1.1){const x=W/2+Math.tan(d)*LENS*S,y=hz*.3,r=S*.034;glow(x,y,r*4,'#fff3c4',.4);pc.globalAlpha=1;pc.fillStyle='#fff6d8';pc.beginPath();pc.arc(x,y,r,0,2*PI);pc.fill()}
    for(let i=0;i<14;i++){const X=sin(t*.17+i*2.4)*2.4,Z=1.6+1.8*Math.abs(sin(t*.11+i*1.7)),x=W/2+X*LENS*S/Z,y=hz+EYE*S/Z-(.2+.5*Math.abs(sin(t*.3+i)))*LENS*S/Z*.6,a=Math.max(0,sin(t*1.6+i*2.1));pc.globalCompositeOperation='lighter';glow(x,y,S*.035/Z*1.5,'#d8ff6a',a*.9);pc.globalCompositeOperation='source-over'}}
  }
  // Rare bubbles shine through the dark and the rain.

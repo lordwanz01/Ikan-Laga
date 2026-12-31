@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v290: the owner's pictures of the swamp (`v11/paya/`, cut by work/paya/potong.py), frogs, the test window (`payaTest`, `payaCall`, `payaReport` in paya.js). Test: work/py5.py.
 - v289: Paya Ketapang, a trial for the owner only (`v11/paya.js`, loaded by owner.js; T.paya next to T.fp in explore.js): sampan, noise, crocodiles, port fish; stand-in pictures drawn as SVG in `payaArt`. Nothing caught is kept. Tests: work/py1.py, py2.py, py3.py.
 - v288: news 5: thanks and a hint of the swamp map (`newsView` in gift.js, eyes drawn as SVG). Test: work/nw5.py.
 - v287: Raja Lubuk closes 1 Jan 2027 at midnight (`ikan_series.until`, set on the server; never later than promised); its button says LIMITED and the hours left. Test: work/ed4.py.
