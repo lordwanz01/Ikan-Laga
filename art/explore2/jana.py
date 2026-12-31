@@ -25,10 +25,10 @@ s=s[:a]+' '+',\n '.join('["%s",%s]'%(t[3],json.dumps(L[int(t[2])-1]['kotak'],sep
 open(V+'reef.js','w').write(s)
 s=open(V+'wide.js').read();m=re.search(r"const types='([A-Z]+)'",s);s=s.replace(m.group(1),m.group(1)[:130]+''.join('CUREL M'.replace(' ','')[t[1]] for t in rows),1);open(V+'wide.js','w').write(s)
 for i,t in enumerate(rows):
-    im=Image.open(D+'potong/%s.webp'%t[2]).convert('RGBA');assert list(im.size)==L[int(t[2])-1]['kotak'][2:4];im.save(V+'fish/%d.webp'%(131+i),quality=88,method=6)
+    im=Image.open(D+'potong/%s.webp'%t[2]).convert('RGBA');assert list(im.size)==L[int(t[2])-1]['kotak'][2:4];im.save(V+'fish/%d.webp'%(131+i),quality=88,method=4)
     p=im.convert('RGBa')
     for box,o in (((210,175),'thumb/%d.webp'%(131+i)),((640,460),'pancing/%s.webp'%t[2])):
-        q=p.copy();q.thumbnail(box,Image.LANCZOS);q.convert('RGBA').save(V+o,quality=88,method=6)
+        q=p.copy();q.thumbnail(box,Image.LANCZOS);q.convert('RGBA').save(V+o,quality=88,method=4)
 sql='delete from public.ikan_kail_fish;\ninsert into public.ikan_kail_fish (i, rank, lo, hi) values '+', '.join('(%d,%d,%s,%s)'%(i,t[1],f(t[4]),f(t[5])) for i,t in enumerate(rows))+';\n'
 p=V+'../server/pancing.sql';s=open(p).read();s=re.sub(r'(-- FISH\n).*?(-- END FISH\n)',lambda m:m.group(1)+sql.split('\n',1)[1]+m.group(2),s,flags=re.S);open(p,'w').write(s);open(H+'ikan.sql','w').write(sql)
 print(n,'ikan');[print(['Jeti','Kabus','Purba'][m],' '.join('CUREL M'.replace(' ','')[r]+str(sum(t[0]==m and t[1]==r for t in rows)) for r in range(6))) for m in range(3)]
