@@ -72,6 +72,7 @@ function render(now){
  if(arenaOn){last=now;drawArena(now);requestAnimationFrame(render);return}
  if(typeof rackOn!=='undefined'&&rackOn){last=now;drawTanks(now);requestAnimationFrame(render);return}
  if(!opening && !$("hub").hidden){drawLive(now);requestAnimationFrame(render);return}
+ if(window.kailOn){last=now;kailDraw(now);requestAnimationFrame(render);return} // the fishing festival (pancing.js)
  if(tripOn){last=now;drawTrip(now);requestAnimationFrame(render);return}
  if(typeof farmOn!=='undefined'&&farmOn){last=now;drawFarm(now);requestAnimationFrame(render);return}
  if(typeof pvpOn!=='undefined'&&(rackOn||pvpOn)){last=now;requestAnimationFrame(render);return}
