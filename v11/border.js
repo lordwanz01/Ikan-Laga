@@ -9,7 +9,7 @@
  const of=id=>list.find(b=>b[0]===id),flame={...glow,naga:'255,86,28|120,20,4'}; // glow: has a bar in the talk; flame: living light around the ring
  // The whole ring: glow behind, the picture, a moving light cut to the shape of the picture, and the sparkles.
  const ring=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/p/'+id+(small?'_s':'')+'.webp';
-  return '<span class="ring nu'+(small?' small':'')+'"'+(flame[id]?' style="--c:'+flame[id].split('|')[0]+'"':'')+'>'+(flame[id]&&id!=='gangsa'?'<s class="haze"></s><s class="api" style="background-image:url(border/p/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
+  return '<span class="ring nu'+(small?' small':'')+'"'+(flame[id]?' style="--c:'+flame[id].split('|')[0]+'"':'')+'>'+(flame[id]&&id!=='gangsa'?'<s class="haze"></s><s class="api" style="background-image:url(border/p/api_'+(id==='naga'?'naga2':id)+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
    +gems.map(([x,y],i)=>'<s class="star" style="left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*.73%3).toFixed(2)+'s"></s>').join('')+'</span>'};
  // The whole fish, as large as the hole allows, in bright water: pictures have different empty edges, so each is measured once.
  const fits={},mineFish=()=>thumbImg(user.owned.length?user.fish:BABY);
@@ -57,21 +57,26 @@
  window.facesIn=box=>{eye?.disconnect();for(const e of box.querySelectorAll('.row'))if(e.querySelector('.ring s')){if(eye)eye.observe(e)}};
  // The own lines already on the screen follow a new choice.
  const mark=()=>{for(const f of feed)if(f.kind==='chat'&&f.tag===me?.tag)Object.assign(f,{b:mine(),l:lookNow(),h:my?.hide||0})};
- const how=id=>{const b=of(id);if(!far[id]||has(id))return b[2];const [n,m]=far[id]();return b[2]+(m>1?'<br><b>'+Math.min(n,m)+'/'+m+'</b>':'')};
+ const how=id=>{const b=of(id);if(!far[id]||has(id))return b[2];const [n,m]=far[id]();return b[2]+(m>1?' · <b>'+Math.min(n,m)+'/'+m+'</b>':'')};
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
  const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
-  show('Pilih border','<div class="bPick nuP"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+list.map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/p/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
+  show('Pilih border','<div class="bPick nuP"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+list.map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/p/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><div id="bLine"></div><h3>Tunjuk dalam chat</h3><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
    const own=has(on),worn=on===mine(),w=$('bWear');$('bView').innerHTML=face(on);$('bName').textContent=of(on)[1];$('bHow').innerHTML=how(on);
    w.disabled=worn||!own&&!(on in pay);w.textContent=worn?'Sedang dipakai':own?'Pakai':on in pay?'Sokong '+supTiers[pay[on]][1]:on==='raja'?'Edisi dah tamat':'Terkunci';
    for(const b of $('inside').querySelectorAll('[data-b]')){b.classList.toggle('on',b.dataset.b===on);b.classList.toggle('worn',b.dataset.b===mine())}
+   line()
+  };
+  // The line at the foot shows the border that is being looked at, as the others would see it in the talk: for one not worn yet, with its bar and the tag of its supporter.
+  const line=()=>{
+   const worn=on===mine(),h=(my?.hide||0)&(worn?15:5),sup=Math.max(my?.sup||0,on in pay?pay[on]+1:0);
+   $('bLine').innerHTML='<div id="bTalk">'+talkRow({kind:'chat',id:0,tag:me.tag,name:me.name,body:worn?'Hi semua! 👋':'Macam ni rupa '+of(on)[1]+' dalam chat',at:Date.now(),b:on,h,r:my?.r,sup:sup||undefined,king:my?.king,owner:me.admin})+'</div>';window.barsGo?.()
   };
   const marks=()=>{
    const m=[[1,'Rank Arena',my?.r],[2,'Tag Penyokong',my?.sup],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
-   $('bLine').innerHTML='<div id="bTalk">'+talkRow({kind:'chat',id:0,tag:me.tag,name:me.name,body:'Hi semua! 👋',at:Date.now(),b:mine(),h,r:my?.r,sup:my?.sup,king:my?.king,owner:me.admin})+'</div>';
    $('bMarks').innerHTML=m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>';
-   for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks'))marks()}}
+   for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks')){marks();line()}}}
   };
   for(const b of $('inside').querySelectorAll('[data-b]'))b.onclick=()=>{on=b.dataset.b;sfx('swipe');draw()};
   $('bWear').onclick=async()=>{
