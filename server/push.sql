@@ -119,3 +119,19 @@ grant execute on function public.ikan_push_on(jsonb), public.ikan_push_off(text)
 grant execute on function public.ikan_push_config(text, text), public.ikan_push_gone(text[]) to service_role;
 
 -- On the live server: select cron.schedule('ikan-push', '*/2 * * * *', 'select public.ikan_push_tick()');
+
+-- News for the phones, one at a time: told between 12:00 and 21:00 to those who have not been in the game since it came out.
+create table public.ikan_push_news (ref text primary key check (ref ~ '^n'), body text not null, at timestamptz not null default now(), until timestamptz not null);
+alter table public.ikan_push_news enable row level security;
+revoke all on public.ikan_push_news from public, anon, authenticated;
+do $do$ declare d text := pg_get_functiondef('public.ikan_h_push(uuid)'::regprocedure); e text := pg_get_functiondef('public.ikan_push_due()'::regprocedure); begin
+  if position('  return res;
+exception' in d) = 0 or position('''hungry'', ''daily''], e' in e) = 0 or position('else ''Hadiah harian' in e) = 0 then raise exception 'not found'; end if;
+  execute replace(d, '  return res;
+exception', '  if extract(hour from now() at time zone ''Asia/Kuala_Lumpur'') between 12 and 20 then
+    res := res || coalesce((select jsonb_agg(jsonb_build_object(''kind'', ''news'', ''ref'', w.ref)) from public.ikan_push_news w where now() < w.until and w.at > (select seen_at from public.ikan_players where user_id = u)), ''[]'');
+  end if;
+  return res;
+exception');
+  execute replace(replace(e, '''hungry'', ''daily''], e', '''hungry'', ''news'', ''daily''], e'), 'else ''Hadiah harian', 'when ''news'' then (select w.body from public.ikan_push_news w where now() < w.until order by w.at desc limit 1) else ''Hadiah harian');
+end $do$;

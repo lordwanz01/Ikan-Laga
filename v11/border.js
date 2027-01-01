@@ -44,6 +44,13 @@
  // The bar behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8). bar.js paints it.
  const edge={gangsa:'#ffb488',perak:'#a9d4ff',emas:'#ffe08a',berlian:'#cfe4ff',raja:'#c8ff7a',joran:'#7ff0ff'};
  window.frameOf=f=>glow[f.b]&&!((f.h||0)&8)?'<span class="gBar g-'+f.b+'" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+';--e:'+edge[f.b]+'"><canvas data-fx="'+f.b+'"></canvas>'+(f.b==='joran'?'<img class="swim" alt="" src="thumb/'+(KINDS+15)+'.webp">':'')+'</span>':'';
+ // Told once to everybody: there are borders, and how to put one on.
+ setInterval(()=>{
+  if(user.bTold||!me||!grown()||document.hidden||opening||!giftSafe()||knows()||thanks.length||noName()||!idle()||pestaOpen()&&!user.pestaTold&&!user.pancing)return;
+  user.bTold=1;save();if(user.bSeen&&user.border&&user.border!=='kayu'&&!me.admin)return;
+  sfx('found4');show('Border profil baru!','<div class="bNews"><div class="bRow">'+['teratai','naga','mutiara'].map(id=>'<div>'+face(id)+'<small>'+of(id)[1]+'</small></div>').join('')+'</div><p><b>15 border</b> untuk dikejar. Kumpul ikan, lengkapkan Buku Sawah atau dapatkan Mythic!</p><ol><li><i>1</i><span>Tekan <b>gambar profil</b> awak di atas kiri</span></li><li><i>2</i><span>Tekan <b>Pilih border</b></span></li><li><i>3</i><span>Pilih satu, tekan <b>Pakai</b></span></li></ol></div><button id="bNewsGo" class="gold">Pilih border saya</button><button id="bNewsNo">Nanti</button>');
+  $('bNewsGo').onclick=pickBorder;$('bNewsNo').onclick=()=>panel.close()
+ },1700);
  // The talk: a face for everybody who has one. Only lines in sight move.
  window.faceOf=f=>of(f.b)?face(f.b,true,f.tag===me?.tag?undefined:+f.l):'';
  const eye='IntersectionObserver' in window?new IntersectionObserver(l=>{for(const e of l)e.target.classList.toggle('seen',e.isIntersecting)}):null;

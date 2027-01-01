@@ -136,5 +136,5 @@ async function wallView(){
 }
 // A card at the top of the shop and a button on the main menu.
 window.limitedTop=()=>{const b=document.createElement('button');b.id='limitedCard';b.className='gold';b.textContent='Ikan Limited bernombor · Pilih sendiri';b.onclick=supportView;$('inside').querySelector('.purse').after(b)};
-{const b=document.createElement('button');b.id='limited';b.textContent='♥ Sokong';b.onclick=supportView;$('board').append(b);const tick=()=>b.hidden=user.tut<9;tick();setInterval(tick,2000)}
+{const b=document.createElement('button');b.id='limited';b.innerHTML='<b>♥ Sokong</b><span>Ikan Laga</span>';b.setAttribute('aria-label','Sokong Ikan Laga');b.onclick=supportView;$('board').append(b);const tick=()=>b.hidden=user.tut<9;tick();setInterval(tick,2000)}
 window.dressUp();
