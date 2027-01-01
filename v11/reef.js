@@ -1,5 +1,7 @@
 // The last errors of this visit, for a bug report (bug.js).
 window.oops=[];addEventListener('error',e=>{if(e.message)oops.push((e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno).slice(0,140));if(oops.length>2)oops.shift()});addEventListener('unhandledrejection',e=>{oops.push(('janji: '+(e.reason?.message||e.reason)).slice(0,140));if(oops.length>2)oops.shift()});
+// A picture on the page that did not arrive is asked for again, three times at most, instead of staying blank.
+addEventListener('error',e=>{const im=e.target;if(im?.tagName!=='IMG'||im.onerror||!/\.webp/.test(im.src))return;const n=+(im.dataset.again||0)+1,src=im.src.split('?')[0];if(n>3)return;im.dataset.again=n;setTimeout(()=>{if(im.isConnected&&im.src.split('?')[0]===src)im.src=src+'?r='+n},700*n)},true);
 const $=id=>document.getElementById(id),cv=$('tank'),g=cv.getContext('2d'),{sin,cos,PI}=Math;
 let w,h,t=0,last=0,stop=false,focus=false,blend=0,scale=1,pan=0,py=0,rings=[],phase=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
