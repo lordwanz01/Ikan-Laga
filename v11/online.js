@@ -70,7 +70,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=338';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=339';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -214,15 +214,18 @@ function welcomes(l){
 }
 const crowdLine=c=>'<b>'+esc(c[0])+'</b>'+(c.length===2?' dan <b>'+esc(c[1])+'</b>':', <b>'+esc(c[1])+'</b> dan '+(c.length-2)+' lagi')+' baru masuk. Selamat datang!';
 const clock=at=>new Date(at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false});
+// One message. f.h says what its writer hides (border.js): 1 rank, 2 supporter, 4 Raja Lubuk.
+const hueOf=f=>(+f.tag*137)%360;
+function talkRow(f){const hide=f.h||0,king=f.king&&!(hide&4);return '<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+(king?' king':'')+'">'+(window.faceOf?.(f)||'<i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hueOf(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i>')+'<p>'+(king?'<img class="mdl king27" alt="Pemilik Raja Lubuk" src="ui/raja.webp"><em class="chip kingC">RAJA '+noText(f.king,27)+'</em>':'')+(f.sup&&!king&&!(hide&2)?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r&&!(hide&1)?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hueOf(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'}
 function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';
- const hue=f=>(+f.tag*137)%360,list=welcomes(talkList());
- const rows=list.length?list.map(f=>f.kind==='chat'?'<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+(f.king?' king':'')+'">'+(window.faceOf?.(f)||'<i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hue(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i>')+'<p>'+(f.king?'<img class="mdl king27" alt="Pemilik Raja Lubuk" src="ui/raja.webp"><em class="chip kingC">RAJA '+noText(f.king,27)+'</em>':'')+(f.sup&&!f.king?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hue(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p></div>'
+ const list=welcomes(talkList());
+ const rows=list.length?list.map(f=>f.kind==='chat'?talkRow(f)
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
   :f.kind==='news'?'<div class="notice"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+'<span><small>PENGUMUMAN<time>'+clock(f.at)+'</time></small>'+esc(f.body)+'</span></div>'
   :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed'+(f.how==='baru'?'':' proud')+'" data-cheer="'+f.id+'">'+(f.how==='rank'?'<img class="mdl" alt="" src="pvp/r'+f.fish+'.webp">':f.how==='juara'?'<img class="mdl" alt="" src="pvp/cup.webp">':'')+(f.crowd?crowdLine(f.crowd):esc(line(f)))+'</div>':f.how==='nombor'&&+f.fish===EDISI?'<div class="thanks kingB" data-cheer="'+f.id+'"><img alt="" src="thumb/'+(EDISI+1)+'.webp"><span><small>RAJA LUBUK · '+noText(...f.body.split('/').map(Number))+'</small><b>'+esc(realName(f))+' 👑</b></span></div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
- if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;
+ if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;window.facesIn?.(box);
  for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f)profileView(f)};
  for(const e of box.querySelectorAll('[data-say]'))e.onclick=()=>sayMenu(feed.find(f=>f.id===+e.dataset.say));
  if(low||!box.dataset.seen){box.scrollTop=1e6;box.dataset.seen=1}
