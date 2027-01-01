@@ -4,7 +4,7 @@ create table public.ikan_look (user_id uuid primary key references public.ikan_p
 alter table public.ikan_look enable row level security;
 revoke all on public.ikan_look from public, anon, authenticated;
 create function public.ikan_h_borders(u uuid) returns text[] language sql stable set search_path = '' as $$
-  select case when public.ikan_h_admin(u) then array['gangsa', 'perak', 'emas', 'berlian', 'raja', 'arena'] else (array['gangsa', 'perak', 'emas', 'berlian'])[1:public.ikan_h_level(u)]
+  select case when public.ikan_h_admin(u) then array['gangsa', 'perak', 'emas', 'berlian', 'raja', 'arena', 'tauke'] else (array['gangsa', 'perak', 'emas', 'berlian'])[1:public.ikan_h_level(u)]
     || case when exists (select 1 from public.ikan_numbered where user_id = u and fish = 129) then array['raja'] else '{}' end
     || case when exists (select 1 from public.ikan_pvp where user_id = u and best >= 5) then array['arena'] else '{}' end end $$;
 -- Reads my row; what is given is changed first.

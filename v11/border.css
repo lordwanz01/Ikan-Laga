@@ -41,3 +41,6 @@
 /* The line of the talk stays at the foot of the window while the borders are looked through. */
 #panel #inside #bLine{position:sticky;bottom:-10px;z-index:1;margin:6px 0 0;padding:6px 0 12px;background:linear-gradient(#0b232700,#0b2327 9px)}.nuP .bBig{--h:66px;margin-top:-6px}.nuP .bBig #bView{height:118px}.nuP .bBig>b{font-size:18px}.nuP .bBig #bWear{margin-top:3px!important}
 #bTalk .row:not(:has(>.gBar)){min-height:60px;box-sizing:border-box;margin:3px 0;align-items:center}
+
+/* The owner's own. */
+.chip.ownC{white-space:nowrap;background:linear-gradient(#fff,#a9d3ff);color:#06306e;box-shadow:0 0 0 1px #fff,0 0 8px #5db4ff}.ownC svg{display:inline-block;vertical-align:-1px;width:13px;height:9px;margin-right:4px;fill:#1a5fd0}#panel .row:has(>.g-tauke) .boss{color:#dff0ff!important}

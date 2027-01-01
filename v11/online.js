@@ -70,7 +70,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=349';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=350';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -216,7 +216,7 @@ const crowdLine=c=>'<b>'+esc(c[0])+'</b>'+(c.length===2?' dan <b>'+esc(c[1])+'</
 const clock=at=>new Date(at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false});
 // One message. f.h says what its writer hides (border.js): 1 rank, 2 supporter, 4 Raja Lubuk.
 const hueOf=f=>(+f.tag*137)%360;
-function talkRow(f){const hide=f.h||0,king=f.king&&!(hide&4);return '<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+(king?' king':'')+'">'+(window.faceOf?.(f)||'<i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hueOf(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i>')+'<p>'+(king?'<img class="mdl king27" alt="Pemilik Raja Lubuk" src="ui/raja.webp"><em class="chip kingC">RAJA '+noText(f.king,27)+'</em>':'')+(f.sup&&!king&&!(hide&2)?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r&&!(hide&1)?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hueOf(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p>'+(window.frameOf?.(f)||'')+'</div>'}
+function talkRow(f){const hide=f.h||0,king=f.king&&!(hide&4)&&!f.owner;return '<div data-say="'+f.id+'" class="row '+(f.tag===me?.tag?'mine':'')+(king?' king':'')+'">'+(window.faceOf?.(f)||'<i class="'+(f.sup>2?'sup'+f.sup:'')+'" style="background:hsl('+hueOf(f)+' 55% 38%)">'+esc(Array.from(f.name)[0].toUpperCase())+'</i>')+'<p>'+(f.owner&&!(hide&2)?'<em class="chip ownC"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2l5 4 4-6 4 6 5-4-2 9H3zM3 12h14v2H3z"/></svg>OWNER</em>':'')+(king?'<img class="mdl king27" alt="Pemilik Raja Lubuk" src="ui/raja.webp"><em class="chip kingC">RAJA '+noText(f.king,27)+'</em>':'')+(f.sup&&!king&&!f.owner&&!(hide&2)?'<img class="mdl" alt="" src="ui/sup'+f.sup+'.webp"><em class="chip sup'+f.sup+'">PENYOKONG</em>':'')+(f.r&&!(hide&1)?'<img class="mdl" alt="'+RANKS[f.r][0]+'" src="pvp/r'+f.r+'.webp">':'')+'<b class="'+(f.owner?'boss':f.sup>1?'goldName':'')+'"'+(f.owner?'':' style="color:hsl('+hueOf(f)+' 75% 74%)"')+'>'+esc(realName(f))+(f.owner?' ★':'')+'</b><time>'+clock(f.at)+'</time><br>'+esc(f.body)+'</p>'+(window.frameOf?.(f)||'')+'</div>'}
 function chatRows(){
  const box=$('chatList'),low=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  $('heading').textContent='Chat global · '+onlineNow+' online';

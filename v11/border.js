@@ -4,8 +4,9 @@
  // id, name, how to get it, whether a light runs over it, and where its jewels sparkle, in % of the picture (border/p, the hole in the middle, the picture 1.66 x the ring).
  const list=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['teratai','Teratai','Kumpul 50 jenis ikan'],['karang','Karang','Kumpul 100 jenis ikan'],['mutiara','Mutiara','Kumpul 150 jenis ikan','kilat',[[27,69],[73,69]]],
   ['naga','Naga Api','Dapat ikan Mythic','kilat',[[58,22],[42,22]]],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,17]]],['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[70,70]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','kilat',[[50,20],[32,72],[68,72]]],
-  ['gangsa','Bara','Sokong RM2','',[[50,82]]],['perak','Ombak','Sokong RM5','kilat',[[50.5,83]]],['emas','Sayap Emas','Sokong RM10','kilat',[[50.5,83.5],[50.5,10]]],['berlian','Aurora','Sokong RM20','kilat',[[50.4,9],[50.4,83.4],[28.7,19],[71,19],[8.3,48],[91.8,48]]]];
- const glow={gangsa:'255,126,46|120,34,6',perak:'64,178,255|10,52,128',emas:'255,204,74|140,84,6',berlian:'176,120,255|66,26,140',raja:'48,232,142|4,92,66',joran:'255,176,64|16,92,110'};
+  ['gangsa','Bara','Sokong RM2','',[[50,82]]],['perak','Ombak','Sokong RM5','kilat',[[50.5,83]]],['emas','Sayap Emas','Sokong RM10','kilat',[[50.5,83.5],[50.5,10]]],['berlian','Aurora','Sokong RM20','kilat',[[50.4,9],[50.4,83.4],[28.7,19],[71,19],[8.3,48],[91.8,48]]],
+  ['tauke','Diraja','Khas untuk owner','kilat',[[50,13.5],[50,83.5],[20.3,50],[79.7,50]]]]; // only the owner has the last one, and only he sees it in the list
+ const glow={gangsa:'255,126,46|120,34,6',perak:'64,178,255|10,52,128',emas:'255,204,74|140,84,6',berlian:'176,120,255|66,26,140',raja:'48,232,142|4,92,66',joran:'255,176,64|16,92,110',tauke:'150,205,255|10,40,130'};
  const of=id=>list.find(b=>b[0]===id),flame={...glow,naga:'255,86,28|120,20,4'}; // glow: has a bar in the talk; flame: living light around the ring
  // The whole ring: glow behind, the picture, a moving light cut to the shape of the picture, and the sparkles.
  const ring=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/p/'+id+(small?'_s':'')+'.webp';
@@ -42,7 +43,7 @@
  // A border just earned is told once. What a player already had when this came out stays quiet.
  setInterval(()=>{if(!me||!idle()||!grown()||window.saveOff||user.by!==me.uid)return;const now=Object.keys(far).filter(id=>id!=='kayu'&&of(id)&&got(id)),l=user.borders,fresh=now.filter(id=>!l?.includes(id));if(l&&!fresh.length)return;user.borders=[...l||[],...fresh];save();if(l){sfx('found4');notify('Border baru dibuka: '+of(fresh[0])[1]+'! Tekan gambar profil awak.')}},4000);
  // The bar behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8). bar.js paints it.
- const edge={gangsa:'#ffb488',perak:'#a9d4ff',emas:'#ffe08a',berlian:'#cfe4ff',raja:'#c8ff7a',joran:'#7ff0ff'};
+ const edge={gangsa:'#ffb488',perak:'#a9d4ff',emas:'#ffe08a',berlian:'#cfe4ff',raja:'#c8ff7a',joran:'#7ff0ff',tauke:'#eef7ff'};
  window.frameOf=f=>glow[f.b]&&!((f.h||0)&8)?'<span class="gBar g-'+f.b+'" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+';--e:'+edge[f.b]+'"><canvas data-fx="'+f.b+'"></canvas>'+(f.b==='joran'?'<img class="swim" alt="" src="thumb/'+(KINDS+15)+'.webp">':'')+'</span>':'';
  // Told once to everybody: there are borders, and how to put one on.
  setInterval(()=>{
@@ -61,7 +62,7 @@
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
  const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
-  show('Pilih border','<div class="bPick nuP"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+list.map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/p/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><div id="bLine"></div><h3>Tunjuk dalam chat</h3><div id="bMarks"></div><button id="bBack">Kembali</button>');
+  show('Pilih border','<div class="bPick nuP"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+(me?.admin?[list.at(-1),...list.slice(0,-1)]:list.slice(0,-1)).map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/p/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><div id="bLine"></div><h3>Tunjuk dalam chat</h3><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
    const own=has(on),worn=on===mine(),w=$('bWear');$('bView').innerHTML=face(on);$('bName').textContent=of(on)[1];$('bHow').innerHTML=how(on);
    w.disabled=worn||!own&&!(on in pay);w.textContent=worn?'Sedang dipakai':own?'Pakai':on in pay?'Sokong '+supTiers[pay[on]][1]:on==='raja'?'Edisi dah tamat':'Terkunci';
@@ -74,7 +75,7 @@
    $('bLine').innerHTML='<div id="bTalk">'+talkRow({kind:'chat',id:0,tag:me.tag,name:me.name,body:worn?'Hi semua! 👋':'Macam ni rupa '+of(on)[1]+' dalam chat',at:Date.now(),b:on,h,r:my?.r,sup:sup||undefined,king:my?.king,owner:me.admin})+'</div>';window.barsGo?.()
   };
   const marks=()=>{
-   const m=[[1,'Rank Arena',my?.r],[2,'Tag Penyokong',my?.sup],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
+   const m=[[1,'Rank Arena',my?.r],[2,me?.admin?'Tag Owner':'Tag Penyokong',my?.sup||me?.admin],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
    $('bMarks').innerHTML=m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>';
    for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks')){marks();line()}}}
   };
