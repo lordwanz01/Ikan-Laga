@@ -1,6 +1,6 @@
 // Sokong: support the game and choose numbered fish. The server (server/support.sql) keeps the payments, the numbers and the stock;
 // this file shows them and puts what was given into the save. Paying happens on SociaBuzz: the player's code in the message says whose it is, and the server gives the reward (server/pay.sql). Open to all when sup.pay is true.
-const supTiers=[[200,'RM2',0,200,'<b>Border gangsa</b> dan tag Penyokong'],[500,'RM5',1,500,'<b>Border perak</b> dan nama emas'],[1000,'RM10',2,1200,'<b>Border emas</b> berkilau'],[2000,'RM20',4,3000,'<b>Border berlian</b> paling padu']];
+const supTiers=[[200,'RM2',0,200,'<b>Border Bara</b> dan tag Penyokong'],[500,'RM5',1,500,'<b>Border Ombak</b> dan mesej bergerak'],[1000,'RM10',2,1200,'<b>Border Sayap Emas</b> dan hujan emas'],[2000,'RM20',4,3000,'<b>Border Aurora</b> dan kristal pelangi']];
 // EDISI is a special edition: shown first while the server lists it, and closed for good when all are taken (or at its `until`, if it has one).
 const EDISI=129,supFish=[114,17,31,94,95],supNames=['','Penyokong','Penyokong Emas','Penyokong Emas','Penyokong Berlian'];
 const PAY_PAGE='https://sociabuzz.com/wanzstudio/tribe';
