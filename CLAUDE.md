@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v329: Farm Saya has a Susun button (`sortTanks` in rack.js): rarest first, then strongest, youngsters last by size only (their kind stays secret). Tests rs1, rs2.
 - v328: fishing album stayed blank on a player phone (names, no pictures). Likely weak network or picture memory, not reproduced: album now uses `thumb/` (15 KB, no filter) and reef.js asks again for any page picture that failed (3 times). Test kl38.
 - v327: reported bugs. Live food: a full or timed-out catch now counts for the daily job (`K.told`; before, only leaving early counted) and `q.heal` in tasks.js credits what was caught today. Sawah stick: `grip` keeps steering after a scoop or scene without lifting the finger, a lost finger is dropped (`lift`), no long-press menu inside `#trip`. Test kl37.
 - v326: a fished Epic is told in the chat, once for each player and kind (`ikan_kail_catch`); banner only for Legendary and Mythic. Test: kl36

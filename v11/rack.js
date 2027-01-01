@@ -59,12 +59,19 @@ function drawRack(){
  $('rack').innerHTML='<h2>Farm Saya</h2><button id="rackBack" class="round" aria-label="Kembali"><img alt="" src="rack/kiri.webp"></button><p id="rackInfo">'+purse().replace(/<\/?p[^>]*>/g,'')+'<span>'+icon('tank')+user.owned.length+'/'+user.slots+'</span></p>'
   +'<div id="shelf"><canvas id="tanks"></canvas>'+Array.from({length:RACK},(_,i)=>rackTank(from+i)).join('')+'</div>'
   +(pages>1?'<button id="rackPrev" class="round" aria-label="Rak sebelum" '+(rackPage?'':'disabled')+'><img alt="" src="rack/kiri.webp"></button><button id="rackNext" class="round" aria-label="Rak seterusnya" '+(rackPage<pages-1?'':'disabled')+'><img alt="" src="rack/kanan.webp"></button><small id="rackAt">Rak '+(rackPage+1)+'/'+pages+'</small>':'')
-  +'<div id="rackActs">'+act('rackFeed','pelet','Beri Makan',hungry)+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSell','jual','Jual Ikan')+'</div><div id="rackSay" role="status"></div>';
+  +'<div id="rackActs">'+act('rackFeed','pelet','Beri Makan',hungry)+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSort','../ui/medal','Susun')+act('rackSell','jual','Jual Ikan')+'</div><div id="rackSay" role="status"></div>';
  $('rackBack').onclick=()=>{closeRack();mainMenu(false)};
  if(pages>1){$('rackPrev').onclick=()=>{rackPage--;sfx('swipe');drawRack()};$('rackNext').onclick=()=>{rackPage++;sfx('swipe');drawRack()}}
- $('rackFeed').onclick=feedAll;$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;$('rackSell').onclick=()=>sellView();
+ $('rackFeed').onclick=feedAll;$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;$('rackSell').onclick=()=>sellView();$('rackSort').onclick=sortTanks;
  drawTanks(performance.now());
  for(const b of $('shelf').querySelectorAll('button'))b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
+}
+// The rarest in front, then the strongest. Youngsters go last, the biggest first: their kind is still a secret, so the order does not use it.
+function sortTanks(){
+ if(rackBusy)return;const key=new Map(user.owned.map(id=>{const g=growOf(id);return [id,g?[1,-g.size,0]:[0,-step(rarity(id)),-strength(genes(id))]]})),was=user.owned.join();
+ const l=[...user.owned].sort((a,b)=>{const x=key.get(a),y=key.get(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||(x[0]?0:designOf(a)-designOf(b))});
+ if(l.join()===was){sfx('no');return rackSay('Ikan dah tersusun')}
+ user.owned=l;rackPage=0;save();sfx('swipe');drawRack();rackSay('Dah susun! Paling rare di depan')
 }
 let rackTimer=0;
 function rackSay(text){clearTimeout(rackTimer);if(!$('rackSay'))return;$('rackSay').textContent=text;rackTimer=setTimeout(()=>{if($('rackSay'))$('rackSay').textContent=''},2800)}
