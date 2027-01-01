@@ -19,9 +19,9 @@
    for(let k=3,n=0;k<d.length;k+=4,n++)if(d[k]>50){const X=n%w,Y=n/w|0;if(X<a)a=X;if(X>b)b=X;if(Y<t)t=Y;if(Y>u)u=Y}
    // Width and place in % of the circle: the fish fills its width, or its height when it is tall.
    const s=Math.min(86/(b-a+1),76/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
- // A picture of its own in place of the fish: living (border/dp, a round of 60 pictures), for now on the owner's own screen alone.
- const dpOn=()=>!!me?.admin&&user.dp!==0;
- const face=(id,small,look)=>{if(look===undefined&&dpOn())return '<span class="bFace nuF"><span class="bFish dp"><img alt="" src="border/dp/raja2'+(small?'_s':'')+'.webp"></span>'+ring(id,small)+'</span>';const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});const pic='<img alt="" data-u="'+url+'" src="'+url+'">';return '<span class="bFace nuF"><span class="bFish"></span>'+ring(id,small)+'<span class="bFish top">'+pic+'</span></span>'};
+ // A picture of its own in place of the fish: living (border/dp, a round of 60 pictures), the owner's alone. Hidden bit 16 puts it away.
+ const dpOn=()=>!!me?.admin&&!((my?.hide||0)&16);
+ const face=(id,small,look)=>{if(look==='dp'||look===undefined&&dpOn())return '<span class="bFace nuF"><span class="bFish dp"><img alt="" src="border/dp/raja2'+(small?'_s':'')+'.webp"></span>'+ring(id,small)+'</span>';const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});const pic='<img alt="" data-u="'+url+'" src="'+url+'">';return '<span class="bFace nuF"><span class="bFish"></span>'+ring(id,small)+'<span class="bFish top">'+pic+'</span></span>'};
  const mine=()=>of(user.border)?user.border:'kayu',grown=()=>user.tut>=9;
  let my=null; // the server's answer: own (borders it vouches for), hide, r, king, sup
  // How far each border of the save is: [have, needed].
@@ -55,7 +55,7 @@
   $('bNewsGo').onclick=pickBorder;$('bNewsNo').onclick=()=>panel.close()
  },1700);
  // The talk: a face for everybody who has one. Only lines in sight move.
- window.faceOf=f=>of(f.b)?face(f.b,true,f.tag===me?.tag?undefined:+f.l):'';
+ window.faceOf=f=>of(f.b)?face(f.b,true,f.owner&&!((f.h||0)&16)?'dp':f.tag===me?.tag?undefined:+f.l):'';
  const eye='IntersectionObserver' in window?new IntersectionObserver(l=>{for(const e of l)e.target.classList.toggle('seen',e.isIntersecting)}):null;
  window.facesIn=box=>{eye?.disconnect();for(const e of box.querySelectorAll('.row'))if(e.querySelector('.ring s')){if(eye)eye.observe(e)}};
  // The own lines already on the screen follow a new choice.
@@ -73,14 +73,13 @@
   };
   // The line at the foot shows the border that is being looked at, as the others would see it in the talk: for one not worn yet, with its bar and the tag of its supporter.
   const line=()=>{
-   const worn=on===mine(),h=(my?.hide||0)&(worn?15:5),sup=Math.max(my?.sup||0,on in pay?pay[on]+1:0);
+   const worn=on===mine(),h=(my?.hide||0)&(worn?31:21),sup=Math.max(my?.sup||0,on in pay?pay[on]+1:0);
    $('bLine').innerHTML='<div id="bTalk">'+talkRow({kind:'chat',id:0,tag:me.tag,name:me.name,body:worn?'Hi semua! 👋':'Macam ni rupa '+of(on)[1]+' dalam chat',at:Date.now(),b:on,h,r:my?.r,sup:sup||undefined,king:my?.king,owner:me.admin})+'</div>';window.barsGo?.()
   };
   const marks=()=>{
-   const m=[[1,'Rank Arena',my?.r],[2,me?.admin?'Tag Owner':'Tag Penyokong',my?.sup||me?.admin],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
-   $('bMarks').innerHTML=(me?.admin?'<button class="switch'+(dpOn()?'':' off')+'" id="dpSw" aria-pressed="'+dpOn()+'">Gambar khas</button>':'')+(m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>');
-   if($('dpSw'))$('dpSw').onclick=()=>{user.dp=dpOn()?0:1;save();dress();marks();draw()};
-   for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks')){marks();line()}}}
+   const m=[[1,'Rank Arena',my?.r],[2,me?.admin?'Tag Owner':'Tag Penyokong',my?.sup||me?.admin],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]],[16,'Gambar khas',me?.admin]].filter(x=>x[2]),h=my?.hide||0;
+   $('bMarks').innerHTML=m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>';
+   for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();dress();if($('bMarks')){marks();draw()}}}
   };
   for(const b of $('inside').querySelectorAll('[data-b]'))b.onclick=()=>{on=b.dataset.b;sfx('swipe');draw()};
   $('bWear').onclick=async()=>{
