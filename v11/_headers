@@ -1,3 +1,7 @@
+/
+  Cache-Control: no-store
+/index.html
+  Cache-Control: no-store
 /*.webp
   Cache-Control: public, max-age=14400, stale-while-revalidate=86400
 /*.woff2
