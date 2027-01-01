@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v352: the living picture without its crown (`border/dp/raja2.webp`), the border has one already
 - v351: a living picture in place of the fish (`border/dp/raja.webp`, 60 pictures, made by warping one drawing), only for the admin and only on his own screen (`dpOn` in border.js, switch "Gambar khas", `user.dp`); other players still see his fish
 - v350: the owner's own border `tauke` (Diraja, only in the admin's list and in `ikan_h_borders` for the admin), its bar Galaksi Biru in bar.js, and the tag OWNER in the talk in place of PENYOKONG (hide bit 2)
 - v349: Pilih border shows the tapped border in a talk line that stays at the foot of the window (`#bLine`), also for borders not owned; the fire of Naga Api is lower and softer (`api_naga2.webp`)
