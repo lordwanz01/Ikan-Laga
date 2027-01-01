@@ -67,7 +67,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=330';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=331';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -154,7 +154,7 @@ window.onFound=(look,how)=>{const n=ranks.indexOf(types[look]);
  if(how==='mula'){if(n>1&&n<5)tell(999,n,'liar');return}
  if(n===3||n===4)tell(look,n,how);else if(n===2&&how!=='beli')tell(look,n,how)};
 // 25, 50 and 100 kinds of fish are told once. What a player had before this existed stays quiet.
-setInterval(()=>{if(!me||opening||window.saveOff||user.by!==me.uid)return;const n=[100,50,25].find(n=>kinds()>=n)||0;if(user.kolek===undefined)user.kolek=n;else if(n>user.kolek){user.kolek=n;save();tell(n,0,'koleksi')}},5000);
+setInterval(()=>{if(!me||opening||window.saveOff||user.by!==me.uid||user.tried)return;const n=[100,50,25].find(n=>kinds()>=n)||0;if(user.kolek===undefined)user.kolek=n;else if(n>user.kolek){user.kolek=n;save();tell(n,0,'koleksi')}},5000);
 // What the sky does goes into the talk too. Every phone works it out for itself from the same schedule.
 let skyKept=[],skyAt=0;const skyLines=()=>Date.now()-skyAt<30000?skyKept:(skyAt=Date.now(),skyKept=skyWork());
 function skyWork(){
