@@ -10,7 +10,7 @@ async function pestaGo(){
  try{await pestaLoad();if(panel.open)panel.close();kailOpen()}catch{notify('Tak dapat buka. Semak internet dan cuba lagi.')}
 }
 // A heavy or rare catch goes to the board.
-async function pestaCatch(fish,g,cm){try{const d=await call('kail_catch',{p_fish:fish,p_g:+g.toFixed(2),p_cm:+cm.toFixed(1)});if(d.closed&&pesta){pesta.open=false;pestaAsk()}return d.n||0}catch{return 0}}
+async function pestaCatch(fish,g,cm){try{const d=await call('kail_catch',{p_fish:fish,p_g:+g.toFixed(2),p_cm:+cm.toFixed(1)});if(d.closed&&pesta){pesta.open=false;pestaAsk()}if(d.no)kailNumber(fish,d.no);return d.n||0}catch{return 0}}
 // After the end: what is left of its coins becomes ordinary coins, ten to one, and the first three get their prize. Once.
 function pestaEnd(){
  const P=user.pancing;if(!P||P.paid||tripOn||arenaOn)return;P.paid=1;const n=pesta.mine?.n||0,prize=PESTA_PRIZE[n-1]||0,rest=Math.floor((P.coins||0)/10);P.place=n;user.coins+=prize+rest;save();sfx('found4');

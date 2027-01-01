@@ -63,3 +63,40 @@ grant execute on function public.ikan_kail_info(), public.ikan_kail_now(), publi
 
 -- To open for two weeks:   delete from ikan_kail; update ikan_kail_cfg set opens = now(), closes = '2027-01-14 23:59+08';
 -- To close at once:        update ikan_kail_cfg set closes = now();
+
+-- 1 January 2027: every Mythic caught has a number of its own kind (No. 1 is the first player who landed it), once for each player and kind. Told with its number, once.
+create table if not exists public.ikan_kail_myth (fish smallint not null references public.ikan_kail_fish (i), no int not null check (no > 0), user_id uuid references public.ikan_players on delete set null, at timestamptz not null default now(), primary key (fish, no), unique (user_id, fish));
+alter table public.ikan_kail_myth enable row level security;
+revoke all on public.ikan_kail_myth from public, anon, authenticated;
+create or replace function public.ikan_kail_catch(p_fish integer, p_g numeric, p_cm numeric) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare p public.ikan_players := public.ikan_h_me(); live boolean := public.ikan_h_kail_on(); v numeric; r int; f public.ikan_kail_fish; num int; fresh boolean := false;
+begin
+  if not live and (not public.ikan_h_admin(p.user_id) or (select now() >= closes from public.ikan_kail_cfg)) then return '{"closed":true}'; end if;
+  if p.banned or p_fish is null or p_g is null or p_cm is null or p_cm not between 3 and 13 then return '{}'; end if;
+  select * into f from public.ikan_kail_fish where i = p_fish;
+  if not found or p_g < f.lo - .01 or p_g > f.hi + .01 then return '{}'; end if;
+  v := round(p_g, 2); r := case when f.rank > 2 then f.rank - 1 else 0 end; -- as the feed counts: 2 Epic, 3 Legendary, 4 Mythic
+  insert into public.ikan_kail as k (user_id, fish, g, cm, trial) values (p.user_id, p_fish, v, round(p_cm, 1), not live)
+    on conflict (user_id) do update set fish = excluded.fish, g = excluded.g, cm = excluded.cm, trial = excluded.trial, at = now() where excluded.g > k.g or k.trial <> excluded.trial;
+  if live and r > 0 then
+    perform 1 from public.ikan_players where user_id = p.user_id for update;
+    if r = 4 then
+      select no into num from public.ikan_kail_myth where user_id = p.user_id and fish = p_fish;
+      if num is null then
+        perform pg_advisory_xact_lock(770127, p_fish);
+        insert into public.ikan_kail_myth (fish, no, user_id) select p_fish, coalesce(max(no), 0) + 1, p.user_id from public.ikan_kail_myth where fish = p_fish returning no into num;
+        fresh := true;
+      end if;
+    end if;
+    -- An Epic is told once for each kind, and only in the chat (the banner is for Legendary and Mythic, `big` in online.js). A Mythic is told when it gets its number.
+    if not (r = 2 and exists (select 1 from public.ikan_feed where user_id = p.user_id and how = 'pancing' and fish = 130 + p_fish)) and (r <> 4 or fresh)
+       and (r = 4 or (select count(*) from public.ikan_feed where user_id = p.user_id and kind = 'find' and (rank in (3, 4)) = (r > 2) and at > now() - interval '1 hour') < (case when r > 2 then 8 else 6 end)) then
+      insert into public.ikan_feed (kind, user_id, fish, rank, how, body) values ('find', p.user_id, 130 + p_fish, r, 'pancing', num::text); end if;
+  end if;
+  return jsonb_strip_nulls(jsonb_build_object('no', num, 'n', (select count(*) + 1 from public.ikan_kail k join public.ikan_players q using (user_id), (select g, at from public.ikan_kail where user_id = p.user_id) m
+    where not q.banned and k.trial = not live and (k.g > m.g or (k.g = m.g and k.at < m.at)))));
+end $$;
+-- The Mythic numbers stand among the numbered fish on a player's card.
+do $do$ declare d text := pg_get_functiondef('public.ikan_h_profile(bigint)'::regprocedure); a text := '(select jsonb_agg(jsonb_build_array(n.fish, n.no, s.total) order by n.at) from public.ikan_numbered n join public.ikan_series s using (fish) where n.user_id = p.user_id)';
+begin if position('ikan_kail_myth' in d) = 0 then if position(a in d) = 0 then raise exception 'profile changed'; end if;
+  execute replace(d, a, '(select jsonb_agg(z.j order by z.at) from (select jsonb_build_array(n.fish, n.no, s.total) j, n.at from public.ikan_numbered n join public.ikan_series s using (fish) where n.user_id = p.user_id union all select jsonb_build_array(130 + y.fish, y.no, null), y.at from public.ikan_kail_myth y where y.user_id = p.user_id) z)'); end if; end $do$;
