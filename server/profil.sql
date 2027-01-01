@@ -9,6 +9,10 @@ begin
   select * into p from public.ikan_players where tag = p_tag and (not banned or user_id = u);
   if not found then return jsonb_build_object('error', 'Pemain ini tidak dijumpai.'); end if;
   select data into d from public.ikan_saves where user_id = p.user_id;
+  -- Fish the owner opened only to try never show on the card (live: migration ikan_laga_profile_hide_tried).
+  if jsonb_typeof(d -> 'tried') = 'array' and jsonb_typeof(d -> 'owned') = 'array' then
+    d := jsonb_set(d, '{owned}', (select coalesce(jsonb_agg(e.o order by e.i), '[]') from jsonb_array_elements(d -> 'owned') with ordinality e(o, i) where not (d -> 'tried') @> e.o));
+  end if;
   return jsonb_strip_nulls(jsonb_build_object('name', p.name, 'tag', p.tag, 'days', greatest(1, (now()::date - p.created_at::date) + 1),
     'owner', case when public.ikan_h_admin(p.user_id) then true end, 'sup', nullif(public.ikan_h_level(p.user_id), 0),
     'words', (select words from public.ikan_wall where user_id = p.user_id),
