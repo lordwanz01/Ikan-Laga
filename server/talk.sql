@@ -25,6 +25,9 @@ begin
   perform 1 from public.ikan_players where user_id = p.user_id for update;
   -- A home-bred Legendary is told once for each kind (as long as the feed remembers, a week): two Legendary parents give another one every few minutes.
   if (p_how in ('baru', 'koleksi') or p_how = 'biak' and big) and exists (select 1 from public.ikan_feed where user_id = p.user_id and how = p_how and fish = p_fish) then return '{}'; end if;
+  -- A whole bucket of Epic youngsters goes into the tanks within seconds: one Epic line an hour for each player, and a bred kind only once.
+  if p_rank = 2 and p_how in ('liar', 'biak') and exists (select 1 from public.ikan_feed where user_id = p.user_id and rank = 2 and how in ('liar', 'biak')
+     and (at > now() - interval '1 hour' or p_how = 'biak' and how = 'biak' and fish = p_fish)) then return '{}'; end if;
   if (select count(*) from public.ikan_feed where user_id = p.user_id and kind = 'find' and (rank in (3, 4)) = big and at > now() - interval '1 hour') >= (case when big then 8 else 6 end) then return '{}'; end if;
   insert into public.ikan_feed (kind, user_id, fish, rank, how) values ('find', p.user_id, p_fish, p_rank, p_how);
   return '{"ok":true}';
