@@ -6,7 +6,7 @@
 #nets{justify-self:end;font:700 15px Nunito,system-ui;background:#04191ed9;border:1px solid #d7b977;border-radius:20px;padding:9px 14px}
 #tripTip{position:absolute;top:21%;width:100%;text-align:center;font:700 16px Nunito,system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 9px #000;pointer-events:none}
 #tripTip:not(:empty){width:auto;left:50%;transform:translateX(-50%);white-space:nowrap;background:#04191ec4;border-radius:18px;padding:7px 15px;z-index:1}
-#water{position:absolute;inset:0;touch-action:none}
+#trip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#water{position:absolute;inset:0;touch-action:none}
 #tripTop,#scoop,#sweepAll,#reveal{z-index:1}
 #tripMid{text-align:center}#tripMid b{display:block}#tripTime{font:800 17px Nunito,system-ui}#tripTime.low{color:#ff9b86}
 #reveal{position:absolute;inset:0;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:18px;padding:64px 6% 14px;background:radial-gradient(ellipse at 32% 55%,var(--g),#001014e8 62%)}

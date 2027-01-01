@@ -145,7 +145,8 @@ function catchDown(K,x,y){
  if(K.kind==='cacing'){const o=K.items.filter(o=>o.out>.45&&hop(o.x,o.y-.05,x,y)<.12).sort((a,b)=>hop(a.x,a.y,x,y)-hop(b.x,b.y,x,y))[0];N.hold=o||null;N.y0=y;if(o)K.events.push(['grip'])}
 }
 function catchUp(K){const N=K.net;N.on=false;if(N.hold){N.hold.pull=0;N.hold=null}}
-function finishCatch(K){if(K.got&&!K.done)did('tangkap',K.got);
+// K.done is already set when everything is caught or the time is up, so the daily job keeps its own mark.
+function finishCatch(K){if(K.got&&!K.told){K.told=true;did('tangkap',K.got)}
  const k=K.kind,kept=storeLive(k,K.got);user.wild[k]=[Math.max(0,K.start-K.got),Date.now()];return kept
 }
 

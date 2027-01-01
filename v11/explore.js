@@ -504,7 +504,7 @@ function drawTrip(now){
  const k=Math.min(2,devicePixelRatio)*(T.fp?quality:1);
  if(pond.width!==Math.round(W*k)||pond.height!==Math.round(H*k)){pond.width=Math.round(W*k);pond.height=Math.round(H*k)}
  if(!panel.open){
-  t+=dt;
+  t+=dt;regrip();
   const kx=(held.KeyD||held.ArrowRight||0)-(held.KeyA||held.ArrowLeft||0),ky=(held.KeyS||held.ArrowDown||0)-(held.KeyW||held.ArrowUp||0),ks=(held.ShiftLeft||held.ShiftRight?1:CALM/RUN*.97)/(Math.hypot(kx,ky)||1);
   if(T.fp&&(held.KeyQ||held.KeyE))T.turn=(T.turn||0)+((held.KeyE||0)-(held.KeyQ||0))*1.5*dt;
   (T.paya?payaStep:T.fp?sawahStep:walkStep)(T,dt,kx||ky?{x:kx*ks,y:ky*ks}:stick?{x:stick.dx,y:stick.dy}:{x:0,y:0});
@@ -528,6 +528,10 @@ function drawTrip(now){
 // ---- Controls ----
 const held={},STICK=58;
 let stick=null,brush=null,look=null,peel=null;
+// The finger that steers, for as long as it stays down: after a scoop or a scene it goes on steering without being lifted.
+let grip=null;
+const lift=()=>{stick=brush=look=peel=grip=null;if(trip){trip.held=false;if(trip.leech)Object.assign(trip.leech,{dx:0,dy:0,pull:0})}};
+const regrip=()=>{if(grip&&!stick&&trip?.mode==='walk')stick={id:grip.id,x:grip.x,y:grip.y,dx:(grip.px-grip.x)/STICK,dy:(grip.py-grip.y)/STICK}};
 // Finger position inside the game, which is turned a quarter on an upright phone.
 function spot(e){const r=$('trip').getBoundingClientRect();return innerHeight>innerWidth?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
 const doScoop=()=>{
@@ -538,15 +542,18 @@ const area=$('water');
 area.onpointerdown=e=>{
  if(!trip||panel.open)return;
  if(trip.mode==='scene'){if(trip.scene>.6)trip.scene=Math.max(trip.scene,SCENE-.75);return}
- const p=spot(e);area.setPointerCapture(e.pointerId);
+ // A first finger means no other is down: whatever is still held got lost on the way (a call, a system gesture) and would block the stick.
+ if(e.isPrimary&&e.pointerType!=='mouse'&&!trip.held)lift();
+ const p=spot(e);try{area.setPointerCapture(e.pointerId)}catch{}
  if(trip.mode==='basket'){brush={id:e.pointerId,...p,left:3};if(trip.basket.eel){const o=basketBox(pond.clientWidth,pond.clientHeight);grabEel(trip,(p.x-o.x)/o.r,(p.y-o.y)/o.r)}}
  else if(trip.leech&&trip.mode==='walk'&&!peel&&(q=>Math.hypot(q.x-p.x,q.y-p.y)<pond.clientHeight*.13)(leechSpot(pond.clientWidth,pond.clientHeight)))peel={id:e.pointerId,...p};
  else if(trip.fp&&(stick||p.x>pond.clientWidth*.5)){if(!look)look={id:e.pointerId,...p}}
- else if(trip.mode==='walk'&&!stick)stick={id:e.pointerId,...p,dx:0,dy:0}
+ else if(trip.mode==='walk'&&!stick){stick={id:e.pointerId,...p,dx:0,dy:0};grip={id:e.pointerId,...p,px:p.x,py:p.y}}
 };
 area.onpointermove=e=>{
  if(!trip||panel.open)return;
  const p=spot(e);
+ if(grip&&e.pointerId===grip.id){grip.px=p.x;grip.py=p.y}
  if(stick&&e.pointerId===stick.id){stick.dx=(p.x-stick.x)/STICK;stick.dy=(p.y-stick.y)/STICK}
  if(peel&&e.pointerId===peel.id){const l=trip.leech;if(!l)peel=null;else{l.dx=p.x-peel.x;l.dy=p.y-peel.y;l.pull=Math.min(1,Math.hypot(l.dx,l.dy)/pond.clientHeight/PEEL);if(l.pull>=1){dropLeech(trip,true);peel=null}}}
  if(look&&e.pointerId===look.id){trip.turn=(trip.turn||0)+(p.x-look.x)/pond.clientHeight*1.9;look.x=p.x}
@@ -558,11 +565,13 @@ area.onpointermove=e=>{
   brush.x=p.x;brush.y=p.y
  }
 };
-area.onlostpointercapture=area.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null;if(look?.id===e.pointerId)look=null;if(peel?.id===e.pointerId){peel=null;if(trip?.leech)Object.assign(trip.leech,{dx:0,dy:0,pull:0})}};
+$('trip').addEventListener('contextmenu',e=>e.preventDefault()); // a long press is steering, not a menu
+for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{if(tripOn&&!e.touches.length)lift()},{passive:true,capture:true});
+area.onpointerup=area.onlostpointercapture=area.onpointercancel=e=>{if(grip?.id===e.pointerId)grip=null;if(stick?.id===e.pointerId)stick=null;if(brush?.id===e.pointerId)brush=null;if(look?.id===e.pointerId)look=null;if(peel?.id===e.pointerId){peel=null;if(trip?.leech)Object.assign(trip.leech,{dx:0,dy:0,pull:0})}};
 function sweepAll(){if(trip?.mode!=='basket')return;for(const i of trip.basket.items)if(!i.off)sweep(trip,i.x,i.y,i.x-trip.basket.x||.1,i.y-trip.basket.y||.1)}
 $('sweepAll').onclick=sweepAll;
 addEventListener('keydown',e=>{if(!tripOn||panel.open)return;held[e.code]=1;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();trip.mode==='basket'?trip.basket.open&&trip.basket.eel?grabEel(trip,trip.basket.eel.x,trip.basket.eel.y):sweepAll():doScoop()}});
-addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&trip)trip.held=false});addEventListener('blur',()=>{for(const c in held)held[c]=0;stick=null;if(trip)trip.held=false});
+addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&trip)trip.held=false});addEventListener('blur',()=>{for(const c in held)held[c]=0;lift()});
 $('scoop').onpointerdown=e=>{e.preventDefault();doScoop();if(trip?.held)$('scoop').setPointerCapture(e.pointerId)};
 for(const n of ['pointerup','pointercancel','lostpointercapture'])$('scoop').addEventListener(n,()=>{if(trip)trip.held=false});
 $('scoop').onclick=e=>{if(e.detail===0)doScoop()};

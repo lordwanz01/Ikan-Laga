@@ -20,6 +20,8 @@ function todays(){
   q=user.tugas={day:today(),at:now,k:taskSets.map((l,i)=>i===1&&!able?taskSets[0][(n+1)%2]:l[(i===1?n>>1:n+i)%l.length]),c:{},got:[]};
   if(q.k[0]===q.k[1])q.k[1]=taskSets[0].find(k=>k!==q.k[0])
  }
+ // Until 1 January 2027 a full catch was not counted: what was caught today and is still in store counts after all.
+ if(!q.heal&&q.k.includes('tangkap')){q.heal=1;const from=new Date().setHours(0,0,0,0);let n=0;for(const l of Object.values(user.live||{}))for(const [c,at] of l||[])if(at>=from)n+=c;q.c.tangkap=Math.max(q.c.tangkap||0,n)}
  q.at=Math.max(q.at||0,now);return q
 }
 const taskAt=(q,k)=>Math.min(tasks[k][1],q.c[k]||0),taskFull=(q,k)=>taskAt(q,k)>=tasks[k][1];
