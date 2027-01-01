@@ -1,5 +1,7 @@
 // The button of the special edition on the main menu (support.js, EDISI), the fireworks in its window (`sparks`), and the greeting at midnight, New Year 2027.
 const NEWYEAR=Date.parse('2027-01-01T00:00+08:00');
+// The time left of an edition as a running clock: 1:47:05.
+const edisiLeft=u=>{const s=Math.max(0,Math.floor((Date.parse(u)-Date.now())/1000)),d=n=>String(n).padStart(2,'0');return Math.floor(s/3600)+':'+d(Math.floor(s/60)%60)+':'+d(s%60)};
 const FWC=['255,210,74','255,106,77','94,224,255','141,255,154','214,160,255'],calmEyes=matchMedia('(prefers-reduced-motion:reduce)');
 // One small canvas with its own sparks; `on` says whether it may draw. No blur and no filter: phones pay for those.
 function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
@@ -18,7 +20,7 @@ function sparks(cv,{every=2.2,size=1,top=.45,sides=false,on=()=>true}={}){
 {
  const b=document.createElement('button');b.id='edisi';b.hidden=true;b.setAttribute('aria-label','Ikan Raja Lubuk, edisi 2027');b.innerHTML='<i></i><img class="f27" alt="" src="thumb/'+(EDISI+1)+'.webp"><img class="r27" alt="" src="ui/ring27.webp"><small><b>LIMITED</b><span></span></small>';$('board').append(b);
  b.onclick=()=>{if(!sup?.stock)return supportView();supOne(EDISI)};
- const look=()=>{const s=sup?.stock.find(s=>s.fish===EDISI);b.hidden=!s?.left||supShut(s)||user.tut<9;if(!b.hidden){const m=s.until?(Date.parse(s.until)-Date.now())/60000:0,t=!s.until?'Tinggal '+s.left+'/'+s.total:'Tinggal '+(m<60?Math.max(1,Math.ceil(m))+' minit':Math.floor(m/60)+' jam'),e=b.querySelector('span');if(e.textContent!==t)e.textContent=t}};look();setInterval(look,1500);
+ const look=()=>{const s=sup?.stock.find(s=>s.fish===EDISI);b.hidden=!s?.left||supShut(s)||user.tut<9;if(!b.hidden){const m=s.until?(Date.parse(s.until)-Date.now())/60000:0,t=!s.until?'Tinggal '+s.left+'/'+s.total:m<1440?edisiLeft(s.until):'Tinggal '+Math.floor(m/60)+' jam',e=b.querySelector('span');if(e.textContent!==t)e.textContent=t;b.classList.toggle('akhir',m>0&&m<1440);document.querySelectorAll('#inside [data-kira]').forEach(e=>{if(e.textContent!==t)e.textContent=t})}};look();setInterval(look,500);
  // The stock stays fresh for everybody while the edition runs, and visitors without support see it too.
  setInterval(()=>{if(!document.hidden&&me&&!hiddenFish(EDISI)&&!$('hub').hidden&&!tripOn&&!arenaOn&&!farmOn)loadSup()},60000);
  // Midnight, for those who are playing.

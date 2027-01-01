@@ -292,6 +292,7 @@ dialog.side:is(#typing,#naming){inset:50% auto auto 50%;margin:0;transform:trans
 #panel #inside .fwBox{position:relative}.fwBox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.learning #edisi{display:none!important}
 #edisi canvas,.fwBox canvas{background:none!important;filter:none;touch-action:auto}#panel #inside .fwBox>img.big{height:min(40vmin,180px)}
 #board #edisi small{display:block;letter-spacing:0}
+#edisi.akhir small span{font-variant-numeric:tabular-nums;color:#ffe27a;font-weight:900}#panel #inside .kira{display:block;width:max-content;max-width:100%;margin:6px auto;padding:4px 14px;border-radius:99px;background:#a3182c;border:2px solid #ffd24a;color:#fff;font-weight:900}#panel #inside .kira b{color:#ffe27a;font-variant-numeric:tabular-nums}
 #panel #inside .fwBox{height:min(44vmin,200px)}#panel #inside .fwBox #giOne{position:absolute;inset:0;width:100%;height:100%}
 .twoUp{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}#panel #inside .twoUp .fwBox{height:min(62vmin,250px);border-radius:14px;overflow:hidden;background:url(lubuk2.webp) 50% 60%/cover}@container (max-width:460px){.twoUp{grid-template-columns:1fr}}
 #panel .codeTip{display:inline-block;margin-top:5px;padding:4px 10px;border:1px dashed #ffd24a;border-radius:9px;background:#ffd24a1f;color:#ffe9a8}#panel .codeTip b{color:#fff}
