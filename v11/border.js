@@ -5,15 +5,15 @@
  const list=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['naga','Naga Api','Dapat ikan Mythic','api'],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,18],[31,50],[69,50]]],
   ['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[68,76],[25,78]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','raja',[[50,19],[41.5,22.5],[58.5,22.5],[23,46],[77,46]]],
   ['gangsa','Gangsa','Sokong RM2','kilat'],['perak','Perak','Sokong RM5','perak',[[50,24.7],[25,49],[75,49],[50,74.7]]],['emas','Emas','Sokong RM10','emas',[[50,23.7],[24.3,49.7],[76,49.7],[50,75.5]]],['berlian','Berlian','Sokong RM20','berlian',[[50,13.5],[41,14.5],[59.5,14.5],[24.5,49.7],[76,49.7],[50,76.5],[12,42],[88,42]]]];
- // The thin set (border/k): the same borders drawn again, three more, and living light around the ones that are paid for or limited. Only the owner sees it until it is opened.
+ // The thin set (border/p): the same borders drawn again, three more, and living light around the ones that are paid for or limited. Only the owner sees it until it is opened.
  const nu=()=>!!me?.admin,thin=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['teratai','Teratai','Kumpul 50 jenis ikan'],['karang','Karang','Kumpul 100 jenis ikan'],['mutiara','Mutiara','Kumpul 150 jenis ikan','kilat',[[27,69],[73,69]]],
   ['naga','Naga Api','Dapat ikan Mythic','kilat',[[58,22],[42,22]]],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,17]]],['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[70,70]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','kilat',[[50,20],[32,72],[68,72]]],
-  ['gangsa','Bara','Sokong RM2','kilat',[[16,35],[84,35],[26,60],[74,60]]],['perak','Ombak','Sokong RM5','kilat',[[67,77],[33,77]]],['emas','Cahaya Emas','Sokong RM10','kilat',[[20,43],[80,43],[25,26],[75,26]]],['berlian','Aurora','Sokong RM20','kilat',[[50,13.6],[41,21],[59,21],[17,46],[83,46],[28.5,36],[71.5,36]]]];
+  ['gangsa','Bara','Sokong RM2','',[[50,82]]],['perak','Ombak','Sokong RM5','kilat',[[50.5,83]]],['emas','Sayap Emas','Sokong RM10','kilat',[[50.5,83.5],[50.5,10]]],['berlian','Aurora','Sokong RM20','kilat',[[50.4,9],[50.4,83.4],[28.7,19],[71,19],[8.3,48],[91.8,48]]]];
  const glow={gangsa:'255,126,46|120,34,6',perak:'64,178,255|10,52,128',emas:'255,204,74|140,84,6',berlian:'176,120,255|66,26,140',raja:'48,232,142|4,92,66',joran:'255,176,64|16,92,110'};
  const all=()=>nu()?thin:list,of=id=>all().find(b=>b[0]===id);
  // The whole ring: glow behind, the picture, a moving light cut to the shape of the picture, and the sparkles.
- const ringNu=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/k/'+id+(small?'_s':'')+'.webp';
-  return '<span class="ring nu'+(small?' small':'')+'"'+(glow[id]?' style="--c:'+glow[id].split('|')[0]+'"':'')+'>'+(glow[id]?'<s class="haze"></s><s class="api" style="background-image:url(border/k/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
+ const ringNu=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/p/'+id+(small?'_s':'')+'.webp';
+  return '<span class="ring nu'+(small?' small':'')+'"'+(glow[id]?' style="--c:'+glow[id].split('|')[0]+'"':'')+'>'+(glow[id]&&id!=='gangsa'?'<s class="haze"></s><s class="api" style="background-image:url(border/p/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
    +gems.map(([x,y],i)=>'<s class="star" style="left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*.73%3).toFixed(2)+'s"></s>').join('')+'</span>'};
  const ring=(id,small)=>{if(nu())return ringNu(id,small);const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/'+id+(small?'_s':'')+'.webp';
   return '<span class="ring fx-'+fx+(small?' small':'')+'">'+(['emas','berlian','raja','api'].includes(fx)?'<s class="aura"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
@@ -26,7 +26,7 @@
    for(let k=3,n=0;k<d.length;k+=4,n++)if(d[k]>50){const X=n%w,Y=n/w|0;if(X<a)a=X;if(X>b)b=X;if(Y<t)t=Y;if(Y>u)u=Y}
    // Width and place in % of the circle: the fish fills its width, or its height when it is tall.
    const s=nu()?Math.min(86/(b-a+1),76/(u-t+1)):Math.min(97/(b-a+1),86/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
- const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});return '<span class="bFace'+(nu()?' nuF':'')+'"><span class="bFish"><img alt="" data-u="'+url+'" src="'+url+'"></span>'+ring(id,small)+'</span>'};
+ const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});const pic='<img alt="" data-u="'+url+'" src="'+url+'">';return nu()?'<span class="bFace nuF"><span class="bFish"></span>'+ring(id,small)+'<span class="bFish top">'+pic+'</span></span>':'<span class="bFace"><span class="bFish">'+pic+'</span>'+ring(id,small)+'</span>'};
  const mine=()=>of(user.border)?user.border:'kayu',grown=()=>user.tut>=9;
  let my=null; // the server's answer: own (borders it vouches for), hide, r, king, sup
  // How far each border of the save is: [have, needed].
@@ -46,9 +46,16 @@
  },1500);
  // A border just earned is told once. What a player already had when this came out stays quiet.
  setInterval(()=>{if(!me||!idle()||!grown()||window.saveOff||user.by!==me.uid)return;const now=Object.keys(far).filter(id=>id!=='kayu'&&of(id)&&got(id)),l=user.borders,fresh=now.filter(id=>!l?.includes(id));if(l&&!fresh.length)return;user.borders=[...l||[],...fresh];save();if(l){sfx('found4');notify('Border baru dibuka: '+of(fresh[0])[1]+'! Tekan gambar profil awak.')}},4000);
- // The bar of light behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8).
- const dots=Array.from({length:9},(_,i)=>{const z=3+i*37%8;return '<i style="left:'+(34+i*61%60)+'%;bottom:'+(i*29%15-3)+'px;width:'+z+'px;height:'+z+'px;animation-duration:'+(3+i*17%30/10)+'s;animation-delay:-'+(i*43%50/10)+'s"></i>'}).join('');
- window.frameOf=f=>nu()&&glow[f.b]&&!((f.h||0)&8)?'<span class="gBar" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+'"><s></s>'+dots+'<u></u></span>':'';
+ // The bar behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8). Each has a scene of its own, richer with every step;
+ // everything that moves is a transform or an opacity, and only lines in sight move.
+ const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),at=(i,a,b,k=61)=>(a+i*k%(b-a)),pt=(c,i,x,y,z,t)=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+t+'s;animation-delay:-'+(i*1.37%t).toFixed(2)+'s"></i>';
+ const scenes={gangsa:()=>'',
+  perak:()=>many(7,i=>pt('bub',i,at(i,30,96),78,4+i*3%7,3+i%4*.8))+'<s class="wave w1"></s><s class="wave w2"></s>',
+  emas:()=>'<s class="sun"></s>'+many(13,i=>pt('dust',i,at(i,22,98,37),-8,2+i%3,2.6+i%5*.6))+'<s class="edge"></s><s class="run"></s>',
+  berlian:()=>'<s class="veil v1"></s><s class="veil v2"></s><s class="veil v3"></s>'+many(11,i=>pt('twin',i,at(i,26,98,43),at(i,8,84,29),5+i%3*3,1.9+i%4*.5))+'<s class="comet"></s><s class="comet c2"></s><s class="edge prism"></s>',
+  raja:()=>'<s class="mist m1"></s><s class="mist m2"></s>'+many(9,i=>pt('fire',i,at(i,26,92,47),at(i,18,78,31),4+i%2*2,3.2+i%4*.9))+'<img class="crownR" alt="" src="ui/raja.webp"><s class="edge royal"></s>',
+  joran:()=>many(3,i=>'<s class="rip" style="left:'+(44+i*19)+'%;animation-delay:-'+i*1.3+'s"></s>')+'<img class="swim" alt="" src="thumb/'+(KINDS+15)+'.webp"><s class="wave w2"></s>'};
+ window.frameOf=f=>nu()&&glow[f.b]&&!((f.h||0)&8)?'<span class="gBar g-'+f.b+'" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+'">'+scenes[f.b]()+'</span>':'';
  // The talk: a face for everybody who has one. Only lines in sight move.
  window.faceOf=f=>of(f.b)?face(f.b,true,f.tag===me?.tag?undefined:+f.l):'';
  const eye='IntersectionObserver' in window?new IntersectionObserver(l=>{for(const e of l)e.target.classList.toggle('seen',e.isIntersecting)}):null;
@@ -59,7 +66,7 @@
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
  const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
-  show('Pilih border','<div class="bPick'+(nu()?' nuP':'')+'"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+all().map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+(nu()?'k/':'')+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
+  show('Pilih border','<div class="bPick'+(nu()?' nuP':'')+'"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+all().map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+(nu()?'p/':'')+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
    const own=has(on),worn=on===mine(),w=$('bWear');$('bView').innerHTML=face(on);$('bName').textContent=of(on)[1];$('bHow').innerHTML=how(on);
    w.disabled=worn||!own&&!(on in pay);w.textContent=worn?'Sedang dipakai':own?'Pakai':on in pay?'Sokong '+supTiers[pay[on]][1]:on==='raja'?'Edisi dah tamat':'Terkunci';
