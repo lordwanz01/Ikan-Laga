@@ -1,5 +1,5 @@
-/* Joran Atuk: its own frame, round buttons, cards. Loaded by pancing.js. */
-#panel.mancing,.wide #panel.mancing{border:17px solid transparent;border-image:url(pancing/bingkai.webp) 84 108/33px 42px/2px stretch;border-radius:14px;background:url(pancing/latar.webp) top center/cover border-box,#02191f;padding:8px 16px 12px;width:min(96%,690px)}
+/* Joran Atuk: a thin gold line round its windows (the cards have their own frames), round buttons, cards. Loaded by pancing.js. */
+#panel.mancing,.wide #panel.mancing{border:2px solid #d9a441;border-image:none;border-radius:18px;background:url(pancing/latar.webp) top center/cover padding-box,#02191f;box-shadow:0 10px 34px #000a;padding:14px 18px 16px;width:min(96%,690px)}
 #panel.mancing #heading{color:#ffe9b0}
 #kail .klb{position:relative;width:50px;height:50px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none center/100% 100% no-repeat;box-shadow:none;color:#fff;font-size:0;filter:drop-shadow(0 2px 3px #0009)}
 #kail .klb:active{transform:scale(.92)}#kail .klb:after{content:attr(data-n);position:absolute;left:50%;top:46px;transform:translateX(-50%);font:900 11px/1 Nunito,system-ui;color:#fff;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 2px #000;white-space:nowrap}
@@ -10,7 +10,7 @@
 #panel #inside .klCard:after{content:'';position:absolute;inset:0;z-index:1;background:var(--k) center/100% 100% no-repeat;pointer-events:none}
 /* Small pictures without a filter: a full album of large filtered ones stayed blank on some phones. */
 #panel #inside .klCard img{position:relative;width:76%;height:46%;object-fit:contain;margin:0}
-#panel #inside .klCard b{font:900 11.5px/1.1 Nunito,system-ui;color:#fff;max-width:72%}#panel #inside .klCard span{font:800 10.5px/1.1 Nunito,system-ui;color:#ffe28a}
+#panel #inside .klCard b{font:900 11.5px/1.1 Nunito,system-ui;color:#fff;max-width:60%}#panel #inside .klCard span{font:800 10.5px/1.1 Nunito,system-ui;color:#ffe28a}
 #panel #inside .klCard.no:after{filter:saturate(.35) brightness(.5)}#panel #inside .klCard.no strong{font:400 40px/1 Lilita,Georgia;color:#ffffff38}#panel #inside .klCard.no b{color:#ffffff80}
 #panel #inside .klPrize{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}#panel #inside .klPrize>div{padding:8px 4px;border-radius:14px;background:#04191ea0}#panel #inside .klPrize img{height:74px;width:auto;margin:0 auto 4px;display:block}#panel #inside .klPrize .no img{filter:grayscale(1) brightness(.5)}#panel #inside .klPrize b{display:block;font:900 14px/1.2 Nunito,system-ui}#panel #inside .klPrize span{display:block;font:700 12px/1.3 Nunito,system-ui;opacity:.85}
 #panel #inside .klHow{display:grid;gap:8px}#panel #inside .klHow>div{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:#04191ea0}#panel #inside .klHow img{width:56px;height:46px;object-fit:contain;flex:none;margin:0}#panel #inside .klHow b{display:block;font:900 15px/1.25 Nunito,system-ui;color:#ffe28a}
