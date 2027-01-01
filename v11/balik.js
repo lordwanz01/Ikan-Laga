@@ -1,10 +1,10 @@
-// Kembali on every window: one button that always stays in sight, bottom right, next to the thumb. And the check that this page is the newest version.
+// Kembali on every window: one button that always stays in sight, beside the cross. And the check that this page is the newest version.
 const MYVER=+(document.currentScript?.src.match(/v=(\d+)/)?.[1]||0);
 {
  // The way back is the window this one was opened from, when it can be opened again by itself; otherwise the main screen.
  const doors={'Koleksi':()=>$('album').click(),'Kedai':()=>shopView(),'Beg Barang':()=>inventory(),'Eksplorasi':()=>tripMenu(),'Pembiakan':()=>breedMenu(),'Penjagaan':()=>care(),'Misi & Ganjaran':()=>$('missions').click(),'Chat global':()=>chatView(),'Buku Sawah':()=>hartaBook(),'Sokong Ikan Laga':()=>supportView(),'Dinding Penyokong':()=>wallView(),'Laga Ikan':()=>lagaMenu(),'Tetapan':()=>$('settings').click(),'Tangki ikan':()=>slots()};
  let trail=[],seen='';const name=()=>$('heading').textContent.split(' · ')[0];
- const bar=document.createElement('div');bar.id='balik';bar.hidden=true;bar.innerHTML='<button aria-label="Kembali"></button>';panel.append(bar);
+ const bar=document.createElement('div');bar.id='balik';bar.hidden=true;bar.innerHTML='<button aria-label="Kembali"></button>';$('close').after(bar);
  // A window's own Kembali keeps its work and moves into this button.
  const own=()=>[...$('inside').querySelectorAll('button')].filter(b=>b.textContent.trim()==='Kembali').pop();
  const ask3=()=>[...$('inside').querySelectorAll('button')].some(b=>/^(Batal|Nanti|Tak jadi|Terima kasih!?|Tutup)$/.test(b.textContent.trim()));
