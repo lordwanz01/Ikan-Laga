@@ -29,7 +29,7 @@
  // The server learns the fish only when the player has settled on one.
  const lookNow=()=>+(mineFish().match(/thumb\/(\d+)/)?.[1]||BABY+1)-1;let sentFish=null,settled=[null,0],asking=false,rest=0;
  const state=d=>{my=d;if(d.border){user.border=d.border}sentFish=d.fish??null};
- async function sync(args){if(asking||!me||choice)return;asking=true;try{const d=await call('look',args);if(!d.error)state(d);else if(args.p_border)user.border='kayu';return d}catch{rest=Date.now()+20000}finally{asking=false}}
+ const sync=async args=>{if(asking||!me||choice)return;asking=true;try{const d=await call('look',args);if(!d.error)state(d);else if(args.p_border)user.border='kayu';return d}catch{rest=Date.now()+20000}finally{asking=false}};
  setInterval(()=>{
   if(document.hidden||!grown())return;const p=$('portrait');if(!$('hub').hidden&&(p.dataset.f!==mineFish()||p.dataset.b!==mine()))dress();
   if(!me||choice||opening)return;const l=lookNow();if(settled[0]!==l)settled=[l,Date.now()];
@@ -46,7 +46,7 @@
  const mark=()=>{for(const f of feed)if(f.kind==='chat'&&f.tag===me?.tag)Object.assign(f,{b:mine(),l:lookNow(),h:my?.hide||0})};
  const how=id=>{const b=of(id);if(!far[id]||has(id))return b[2];const [n,m]=far[id]();return b[2]+(m>1?'<br><b>'+Math.min(n,m)+'/'+m+'</b>':'')};
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
- function choose(){
+ const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
   show('Pilih border','<div class="bPick"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+list.map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
@@ -68,6 +68,7 @@
   $('bBack').onclick=()=>$('profile').onclick();draw();marks();
   // A border paid for a moment ago opens here at once.
   sync({}).then(d=>{if(!d?.own||!$('bView'))return;for(const b of $('inside').querySelectorAll('.bGrid .far'))if(has(b.dataset.b)){b.classList.remove('far');b.querySelector('.ic')?.remove()}draw();marks()})
- }
- const was=$('profile').onclick;$('profile').onclick=()=>{was();const pic=$('inside').querySelector('.hero>img,.hero>.ic');if(!pic||!me||!grown())return;const d=document.createElement('button');d.id='bOpen';d.dataset.id='';d.setAttribute('aria-label','Pilih border');d.innerHTML=face(mine())+'<em>Pilih border</em>';d.onclick=choose;pic.replaceWith(d)};
+ };
+
+ const was=$('profile').onclick;$('profile').onclick=()=>{was();const pic=$('inside').querySelector('.hero>img,.hero>.ic');if(!pic||!me||!grown())return;const d=document.createElement('button');d.id='bOpen';d.dataset.id='';d.setAttribute('aria-label','Pilih border');d.innerHTML=face(mine())+'<em>Pilih border</em>';d.onclick=pickBorder;pic.replaceWith(d)};
 }
