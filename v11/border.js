@@ -46,16 +46,9 @@
  },1500);
  // A border just earned is told once. What a player already had when this came out stays quiet.
  setInterval(()=>{if(!me||!idle()||!grown()||window.saveOff||user.by!==me.uid)return;const now=Object.keys(far).filter(id=>id!=='kayu'&&of(id)&&got(id)),l=user.borders,fresh=now.filter(id=>!l?.includes(id));if(l&&!fresh.length)return;user.borders=[...l||[],...fresh];save();if(l){sfx('found4');notify('Border baru dibuka: '+of(fresh[0])[1]+'! Tekan gambar profil awak.')}},4000);
- // The bar behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8). Each has a scene of its own, richer with every step;
- // everything that moves is a transform or an opacity, and only lines in sight move.
- const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),at=(i,a,b,k=61)=>(a+i*k%(b-a)),pt=(c,i,x,y,z,t)=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+t+'s;animation-delay:-'+(i*1.37%t).toFixed(2)+'s"></i>';
- const scenes={gangsa:()=>'',
-  perak:()=>many(7,i=>pt('bub',i,at(i,30,96),78,4+i*3%7,3+i%4*.8))+'<s class="wave w1"></s><s class="wave w2"></s>',
-  emas:()=>'<s class="sun"></s>'+many(13,i=>pt('dust',i,at(i,22,98,37),-8,2+i%3,2.6+i%5*.6))+'<s class="edge"></s><s class="run"></s>',
-  berlian:()=>'<s class="veil v1"></s><s class="veil v2"></s><s class="veil v3"></s>'+many(11,i=>pt('twin',i,at(i,26,98,43),at(i,8,84,29),5+i%3*3,1.9+i%4*.5))+'<s class="comet"></s><s class="comet c2"></s><s class="edge prism"></s>',
-  raja:()=>'<s class="mist m1"></s><s class="mist m2"></s>'+many(9,i=>pt('fire',i,at(i,26,92,47),at(i,18,78,31),4+i%2*2,3.2+i%4*.9))+'<img class="crownR" alt="" src="ui/raja.webp"><s class="edge royal"></s>',
-  joran:()=>many(3,i=>'<s class="rip" style="left:'+(44+i*19)+'%;animation-delay:-'+i*1.3+'s"></s>')+'<img class="swim" alt="" src="thumb/'+(KINDS+15)+'.webp"><s class="wave w2"></s>'};
- window.frameOf=f=>nu()&&glow[f.b]&&!((f.h||0)&8)?'<span class="gBar g-'+f.b+'" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+'">'+scenes[f.b]()+'</span>':'';
+ // The bar behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8). bar.js paints it.
+ const edge={gangsa:'#ffb488',perak:'#a9d4ff',emas:'#ffe08a',berlian:'#cfe4ff',raja:'#c8ff7a',joran:'#7ff0ff'};
+ window.frameOf=f=>nu()&&glow[f.b]&&!((f.h||0)&8)?'<span class="gBar g-'+f.b+'" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+';--e:'+edge[f.b]+'"><canvas data-fx="'+f.b+'"></canvas>'+(f.b==='joran'?'<img class="swim" alt="" src="thumb/'+(KINDS+15)+'.webp">':'')+'</span>':'';
  // The talk: a face for everybody who has one. Only lines in sight move.
  window.faceOf=f=>of(f.b)?face(f.b,true,f.tag===me?.tag?undefined:+f.l):'';
  const eye='IntersectionObserver' in window?new IntersectionObserver(l=>{for(const e of l)e.target.classList.toggle('seen',e.isIntersecting)}):null;
