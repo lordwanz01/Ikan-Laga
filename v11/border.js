@@ -19,14 +19,16 @@
    for(let k=3,n=0;k<d.length;k+=4,n++)if(d[k]>50){const X=n%w,Y=n/w|0;if(X<a)a=X;if(X>b)b=X;if(Y<t)t=Y;if(Y>u)u=Y}
    // Width and place in % of the circle: the fish fills its width, or its height when it is tall.
    const s=Math.min(86/(b-a+1),76/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
- const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});const pic='<img alt="" data-u="'+url+'" src="'+url+'">';return '<span class="bFace nuF"><span class="bFish"></span>'+ring(id,small)+'<span class="bFish top">'+pic+'</span></span>'};
+ // A picture of its own in place of the fish: living (border/dp, a round of 60 pictures), for now on the owner's own screen alone.
+ const dpOn=()=>!!me?.admin&&user.dp!==0;
+ const face=(id,small,look)=>{if(look===undefined&&dpOn())return '<span class="bFace nuF"><span class="bFish dp"><img alt="" src="border/dp/raja'+(small?'_s':'')+'.webp"></span>'+ring(id,small)+'</span>';const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});const pic='<img alt="" data-u="'+url+'" src="'+url+'">';return '<span class="bFace nuF"><span class="bFish"></span>'+ring(id,small)+'<span class="bFish top">'+pic+'</span></span>'};
  const mine=()=>of(user.border)?user.border:'kayu',grown=()=>user.tut>=9;
  let my=null; // the server's answer: own (borders it vouches for), hide, r, king, sup
  // How far each border of the save is: [have, needed].
  const level=()=>1+Math.floor(xp()/100),far={kayu:()=>[1,1],buluh:()=>[level(),10],padi:()=>[hartaCount(),hartaAll.length],akuarium:()=>[kinds(),25],teratai:()=>[kinds(),50],karang:()=>[kinds(),100],mutiara:()=>[kinds(),150],naga:()=>[user.owned.some(i=>types[designOf(i)]==='Mythic')?1:0,1],joran:()=>[Object.keys(user.pancing?.fish||{}).filter(i=>+i<KAIL).length,KAIL]};
  // What was once earned stays, even when the fish is sold later.
  const got=id=>{if(!far[id])return !!my?.own?.includes(id);if(user.borders?.includes(id))return true;const [n,m]=far[id]();return n>=m},has=id=>!!me?.admin||got(id); // the owner may try them all
- const dress=()=>{const p=$('portrait');p.dataset.n=1;p.dataset.b=mine();p.dataset.f=mineFish();p.innerHTML=face(mine())+(user.bSeen?'':'<em class="bNew">!</em>')};
+ const dress=()=>{const p=$('portrait');p.dataset.n=1;p.dataset.b=mine();p.dataset.f=dpOn()?'dp':mineFish();p.innerHTML=face(mine())+(user.bSeen?'':'<em class="bNew">!</em>')};
  // The server learns the fish only when the player has settled on one.
  const lookNow=()=>+(mineFish().match(/thumb\/(\d+)/)?.[1]||BABY+1)-1;let sentFish=null,settled=[null,0],asking=false,rest=0;
  const worth=['gangsa','perak','emas','berlian','raja'];
@@ -35,7 +37,7 @@
   if(!fresh)return;user.bOwn=got;save();if(mine()==='kayu'||worth.indexOf(mine())>=0&&worth.indexOf(mine())<worth.indexOf(top))setTimeout(()=>call('look',{p_border:top}).then(d=>{if(d.error)return;state(d);user.border=top;save();dress();mark();notify('Border '+of(top)[1]+' dah dipakai. Terima kasih sebab sokong! ❤️')}).catch(()=>{}),800)};
  const sync=async args=>{if(asking||!me||choice)return;asking=true;try{const d=await call('look',args);if(!d.error)state(d);else if(args.p_border)user.border='kayu';return d}catch{rest=Date.now()+20000}finally{asking=false}};
  setInterval(()=>{
-  if(document.hidden||!grown())return;const p=$('portrait');if(!$('hub').hidden&&(p.dataset.f!==mineFish()||p.dataset.b!==mine()))dress();
+  if(document.hidden||!grown())return;const p=$('portrait');if(!$('hub').hidden&&(p.dataset.f!==(dpOn()?'dp':mineFish())||p.dataset.b!==mine()))dress();
   if(!me||choice||opening)return;const l=lookNow();if(settled[0]!==l)settled=[l,Date.now()];
   if(sentFish===null)return Date.now()>rest&&Date.now()-settled[1]>1200&&sync(of(user.border)?{p_fish:l,p_border:user.border}:{p_fish:l});
   if(l!==sentFish&&Date.now()-settled[1]>15000){settled[1]=Date.now();sync({p_fish:l})}
@@ -76,7 +78,8 @@
   };
   const marks=()=>{
    const m=[[1,'Rank Arena',my?.r],[2,me?.admin?'Tag Owner':'Tag Penyokong',my?.sup||me?.admin],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
-   $('bMarks').innerHTML=m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>';
+   $('bMarks').innerHTML=(me?.admin?'<button class="switch'+(dpOn()?'':' off')+'" id="dpSw" aria-pressed="'+dpOn()+'">Gambar khas</button>':'')+(m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>');
+   if($('dpSw'))$('dpSw').onclick=()=>{user.dp=dpOn()?0:1;save();dress();marks();draw()};
    for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks')){marks();line()}}}
   };
   for(const b of $('inside').querySelectorAll('[data-b]'))b.onclick=()=>{on=b.dataset.b;sfx('swipe');draw()};

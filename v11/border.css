@@ -44,3 +44,5 @@
 
 /* The owner's own. */
 .chip.ownC{white-space:nowrap;background:linear-gradient(#fff,#a9d3ff);color:#06306e;box-shadow:0 0 0 1px #fff,0 0 8px #5db4ff}.ownC svg{display:inline-block;vertical-align:-1px;width:13px;height:9px;margin-right:4px;fill:#1a5fd0}#panel .row:has(>.g-tauke) .boss{color:#dff0ff!important}
+#panel #inside .bFish.dp img,.bFish.dp img{inset:0;width:100%!important;height:100%!important;object-fit:cover;filter:none;opacity:1!important}
+#panel #inside #bOpen em{position:relative;z-index:2}#panel #inside #bOpen:has([src*=tauke]) em{margin-top:31px}.ownC svg{position:relative;top:2px}
