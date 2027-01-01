@@ -5,15 +5,15 @@
  const list=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['naga','Naga Api','Dapat ikan Mythic','api'],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,18],[31,50],[69,50]]],
   ['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[68,76],[25,78]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','raja',[[50,19],[41.5,22.5],[58.5,22.5],[23,46],[77,46]]],
   ['gangsa','Gangsa','Sokong RM2','kilat'],['perak','Perak','Sokong RM5','perak',[[50,24.7],[25,49],[75,49],[50,74.7]]],['emas','Emas','Sokong RM10','emas',[[50,23.7],[24.3,49.7],[76,49.7],[50,75.5]]],['berlian','Berlian','Sokong RM20','berlian',[[50,13.5],[41,14.5],[59.5,14.5],[24.5,49.7],[76,49.7],[50,76.5],[12,42],[88,42]]]];
- // The thin set (border/n): the same borders drawn again, three more, and living light around the ones that are paid for or limited. Only the owner sees it until it is opened.
- const nu=()=>!!me?.admin,thin=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['teratai','Teratai','Kumpul 50 jenis ikan'],['karang','Karang','Kumpul 100 jenis ikan'],['mutiara','Mutiara','Kumpul 150 jenis ikan','kilat',[[27,69]]],
-  ['naga','Naga Api','Dapat ikan Mythic','kilat',[[58,22]]],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,17]]],['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[70,70]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','kilat',[[50.6,20],[32,72]]],
-  ['gangsa','Bara','Sokong RM2','kilat',[[16,35],[26,60]]],['perak','Ombak','Sokong RM5','kilat',[[67,77]]],['emas','Cahaya Emas','Sokong RM10','kilat',[[20,43],[25,26]]],['berlian','Aurora','Sokong RM20','kilat',[[51.5,13.6],[42,21],[61,21],[18.5,48],[29,36.5]]]];
+ // The thin set (border/k): the same borders drawn again, three more, and living light around the ones that are paid for or limited. Only the owner sees it until it is opened.
+ const nu=()=>!!me?.admin,thin=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['teratai','Teratai','Kumpul 50 jenis ikan'],['karang','Karang','Kumpul 100 jenis ikan'],['mutiara','Mutiara','Kumpul 150 jenis ikan','kilat',[[27,69],[73,69]]],
+  ['naga','Naga Api','Dapat ikan Mythic','kilat',[[58,22],[42,22]]],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,17]]],['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[70,70]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','kilat',[[50,20],[32,72],[68,72]]],
+  ['gangsa','Bara','Sokong RM2','kilat',[[16,35],[84,35],[26,60],[74,60]]],['perak','Ombak','Sokong RM5','kilat',[[67,77],[33,77]]],['emas','Cahaya Emas','Sokong RM10','kilat',[[20,43],[80,43],[25,26],[75,26]]],['berlian','Aurora','Sokong RM20','kilat',[[50,13.6],[41,21],[59,21],[17,46],[83,46],[28.5,36],[71.5,36]]]];
  const glow={gangsa:'255,126,46|120,34,6',perak:'64,178,255|10,52,128',emas:'255,204,74|140,84,6',berlian:'176,120,255|66,26,140',raja:'48,232,142|4,92,66',joran:'255,176,64|16,92,110'};
  const all=()=>nu()?thin:list,of=id=>all().find(b=>b[0]===id);
  // The whole ring: glow behind, the picture, a moving light cut to the shape of the picture, and the sparkles.
- const ringNu=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/n/'+id+(small?'_s':'')+'.webp';
-  return '<span class="ring nu'+(small?' small':'')+'"'+(glow[id]?' style="--c:'+glow[id].split('|')[0]+'"':'')+'>'+(glow[id]?'<s class="haze"></s><s class="api" style="background-image:url(border/n/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
+ const ringNu=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/k/'+id+(small?'_s':'')+'.webp';
+  return '<span class="ring nu'+(small?' small':'')+'"'+(glow[id]?' style="--c:'+glow[id].split('|')[0]+'"':'')+'>'+(glow[id]?'<s class="haze"></s><s class="api" style="background-image:url(border/k/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
    +gems.map(([x,y],i)=>'<s class="star" style="left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*.73%3).toFixed(2)+'s"></s>').join('')+'</span>'};
  const ring=(id,small)=>{if(nu())return ringNu(id,small);const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/'+id+(small?'_s':'')+'.webp';
   return '<span class="ring fx-'+fx+(small?' small':'')+'">'+(['emas','berlian','raja','api'].includes(fx)?'<s class="aura"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
@@ -21,11 +21,11 @@
    +(!small&&['emas','berlian','api'].includes(fx)?[0,1,2,3,4,5].map(i=>'<s class="mote" style="left:'+(22+i*11)+'%;animation-delay:'+(-i*.61).toFixed(2)+'s;animation-duration:'+(2.6+i%3*.5)+'s"></s>').join(''):'')+'</span>'};
  // The whole fish, as large as the hole allows, in bright water: pictures have different empty edges, so each is measured once.
  const fits={},mineFish=()=>thumbImg(user.owned.length?user.fish:BABY);
- const fit=url=>fits[url]??=new Promise(ok=>{const i=new Image();i.onload=()=>{try{
+ const fit=url=>fits[url+nu()]??=new Promise(ok=>{const i=new Image();i.onload=()=>{try{
    const w=96,h=Math.round(96*i.naturalHeight/i.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let a=w,b=0,t=h,u=0;
    for(let k=3,n=0;k<d.length;k+=4,n++)if(d[k]>50){const X=n%w,Y=n/w|0;if(X<a)a=X;if(X>b)b=X;if(Y<t)t=Y;if(Y>u)u=Y}
    // Width and place in % of the circle: the fish fills its width, or its height when it is tall.
-   const s=Math.min(97/(b-a+1),86/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
+   const s=nu()?Math.min(86/(b-a+1),76/(u-t+1)):Math.min(97/(b-a+1),86/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
  const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});return '<span class="bFace'+(nu()?' nuF':'')+'"><span class="bFish"><img alt="" data-u="'+url+'" src="'+url+'"></span>'+ring(id,small)+'</span>'};
  const mine=()=>of(user.border)?user.border:'kayu',grown=()=>user.tut>=9;
  let my=null; // the server's answer: own (borders it vouches for), hide, r, king, sup
@@ -59,7 +59,7 @@
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
  const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
-  show('Pilih border','<div class="bPick'+(nu()?' nuP':'')+'"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+all().map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+(nu()?'n/':'')+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
+  show('Pilih border','<div class="bPick'+(nu()?' nuP':'')+'"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+all().map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+(nu()?'k/':'')+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
    const own=has(on),worn=on===mine(),w=$('bWear');$('bView').innerHTML=face(on);$('bName').textContent=of(on)[1];$('bHow').innerHTML=how(on);
    w.disabled=worn||!own&&!(on in pay);w.textContent=worn?'Sedang dipakai':own?'Pakai':on in pay?'Sokong '+supTiers[pay[on]][1]:on==='raja'?'Edisi dah tamat':'Terkunci';
