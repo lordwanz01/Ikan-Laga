@@ -5,9 +5,17 @@
  const list=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['naga','Naga Api','Dapat ikan Mythic','api'],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,18],[31,50],[69,50]]],
   ['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[68,76],[25,78]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','raja',[[50,19],[41.5,22.5],[58.5,22.5],[23,46],[77,46]]],
   ['gangsa','Gangsa','Sokong RM2','kilat'],['perak','Perak','Sokong RM5','perak',[[50,24.7],[25,49],[75,49],[50,74.7]]],['emas','Emas','Sokong RM10','emas',[[50,23.7],[24.3,49.7],[76,49.7],[50,75.5]]],['berlian','Berlian','Sokong RM20','berlian',[[50,13.5],[41,14.5],[59.5,14.5],[24.5,49.7],[76,49.7],[50,76.5],[12,42],[88,42]]]];
- const of=id=>list.find(b=>b[0]===id),K=2.3;
+ // The thin set (border/n): the same borders drawn again, three more, and living light around the ones that are paid for or limited. Only the owner sees it until it is opened.
+ const nu=()=>!!me?.admin,thin=[['kayu','Kayu','Percuma'],['buluh','Buluh','Capai Tahap 10'],['padi','Padi Emas','Lengkapkan Buku Sawah'],['akuarium','Akuarium','Kumpul 25 jenis ikan'],['teratai','Teratai','Kumpul 50 jenis ikan'],['karang','Karang','Kumpul 100 jenis ikan'],['mutiara','Mutiara','Kumpul 150 jenis ikan','kilat',[[27,69]]],
+  ['naga','Naga Api','Dapat ikan Mythic','kilat',[[58,22]]],['arena','Juara Arena','Sampai rank Juara Arena','kilat',[[50,17]]],['joran','Joran Atuk','Album 80/80 dalam event','kilat',[[70,70]]],['raja','Raja Lubuk','Pemilik Raja Lubuk','kilat',[[50.6,20],[32,72]]],
+  ['gangsa','Bara','Sokong RM2','kilat',[[16,35],[26,60]]],['perak','Ombak','Sokong RM5','kilat',[[67,77]]],['emas','Cahaya Emas','Sokong RM10','kilat',[[20,43],[25,26]]],['berlian','Aurora','Sokong RM20','kilat',[[51.5,13.6],[42,21],[61,21],[18.5,48],[29,36.5]]]];
+ const glow={gangsa:'255,126,46|120,34,6',perak:'64,178,255|10,52,128',emas:'255,204,74|140,84,6',berlian:'176,120,255|66,26,140',raja:'48,232,142|4,92,66',joran:'255,176,64|16,92,110'};
+ const all=()=>nu()?thin:list,of=id=>all().find(b=>b[0]===id);
  // The whole ring: glow behind, the picture, a moving light cut to the shape of the picture, and the sparkles.
- const ring=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/'+id+(small?'_s':'')+'.webp';
+ const ringNu=(id,small)=>{const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/n/'+id+(small?'_s':'')+'.webp';
+  return '<span class="ring nu'+(small?' small':'')+'"'+(glow[id]?' style="--c:'+glow[id].split('|')[0]+'"':'')+'>'+(glow[id]?'<s class="haze"></s><s class="api" style="background-image:url(border/n/api_'+id+'.webp)"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut fx-'+fx+'" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
+   +gems.map(([x,y],i)=>'<s class="star" style="left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*.73%3).toFixed(2)+'s"></s>').join('')+'</span>'};
+ const ring=(id,small)=>{if(nu())return ringNu(id,small);const b=of(id);if(!b)return '';const [,,,fx='',gems=[]]=b,url='border/'+id+(small?'_s':'')+'.webp';
   return '<span class="ring fx-'+fx+(small?' small':'')+'">'+(['emas','berlian','raja','api'].includes(fx)?'<s class="aura"></s>':'')+'<img alt="" src="'+url+'">'+(fx?'<s class="cut" style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"><u></u></s>':'')
    +(small?gems.slice(0,fx==='berlian'?4:2):gems).map(([x,y],i)=>'<s class="star" style="left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*.73%3).toFixed(2)+'s"></s>').join('')
    +(!small&&['emas','berlian','api'].includes(fx)?[0,1,2,3,4,5].map(i=>'<s class="mote" style="left:'+(22+i*11)+'%;animation-delay:'+(-i*.61).toFixed(2)+'s;animation-duration:'+(2.6+i%3*.5)+'s"></s>').join(''):'')+'</span>'};
@@ -18,29 +26,29 @@
    for(let k=3,n=0;k<d.length;k+=4,n++)if(d[k]>50){const X=n%w,Y=n/w|0;if(X<a)a=X;if(X>b)b=X;if(Y<t)t=Y;if(Y>u)u=Y}
    // Width and place in % of the circle: the fish fills its width, or its height when it is tall.
    const s=Math.min(97/(b-a+1),86/(u-t+1));ok({w:w*s,x:50-(a+b+1)/2*s,y:50-(t+u+1)/2*s})}catch{ok({w:100,x:0,y:0})}};i.onerror=()=>ok({w:100,x:0,y:0});i.src=url});
- const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});return '<span class="bFace"><span class="bFish"><img alt="" data-u="'+url+'" src="'+url+'"></span>'+ring(id,small)+'</span>'};
+ const face=(id,small,look)=>{const url=look===undefined?mineFish():'thumb/'+((catalog[look]?look:BABY)+1)+'.webp';fit(url).then(f=>{for(const e of document.querySelectorAll('.bFish img[data-u="'+url+'"]:not([style])'))e.style.cssText='width:'+f.w+'%;left:'+f.x+'%;top:'+f.y+'%'});return '<span class="bFace'+(nu()?' nuF':'')+'"><span class="bFish"><img alt="" data-u="'+url+'" src="'+url+'"></span>'+ring(id,small)+'</span>'};
  const mine=()=>of(user.border)?user.border:'kayu',grown=()=>user.tut>=9;
  let my=null; // the server's answer: own (borders it vouches for), hide, r, king, sup
  // How far each border of the save is: [have, needed].
- const level=()=>1+Math.floor(xp()/100),far={kayu:()=>[1,1],buluh:()=>[level(),10],padi:()=>[hartaCount(),hartaAll.length],akuarium:()=>[kinds(),25],naga:()=>[user.owned.some(i=>types[designOf(i)]==='Mythic')?1:0,1],joran:()=>[Object.keys(user.pancing?.fish||{}).filter(i=>+i<KAIL).length,KAIL]};
+ const level=()=>1+Math.floor(xp()/100),far={kayu:()=>[1,1],buluh:()=>[level(),10],padi:()=>[hartaCount(),hartaAll.length],akuarium:()=>[kinds(),25],teratai:()=>[kinds(),50],karang:()=>[kinds(),100],mutiara:()=>[kinds(),150],naga:()=>[user.owned.some(i=>types[designOf(i)]==='Mythic')?1:0,1],joran:()=>[Object.keys(user.pancing?.fish||{}).filter(i=>+i<KAIL).length,KAIL]};
  // What was once earned stays, even when the fish is sold later.
  const got=id=>{if(!far[id])return !!my?.own?.includes(id);if(user.borders?.includes(id))return true;const [n,m]=far[id]();return n>=m},has=id=>!!me?.admin||got(id); // the owner may try them all
- const dress=()=>{const p=$('portrait');p.dataset.b=mine();p.dataset.f=mineFish();p.innerHTML=face(mine())+(user.bSeen?'':'<em class="bNew">!</em>')};
+ const dress=()=>{const p=$('portrait');p.dataset.n=nu()?1:'';p.dataset.b=mine();p.dataset.f=mineFish();p.innerHTML=face(mine())+(user.bSeen?'':'<em class="bNew">!</em>')};
  // The server learns the fish only when the player has settled on one.
  const lookNow=()=>+(mineFish().match(/thumb\/(\d+)/)?.[1]||BABY+1)-1;let sentFish=null,settled=[null,0],asking=false,rest=0;
  const state=d=>{my=d;if(d.border){user.border=d.border}sentFish=d.fish??null};
  const sync=async args=>{if(asking||!me||choice)return;asking=true;try{const d=await call('look',args);if(!d.error)state(d);else if(args.p_border)user.border='kayu';return d}catch{rest=Date.now()+20000}finally{asking=false}};
  setInterval(()=>{
-  if(document.hidden||!grown())return;const p=$('portrait');if(!$('hub').hidden&&(p.dataset.f!==mineFish()||p.dataset.b!==mine()))dress();
+  if(document.hidden||!grown())return;const p=$('portrait');if(!$('hub').hidden&&(p.dataset.f!==mineFish()||p.dataset.b!==mine()||p.dataset.n!==(nu()?'1':'')))dress();
   if(!me||choice||opening)return;const l=lookNow();if(settled[0]!==l)settled=[l,Date.now()];
   if(sentFish===null)return Date.now()>rest&&Date.now()-settled[1]>1200&&sync(of(user.border)?{p_fish:l,p_border:user.border}:{p_fish:l});
   if(l!==sentFish&&Date.now()-settled[1]>15000){settled[1]=Date.now();sync({p_fish:l})}
  },1500);
  // A border just earned is told once. What a player already had when this came out stays quiet.
- setInterval(()=>{if(!me||!idle()||!grown()||window.saveOff||user.by!==me.uid)return;const now=Object.keys(far).filter(id=>id!=='kayu'&&got(id)),l=user.borders,fresh=now.filter(id=>!l?.includes(id));if(l&&!fresh.length)return;user.borders=[...l||[],...fresh];save();if(l){sfx('found4');notify('Border baru dibuka: '+of(fresh[0])[1]+'! Tekan gambar profil awak.')}},4000);
- // Frames around a whole message. For now a trial that only the owner sees, on his own lines: the server does not know them yet.
- const frames=[['','Tiada'],['gangsa','Gangsa'],['perak','Perak'],['emas','Emas'],['berlian','Berlian'],['raja','Raja Lubuk']];
- window.frameOf=f=>me?.admin&&f.tag===me.tag&&frames.some(x=>x[0]&&x[0]===user.frame)?'<span class="mFrame m-'+user.frame+'"><u></u></span>':'';
+ setInterval(()=>{if(!me||!idle()||!grown()||window.saveOff||user.by!==me.uid)return;const now=Object.keys(far).filter(id=>id!=='kayu'&&of(id)&&got(id)),l=user.borders,fresh=now.filter(id=>!l?.includes(id));if(l&&!fresh.length)return;user.borders=[...l||[],...fresh];save();if(l){sfx('found4');notify('Border baru dibuka: '+of(fresh[0])[1]+'! Tekan gambar profil awak.')}},4000);
+ // The bar of light behind a message belongs to the borders that were paid for or are limited, and can be put out (bit 8).
+ const dots=Array.from({length:9},(_,i)=>{const z=3+i*37%8;return '<i style="left:'+(34+i*61%60)+'%;bottom:'+(i*29%15-3)+'px;width:'+z+'px;height:'+z+'px;animation-duration:'+(3+i*17%30/10)+'s;animation-delay:-'+(i*43%50/10)+'s"></i>'}).join('');
+ window.frameOf=f=>nu()&&glow[f.b]&&!((f.h||0)&8)?'<span class="gBar" style="--c:'+glow[f.b].split('|')[0]+';--d:'+glow[f.b].split('|')[1]+'"><s></s>'+dots+'<u></u></span>':'';
  // The talk: a face for everybody who has one. Only lines in sight move.
  window.faceOf=f=>of(f.b)?face(f.b,true,f.tag===me?.tag?undefined:+f.l):'';
  const eye='IntersectionObserver' in window?new IntersectionObserver(l=>{for(const e of l)e.target.classList.toggle('seen',e.isIntersecting)}):null;
@@ -51,15 +59,14 @@
  const pay={gangsa:0,perak:1,emas:2,berlian:3};
  const pickBorder=()=>{
   let on=mine();if(!user.bSeen){user.bSeen=1;save();dress()}
-  show('Pilih border','<div class="bPick"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+list.map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bFrames"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
+  show('Pilih border','<div class="bPick'+(nu()?' nuP':'')+'"><div class="bBig"><div id="bView"></div><b id="bName"></b><small id="bHow"></small><button id="bWear" class="gold"></button></div><div class="bGrid">'+all().map(([id,n])=>'<button data-b="'+id+'" data-id class="'+(has(id)?'':'far')+'"><span class="ring"><img alt="" src="border/'+(nu()?'n/':'')+id+'_s.webp"></span><small>'+n+'</small>'+(has(id)?'':icon('lock'))+'</button>').join('')+'</div></div><h3>Tunjuk dalam chat</h3><div id="bLine"></div><div id="bMarks"></div><button id="bBack">Kembali</button>');
   const draw=()=>{
    const own=has(on),worn=on===mine(),w=$('bWear');$('bView').innerHTML=face(on);$('bName').textContent=of(on)[1];$('bHow').innerHTML=how(on);
    w.disabled=worn||!own&&!(on in pay);w.textContent=worn?'Sedang dipakai':own?'Pakai':on in pay?'Sokong '+supTiers[pay[on]][1]:on==='raja'?'Edisi dah tamat':'Terkunci';
    for(const b of $('inside').querySelectorAll('[data-b]')){b.classList.toggle('on',b.dataset.b===on);b.classList.toggle('worn',b.dataset.b===mine())}
   };
   const marks=()=>{
-   if(me.admin){$('bFrames').innerHTML='<p class="lead">Border mesej (ujian owner)</p>'+frames.map(([id,n])=>'<button data-frame="'+id+'" data-id class="'+((user.frame||'')===id?'on':'')+'">'+n+'</button>').join('');for(const b of $('bFrames').querySelectorAll('[data-frame]'))b.onclick=()=>{user.frame=b.dataset.frame;save();sfx('swipe');marks()}}
-   const m=[[1,'Rank Arena',my?.r],[2,'Tag Penyokong',my?.sup],[4,'Lencana Raja Lubuk',my?.king]].filter(x=>x[2]),h=my?.hide||0;
+   const m=[[1,'Rank Arena',my?.r],[2,'Tag Penyokong',my?.sup],[4,'Lencana Raja Lubuk',my?.king],[8,'Bar bercahaya',nu()&&glow[mine()]]].filter(x=>x[2]),h=my?.hide||0;
    $('bLine').innerHTML='<div id="bTalk">'+talkRow({kind:'chat',id:0,tag:me.tag,name:me.name,body:'Hi semua! 👋',at:Date.now(),b:mine(),h,r:my?.r,sup:my?.sup,king:my?.king,owner:me.admin})+'</div>';
    $('bMarks').innerHTML=m.length?m.map(([bit,n])=>'<button class="switch'+(h&bit?' off':'')+'" data-bit="'+bit+'" aria-pressed="'+!(h&bit)+'">'+n+'</button>').join(''):'<p class="lead">Belum ada lencana. Main Arena untuk dapat rank.</p>';
    for(const b of $('bMarks').querySelectorAll('[data-bit]'))b.onclick=async()=>{const d=await ask('look',{p_hide:(my?.hide||0)^+b.dataset.bit});if(d?.own){state(d);mark();if($('bMarks'))marks()}}

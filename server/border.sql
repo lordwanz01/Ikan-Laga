@@ -1,6 +1,6 @@
 -- Profile borders and what a player shows in the talk (v11/border.js). One small row for each player: the border he wears, the fish inside it, and a mask of what he hides
--- (1 rank, 2 supporter, 4 Raja Lubuk). Borders that were paid for, or won against others, are checked here; the ones earned in the save are the save's own word, like the save itself.
-create table public.ikan_look (user_id uuid primary key references public.ikan_players on delete cascade, border text not null default 'kayu', fish smallint not null default 0 check (fish between 0 and 999), hide smallint not null default 0 check (hide between 0 and 7));
+-- (1 rank, 2 supporter, 4 Raja Lubuk, 8 the bar of light). Borders that were paid for, or won against others, are checked here; the ones earned in the save are the save's own word, like the save itself.
+create table public.ikan_look (user_id uuid primary key references public.ikan_players on delete cascade, border text not null default 'kayu', fish smallint not null default 0 check (fish between 0 and 999), hide smallint not null default 0 check (hide between 0 and 15));
 alter table public.ikan_look enable row level security;
 revoke all on public.ikan_look from public, anon, authenticated;
 create function public.ikan_h_borders(u uuid) returns text[] language sql stable set search_path = '' as $$
@@ -11,8 +11,8 @@ create function public.ikan_h_borders(u uuid) returns text[] language sql stable
 create function public.ikan_look(p_border text default null, p_fish int default null, p_hide int default null) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare p public.ikan_players := public.ikan_h_me(); own text[] := public.ikan_h_borders(p.user_id); l public.ikan_look;
 begin
-  if p_border is not null and p_border <> all (own || array['kayu', 'buluh', 'padi', 'akuarium', 'naga', 'joran']) then return jsonb_build_object('error', 'Border ini belum dibuka.'); end if;
-  if p_fish not between 0 and 999 or p_hide not between 0 and 7 then return jsonb_build_object('error', 'Tidak sah.'); end if;
+  if p_border is not null and p_border <> all (own || array['kayu', 'buluh', 'padi', 'akuarium', 'teratai', 'karang', 'mutiara', 'naga', 'joran']) then return jsonb_build_object('error', 'Border ini belum dibuka.'); end if;
+  if p_fish not between 0 and 999 or p_hide not between 0 and 15 then return jsonb_build_object('error', 'Tidak sah.'); end if;
   if p_border is not null or p_fish is not null or p_hide is not null then
     insert into public.ikan_look (user_id, border, fish, hide) values (p.user_id, coalesce(p_border, 'kayu'), coalesce(p_fish, 0), coalesce(p_hide, 0))
       on conflict (user_id) do update set border = coalesce(p_border, ikan_look.border), fish = coalesce(p_fish, ikan_look.fish), hide = coalesce(p_hide, ikan_look.hide);
