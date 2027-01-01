@@ -9,8 +9,10 @@ const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch{retu
 // ---- Calls ----
 async function token(){return sb?(await sb.auth.getSession()).data.session?.access_token:null}
 let renewed=0;
+// What the menu waits for never hangs on a dead connection: these give up after 12 seconds and are asked again.
+const QUICK=new Set(['hello','support_info','kail_now']),soon=fn=>QUICK.has(fn)&&window.AbortSignal?.timeout?{signal:AbortSignal.timeout(12000)}:{};
 async function call(fn,args={},keep=false,again=true){
- const t=await token(),r=await fetch(NET.url+'/rest/v1/rpc/ikan_'+fn,{method:'POST',keepalive:keep,headers:{apikey:NET.key,'Content-Type':'application/json',...t?{Authorization:'Bearer '+t}:{}},body:JSON.stringify(args)});
+ const t=await token(),r=await fetch(NET.url+'/rest/v1/rpc/ikan_'+fn,{method:'POST',keepalive:keep,...soon(fn),headers:{apikey:NET.key,'Content-Type':'application/json',...t?{Authorization:'Bearer '+t}:{}},body:JSON.stringify(args)});
  // A phone whose clock is slow takes an old login for a good one. The server's word counts: renew it, at most once in half a minute, and ask again.
  if(r.status===401&&t&&again&&!keep&&Date.now()-renewed>30000){renewed=Date.now();const {data,error}=await sb.auth.refreshSession();if(!error&&data.session&&data.session.access_token!==t)return call(fn,args,keep,false)}
  const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.code==='P0001'?d.message:'Server tidak dapat dihubungi.');return d
@@ -50,6 +52,7 @@ async function logout(){
 }
 const blank=()=>({name:user.name,coins:START,owned:[],fish:0,claimed:[],ids:BRED,rv:1,by:me?.uid,wipe:user.wipe});
 function restart(data){window.saveOff=true;if(data)localStorage.setItem(saveKey,JSON.stringify(data));else localStorage.removeItem(saveKey);location.replace(home())}
+let begun=0;
 async function begin(){
  const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
  if(!back&&!localStorage.getItem(AUTH))return;
@@ -58,7 +61,7 @@ async function begin(){
   if(!session){cloud='';badge();if(back)window.loginStuck?.(true);return}
   window.loginEnd?.(true);
   await hello(session.user.id)
- }catch(e){cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.';setTimeout(()=>{if(!me)begin()},30000)}
+ }catch(e){cloud='Tidak bersambung. Progres disimpan dalam telefon dahulu.';setTimeout(()=>{if(!me)begin()},[3000,8000,15000][begun++]||30000)}
  badge()
 }
 // The first Back stays in the game. Behind it lies Google's page, and choosing an account there again fails and lands on the other game of this project.
@@ -67,7 +70,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=333';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=334';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.

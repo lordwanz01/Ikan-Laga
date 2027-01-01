@@ -18,17 +18,23 @@ async function loadSup(){
 // Coins once for each payment; every numbered fish on the account is in the tank, and none that is not.
 function supSync(){
  const m=sup?.mine;if(!m||!me||choice||window.saveOff||user.by!==me.uid)return;
- let dirty=false;user.sup??=[];const total=l=>sup.stock.find(s=>s.fish===l)?.total||20;
+ let dirty=false;user.sup??=[];const total=l=>sup.stock.find(s=>s.fish===l)?.total||5;
  for(const p of m.pays)if(!user.sup.includes(p.id)){user.sup.push(p.id);user.coins+=p.coins;dirty=true}
  for(const g of m.got)if(!user.owned.some(id=>user.records[id]?.no===g.no&&user.records[id].look===g.fish)){
   // It brings its own place, so a full tank never stands in the way.
   const id=adopt({look:g.fish,sex:'Jantan',hpG:70,atkG:70,quiet:true});Object.assign(user.records[id],{no:g.no,of:total(g.fish)});user.slots=Math.min(MAX_SLOTS,user.slots+1);dirty=true}
+ // The size of a series can only shrink; the fish already given carry the new one.
+ for(const id of user.owned){const r=user.records[id];if(r?.no&&sup.stock.some(s=>s.fish===r.look)&&r.of!==total(r.look)){r.of=total(r.look);dirty=true}}
  const extra=user.owned.filter(id=>{const r=user.records[id];return r?.no&&!m.got.some(g=>g.no===r.no&&g.fish===r.look)});
  for(const id of extra)if(user.owned.length>1){user.owned=user.owned.filter(n=>n!==id);delete user.records[id];if(user.fish===id)viewFish(user.owned[0]);dirty=true}
  if((user.level||0)!==m.level){user.level=m.level;dirty=true}
  if(dirty)save()
 }
 window.onHello=loadSup;
+// A phone that opens the game on a poor line may miss the first answers, and the buttons of Raja Lubuk and Joran Atuk with them: ask until both have come.
+let lostAt=0,lostN=0;
+setInterval(()=>{if(document.hidden||!me||choice||sup&&pesta||Date.now()<lostAt)return;lostAt=Date.now()+Math.min(30000,4000*2**lostN++);if(!sup)loadSup();if(!pesta)pestaAsk()},1000);
+addEventListener('online',()=>{lostAt=lostN=0});
 // A reward that arrived while the player was away (or was matched by the owner) is told once: user.supTold is the last payment told.
 function supNews(){
  const m=sup?.mine;if(!m||!me||choice||window.saveOff||user.by!==me.uid)return false;if(!m.pays.length){user.supTold??=0;return false}
@@ -47,9 +53,11 @@ function drawSupport(off=false){
  if(sup?.mine?.pays.length&&user.by===me?.uid)user.supTold=Math.max(...sup.mine.pays.map(p=>p.id));
  const m=me&&sup?.mine,picks=m?.picks||0,stock=l=>sup?.stock.find(s=>s.fish===l),y=panel.scrollTop,same=!!$('supGo')&&panel.open;
  const canPick=picks>0&&sup.stock.some(s=>s.left>0&&(s.cost||1)<=m.picks&&!m.got.some(g=>g.fish===s.fish));
+ // With little stock left a tier says how many can be chosen now and how many wait for the next series.
+ const free=sup?.stock?supAll().filter(l=>stock(l)?.left&&!supShut(stock(l))&&!m?.got.some(g=>g.fish===l)).length:9,pickText=n=>free>=n?'Pilih '+n+' ikan Limited':(free?'Pilih '+free+' ikan, ':'')+(n-free)+' disimpan untuk siri baru';
  show('Sokong Ikan Laga',(canPick?'<p class="supPick"><b>Terima kasih!</b> Tekan '+picks+' ikan yang awak nak.</p>':picks>0?'<p class="supPick">'+picks+' pilihan awak disimpan untuk siri ikan seterusnya.</p>':'<p class="lead"><b>'+supAll().length+' ikan Legendary khas.</b> Setiap satu ada nombor sendiri. Habis, tak ditambah lagi.</p>')
-  +'<section class="limited">'+supAll().map(l=>{const s=stock(l),shut=supShut(s),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left&&(s.cost||1)<=picks?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+(l===EDISI?' edisi':'')+'">'+(l===EDISI?'<i class="ribbon">'+(shut||!s.left?'EDISI TAMAT':'EDISI 2027 · '+(s.until?'TUTUP DALAM <span data-kira>'+edisiLeft(s.until)+'</span>':s.total+' EKOR SAHAJA'))+'</i>':'')+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?'Tinggal '+s.left+'/'+s.total+(l===EDISI?' · Sokong RM5':''):'HABIS')+'</em></button>'}).join('')+'</section>'
-  +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">Pilih '+n+' ikan Limited</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
+  +'<section class="limited">'+supAll().map(l=>{const s=stock(l),shut=supShut(s),mine=m?.got.find(g=>g.fish===l);return '<button data-sup="f'+l+'" class="q3'+(canPick&&!mine&&s.left&&(s.cost||1)<=picks?' pickMe':'')+(s&&!s.left&&!mine?' out':'')+(l===EDISI?' edisi':'')+'">'+(l===EDISI?'<i class="ribbon">'+(shut||!s.left?'EDISI TAMAT':'EDISI 2027 · '+(s.until?'TUTUP DALAM <span data-kira>'+edisiLeft(s.until)+'</span>':s.total+' EKOR SAHAJA'))+'</i>':'')+(mine?icon('tick'):'')+'<img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><em>'+(mine?noText(mine.no,s.total):!s?'Hanya 5 ekor':s.left?'Tinggal '+s.left+'/'+s.total+(l===EDISI?' · Sokong RM5':''):'HABIS')+'</em></button>'}).join('')+'</section>'
+  +'<div class="tiers">'+supTiers.map(([,rm,n,coins,text],i)=>'<button data-sup="t'+i+'" aria-pressed="'+(i===supTier)+'">'+(i===1?'<i>DISYORKAN</i>':'')+'<strong>'+rm+'</strong><span>'+(n?'<b class="pickN">'+pickText(n)+'</b>':'<b>Nama di dinding</b>')+'</span><span>'+text+'</span><span>'+icon('coin')+coins.toLocaleString('en-US')+'</span></button>').join('')+'</div>'
   +'<div class="supRow"><button id="supGo" class="gold">Sokong '+supTiers[supTier][1]+(sup?.pay?'':' · Akan datang')+'</button><button id="supWhy">Duit ni buat apa?</button><button id="supWall">Dinding Penyokong</button></div>'
   +(me?.admin?'<div class="supRow"><button id="supTry">Cuba '+supTiers[supTier][1]+' (owner)</button><button id="supClear">Kosongkan ujian</button></div>':'')
   +'<p class="fine">'+(off?'Tiada sambungan, jumlah ikan mungkin lama. ':'')+'Sekali bayar, bukan langganan. Hadiah tahap bawah termasuk sekali, dan jumlah sokongan dikumpul. Seorang dapat seekor bagi setiap jenis; pilihan yang lebih disimpan untuk siri seterusnya. Ikan Limited tak boleh dibiakkan atau dijual.</p>');
@@ -99,7 +107,7 @@ function lostView(){
 function supOne(l){
  const m=me&&sup?.mine,s=sup?.stock.find(s=>s.fish===l),mine=m?.got.find(g=>g.fish===l),can=!mine&&s?.left>0&&m?.picks>=(s.cost||1);
  const shut1=supShut(s);
- show(catalog[l],(l===EDISI?'<div class="twoUp"><div class="fwBox"><canvas id="fwOne"></canvas><canvas id="giOne" role="img" aria-label="Raja Lubuk berpusing dan kembang"></canvas></div><div>':'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp">')+'<p><b class="r3">'+(l===EDISI?'Edisi 2027':'Legendary Limited')+'</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 20 ekor':s.left?l===EDISI?'Tinggal <b>'+s.left+'/'+s.total+'</b>':'Tinggal '+s.left+' daripada '+s.total+' ekor':shut1?'Edisi ini dah tutup':'Semua '+s.total+' ekor dah habis')+(l===EDISI?'':' · Kekuatan 70')+(l===EDISI?'<br><b>Ikan laga gergasi</b>, paling besar dalam game. Tekan dia, terus kembang! '+(shut1?'':s?.until?'<span class="kira">Tutup dalam <b data-kira>'+edisiLeft(s.until)+'</b></span>':'Cukup 27, terus tutup.')+'<span class="bgTip"><img alt="" src="thumb/lubuk.webp"><span><b>Dapat sekali latar khas</b> ni, lencana dan bingkai chat Raja</span></span>':'')+(l===EDISI&&s?.left&&!supShut(s)?''+(mine?'':can?'Guna <b>1 pilihan</b> awak.':'<span class="codeTip">Jangan lupa <b>tampal kod</b> masa bayar!</span>'):'')+'</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':l===EDISI&&s?.left&&!mine?'<button id="supTen" class="gold">Sokong RM5</button>':'')+'<button id="supBack">Kembali</button>'+(l===EDISI?'</div></div>':''));
+ show(catalog[l],(l===EDISI?'<div class="twoUp"><div class="fwBox"><canvas id="fwOne"></canvas><canvas id="giOne" role="img" aria-label="Raja Lubuk berpusing dan kembang"></canvas></div><div>':'<img class="big q3" alt="" src="fish/'+(l+1)+'.webp">')+'<p><b class="r3">'+(l===EDISI?'Edisi 2027':'Legendary Limited')+'</b> · '+(mine?'Awak ada '+noText(mine.no,s.total):!s?'Hanya 5 ekor':s.left?l===EDISI?'Tinggal <b>'+s.left+'/'+s.total+'</b>':'Tinggal '+s.left+' daripada '+s.total+' ekor':shut1?'Edisi ini dah tutup':'Semua '+s.total+' ekor dah habis')+(l===EDISI?'':' · Kekuatan 70')+(l===EDISI?'<br><b>Ikan laga gergasi</b>, paling besar dalam game. Tekan dia, terus kembang! '+(shut1?'':s?.until?'<span class="kira">Tutup dalam <b data-kira>'+edisiLeft(s.until)+'</b></span>':'Cukup 27, terus tutup.')+'<span class="bgTip"><img alt="" src="thumb/lubuk.webp"><span><b>Dapat sekali latar khas</b> ni, lencana dan bingkai chat Raja</span></span>':'')+(l===EDISI&&s?.left&&!supShut(s)?''+(mine?'':can?'Guna <b>1 pilihan</b> awak.':'<span class="codeTip">Jangan lupa <b>tampal kod</b> masa bayar!</span>'):'')+'</p>'+(can?'<button id="supTake" class="gold">Ambil ikan ini</button>':l===EDISI&&s?.left&&!mine?'<button id="supTen" class="gold">Sokong RM5</button>':'')+'<button id="supBack">Kembali</button>'+(l===EDISI?'</div></div>':''));
  $('supBack').onclick=supportView;if($('fwOne'))sparks($('fwOne'),{every:.8,size:1.3,top:.6});if($('giOne'))giantShow($('giOne'));if($('supTen'))$('supTen').onclick=()=>{supTier=1;sup?.pay||me?.admin?payView():notify('Bayaran belum dibuka')};
  if(can)$('supTake').onclick=async()=>{
   $('supTake').disabled=true;const d=await ask('support_pick',{p_fish:l});if(!d){await loadSup();return drawSupport()}
