@@ -42,10 +42,16 @@ function loginStuck(sure=false){
  if(document.hidden||joining()||!sure&&(!at||Date.now()-at<2500))return;
  // The login was finished in another window of this phone: just join in.
  if(localStorage.getItem(AUTH)){if(!sure&&!cloud)begin();return}
- loginEnd();if(!sure&&Date.now()-at>36e5)return;loginMark('balik');walledAt=Date.now();
- const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua),other=inApp()&&(apple||/Android/i.test(ua)),has=user.owned.length;
- show('Login tak jadi?','<p>'+(has?'<b>Ikan awak masih selamat</b> dalam telefon ini. ':'')+'Cuba sekali lagi dan pilih akaun Google awak.'+(other?' Kalau masih tersangkut, buka dalam <b>'+(apple?'Safari':'Chrome')+'</b>.':'')+'</p><button id="lgAgain" class="gold">Cuba lagi</button>'+(other?'<button id="lgOut">'+(apple?'Salin link untuk Safari':'Buka dalam Chrome')+'</button>':'')+'<button id="lgLater">'+(mustLogin()?'Nanti':'Main dulu')+'</button><p class="fine">Lupa kata laluan Google? Pilih akaun lain yang ada dalam telefon. Masih tak boleh? Tekan gear, pilih Lapor masalah.</p>');
- $('lgAgain').onclick=login;$('lgLater').onclick=()=>panel.close();
+ loginEnd();if(!sure&&Date.now()-at>36e5)return;loginMark('balik');walledAt=Date.now();loginHelp()
+}
+// report: what to do when the steps did not help either (bug.js). A guest has no account, so an answer could never reach him: the steps come first.
+function loginHelp(report){
+ walledAt=Date.now();
+ const ua=navigator.userAgent,apple=/iPhone|iPad|iPod/.test(ua),has=user.owned.length;let tries=1;try{tries=(+sessionStorage.getItem('ikan-cuba')||0)+1;sessionStorage.setItem('ikan-cuba',tries)}catch{}
+ // The way out through the phone's own browser: from an installed icon, from the Google app and other browsers on an iPhone, and for everybody once a second try has failed.
+ const other=(apple||/Android/i.test(ua))&&(inApp()||/GSA\/|CriOS|FxiOS|EdgiOS/.test(ua)||tries>1);
+ show('Login tak jadi?','<p>'+(has?'<b>Ikan awak masih selamat</b> dalam telefon ini. ':'')+'Ikut langkah ini:</p><ol class="lgHow"><li><i>1</i><span>Tekan <b>Cuba lagi</b></span></li><li><i>2</i><span>Pilih <b>akaun Google</b> awak. Guna email yang sama dengan Play Store atau YouTube</span></li><li><i>3</i><span>Tekan <b>Teruskan</b> (Continue) sampai balik ke game</span></li></ol>'+(other?'<p>Masih tersangkut? Buka game dalam <b>'+(apple?'Safari':'Chrome')+'</b>.</p>':'')+'<button id="lgAgain" class="gold">Cuba lagi</button>'+(other?'<button id="lgOut">'+(apple?'Salin link untuk Safari':'Buka dalam Chrome')+'</button>':'')+'<button id="lgLater">'+(mustLogin()?'Nanti':'Main dulu')+'</button><p class="fine">Google minta kata laluan dan awak lupa? Tekan Back, kemudian pilih atau tambah akaun lain.</p>');
+ $('lgAgain').onclick=login;$('lgLater').onclick=()=>panel.close();if(report){const e=document.createElement('button');e.textContent='Masih tak boleh, lapor';e.onclick=report;$('lgLater').after(e)}
  if($('lgOut'))$('lgOut').onclick=async()=>{if(!apple)return openChrome(fishLink());try{await navigator.clipboard.writeText(fishLink());$('lgOut').textContent='Disalin ✓ Tampal dalam Safari'}catch{outside()}}
 }
 addEventListener('pageshow',()=>setTimeout(()=>loginStuck(),700));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>loginStuck(),700)});

@@ -4,7 +4,7 @@ const bugInfo=()=>[(document.querySelector('script[src*="bug.js"]')?.src.split('
 async function bugView(){
  if(!NET)return notify('Buka game dari link sebenar untuk lapor');
  show('Lapor masalah','<p>Pilih masalah, lepas tu tulis apa yang berlaku. Model telefon dan versi game dihantar sekali.</p><div class="quick bugs">'+bugKinds.map((k,i)=>'<button data-bug="'+i+'">'+k+'</button>').join('')+'</div><div id="bugMine"></div>');
- for(const b of $('inside').querySelectorAll('[data-bug]'))b.onclick=()=>{const k=bugKinds[+b.dataset.bug];typeBox(k,300,async v=>{const d=await ask('bug',{p_kind:k,p_body:v,p_info:bugInfo()});if(!d)return false;sfx('coin');notify('Laporan dihantar. Terima kasih!');if(panel.open&&$('bugMine'))bugMine();return true})};
+ for(const b of $('inside').querySelectorAll('[data-bug]'))b.onclick=()=>{const k=bugKinds[+b.dataset.bug],write=()=>typeBox(k,300,async v=>{const d=await ask('bug',{p_kind:k,p_body:v,p_info:bugInfo()});if(!d)return false;sfx('coin');notify('Laporan dihantar. Terima kasih!');if(panel.open&&$('bugMine'))bugMine();return true});if(k==='Tak boleh login'&&!me)loginHelp(write);else write()};
  bugMine()
 }
 async function bugMine(){
