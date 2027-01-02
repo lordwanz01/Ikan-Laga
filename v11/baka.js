@@ -45,14 +45,22 @@ function bakaBook(at=null){
  for(const b of $('inside').querySelectorAll('[data-bk]'))b.onclick=()=>{sfx('swipe');bakaPage(+b.dataset.bk)};
  $('bkBack').onclick=breedMenu;if($('bkWipe'))$('bkWipe').onclick=bakaWipe
 }
-function bakaPage(c){
- const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined&&k.b!==undefined,need=known?bakaNeed(k.a,k.b):'';
- const par=(f,h,s)=>'<figure>'+(f!==undefined?'<img '+(k.found||bakaMine(f)?'':'class="bkDark" ')+'alt="" src="thumb/'+(f+1)+'.webp"><b>'+catalog[f]+'</b><small class="'+(bakaMine(f)?'have':'')+'">'+bakaOwn(f)+'</small>':bakaShape(s)+'<b>?</b>')+bakaHint(h)+'</figure>';
- show(k.found?catalog[c]:'Ikan baka rahsia','<div class="bkPage"><div class="bkKid q'+r+(k.found?'':' dim')+'"><img alt="" src="fish/'+(c+1)+'.webp"><em class="r'+r+'">'+types[c]+'</em></div><div><q>'+esc(k.clue)+'</q><div class="bkPair">'+par(k.a,k.ha,k.sa)+'<i>×</i>'+par(k.b,k.hb,k.sb)+'</div>'
-  +(need?'<p class="bkNeed">'+sexIcon({sex:need})+' <b>Dua-dua '+(need==='Betina'?'jantan':'betina')+'. Cari seekor '+need.toLowerCase()+'.</b>'+(typeof pestaOpen==="function"&&pestaOpen()&&[k.a,k.b].some(pancingFish)?' Pancing '+catalog[[k.a,k.b].find(pancingFish)]+' sekali lagi di Joran Atuk, pasti dapat yang '+need.toLowerCase()+'.':'')+'</p>':'')
-  +'<p>Peluang setiap anak: <b>'+k.pct+'%</b>'+(k.tries?'<br>Darah makin pekat: dah cuba '+k.tries+' kali.':'')+'</p><p class="bkWho">'+(k.who?'Ditemui oleh <b>'+esc(realName({name:k.who}))+'</b>'+(k.n>1?' · '+k.n+' pemain dah dapat':''):'Belum ada sesiapa jumpa. Jadi yang pertama!')+'</p></div></div>'
-  +(known&&!need?'<button id="bkUse" class="gold">Pilih pasangan ni</button>':'')+(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
- $('bkBack').onclick=()=>bakaBook(c);if($('bkUse'))$('bkUse').onclick=()=>bakaUse(k);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
+// Where a fish of Joran Atuk bites: the place names are in pancing.js, which is only loaded there.
+const bakaSpot=f=>f-KINDS<18?'Jeti Kampung':f-KINDS<42?'Tasik Berkabus':'Lubuk Purba';
+// One page for one fish, read from left to right: this one + that one = the secret one. Every parent still missing has a button that goes to where it is found (v376).
+function bakaPage(c,from=null){
+ const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined&&k.b!==undefined,need=known?bakaNeed(k.a,k.b):'',both=known&&bakaMine(k.a)&&bakaMine(k.b),fest=typeof pestaOpen==='function'&&pestaOpen(),less=[k.a,k.b].filter(f=>f===undefined||!bakaMine(f)).length,go=[];
+ const way=(f,h)=>{const w=h.split(':')[1],n=go.length;
+  if(w==='joran'&&!fest)return '<small>Joran Atuk dah tutup</small>';
+  go.push(w==='joran'?()=>pestaGo():w==='sawah'?()=>tripMenu():f===undefined?()=>bakaBook(c):()=>bakaPage(f,c));
+  return '<button data-go="'+n+'">'+(w==='joran'?'Pancing'+(f===undefined?'':'<small>'+bakaSpot(f)+'</small>'):w==='sawah'?'Cari<small>Sawah Padi</small>':'Biakkan dulu<small>Tengok cara</small>')+'</button>'};
+ const par=(f,h,s)=>{const have=f!==undefined&&bakaMine(f),q=+h.split(':')[0];return '<figure class="'+(have?'have':'')+'">'+(f===undefined?'<div class="bkSil">'+bakaShape(s)+'</div><b>Induk rahsia</b><em class="r'+q+'">'+ranks[q]+'</em>':'<img alt="" src="thumb/'+(f+1)+'.webp"><b>'+catalog[f]+'</b><em class="'+(have?'ok':'no')+'">'+bakaOwn(f)+'</em>')+(have&&!need?'':way(f,h))+'</figure>'};
+ show(k.found?catalog[c]:'Cara dapat ikan ni','<p class="bkSay">'+(!known?'Satu induk <b>rahsia</b>. Petunjuk: <i>“'+esc(k.clue)+'”</i>':need?sexIcon({sex:need})+'<b>Dua-dua '+(need==='Betina'?'jantan':'betina')+'.</b> Cari seekor '+need.toLowerCase()+' lagi.':both?'<b>Induk dah cukup!</b> Kahwinkan mereka sekarang.':less===2?'Dapatkan <b>dua ikan ni</b>, kemudian kahwinkan mereka.':'<b>Tinggal seekor lagi!</b> Lepas tu kahwinkan mereka.')+'</p>'
+  +'<section class="bkSum">'+par(k.a,k.ha,k.sa)+'<i>+</i>'+par(k.b,k.hb,k.sb)+'<i>=</i><figure class="kid q'+r+(k.found?' have':' dark')+'"><img alt="" src="thumb/'+(c+1)+'.webp">'+(k.found?'':'<u>?</u>')+'<b>'+(k.found?catalog[c]:'Ikan rahsia')+'</b><em class="r'+r+'">'+types[c]+'</em>'+(known&&!need&&both?'<button id="bkUse">Kahwinkan<small>Peluang '+k.pct+'%</small></button>':'<small class="bkPct">Peluang<br><strong>'+k.pct+'%</strong></small>')+'</figure></section>'
+  +(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')
+  +'<p class="bkWho">Lebih kurang <b>1 dalam '+Math.round(100/k.pct)+'</b> anak jadi ikan ni.'+(k.tries?' Dah cuba '+k.tries+' kali, peluang makin naik.':' Setiap kali cuba, peluang naik.')+'<br>'+(k.who?'Orang pertama dapat: <b>'+esc(realName({name:k.who}))+'</b>'+(k.n>1?' · '+k.n+' pemain dah ada':''):'Belum ada sesiapa dapat. Jadi yang pertama!')+'</p><button id="bkBack">Kembali</button>');
+ for(const b of $('inside').querySelectorAll('[data-go]'))b.onclick=()=>{sfx('tap');go[+b.dataset.go]()};
+ $('bkBack').onclick=()=>from===null?bakaBook(c):bakaPage(from);if($('bkUse'))$('bkUse').onclick=()=>bakaUse(k);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
 }
 // Full grown: now everybody may know what it is.
 async function bakaBorn(id){
