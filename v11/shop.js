@@ -20,7 +20,7 @@ function shopView(){
  if(!user.owned.length)return starterView();
  const s=shelf(),end=new Date;end.setHours(24,0,0,0);
  show('Kedai',purse()+'<h3>Anak ikan hari ini <small>Besarkan untuk tahu dia jadi ikan apa · Bertukar dalam '+spell((end-Date.now())/60000)+'</small></h3><section class="grid fry">'+SHELF.map(([rank,sex],k)=>{const got=s.got.includes(k);return '<button data-fry="'+k+'" class="q'+rank+'" '+(got?'disabled':'')+'>'+sexIcon({sex})+'<img alt="" src="thumb/'+(BABY+1)+'.webp"><small class="r'+rank+'">'+ranks[rank]+'</small><b>'+sex+'</b><em>'+(got?'Dah dibeli':icon('coin')+slotCost(k))+'</em></button>'}).join('')+'</section><h3>Barang</h3><div class="shelf four">'+supplies.map(([key,,n,price],i)=>'<article>'+icon(goods[i][0])+'<b>'+goods[i][1]+'</b><small>'+goods[i][2]+'<br><strong>Dapat '+n+' '+goods[i][3]+'</strong></small><em>Awak ada '+user.items[key]+'</em><button id="buy'+key+'" class="gold">Beli · '+price+icon('coin')+'</button></article>').join('')+'</div>');
- window.limitedTop?.();
+ window.limitedTop?.();window.kacaDoor?.();
  for(const b of $('inside').querySelectorAll('[data-fry]'))b.onclick=()=>fryView(+b.dataset.fry);
  for(const [key,,n,price] of supplies){const b=$('buy'+key);b.disabled=user.coins<price;b.onclick=()=>{if(user.coins<price)return;const y=panel.scrollTop;user.items[key]+=n;user.coins-=price;save();sfx('coin');shopView();panel.scrollTop=y;notify('+'+n+' '+goods[supplies.findIndex(q=>q[0]===key)][1].toLowerCase())}}
 }
