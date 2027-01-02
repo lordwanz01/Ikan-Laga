@@ -71,7 +71,7 @@ const spawnRoom={
   if(name==='finish')spawnDone(K)
  },
  draw(K,W,H){
-  scene('biak',W,H);const M=K.male,F=K.fem,f=yardArt.foam;
+  scene('biak',W,H);if(window.bakaOn){const t={nest:'1/3 Buat sarang',dance:'2/3 Peluk',hug:'2/3 Peluk',catch:'3/3 Tangkap telur',try:'3/3 Tangkap telur',done:'Siap!'}[K.phase];if($('farmName').textContent!==t)$('farmName').textContent=t}const M=K.male,F=K.fem,f=yardArt.foam;
   if(ready2('foam')&&K.nest>0){const w=H*(.1+.42*K.nest),h=w*.24;yc.save();yc.globalAlpha=.95;yc.drawImage(f,K.cx*H-w/2,NEST_Y*H-h*.42,w,h);yc.restore();
    for(let i=0;i<K.saved;i++)sprite('telur',(K.cx+((i*.618)%1-.5)*.36)*H,(NEST_Y+.012+.022*((i*.37)%1))*H,H*.027)}
   const love=K.phase==='hug'?1-Math.abs(K.hug/1.3-.5)*2:0;

@@ -35,8 +35,8 @@ function bakaPage(c){
  const par=(f,h)=>'<figure class="'+(known?'':'dim')+'"><img alt="" src="thumb/'+((known?f:BABY)+1)+'.webp">'+(known?'<b>'+catalog[f]+'</b>':'<b>?</b>')+bakaHint(h)+'</figure>';
  show(k.found?catalog[c]:'Ikan baka rahsia','<div class="bkPage"><div class="bkKid q'+r+(k.found?'':' dim')+'"><img alt="" src="fish/'+(c+1)+'.webp"><em class="r'+r+'">'+types[c]+'</em></div><div><q>'+esc(k.clue)+'</q><div class="bkPair">'+par(k.a,k.ha)+'<i>×</i>'+par(k.b,k.hb)+'</div>'
   +'<p>Peluang setiap anak: <b>'+k.pct+'%</b>'+(k.tries?'<br>Darah makin pekat: dah cuba '+k.tries+' kali.':'')+'</p><p class="bkWho">'+(k.who?'Ditemui oleh <b>'+esc(realName({name:k.who}))+'</b>'+(k.n>1?' · '+k.n+' pemain dah dapat':''):'Belum ada sesiapa jumpa. Jadi yang pertama!')+'</p></div></div>'
-  +(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
- $('bkBack').onclick=()=>bakaBook(c);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
+  +(known?'<button id="bkUse" class="gold">Pilih pasangan ni</button>':'')+(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
+ $('bkBack').onclick=()=>bakaBook(c);if($('bkUse'))$('bkUse').onclick=()=>bakaUse(k);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
 }
 // Full grown: now everybody may know what it is.
 async function bakaBorn(id){
@@ -59,3 +59,57 @@ function bakaWipe(){
  user.owned=user.owned.filter(id=>!out.includes(id));for(const id of out)delete user.records[id];if(!user.owned.includes(user.fish))user.fish=user.owned[0];
  save();choose(user.fish);bakaBook();notify(out.length+' ikan ujian dibuang')
 }
+// ---- Pembiakan made plain: two places, one button; the nest; the young. Opens with the book (window.bakaOn). ----
+function bakaUse(k){
+ if(user.brood)return broodView();
+ const of=(look,sex)=>user.owned.find(id=>designOf(id)===look&&record(id).sex===sex&&!mateProblem(id));
+ for(const [x,y] of [[k.a,k.b],[k.b,k.a]]){const j=of(x,'Jantan'),b=of(y,'Betina');if(j!==undefined&&b!==undefined){mate={Jantan:j,Betina:b};return breedMenu()}}
+ notify('Perlu seekor jantan dan seekor betina daripada pasangan ni, yang sihat dan tak berehat')
+}
+function breedEasy(of){
+ const a=mate.Jantan,b=mate.Betina,ready=a!==undefined&&b!==undefined,poor=user.coins<BREED_COST;
+ const slot=(sex,id)=>'<button class="bzSlot'+(id===undefined?' none':'')+'" data-slot="'+sex+'"><em>'+icon(sex==='Jantan'?'male':'female')+sex+'</em>'+(id===undefined?'<strong>+</strong><b>Pilih ikan</b>':'<img alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b>')+'<small>'+(id===undefined?'Tekan di sini':'Tekan untuk tukar')+'</small></button>';
+ let out='';
+ if(ready){
+  const gold=bakaPair(designOf(a),designOf(b)),sum=gold.reduce((n,k)=>n+k.pct,0),odds=breedOdds(a,b).sort((m,n)=>n[1]-m[1]),pc=n=>{const v=n*(1-sum/100);return v<10?Math.round(v*10)/10:Math.round(v)};
+  const other=LUCKY+odds.reduce((n,[l,p])=>n+(l<0?p:0),0);
+  out='<b class="bzAsk">Anak boleh jadi</b><div class="bzOut">'+gold.map(k=>'<span class="bzGold'+(k.found?'':' dim')+'"><img alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:'Ikan baka!')+'</b><i>'+k.pct+'%</i></span>').join('')
+   +odds.filter(o=>o[0]>=0).map(([l,p])=>'<span><img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><i>'+pc(p)+'%</i></span>').join('')+'<span>'+icon('gift')+'<b>Ikan lain</b><i>'+pc(other)+'%</i></span></div>'
+ }else out='<p>'+(['Jantan','Betina'].some(s=>mate[s]!==undefined&&ofPancing(mate[s]))?'Ikan pancing perlu pasangan yang bukan ikan pancing.':'Pilih seekor jantan dan seekor betina.')+'</p>';
+ show('Pembiakan','<div class="bzRow">'+slot('Jantan',a)+'<div class="bzMid"><u>♥</u><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan')+'</button><p>'+BREED_COST+icon('coin')+'</p></div>'+slot('Betina',b)+'</div>'+out+'<div class="bzFoot"><button id="bkOpen">'+icon('album')+' Buku Baka '+baka.list.filter(bakaHas).length+'/'+baka.list.length+'</button><button id="bzHow">Cara biak</button></div>');
+ $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;bakaWire();$('bzHow').onclick=howEasy;
+ for(const e of $('inside').querySelectorAll('[data-slot]'))e.onclick=()=>pickEasy(e.dataset.slot,of(e.dataset.slot))
+}
+function pickEasy(sex,l){
+ const why=new Map(l.map(id=>[id,mateProblem(id)])),can=l.filter(id=>!why.get(id)).sort((x,y)=>step(rarity(y))-step(rarity(x))),not=l.filter(id=>why.get(id));
+ const cell=id=>{const p=why.get(id);return '<button data-fish="'+id+'" class="'+(p?'dim':'')+(mate[sex]===id?' on':'')+'" '+(p?'disabled':'')+'><img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b><em class="'+(p?'':'r'+rarity(id))+'">'+(p||types[designOf(id)])+'</em></button>'};
+ show('Pilih '+sex.toLowerCase(),(can.length?'<section class="bzPick">'+can.map(cell).join('')+'</section>':'<p>Belum ada ikan '+sex.toLowerCase()+' yang sedia.</p>')+(not.length?'<b class="bzAsk">Belum sedia</b><section class="bzPick">'+not.map(cell).join('')+'</section>':'')+'<button id="bkBack">Kembali</button>');
+ $('bkBack').onclick=breedMenu;for(const e of $('inside').querySelectorAll('[data-fish]'))e.onclick=()=>{mate[mateLast=sex]=+e.dataset.fish;sfx('swipe');breedMenu()}
+}
+const bzSteps=n=>'<ol class="bzSteps">'+['Telur','Anak ikan','Siap'].map((t,i)=>'<li class="'+(i<n?'was':i===n?'now':'')+'">'+t+'</li>').join('')+'</ol>';
+function howEasy(){
+ show('Cara biak','<ol class="bzHow"><li><b>Pilih</b> seekor jantan dan seekor betina, kemudian tekan Kahwinkan.</li><li><b>Tolong mereka bertelur.</b> Lagi banyak telur selamat, lagi banyak anak: 1 hingga 3 ekor.</li><li><b>Tunggu 5 minit.</b> Boleh main benda lain. Telur ada di butang Pembiakan.</li><li><b>Simpan anak</b> dan beri makan. Bila besar, baru nampak dia ikan apa.</li></ol><p>Induk berehat 10 minit. Beri induk cacing sutera sampai Sedia biak '+RIPE+'% untuk tambah seekor anak.</p><button id="bkBack">Kembali</button>');
+ $('bkBack').onclick=breedMenu
+}
+// Eggs and fry: where they are, how long, and that nobody has to wait here.
+function nestEasy(s){
+ const b=user.brood,egg=s.key==='egg';
+ show('Sarang ikan',bzSteps(egg?0:1)+'<div class="nest '+s.key+'">'+'<i></i>'.repeat(egg?14:3)+'<b id="wait" data-stage="'+s.key+'">'+minutes(s.left)+'</b></div>'
+  +(b.luck?'<p class="bkRight"><b>Pasangan istimewa!</b> Mungkin ada ikan baka. Peluang lain kali: '+b.luck+'%.</p>':'')+'<p><b>Tak perlu tunggu di sini.</b> Main dulu. Masa telur ada pada butang <b>Pembiakan</b> di menu utama.</p>'+(b.uji?'<button id="bkNow">Uji: besarkan terus</button>':'')+'<button id="bkBack" class="gold">Okay</button>');
+ $('bkBack').onclick=()=>panel.close();if(b.uji)$('bkNow').onclick=()=>{b.at=0;save();broodView()};updateBadge()
+}
+function bornEasy(full){
+ const b=user.brood,n=b.babies.length,room=user.slots-user.owned.length;
+ show('Anak dah siap!',bzSteps(2)+(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button> <button id="moreRoom">Jual ikan lama</button></p>':'')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+x.sex+'</b><em>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>'+(n>1&&room>=n?'<button id="bzAll" class="gold">Simpan semua ('+n+')</button>':''));
+ if(full){$('moreSlots').onclick=slots;$('moreRoom').onclick=()=>sellView(broodView)}
+ if($('bzAll'))$('bzAll').onclick=()=>{for(let k=0;k<n;k++)takeBaby(0,true)};
+ for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
+ for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
+}
+function homeEasy(){
+ const id=user.owned.at(-1);
+ show('Anak dah masuk akuarium','<div class="bkPage"><div class="bkKid"><img alt="" src="thumb/'+(BABY+1)+'.webp"></div><div><p><b>Sekarang dia kecil dan belum ada warna.</b></p><p>Beri dia makan. Bila dah besar, baru nampak dia ikan apa.</p></div></div><button id="bzSee" class="gold">Lihat dia</button><button id="bzMore">Biak lagi</button>');
+ $('bzSee').onclick=()=>viewFish(id);$('bzMore').onclick=breedMenu
+}
+// The time on the Pembiakan tile of the main menu.
+window.nestTag=()=>{let e=breedTile.querySelector('.bzTag');const s=window.bakaOn?broodStage():null;if(!s){e?.remove();return}if(!e){e=document.createElement('span');e.className='bzTag';breedTile.append(e)}const t=s.key==='ready'?'Anak dah siap!':(s.key==='egg'?'Telur ':'Anak ')+minutes(s.left);if(e.textContent!==t)e.textContent=t;e.classList.toggle('now',s.key==='ready')};

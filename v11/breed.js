@@ -49,6 +49,7 @@ function breedMenu(){
   show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.</p><button id="toShop">Pergi ke kedai</button>');
   $('toShop').onclick=shopView;return
  }
+ if(window.bakaOn)return breedEasy(of);
  const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'<span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span>'+(ofPancing(id)?' · Joran Atuk':ofBaka(id)?' · Baka':'')+' · Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
  const a=mate.Jantan,b=mate.Betina,extra=ready?extraYoung(a,b):0,sum=LUCKY_ODDS.reduce((n,v)=>n+v,0);
@@ -75,11 +76,12 @@ function broodView(){
  const s=broodStage();if(!s)return breedMenu();
  const b=user.brood,pair='<p>'+esc(b.names[0])+' × '+esc(b.names[1])+'</p>'+(b.luck?'<p class="bkRight"><b>Pasangan istimewa!</b> Mungkin ada anak ikan baka di sini. Darah makin pekat: lain kali peluang '+b.luck+'%.</p>':'');
  if(s.key!=='ready'){
+  if(window.bakaOn)return nestEasy(s);
   show(s.key==='egg'?'Telur':'Anak ikan',pair+'<div class="nest '+s.key+'">'+'<i></i>'.repeat(s.key==='egg'?14:3)+'</div><p id="wait" data-stage="'+s.key+'"></p><p>Awak boleh tutup game. Masa tetap berjalan.</p>'+(b.uji?'<button id="bkNow">Uji: besarkan terus</button>':''));if(b.uji)$('bkNow').onclick=()=>{b.at=0;save();broodView()};
   tickBrood();return
  }
  b.told=true;updateBadge();
- const full=user.owned.length>=user.slots;
+ const full=user.owned.length>=user.slots;if(window.bakaOn)return bornEasy(full);
  show('Anak ikan sudah besar!',(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button> <button id="moreRoom">Jual ikan lama</button></p>':'<p>'+esc(b.names[0])+' × '+esc(b.names[1])+' · Slot kosong: '+(user.slots-user.owned.length)+'</p>')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+(x.grow?'Warna rahsia':catalog[x.look])+'</b><em>'+x.sex+' · Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>');
  if(full){$('moreSlots').onclick=slots;$('moreRoom').onclick=()=>sellView(broodView)}
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
@@ -103,14 +105,14 @@ function takeBaby(i,keep){
  }else user.coins+=BABY_COINS;
  if(!b.babies.length)delete user.brood;
  save();
- if(user.brood)broodView();else{panel.close();notify(keep?'Ikan baharu masuk akuarium':'+'+BABY_COINS+' syiling')}
+ if(user.brood)broodView();else if(window.bakaOn&&keep)homeEasy();else{panel.close();notify(keep?'Ikan baharu masuk akuarium':'+'+BABY_COINS+' syiling')}
 }
-function updateBadge(){breedTile.classList.toggle('ready',broodStage()?.key==='ready')}
+function updateBadge(){breedTile.classList.toggle('ready',broodStage()?.key==='ready');window.nestTag?.()}
 function tickBrood(){
  const s=broodStage(),el=panel.open&&$('wait');
- if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
+ if(el&&s){if(s.key!==el.dataset.stage)return broodView();el.textContent=window.bakaOn?minutes(s.left):(s.key==='egg'?'Menetas dalam ':'Membesar dalam ')+minutes(s.left)}
  updateBadge();
- if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn&&!rackOn&&!pvpOn){user.brood.told=true;save();sfx('found1');notify('Anak ikan sudah besar! Buka Pembiakan')}
+ if(s?.key==='ready'&&!user.brood.told&&!opening&&!arenaOn&&!tripOn&&!farmOn&&!rackOn&&!pvpOn){user.brood.told=true;save();sfx('found1');if(window.bakaOn&&!panel.open&&!$('hub').hidden)return broodView();notify('Anak ikan sudah besar! Buka Pembiakan')}
 }
 const breedTile=[...$('tiles').children].find(b=>b.textContent==='Pembiakan');
 if(user.brood&&!(Array.isArray(user.brood.babies)&&user.brood.babies.length))delete user.brood;
