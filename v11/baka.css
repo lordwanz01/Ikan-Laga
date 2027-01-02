@@ -62,3 +62,4 @@
 .bkSum em+button,.bkSum em+small{margin-top:7px!important}
 .bkSum .bkPct{margin:auto 0 4px!important;line-height:1.15}.bkSum .bkPct strong{font-size:24px;color:#ffe9b0}#inside .bkSum+.bkWho,#inside .bkWho{margin:9px 0 6px;line-height:1.4}
 #panel #inside .bkSum figure>small{display:block}
+#panel #inside .bkSum img.bkDark{filter:brightness(0) drop-shadow(0 0 1.5px #bfeaf0) drop-shadow(0 0 5px #7fd6e0aa)}
