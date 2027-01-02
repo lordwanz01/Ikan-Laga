@@ -6,7 +6,8 @@
 const FRY_FISH=[];
 const MID=40,GROWN_PRIZE=200,VITAMIN=25,HUNGRY=10;
 // Minutes from nothing to full grown when only waiting, and belly used each minute.
-const pace=g=>g.fast?[30,1.6]:[180,.55];
+// Home-bred young take an hour, and what they hatch with in the belly lasts them that long.
+const pace=g=>g.fast?[30,1.6]:g.bred?[60,.98]:[180,.55];
 // What one bite adds at once: [body, colour].
 const growth={pellet:[.5,.5],kutu:[.2,1.6],jentik:[2.6,.3],cacing:[2,2]};
 const fryPool=()=>FRY_FISH.length?FRY_FISH.map(n=>n-1):types.map((v,i)=>v==='Common'&&i!==BABY?i:-1).filter(i=>i>=0);
@@ -22,7 +23,7 @@ function addGrow(g,a,b){
 }
 // Count the time since the last look. A hungry fish waits; it never shrinks.
 function growTime(r,now=Date.now()){
- const g=r.grow;if(!g)return [];g.at??=now;
+ const g=r.grow;if(!g)return [];g.at??=now;if(r.gen>1&&!r.wild)g.bred=1;
  const [total,belly]=pace(g),fed=Math.max(0,Math.min((now-g.at)/60000,(r.food-HUNGRY)/belly));g.at=now;
  if(!fed)return [];r.food-=belly*fed;return addGrow(g,100/total*fed,100/total*fed)
 }

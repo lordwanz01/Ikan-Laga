@@ -93,7 +93,7 @@ function pickEasy(sex,l){
 }
 const bzSteps=n=>'<ol class="bzSteps">'+['Telur','Anak ikan','Siap'].map((t,i)=>'<li class="'+(i<n?'was':i===n?'now':'')+'">'+t+'</li>').join('')+'</ol>';
 function howEasy(){
- show('Cara biak','<ol class="bzHow"><li><b>Pilih</b> seekor jantan dan seekor betina, kemudian tekan Kahwinkan.</li><li><b>Tolong mereka bertelur.</b> Lagi banyak telur selamat, lagi banyak anak: 1 hingga 3 ekor.</li><li><b>Tunggu 5 minit.</b> Boleh main benda lain. Telur ada di butang Pembiakan.</li><li><b>Simpan anak</b> dan beri makan. Bila besar, baru nampak dia ikan apa.</li></ol><p>Induk berehat 10 minit. Beri induk cacing sutera sampai Sedia biak '+RIPE+'% untuk tambah seekor anak.</p><button id="bkBack">Kembali</button>');
+ show('Cara biak','<ol class="bzHow"><li><b>Pilih</b> seekor jantan dan seekor betina, kemudian tekan Kahwinkan.</li><li><b>Tolong mereka bertelur.</b> Lagi banyak telur selamat, lagi banyak anak: 1 hingga 3 ekor.</li><li><b>Tunggu 5 minit.</b> Boleh main benda lain. Telur ada di butang Pembiakan.</li><li><b>Simpan anak.</b> Dalam sejam dia besar, baru nampak dia ikan apa. Beri makan supaya lagi cepat.</li></ol><p>Induk berehat 10 minit. Beri induk cacing sutera sampai Sedia biak '+RIPE+'% untuk tambah seekor anak.</p><button id="bkBack">Kembali</button>');
  $('bkBack').onclick=breedMenu
 }
 // Eggs and fry: where they are, how long, and that nobody has to wait here.

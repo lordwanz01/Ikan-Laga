@@ -91,7 +91,7 @@ function broodView(){
 function adopt(x){
  const id=user.nextId=Math.max(BRED,(user.nextId||BRED-1)+1,...user.owned.map(n=>n+1));
  user.records[id]={nickname:'',sex:x.sex,born:x.born||Date.now(),last:Date.now(),food:70,health:95,joy:80,weight:.6+Math.random()*.5,length:2.4+Math.random()*.6,wins:0,look:x.look,hpG:x.hpG,atkG:x.atkG,gen:x.gen||1};
- if(x.grow)user.records[id].grow=newGrow();
+ if(x.grow)user.records[id].grow={...newGrow(),...x.gen>1&&!x.wild&&{bred:1}};
  if(x.wild)user.records[id].wild=x.wild;if(x.par)user.records[id].par=x.par;if(x.uji){user.records[id].uji=1;if(x.grow)Object.assign(user.records[id].grow,{size:100,hue:100})}
  if(!user.owned.length)user.fish=id;
  user.owned.push(id);if(!x.quiet&&(!x.grow||x.wild))window.onFound?.(x.look,x.grow?'mula':x.wild?'liar':'biak');return id
