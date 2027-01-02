@@ -37,7 +37,7 @@ function growFish(r,food){
 }
 // A win or a trip helps every youngster at home.
 function growBoost(n){const l=user.owned.map(growOf).filter(Boolean);l.forEach(g=>addGrow(g,n,n));return l.length?' Anak ikan membesar +'+n+'%.':''}
-const spell=m=>m<1?'kurang seminit':m<60?Math.ceil(m)+' minit':Math.floor(m/60)+' jam'+(Math.round(m%60)?' '+Math.round(m%60)+' minit':'');
+const spell=m=>(m=m<1?m:Math.ceil(m))<1?'kurang seminit':m<60?Math.ceil(m)+' minit':Math.floor(m/60)+' jam'+(Math.round(m%60)?' '+Math.round(m%60)+' minit':'');
 function growNote(id){
  const r=record(id),g=r.grow,[total,belly]=pace(g),left=(100-Math.min(g.size,g.hue))*total/100,fed=Math.max(0,(r.food-HUNGRY)/belly);
  return fed<.5?'<b>Dia lapar.</b> Beri makan supaya dia terus membesar.':'Siap dalam <b>'+spell(left)+'</b>'+(fed<left?', makanan cukup untuk '+spell(fed):'')+'.'
@@ -51,7 +51,9 @@ function useVitamin(id){
 function grownNow(id){finishGrow(record(id));save();choose(user.fish);grownView(id)}
 // Swap in the new picture without disturbing how it swims.
 async function growRedraw(id){try{await shoot(id);if(growOf(id)&&active===id){source.clearRect(0,0,1000,1000);source.drawImage(await growPicture(id),0,0)}}catch{}updateHeader()}
-const growSeen={};
+const growSeen={},growLater=new Set;let growBusy=false;
+// One picture at a time, with room for the game in between.
+async function growWork(){if(growBusy)return;growBusy=true;try{while(growLater.size){const [id]=growLater;growLater.delete(id);if(growOf(id))await growRedraw(id);await new Promise(ok=>setTimeout(ok,120))}}finally{growBusy=false}}
 function growTick(){
  if(opening||farmOn||arenaOn||tripOn||rackOn||pvpOn)return;
  const watching=panel.open&&$('growNote');
@@ -61,7 +63,7 @@ function growTick(){
   if(g.size>=100&&g.hue>=100){if(!panel.open||watching){grownNow(id);return}continue}
   if(r.food>HUNGRY+.5)g.told=false;else if(!g.told&&!panel.open){g.told=true;notify('Anak ikan lapar! Beri makan')}
   if(got.includes('mid')&&!panel.open){sfx('found2');notify('Anak ikan dah sederhana! Bentuk dia dah nampak')}
-  if(growSeen[id]!==key){growSeen[id]=key;growRedraw(id)}
+  if(growSeen[id]!==key){growSeen[id]=key;growLater.add(id);growWork()}
   if(watching&&id===user.fish){watching.innerHTML=growNote(id);for(const [k,v] of [['Kenyang',r.food],['Membesar',growing(g)]]){const e=$('inside').querySelector('[data-bar="'+k+'"]');if(e){e.querySelector('b').textContent=Math.round(v)+'%';e.querySelector('i').style.width=v+'%'}}}
  }
 }
@@ -78,7 +80,7 @@ function starterView(){
 }
 function grownView(id){
  if(bakaFish(designOf(id)))return bakaBorn(id);
- {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||types[l]==='Mythic'||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big grown q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga'+(rarity(id)===4?'. Dalam 200 trip, cuma lebih kurang seekor Mythic muncul!':' dan dibiakkan.')+'</p><button id="grownShare" class="'+([3,4].includes(rarity(id))?'gold':'')+'">Kongsi</button><button id="grownOk" class="'+([3,4].includes(rarity(id))?'':'gold')+'">Lihat ikan</button>');
+ {const l=designOf(id),r=record(id);if(!r.uji)window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||types[l]==='Mythic'||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big grown q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga'+(rarity(id)===4?'. Dalam 200 trip, cuma lebih kurang seekor Mythic muncul!':' dan dibiakkan.')+'</p><button id="grownShare" class="'+([3,4].includes(rarity(id))?'gold':'')+'">Kongsi</button><button id="grownOk" class="'+([3,4].includes(rarity(id))?'':'gold')+'">Lihat ikan</button>');
  $('grownShare').onclick=()=>shareView(shareOf(id),()=>viewFish(id));$('grownOk').onclick=()=>viewFish(id)
 }
 
@@ -94,9 +96,13 @@ function soft(ctx,n,out){
 }
 // Eyes the search below cannot find by itself.
 const eyeAt={0:[125,531],1:[142,365],29:[140,530],57:[163,473],64:[161,489],65:[161,443],75:[127,476],96:[160,498],100:[162,495],104:[151,436],105:[151,489],9:[158,464],13:[134,461],19:[140,508],20:[149,477],22:[151,454],42:[152,469],43:[154,451],50:[143,479],52:[147,442],55:[147,461],61:[145,487],62:[159,477],68:[125,493],74:[146,501],88:[127,509],14:[140,390],15:[148,472],60:[140,454],111:[148,466]};
+// Painting one takes a phone up to half a second, so the last one is kept until the fish has changed.
+let painted='';const growKey=(id,g=growOf(id))=>g&&id+'/'+g.size+'/'+g.hue;
 async function growPicture(id){
  const g=growOf(id),look=user.records[id].look,small=g.size<MID,[own,base]=await Promise.all([picture(look),picture(BABY)]);
- paper??=sheet();normalise(small?base:own,small?BABY:look,paper);
+ const mine=growKey(id,g)+'/'+look;if(painted===mine)return paper.canvas;painted='';paper??=sheet();normalise(small?base:own,small?BABY:look,paper);
+ // Newly hatched: nothing of its colour shows yet.
+ if(small&&g.hue<2){painted=mine;return paper.canvas}
  const q=g.hue/100,img=paper.getImageData(0,0,1000,1000),d=img.data;
  let tint;if(small){tints??=sheet();normalise(own,look,tints);blurs??=sheet();tint=soft(tints,30,blurs)}
  else{blurs??=sheet();tint=soft(paper,90,blurs)}
@@ -129,17 +135,17 @@ async function growPicture(id){
   for(let c=0;c<3;c++){const p0=Math.min(255,f[c]),pale=p0+(d[i+c]*.9-p0)*eye;d[i+c]=pale+(d[i+c]-pale)*k}
   const clear=a*Math.max(eye,clamp(.5+.48*body+(l-m)/300,.35,1));d[i+3]=clear+(a-clear)*shown
  }
- paper.putImageData(img,0,0);return paper.canvas
+ paper.putImageData(img,0,0);painted=mine;return paper.canvas
 }
 // Small copies for lists and panels.
 async function shoot(id){
- if(!growOf(id))return;const key=()=>{const g=growOf(id);return g&&g.size+'/'+g.hue},was=key(),full=await growPicture(id);
+ if(!growOf(id))return;const key=()=>{const g=growOf(id);return g&&g.size+'/'+g.hue},was=key();if(shotOf[id]===was&&shots[id])return;
+ if(growOf(id).size<MID&&growOf(id).hue<2){delete shots[id];shotOf[id]=was;return}
+ const full=await growPicture(id);
  if(!growOf(id))return;const [, ,w,h]=bounds[picOf(id)],k=Math.min(840/w,862/h),s=document.createElement('canvas');s.width=420;s.height=Math.round(420*h/w);
  s.getContext('2d').drawImage(full,500-w*k/2,500-h*k/2,w*k,h*k,0,0,s.width,s.height);shots[id]=s.toDataURL('image/webp',.86);shotOf[id]=was
 }
 const shotOf={};
-async function growShots(){
- for(const id of user.owned){const g=growOf(id);if(g&&shotOf[id]!==g.size+'/'+g.hue)try{await shoot(id)}catch{}}
- updateHeader()
-}
+let shooting=null;
+function growShots(){return shooting??=(async()=>{for(const id of [...user.owned]){const g=growOf(id);if(g&&shotOf[id]!==g.size+'/'+g.hue)try{await shoot(id);await new Promise(ok=>setTimeout(ok,50))}catch{}}updateHeader()})().finally(()=>shooting=null)}
 setTimeout(growShots,400);setInterval(growTick,2000);setInterval(()=>{if(user.owned.some(growOf))save()},30000);

@@ -76,7 +76,7 @@ function breedEasy(of){
   out='<b class="bzAsk">Anak boleh jadi</b><div class="bzOut">'+gold.map(k=>'<span class="bzGold'+(k.found?'':' dim')+'"><img alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:'Ikan baka!')+'</b><i>'+k.pct+'%</i></span>').join('')
    +odds.filter(o=>o[0]>=0).map(([l,p])=>'<span><img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><i>'+pc(p)+'%</i></span>').join('')+'<span><u class="bzMix">'+[37,4,112].map(n=>'<img alt="" src="thumb/'+n+'.webp">').join('')+'</u><b>Ikan lain</b><i>'+pc(other)+'%</i></span></div>'
  }else out='<p>'+(['Jantan','Betina'].some(s=>mate[s]!==undefined&&ofPancing(mate[s]))?'Ikan pancing perlu pasangan yang bukan ikan pancing.':'Pilih seekor jantan dan seekor betina.')+'</p>';
- show('Pembiakan','<div class="bzRow">'+slot('Jantan',a)+'<div class="bzMid"><u>♥</u><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan')+'</button><p>'+BREED_COST+icon('coin')+'</p></div>'+slot('Betina',b)+'</div>'+out+'<div class="bzFoot"><button id="bkOpen">'+icon('album')+' Buku Baka '+baka.list.filter(bakaHas).length+'/'+baka.list.length+'</button><button id="bzHow">Cara biak</button></div>');
+ show('Pembiakan',kidBox()+'<div class="bzRow">'+slot('Jantan',a)+'<div class="bzMid"><u>♥</u><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan')+'</button><p>'+BREED_COST+icon('coin')+'</p></div>'+slot('Betina',b)+'</div>'+out+'<div class="bzFoot"><button id="bkOpen">'+icon('album')+' Buku Baka '+baka.list.filter(bakaHas).length+'/'+baka.list.length+'</button><button id="bzHow">Cara biak</button></div>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;bakaWire();$('bzHow').onclick=howEasy;
  for(const e of $('inside').querySelectorAll('[data-slot]'))e.onclick=()=>pickEasy(e.dataset.slot,of(e.dataset.slot))
 }
@@ -103,14 +103,25 @@ function bornEasy(full){
  const b=user.brood,n=b.babies.length,room=user.slots-user.owned.length;
  show('Anak dah siap!',bzSteps(2)+(full?'<p>Slot akuarium penuh. <button id="moreSlots">Tambah slot</button> <button id="moreRoom">Jual ikan lama</button></p>':'')+'<section class="babies">'+b.babies.map((x,i)=>'<article><img alt="" src="thumb/'+((x.grow?BABY:x.look)+1)+'.webp"><b>'+x.sex+'</b><em>Kekuatan '+strength(x)+'</em><button data-keep="'+i+'" '+(full?'disabled':'')+'>Simpan</button><button data-free="'+i+'">Lepas +'+BABY_COINS+'</button></article>').join('')+'</section>'+(n>1&&room>=n?'<button id="bzAll" class="gold">Simpan semua ('+n+')</button>':''));
  if(full){$('moreSlots').onclick=slots;$('moreRoom').onclick=()=>sellView(broodView)}
- if($('bzAll'))$('bzAll').onclick=()=>{for(let k=0;k<n;k++)takeBaby(0,true)};
+ if($('bzAll'))$('bzAll').onclick=()=>{for(let k=0;k<n;k++)takeBaby(0,true);if(!user.brood)homeEasy(user.owned.slice(-n))};
  for(const e of $('inside').querySelectorAll('[data-keep]'))e.onclick=()=>takeBaby(+e.dataset.keep,true);
  for(const e of $('inside').querySelectorAll('[data-free]'))e.onclick=()=>takeBaby(+e.dataset.free,false)
 }
-function homeEasy(){
- const id=user.owned.at(-1);
- show('Anak dah masuk akuarium','<div class="bkPage"><div class="bkKid"><img alt="" src="thumb/'+(BABY+1)+'.webp"></div><div><p><b>Sekarang dia kecil dan belum ada warna.</b></p><p>Beri dia makan. Bila dah besar, baru nampak dia ikan apa.</p></div></div><button id="bzSee" class="gold">Lihat dia</button><button id="bzMore">Biak lagi</button>');
- $('bzSee').onclick=()=>viewFish(id);$('bzMore').onclick=breedMenu
+// Home-bred youngsters live in the tanks, but they are followed here: how long still, hungry, or ready to be opened.
+const kids=()=>user.owned.filter(id=>growOf(id)&&record(id).gen>1&&!record(id).wild),kidDone=id=>{const g=growOf(id);return g&&g.size>=100&&g.hue>=100};
+function kidRow(only=null){
+ const l=(only||kids()).filter(growOf).sort((a,b)=>kidDone(b)-kidDone(a)||growing(growOf(b))-growing(growOf(a)));if(!l.length)return '';
+ return l.map(id=>{const r=record(id),g=growOf(id),v=Math.min(g.size,g.hue),[total,belly]=pace(g),hungry=(r.food-HUNGRY)/belly<.5,m=Math.ceil((100-v)*total/100);
+  return '<button data-kid="'+id+'" class="'+(kidDone(id)?'done':hungry?'hungry':'')+'"><img alt="" src="'+thumbImg(id)+'"><span><b>'+(kidDone(id)?'Siap! Buka':hungry?'Lapar!':m<2?'Sekejap lagi':m<60?m+' minit':Math.floor(m/60)+' jam'+(m%60?' '+m%60+' min':''))+'</b><u><i style="width:'+v+'%"></i></u></span></button>'}).join('')
+}
+const kidBox=(only=null)=>{const h=kidRow(only);return h?'<div class="bzKids"><em>'+(only?'':'Anak sedang membesar')+'</em><div id="kidRow" data-only="'+(only||[]).join()+'">'+h+'</div></div>':''};
+function kidOpen(id){if(!growOf(id))return;user.fish=id;if(kidDone(id))return grownNow(id);save();choose(id);care()}
+document.addEventListener('click',e=>{const b=e.target.closest?.('#kidRow [data-kid]');if(b)kidOpen(+b.dataset.kid)});
+setInterval(()=>{const e=panel.open&&$('kidRow');if(!e)return;const h=kidRow(e.dataset.only?e.dataset.only.split(',').map(Number).filter(id=>user.owned.includes(id)):null);if(e.dataset.was!==h){e.dataset.was=h;const x=e.scrollLeft;e.innerHTML=h;e.scrollLeft=x}},2000);
+function homeEasy(ids=[user.owned.at(-1)]){
+ const done=ids.filter(kidDone).length;
+ show('Anak dah disimpan',kidBox(ids)+'<p>'+(done?'<b>Dah besar!</b> Tekan dia untuk tengok dia jadi ikan apa.':'<b>Dia masih kecil dan belum ada warna.</b> Bila bar penuh, baru nampak dia ikan apa. Beri makan supaya cepat besar.')+'</p><p>Nak tengok lagi nanti, buka <b>Pembiakan</b>. Semua anak yang sedang membesar ada di situ.</p>'+(done?'':'<button id="bzSee" class="gold">Beri makan</button>')+'<button id="bzMore">Biak lagi</button>');
+ if($('bzSee'))$('bzSee').onclick=()=>kidOpen(ids[0]);$('bzMore').onclick=breedMenu
 }
 // The time on the Pembiakan tile of the main menu.
-window.nestTag=()=>{let e=breedTile.querySelector('.bzTag');const s=window.bakaOn?broodStage():null;if(!s){e?.remove();return}if(!e){e=document.createElement('span');e.className='bzTag';breedTile.append(e)}const t=s.key==='ready'?'Anak dah siap!':(s.key==='egg'?'Telur ':'Anak ')+minutes(s.left);if(e.textContent!==t)e.textContent=t;e.classList.toggle('now',s.key==='ready')};
+window.nestTag=()=>{let e=breedTile.querySelector('.bzTag');const s=window.bakaOn?broodStage():null,l=window.bakaOn&&!s?kids():[],big=l.filter(kidDone).length;if(!s&&!l.length){e?.remove();return}if(!e){e=document.createElement('span');e.className='bzTag';breedTile.append(e)}const t=!s?big?big+' anak dah besar!':'Membesar '+l.length:s.key==='ready'?'Anak dah siap!':(s.key==='egg'?'Telur ':'Anak ')+minutes(s.left);if(e.textContent!==t)e.textContent=t;e.classList.toggle('now',s?s.key==='ready':big>0)};
