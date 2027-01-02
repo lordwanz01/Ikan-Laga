@@ -70,7 +70,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=378';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=379';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -228,7 +228,7 @@ function chatRows(){
  const list=welcomes(talkList());
  const rows=list.length?list.map(f=>f.kind==='chat'?talkRow(f)
   :f.kind==='sky'?'<div class="sky2 '+(f.gold?'gold2':'')+'">'+esc(f.body)+' · '+clock(f.at)+'</div>'
-  :f.kind==='news'?'<div class="notice"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+'<span><small>PENGUMUMAN<time>'+clock(f.at)+'</time></small>'+esc(f.body)+'</span></div>'
+  :f.kind==='news'?'<div class="notice"'+(me?.admin?' data-say="'+f.id+'"':'')+'>'+icon('gift')+'<span><small>PENGUMUMAN<time>'+clock(f.at)+'</time></small>'+esc(f.body)+(/channel whatsapp/i.test(f.body)?waButton('Ikut sekarang'):'')+'</span></div>'
   :f.how==='sokong'?'<div class="thanks lv'+(f.sup||1)+'" data-cheer="'+f.id+'">'+'<img alt="" src="ui/sup'+(f.sup||1)+'.webp"><span><small>PENYOKONG BARU</small><b>'+esc(realName(f))+'</b><em>dah sokong Ikan Laga. Terima kasih! ❤️</em></span></div>':plain3.has(f.how)?'<div class="deed'+(f.how==='baru'?'':' proud')+'" data-cheer="'+f.id+'">'+(f.how==='rank'?'<img class="mdl" alt="" src="pvp/r'+f.fish+'.webp">':f.how==='juara'?'<img class="mdl" alt="" src="pvp/cup.webp">':'')+(f.crowd?crowdLine(f.crowd):esc(line(f)))+'</div>':f.how==='nombor'&&+f.fish===EDISI?'<div class="thanks kingB" data-cheer="'+f.id+'"><img alt="" src="thumb/'+(EDISI+1)+'.webp"><span><small>RAJA LUBUK · '+noText(...f.body.split('/').map(Number))+'</small><b>'+esc(realName(f))+' 👑</b></span></div>':'<div class="find r'+(+f.rank)+'" data-cheer="'+f.id+'"><img alt="" src="thumb/'+((catalog[f.fish]?+f.fish:BABY)+1)+'.webp">'+esc(line(f))+'</div>').join(''):'<p>Belum ada mesej. Mulakan dulu!</p>';
  if(rows===box.rows)return;box.rows=rows;box.innerHTML=rows;window.facesIn?.(box);
  for(const e of box.querySelectorAll('[data-cheer]'))e.onclick=()=>{const f=feed.find(f=>f.id===+e.dataset.cheer);if(f)profileView(f)};
@@ -239,7 +239,7 @@ const quick=['Hi semua! 👋','Jom masuk sawah! 🌾','Tahniah! 🎉','Cantiknya
 async function sendTalk(v){const d=await ask('chat',{p_body:v});if(!d)return false;sfx('pop');const b=$('chatList');if(b)delete b.dataset.seen;poll();return true}
 function chatView(){
  unread=0;ticker();
- show('Chat global','<div id="chatList"></div>'+(me?me.banned?'<p>Akaun ini tidak boleh berbual.</p>':'<div class="quick">'+quick.map((q,i)=>'<button data-quick="'+i+'">'+q+'</button>').join('')+'</div><button id="write" class="gold">Tulis mesej</button>':'<button id="login" class="gold">Masuk dengan Google untuk berbual</button>'));
+ show('Chat global','<div id="chatList"></div>'+(me?me.banned?'<p>Akaun ini tidak boleh berbual.</p>':'<div class="quick">'+quick.map((q,i)=>'<button data-quick="'+i+'">'+q+'</button>').join('')+'</div><button id="write" class="gold">Tulis mesej</button>':'<button id="login" class="gold">Masuk dengan Google untuk berbual</button>')+waButton('Channel WhatsApp'));
  chatRows();if($('write'))$('write').onclick=()=>typeBox('Tulis mesej',160,sendTalk);
  for(const b of $('inside').querySelectorAll('[data-quick]'))b.onclick=()=>sendTalk(quick[+b.dataset.quick]);
  if($('login'))$('login').onclick=login;poll()
