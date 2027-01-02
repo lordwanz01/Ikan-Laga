@@ -59,8 +59,10 @@ function randomLook(odds,rnd=Math.random){let r=pick(odds,rnd);while(r&&!looksOf
 function wildFish(place,rank,rnd=Math.random,sky=null,group=''){
  // Of the plain ones more than half are Uncommon.
  const odds=[0,0,0,0,0,0];odds[rank===0&&rnd()<.55?5:rank]=1;
- const look=place?randomLook(odds,rnd):skyLook(rank,sky||skyNow(),rnd,group),r=ranks.indexOf(types[look]),gene=()=>clamp(Math.round(42+step(r)*6+places[place][5]+rnd()*14),30,85);
- return {rank:r,look,sex:rnd()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
+ // Half of the plain fish of the field are parents the player still needs for the Buku Baka, in the sex he lacks.
+ const want=!place&&rank===0&&rnd()<.5?window.bakaWant?.(sky||skyNow()):null,wish=want?.length?want[Math.floor(rnd()*want.length)]:null;
+ const look=wish?wish[0]:place?randomLook(odds,rnd):skyLook(rank,sky||skyNow(),rnd,group),r=ranks.indexOf(types[look]),gene=()=>clamp(Math.round(42+step(r)*6+places[place][5]+rnd()*14),30,85);
+ return {rank:r,look,sex:wish?.[1]||(rnd()<.5?'Jantan':'Betina'),hpG:gene(),atkG:gene(),gen:1,wild:places[place][0]}
 }
 function newTrip(place,rnd=Math.random){
  return {place,x:MAP_W/2,y:MAP_H/2,a:-PI/2,v:0,step:0,time:TRIP_TIME,scoops:SCOOPS,mode:'walk',dip:0,next:1.2,bubbles:[],used:[],mud:[],rings:[],events:[],basket:null,tufts:reeds[place].map(([x,y,pic,size])=>({x:x*MAP_W,y:y*MAP_H,pic,size,bend:0,near:0})),got:{fish:0,coins:0,litter:0}}

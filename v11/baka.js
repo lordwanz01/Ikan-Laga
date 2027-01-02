@@ -25,10 +25,19 @@ const bakaShape=s=>{if(!s)return '<img alt="" src="thumb/'+(BABY+1)+'.webp">';co
  return '<svg class="bkOut" viewBox="-2 -2 65 '+(h+4)+'" aria-hidden="true"><polygon points="'+q.join(' ')+'"/></svg><div class="bkDots">'+c.match(/.{6}/g).map(x=>'<i style="background:#'+x+'"></i>').join('')+'</div>'};
 const bakaHint=h=>{const [r,w,t]=h.split(':');return '<span><b class="r'+r+'">'+ranks[r]+'</b> · '+bakaFrom[w]+(t==='h'?'<small>Halfmoon</small>':'')+'</span>'};
 const bakaMine=f=>user.owned.some(id=>!growOf(id)&&designOf(id)===f);
+// Owning both kinds is not enough: one has to be male and the other female. bakaSex: the sexes at hand of a kind; bakaNeed: '' when a pair is there, else the sex to look for.
+const bakaSex=(f,young)=>['Jantan','Betina'].filter(s=>user.owned.some(id=>(young||!growOf(id))&&(growOf(id)?record(id).look:designOf(id))===f&&record(id).sex===s));
+const bakaNeed=(a,b,young)=>{const x=bakaSex(a,young),y=bakaSex(b,young);return x.length===1&&y.length===1&&x[0]===y[0]?x[0]==='Jantan'?'Betina':'Jantan':''};
+const bakaOwn=f=>{const s=bakaSex(f);return s.length>1?'✓ Ada sepasang':s.length?'✓ Ada '+sexIcon({sex:s[0]})+' '+s[0].toLowerCase():'Belum ada'};
+// Parents still wanted, as [kind, sex or '']: of pairs the player can read and has not solved.
+const bakaMiss=()=>{const out=new Map;for(const k of baka?.list||[]){if(k.found||k.a===undefined||k.b===undefined)continue;const need=bakaNeed(k.a,k.b,true);for(const f of [k.a,k.b])if(need)out.set(f,need);else if(!bakaSex(f,true).length&&!out.has(f)){const o=bakaSex(f===k.a?k.b:k.a,true);out.set(f,o.length===1?o[0]==='Jantan'?'Betina':'Jantan':'')}}return [...out]};
+window.bakaWant=s=>bakaMiss().filter(([f])=>[0,5].includes(rarity(f))&&!limitedFish.has(f)&&(!wildOnly(f)||groupsNow(s).includes(whenOf[f])));
+// Kinds that are a parent in a pair the player can read: of these Joran Atuk keeps a male and a female.
+window.bakaParent=f=>!!baka?.list.some(k=>k.a===f||k.b===f);
 function bakaBook(at=null){
  if(!baka){if(!me){show('Buku Baka','<p>Masuk dengan Google dulu untuk buka Buku Baka. Ikan awak ikut sekali.</p><button id="bkIn" class="gold">Masuk dengan Google</button><button id="bkBack">Kembali</button>');$('bkIn').onclick=()=>login();$('bkBack').onclick=breedMenu;return}notify('Sekejap, membuka buku...');return bakaLoad().then(d=>d?bakaBook(at):notify('Buku Baka tak dapat dibuka. Cuba lagi'))}
  const got=baka.list.filter(bakaHas).length;
- const able=k=>k.a!==undefined&&k.b!==undefined&&bakaMine(k.a)&&bakaMine(k.b),cell=k=>'<button data-bk="'+k.c+'" class="q'+rarity(k.c)+(k.found?'':k.tries||able(k)?' near':' dim')+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:k.tries?'Hampir!':able(k)?'Boleh cuba!':'?')+'</b></button>';
+ const both=k=>k.a!==undefined&&k.b!==undefined&&bakaMine(k.a)&&bakaMine(k.b),able=k=>both(k)&&!bakaNeed(k.a,k.b),cell=k=>'<button data-bk="'+k.c+'" class="q'+rarity(k.c)+(k.found?'':k.tries||able(k)?' near':' dim')+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:k.tries?'Hampir!':able(k)?'Boleh cuba!':both(k)?'Cari '+bakaNeed(k.a,k.b).toLowerCase():'?')+'</b></button>';
  show('Buku Baka · '+got+'/'+baka.list.length,'<div class="meter wide-meter"><i style="width:'+100*got/baka.list.length+'%"></i></div><p>Setiap ikan lahir daripada <b>satu pasangan khas</b>. Cari kedua-dua induk, kahwinkan, dan cuba nasib. Legendary dan Mythic ada seekor induk rahsia.</p>'
   +[5,1,2,3,4].map(r=>{const l=baka.list.filter(k=>rarity(k.c)===r);return l.length?'<h3 class="r'+r+'">'+ranks[r]+' · '+l.filter(bakaHas).length+'/'+l.length+'</h3><section class="bkGrid">'+l.map(cell).join('')+'</section>':''}).join('')
   +'<button id="bkBack">Kembali</button>'+(me?.admin&&user.owned.some(id=>user.records[id]?.uji)?'<button id="bkWipe">Uji: buang semua ikan ujian</button>':''));
@@ -37,11 +46,12 @@ function bakaBook(at=null){
  $('bkBack').onclick=breedMenu;if($('bkWipe'))$('bkWipe').onclick=bakaWipe
 }
 function bakaPage(c){
- const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined&&k.b!==undefined;
- const par=(f,h,s)=>'<figure>'+(f!==undefined?'<img '+(k.found||bakaMine(f)?'':'class="bkDark" ')+'alt="" src="thumb/'+(f+1)+'.webp"><b>'+catalog[f]+'</b><small class="'+(bakaMine(f)?'have':'')+'">'+(bakaMine(f)?'✓ Ada':'Belum ada')+'</small>':bakaShape(s)+'<b>?</b>')+bakaHint(h)+'</figure>';
+ const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined&&k.b!==undefined,need=known?bakaNeed(k.a,k.b):'';
+ const par=(f,h,s)=>'<figure>'+(f!==undefined?'<img '+(k.found||bakaMine(f)?'':'class="bkDark" ')+'alt="" src="thumb/'+(f+1)+'.webp"><b>'+catalog[f]+'</b><small class="'+(bakaMine(f)?'have':'')+'">'+bakaOwn(f)+'</small>':bakaShape(s)+'<b>?</b>')+bakaHint(h)+'</figure>';
  show(k.found?catalog[c]:'Ikan baka rahsia','<div class="bkPage"><div class="bkKid q'+r+(k.found?'':' dim')+'"><img alt="" src="fish/'+(c+1)+'.webp"><em class="r'+r+'">'+types[c]+'</em></div><div><q>'+esc(k.clue)+'</q><div class="bkPair">'+par(k.a,k.ha,k.sa)+'<i>×</i>'+par(k.b,k.hb,k.sb)+'</div>'
+  +(need?'<p class="bkNeed">'+sexIcon({sex:need})+' <b>Dua-dua '+(need==='Betina'?'jantan':'betina')+'. Cari seekor '+need.toLowerCase()+'.</b>'+(typeof pestaOpen==="function"&&pestaOpen()&&[k.a,k.b].some(pancingFish)?' Pancing '+catalog[[k.a,k.b].find(pancingFish)]+' sekali lagi di Joran Atuk, pasti dapat yang '+need.toLowerCase()+'.':'')+'</p>':'')
   +'<p>Peluang setiap anak: <b>'+k.pct+'%</b>'+(k.tries?'<br>Darah makin pekat: dah cuba '+k.tries+' kali.':'')+'</p><p class="bkWho">'+(k.who?'Ditemui oleh <b>'+esc(realName({name:k.who}))+'</b>'+(k.n>1?' · '+k.n+' pemain dah dapat':''):'Belum ada sesiapa jumpa. Jadi yang pertama!')+'</p></div></div>'
-  +(known?'<button id="bkUse" class="gold">Pilih pasangan ni</button>':'')+(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
+  +(known&&!need?'<button id="bkUse" class="gold">Pilih pasangan ni</button>':'')+(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
  $('bkBack').onclick=()=>bakaBook(c);if($('bkUse'))$('bkUse').onclick=()=>bakaUse(k);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
 }
 // Full grown: now everybody may know what it is.
@@ -70,7 +80,8 @@ function bakaUse(k){
  if(user.brood)return broodView();
  const of=(look,sex)=>user.owned.find(id=>designOf(id)===look&&record(id).sex===sex&&!mateProblem(id));
  for(const [x,y] of [[k.a,k.b],[k.b,k.a]]){const j=of(x,'Jantan'),b=of(y,'Betina');if(j!==undefined&&b!==undefined){mate={Jantan:j,Betina:b};return breedMenu()}}
- notify('Perlu seekor jantan dan seekor betina daripada pasangan ni, yang sihat dan tak berehat')
+ const gone=[k.a,k.b].find(f=>!bakaMine(f)),why=user.owned.filter(id=>[k.a,k.b].includes(designOf(id))).map(id=>[id,mateProblem(id)]).find(x=>x[1]);
+ notify(gone!==undefined?catalog[gone]+' belum ada':why?fishName(why[0])+': '+why[1]:'Perlu seekor jantan dan seekor betina daripada pasangan ni')
 }
 function breedEasy(of){
  const a=mate.Jantan,b=mate.Betina,ready=a!==undefined&&b!==undefined,poor=user.coins<BREED_COST;
