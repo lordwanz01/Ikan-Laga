@@ -65,7 +65,7 @@ function giftFishView(){
 }}
 
 // What is new, told once to players who know the game. Raise NEWS and change the text for the next one.
-const NEWS=6,knows=()=>!learning()&&(user.news||0)<NEWS;
+const NEWS=7,knows=()=>BAKA_OPEN&&!learning()&&(user.news||0)<NEWS;
 let newsTold=false; // one at a time, the next on another visit
 let newcomer=null; // whoever is in the tutorial when the save is ready meets the Arena by himself
 function newsView(){
