@@ -5,7 +5,7 @@ const GAME_LINK='https://ikan-laga.ikanlaga.workers.dev/';
 // Best first: rarity, then strength. One of each kind. Fish that are only sold count only with a number from the server.
 function bestFish(d){
  const nos=new Map((d.nos||[]).map(([f,no,of])=>[f,[no,of]])),by=new Map;if(d.siri)nos.set(PUSAKA,[d.siri]);
- for(const [look,power,main] of d.fish||[]){if(!catalog[look]||look===BABY||(supFish.includes(look)||look===PUSAKA)&&!nos.has(look))continue;const was=by.get(look);if(!was||main||(power||0)>was.power)by.set(look,{look,power:Math.max(power||0,was?.power||0),main:main||was?.main,no:nos.get(look)})}
+ for(const [look,power,main] of d.fish||[]){if(!catalog[look]||look===BABY||bakaFish(look)&&!BAKA_OPEN||(supFish.includes(look)||look===PUSAKA)&&!nos.has(look))continue;const was=by.get(look);if(!was||main||(power||0)>was.power)by.set(look,{look,power:Math.max(power||0,was?.power||0),main:main||was?.main,no:nos.get(look)})}
  for(const [look,no] of nos)if(!by.has(look)&&catalog[look])by.set(look,{look,power:70,no});
  return [...by.values()].sort((a,b)=>cardOrder.indexOf(rarity(a.look))-cardOrder.indexOf(rarity(b.look))||b.power-a.power)
 }
@@ -60,7 +60,7 @@ async function fishCard(o){
  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))
 }
 const CARD_BACK='ui/kad.webp',cardFramed=()=>!!cardPics[CARD_BACK];
-const shareText=o=>(o.rank!==undefined?'Baru dapat anak ikan '+ranks[o.rank].toUpperCase()+' di Sawah Padi! Agak-agak dia jadi ikan apa? 👀':o.look===PUSAKA?'Aku buka peti harta dan dapat '+catalog[o.look]+(o.no?' '+noText(...o.no):''):o.no&&pancingFish(o.look)?'Aku pancing MYTHIC '+catalog[o.look]+' '+noText(...o.no):pancingFish(o.look)?'Aku pancing '+types[o.look].toUpperCase()+' '+catalog[o.look]+' di Joran Atuk':o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+(o.rank!==undefined?' 🐟 Main Ikan Laga, percuma: ':' dalam Ikan Laga! 🐟 Main percuma: ');
+const shareText=o=>(o.rank!==undefined?'Baru dapat anak ikan '+ranks[o.rank].toUpperCase()+' di Sawah Padi! Agak-agak dia jadi ikan apa? 👀':o.look===PUSAKA?'Aku buka peti harta dan dapat '+catalog[o.look]+(o.no?' '+noText(...o.no):''):o.no&&pancingFish(o.look)?'Aku pancing MYTHIC '+catalog[o.look]+' '+noText(...o.no):bakaFish(o.look)?'Aku biak ikan dan dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:pancingFish(o.look)?'Aku pancing '+types[o.look].toUpperCase()+' '+catalog[o.look]+' di Joran Atuk':o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+(o.rank!==undefined?' 🐟 Main Ikan Laga, percuma: ':' dalam Ikan Laga! 🐟 Main percuma: ');
 // Threads makes a picture of the link by itself.
 const threadsLink=o=>'https://www.threads.net/intent/post?text='+encodeURIComponent(shareText(o))+'&url='+encodeURIComponent(GAME_LINK);
 // The picture is made first, because a phone opens its share sheet only straight after a tap.

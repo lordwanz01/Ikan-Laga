@@ -219,8 +219,40 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Kelopak Raya",[0,0,1016,913,true]],
  ["Taring Naga",[0,0,1016,999,false]],
  ["Api Unggun",[0,0,1016,986,true]],
- ["Bunga Api",[0,0,1016,998,false]]];
-const KINDS=130,KAIL=80,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL;
+ ["Bunga Api",[0,0,1016,998,false]],
+ // Buku Baka (baka.js): only born from a secret pair.
+ ["Senja Kampung",[0,0,1016,730,true]],
+ ["Nila Berhias",[0,0,1016,770,true]],
+ ["Puteri Kuning",[0,0,1016,789,false]],
+ ["Bunga Rampai",[0,0,1016,735,false]],
+ ["Harimau Malam",[0,0,1016,743,true]],
+ ["Percik Bara",[0,0,1016,720,false]],
+ ["Naga Batik",[0,0,1016,712,false]],
+ ["Kunyit Emas",[0,0,1016,692,false]],
+ ["Belang Rimba",[0,0,1016,689,false]],
+ ["Pelangi Pagi",[0,0,1016,720,true]],
+ ["Nila Pekat",[0,0,1016,656,false]],
+ ["Ungu Diraja",[0,0,1016,678,true]],
+ ["Layang Pagi",[0,0,1016,763,true]],
+ ["Arang Bertuah",[0,0,1016,740,false]],
+ ["Bintang Paya",[0,0,1016,659,true]],
+ ["Muka Salji",[0,0,1016,740,true]],
+ ["Kelip Malam",[0,0,1016,707,true]],
+ ["Merah Putih",[0,0,1016,685,false]],
+ ["Kipas Puteri",[0,0,1016,965,false]],
+ ["Api Nila",[0,0,1016,724,true]],
+ ["Bara Laut",[0,0,1016,716,false]],
+ ["Kesumba Raya",[0,0,1016,683,true]],
+ ["Gajah Awan",[0,0,1016,741,true]],
+ ["Sutera Putih",[0,0,1016,830,true]],
+ ["Panji Biru",[0,0,1016,701,true]],
+ ["Perak Berapi",[0,0,1016,698,true]],
+ ["Pucuk Pisang",[0,0,1016,731,true]],
+ ["Api Purba",[0,0,1016,967,true]],
+ ["Naga Liar",[0,0,1016,666,false]],
+ ["Raja Sehari",[0,0,1016,690,true]],
+ ["Tebuan Tanah",[0,0,1016,763,true]]];
+const KINDS=130,KAIL=80,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL,BAKA1=KINDS+KAIL,BAKA=31,bakaFish=id=>id>=BAKA1&&id<BAKA1+BAKA;
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
@@ -251,7 +283,7 @@ function choose(i){
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
-  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))?'Joran Atuk':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
+  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))?'Joran Atuk':bakaFish(designOf(id))?'Buku Baka':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
   cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();
