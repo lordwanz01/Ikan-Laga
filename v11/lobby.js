@@ -62,7 +62,8 @@ function list(){
  };
  // Common first, Mythic last.
  const rows=[0,5,1,2,3,4].map(k=>{const l=all.filter(i=>rarity(i)===k);return l.length?'<h3 class="r'+k+'">'+ranks[k]+' · '+l.filter(i=>seen.has(i)).length+'/'+l.length+'</h3><section class="grid">'+l.map(card).join('')+'</section>':''}).join('');
- show('Koleksi · '+n+'/'+all.length,'<div class="meter wide-meter"><i style="width:'+100*n/all.length+'%"></i></div>'+homeBred()+rows);
+ show('Koleksi · '+n+'/'+all.length,'<div class="meter wide-meter"><i style="width:'+100*n/all.length+'%"></i></div>'+(user.owned.filter(id=>!growOf(id)).length>3?'<button id="koGo" class="gold">Kongsi koleksi</button>':'')+homeBred()+rows);
+ if($('koGo'))$('koGo').onclick=()=>shareAll(list);
  window.ownerAll?.();
  for(const b of $('inside').querySelectorAll('[data-id]'))b.onclick=()=>{
   const i=+b.dataset.id;if(user.owned.includes(i))return viewFish(i);
