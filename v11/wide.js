@@ -140,7 +140,7 @@ function slots(){
  $('upgrade').onclick=()=>{if(user.coins<250||user.slots>=MAX_SLOTS)return;user.slots++;user.coins-=250;save();slots()};
  $('mine').onclick=()=>openRack()
 }
-const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15],['vitamin','Vitamin',1,150]];
+const supplies=[['food','Pelet (bungkus 5 biji)',5,20],['medicine','Ubat',2,40],['toy','Mainan',3,15],['vitamin','Vitamin',1,300]];
 const goods=[['bowl','Pelet','Makanan ikan','bungkus'],['medicine','Ubat','Untuk ikan sakit','botol'],['mirror','Cermin','Untuk ikan bosan','keping'],['vitamin','Vitamin','Anak ikan cepat besar','botol']];
 function decay(r){
  const hours=Math.max(0,Math.floor((Date.now()-r.last)/3600000));
