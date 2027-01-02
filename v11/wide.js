@@ -147,9 +147,13 @@ function decay(r){
  if(hours){if(!r.grow)r.food=Math.max(0,r.food-hours*4);r.joy=Math.max(0,r.joy-hours*2);for(const k of ['shine','vigor','ripe'])if(r[k])r[k]=Math.max(0,r[k]-hours*2);r.health=Math.max(15,r.health-Math.max(0,hours-2)*(r.food<25&&!r.grow?2:0));r.last+=hours*3600000;save()}
 }
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.look]))*15)+(types[x.look]==='Mythic'?2000:0);
-const fishValue=id=>Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
+// Fish of Joran Atuk go for a small fixed price (by rarity, in the order of ranks), or catching and selling would beat everything else.
+const JORAN_VALUE=[20,50,90,200,0,30];
+const fishValue=id=>pancingFish(designOf(id))?JORAN_VALUE[rarity(id)]:Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
-const kept=id=>!!record(id).no||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id));
+const kept=id=>!!record(id).no||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id))&&(rarity(id)===4||!!record(id).siri);
+// Before they leave: the free tank each came with goes too, and the next one of the kind that bites is kept again (kailStock).
+function joranSold(ids){for(const id of ids){const look=designOf(id);if(growOf(id)||!pancingFish(look))continue;user.slots=Math.max(3,user.slots-1);if(user.pancing&&!user.owned.some(n=>!ids.includes(n)&&designOf(n)===look))(user.pancing.sold??={})[look-KINDS]=1}}
 // Selling many at once: grown fish only, by rarity and then by kind, the strongest of a kind first. One fish always stays, and the rare ones ask twice.
 const sellable=id=>!growOf(id)&&!kept(id);
 let sellTab=-1;
@@ -170,18 +174,18 @@ function sellView(back=null,done=0){
  $('sellGo').onclick=()=>{
   if(!sure){const rare=[...pick].filter(id=>step(rarity(id))>=2).length;sure=true;sfx(rare?'no':'tap');$('sellGo').textContent=(rare?'Ada '+rare+' ikan Epic ke atas! ':'')+'Tekan sekali lagi untuk jual';return}
   const out=[...pick].filter(id=>user.owned.includes(id)&&sellable(id));if(!out.length||user.owned.length-out.length<1)return;
-  const sum=out.reduce((n,id)=>n+fishValue(id),0);user.owned=user.owned.filter(id=>!pick.has(id)||!out.includes(id));for(const id of out)delete user.records[id];user.coins+=sum;
+  const sum=out.reduce((n,id)=>n+fishValue(id),0);joranSold(out);user.owned=user.owned.filter(id=>!pick.has(id)||!out.includes(id));for(const id of out)delete user.records[id];user.coins+=sum;
   if(!user.owned.includes(user.fish)){user.fish=user.owned[0];choose(user.fish)}
   save();sfx('coin');if(typeof rackOn!=='undefined'&&rackOn)drawRack();sellView(back,sum)
  };
 }
 function sell(id,back=care){
  const price=fishValue(id);
- show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p><button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
+ show('Jual '+fishName(id)+'?','<p>Awak akan dapat '+price+' syiling. Rekod ikan ini akan dipadam dan tidak boleh dikembalikan.</p>'+(pancingFish(designOf(id))?'<p><b>Ikan Joran Atuk:</b> tangki percuma dia ikut pergi. Album tetap dikira, dan kalau awak pancing dia lagi, dia masuk akuarium semula.</p>':'')+'<button id="sellYes">Jual · '+price+' syiling</button><button id="sellNo">Batal</button>');
  $('sellNo').onclick=back;
  $('sellYes').onclick=()=>{
   if(user.owned.length<2||!user.owned.includes(id)||kept(id))return;
-  user.owned=user.owned.filter(n=>n!==id);user.coins+=price;delete user.records[id];
+  joranSold([id]);user.owned=user.owned.filter(n=>n!==id);user.coins+=price;delete user.records[id];
   viewFish(user.owned[0]);notify('Ikan dijual　+'+price+' syiling')
  }
 }

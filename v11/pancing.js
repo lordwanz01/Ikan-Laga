@@ -86,7 +86,7 @@ const kailFish=[
  ['Api Unggun',5,13,20,10,12.4,2,'058','MAK AI! API UNGGUN! Terbakar joran atuk!'],
  ['Bunga Api',5,13,20,10,12.4,2,'061','MAK AI! BUNGA API! Meletup lubuk ni!'],
  ['Selipar Jepun',0,150,400,22,29,-1,'','Mana lagi sebelah? Ini selipar atuk dulu!']];
-const JUNK=kailFish.length-1,kailIn=m=>kailFish.filter(f=>f[6]===m).length,TRIAL=kailFish.map(f=>f[7]+f[1]).join(''),kailPay=[3,6,14,40,150,600]; // what one sold fish of each rank brings
+const JUNK=kailFish.length-1,kailIn=m=>kailFish.filter(f=>f[6]===m).length,TRIAL=kailFish.map(f=>f[7]+f[1]).join(''),kailPay=[6,12,28,80,300,1200]; // what one sold fish of each rank brings
 // The three maps: name, chance of each rank in parts of a thousand (the Mythic only bites the last rod), what is said on arrival
 const kailMaps=[['Jeti Kampung',[620,280,100,0,0,0],'Sungai kampung atuk. Mula di sini dulu!'],['Tasik Berkabus',[470,300,180,50,0,0],'Sini baru ada ikan EPIC!'],['Lubuk Purba',[390,290,215,88,10,2],'Orang lama kata, ada LEGENDARY dalam ni…']];
 // The rods, bought in this order: name, price, luck, how wide the bar is, how much of the waiting is left, colours of the wood
@@ -126,9 +126,10 @@ function kailLink(){
  if(!kailLive()&&user[k].list!==TRIAL){kailBest=user[k];kailWipe();kailBest.list=TRIAL}if(user[k]!==kailBest){kailBest=user[k];for(const [n,v] of Object.entries(kailFresh()))kailBest[n]??=v}
 }
 const kailSave=()=>{user[kailKey()]=kailBest;save()};
-// Every kind in the album has one grown fish in the aquarium, with a tank of its own. As strong as a wild one of its rank; never sold, and bred only with an ordinary fish (breed.js).
+// Every kind in the album has one grown fish in the aquarium, with a tank of its own. As strong as a wild one of its rank; bred only with an ordinary fish (breed.js).
+// A player may sell it (joranSold in wide.js): kailBest.sold keeps it out until the same kind bites again. The album still counts it.
 function kailStock(){
- let n=0;for(const k in kailBest.fish){const i=+k,f=kailFish[i],look=KINDS+i;if(i>=JUNK||user.owned.some(id=>designOf(id)===look))continue;const s=[0,.5,1,2,3,4][f[1]],gene=()=>clamp(Math.round(45+s*6+Math.random()*14),30,80),b=kailBest.fish[i];
+ let n=0;for(const k in kailBest.fish){const i=+k,f=kailFish[i],look=KINDS+i;if(i>=JUNK||kailBest.sold?.[i]||user.owned.some(id=>designOf(id)===look))continue;const s=[0,.5,1,2,3,4][f[1]],gene=()=>clamp(Math.round(45+s*6+Math.random()*14),30,80),b=kailBest.fish[i];
   const id=adopt({look,sex:Math.random()<.5?'Jantan':'Betina',hpG:gene(),atkG:gene(),quiet:true});Object.assign(user.records[id],{wild:kailMaps[f[6]][0],weight:+b.kg.toFixed(2),length:+(b.cm||f[4]).toFixed(1)});if(b.no)user.records[id].siri=b.no;if(!kailLive())user.records[id].uji=1;user.slots=Math.min(MAX_SLOTS,user.slots+1);n++}
  if(n)save();return n
 }
@@ -207,7 +208,7 @@ function kailLand(K,rnd=Math.random){
  if(i<JUNK){const top=!kailBest.top||s.kg>kailBest.top.g;if(top)kailBest.top={fish:i,g:+s.kg.toFixed(2),cm:+s.cm.toFixed(1)};if(top||kailFish[i][1]>3||kailFish[i][1]===3&&!old)pestaCatch(i,s.kg,s.cm).then(n=>{if(!n)return;const was=kailNo();kailBest.place=n;if(pesta)pesta.mine={n,fish:kailBest.top.fish,g:kailBest.top.g};kailRival.seen=n;if(top&&n<=10&&(!was||n<was)&&K===KL)K.rise=n})}
  // The one in the aquarium is always the heaviest of its kind so far.
  if(old&&i<JUNK&&K.news.best)for(const id of user.owned)if(designOf(id)===KINDS+i&&user.records[id])Object.assign(user.records[id],{weight:+s.kg.toFixed(2),length:+s.cm.toFixed(1)});
- kailSave();if(!old)kailStock();
+ const again=!!kailBest.sold?.[i];if(again)delete kailBest.sold[i];kailSave();if(!old||again)kailStock();
  K.rich=!!next&&was<next[1]&&kailBest.coins>=next[1]?next[0]:null;
  K.beat=0;K.fp=null;K.growl=0;K.age=0;K.flap=0;kailTo(K,'naik');kailTouch(K,K.float.x,K.float.y);K.events.push('naik');K.quip=gift?['Bonus '+gate+' balingan! +'+gift+' syiling',5]:[K.news.best&&rnd()<.5?'Pecah rekod sendiri! Power!':kailFish[i][8],5];if(kailFish[i][1]<3)kailSay(K,...K.quip)
 }
@@ -258,7 +259,7 @@ function kailMisi(){
 }
 function kailAlbum(){
  const n=kailMaps.reduce((a,_,m)=>a+kailGot(m),0);
- kailWin('Album Pancing · '+n+'/'+KAIL,kailGiant()+kailRoad()+'<p>Ikan pertama setiap jenis masuk akuarium, boleh berlaga dan jadi induk. Yang sama selepas itu terus dijual. Tekan ikan untuk tengok dia.</p>'+kailMaps.map((M,m)=>'<h3>'+M[0]+' · '+kailGot(m)+'/'+kailIn(m)+'</h3><section class="klGrid">'+kailFish.map((f,i)=>{if(f[6]!==m)return '';const b=kailBest.fish[i]||window.ownerAll&&user.tried?.includes(KINDS+i)&&{uji:1},st='style="--k:'+kailInk[f[1]]+';--c:'+kailDeep[f[1]]+'99'+(b?';cursor:pointer':'')+'"';return b?'<div data-ka="'+i+'" role="button" tabindex="0" class="klCard" '+st+'><img alt="" src="thumb/'+(KINDS+1+i)+'.webp"><b>'+f[0]+'</b><span>'+(b.uji?'Percubaan':b.no?noText(b.no):kailKg(b.kg)+' · '+b.n+'x')+'</span></div>':'<div class="klCard no" '+st+'><strong>?</strong><b>'+kailRank[f[1]]+'</b></div>'}).join('')+'</section>').join('')+'<button id="klOk" class="gold">Sambung</button>');$('klOk').onclick=()=>panel.close();
+ kailWin('Album Pancing · '+n+'/'+KAIL,kailGiant()+kailRoad()+'<p>Ikan pertama setiap jenis masuk akuarium, boleh berlaga dan jadi induk. Yang sama selepas itu terus dijual. Ikan dalam akuarium boleh dijual, album tetap dikira. Tekan ikan untuk tengok dia.</p>'+kailMaps.map((M,m)=>'<h3>'+M[0]+' · '+kailGot(m)+'/'+kailIn(m)+'</h3><section class="klGrid">'+kailFish.map((f,i)=>{if(f[6]!==m)return '';const b=kailBest.fish[i]||window.ownerAll&&user.tried?.includes(KINDS+i)&&{uji:1},st='style="--k:'+kailInk[f[1]]+';--c:'+kailDeep[f[1]]+'99'+(b?';cursor:pointer':'')+'"';return b?'<div data-ka="'+i+'" role="button" tabindex="0" class="klCard" '+st+'><img alt="" src="thumb/'+(KINDS+1+i)+'.webp"><b>'+f[0]+'</b><span>'+(b.uji?'Percubaan':b.no?noText(b.no):kailKg(b.kg)+' · '+b.n+'x')+'</span></div>':'<div class="klCard no" '+st+'><strong>?</strong><b>'+kailRank[f[1]]+'</b></div>'}).join('')+'</section>').join('')+'<button id="klOk" class="gold">Sambung</button>');$('klOk').onclick=()=>panel.close();
  for(const e of $('inside').querySelectorAll('[data-ka]'))e.onclick=()=>{const id=user.owned.find(id=>designOf(id)===KINDS+ +e.dataset.ka);if(id===undefined)return;kailClose();viewFish(id)}
 }
 // Champions and badges. The board itself opens with the event.
