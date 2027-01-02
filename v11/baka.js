@@ -1,7 +1,7 @@
 // Buku Baka: fish that are only born from one secret pair (server/baka.sql). The pairs are on the server and never in this code: the book shows a clue,
 // and for each parent its rarity, where to look and its tail. A pair that was tried once (right or born) stays written in the book.
 // BAKA_OPEN: false while only the owner tries it; the server has its own switch (ikan_baka_cfg.open).
-const BAKA_OPEN=false,bakaFrom={sawah:'Sawah',joran:'Joran Atuk',biak:'Pembiakan'};
+const BAKA_OPEN=true,bakaFrom={sawah:'Sawah',joran:'Joran Atuk',biak:'Pembiakan'};
 let baka=null,bakaSure=null;window.bakaOn=BAKA_OPEN; // bakaOn: the plain breeding screens; the book itself needs a login
 async function bakaLoad(){
  if(!NET||!me||!(BAKA_OPEN||me.admin))return null;
