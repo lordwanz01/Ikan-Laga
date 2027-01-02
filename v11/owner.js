@@ -101,5 +101,5 @@
   const grown=r=>{const f=some(r);sfx('found4');show('Warna penuh!','<img class="big grown q'+r+'" alt="" src="fish/'+(f+1)+'.webp"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[f]+'</b>!</p><button id="stShare" class="gold">Kongsi</button><button id="stBack">Kembali</button>');$('stShare').onclick=()=>shareView({look:f,power:72},shareTest);$('stBack').onclick=shareTest};
   show('Uji butang Kongsi','<p>Hanya owner nampak. Tekan satu, lepas tu tekan <b>Kongsi</b>. Tiada ikan, syiling atau pengumuman yang berubah.</p>'+l.map(([t],i)=>'<button data-st="'+i+'" class="gold">'+t+'</button>').join(''));for(const b of $('inside').querySelectorAll('[data-st]'))b.onclick=()=>l[+b.dataset.st][1]()
  };
- window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['Uji butang Kongsi',shareTest],['UJIAN',testMenu],['Pilih ikan Joran Atuk',()=>pilihIkan()]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
+ window.ownerButtons=()=>{for(const [t,f] of [['Panel owner',panelView],['Uji butang Kongsi',shareTest],['Uji ikan giant',()=>moyangTest()],['UJIAN',testMenu],['Pilih ikan Joran Atuk',()=>pilihIkan()]]){const b=document.createElement('button');b.className='gold';b.textContent=t;b.onclick=f;$('inside').append(b)}}
 }

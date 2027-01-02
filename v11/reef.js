@@ -251,8 +251,10 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Api Purba",[0,0,1016,967,true]],
  ["Naga Liar",[0,0,1016,666,false]],
  ["Raja Sehari",[0,0,1016,690,true]],
- ["Tebuan Tanah",[0,0,1016,763,true]]];
-const KINDS=130,KAIL=80,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL,BAKA1=KINDS+KAIL,BAKA=31,bakaFish=id=>id>=BAKA1&&id<BAKA1+BAKA;
+ ["Tebuan Tanah",[0,0,1016,763,true]],
+ // The giant of Joran Atuk (moyang.js): for whoever fills the whole album.
+ ["Moyang Atuk",[0,0,1016,728,false]]];
+const KINDS=130,KAIL=80,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL,BAKA1=KINDS+KAIL,BAKA=31,bakaFish=id=>id>=BAKA1&&id<BAKA1+BAKA,MOYANG=BAKA1+BAKA;
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
@@ -283,7 +285,7 @@ function choose(i){
   active=id;phase=0;pan=py=0;blend=+focus;
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
-  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))?'Joran Atuk':bakaFish(designOf(id))?'Buku Baka':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
+  $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))||designOf(id)===MOYANG?'Joran Atuk':bakaFish(designOf(id))?'Buku Baka':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
   cv.setAttribute('aria-label','Ikan laga '+fishName(id));
   $('hint').textContent=focus?'Seret ikan · Cubit untuk zum':'Cubit untuk zum · Sentuh air untuk riak';
   syncLobby();

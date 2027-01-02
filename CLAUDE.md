@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v373: Moyang Atuk, fish 242 (MOYANG, `moyang.js`), the giant for all 80 kinds of Joran Atuk. Owner only (Panel owner, Uji ikan giant) until MOYANG_OPEN; the server function ikan_kail_giant is not written yet. `isRaja` is Raja Lubuk alone, `isGiant` both.
 - v372: Joran Atuk pays double (`kailPay`); its fish (not Mythic) can be sold for a small price (`JORAN_VALUE`, `joranSold`): the free tank goes with them, `user.pancing.sold` keeps them out until the kind bites again.
 - v371: Buku Baka open to all.
 - v370: book closed again until the server part (names, push pace, ikan_baka_cfg.open) is approved; then BAKA_OPEN=true. NEWS=7 is its window.

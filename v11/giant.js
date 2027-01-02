@@ -2,7 +2,7 @@
 // (tankStep in feed.js): to the left, to the right, with a quick flip. Touched, it turns its head to the player and opens its gills.
 // Only two pictures, both the owner's drawings: 130.webp from the side and 130f.webp from the front (cut by work/gf.py). The side picture is bent into
 // the front one by the graphics chip; 130f.json tells how every point travels. Facing right both are mirrored.
-const GIANT=129,BIG=1.35,isGiant=id=>designOf(id)===GIANT&&!growOf(id);
+const GIANT=129,BIG=1.35,isRaja=id=>designOf(id)===GIANT&&!growOf(id),isGiant=id=>isRaja(id)||designOf(id)===MOYANG&&!growOf(id); // Moyang Atuk swims like him but has no front picture: touched, it darts round (act 'pusing')
 const GA={box:null}; // where it is on the glass, for touches
 // x, y: place, in parts of `side`; dir -1 swims left; face: the flip on its way; swim: the clock of its fins; u: how far it has turned to the player; g: the gills
 const gNew=()=>({x:0,y:0,vx:0,vy:0,tx:0,ty:0,idle:0,dir:-1,face:-1,tilt:0,swim:0,act:'',age:0,u:0,g:0});let GS=gNew();
@@ -64,11 +64,12 @@ function flareStep(dt){
  if(a<F.hold){G.u=.45*e(a/F.turn)+.55*clamp(a/F.turn,0,1);const s=a-F.turn*.62;G.g=s<0?-GH:-GH*Math.exp(-6.5*s)*cos(12*s)*1.1+.05*e(s*3)}
  else{const s=a-F.hold;G.g=.05-(.05+GH)*e(s/.3);G.u=1-.45*e((s-.12)/F.back)-.55*clamp((s-.12)/F.back,0,1);if(s>F.back+.12){G.act='';G.u=0}}
 }
-function giantTouch(loud=true){if(GS.act||!flareLoad())return false;GS.act='flare';GS.age=0;GS.u=0;GS.g=-GH;if(loud)sfx('flare');return true}
+function giantTouch(loud=true){if(GS.act)return false;if(!isRaja(active)&&!panel.open){GS.act='pusing';GS.age=0;GS.turns=0;if(loud)sfx('splash');return true}if(!flareLoad())return false;GS.act='flare';GS.age=0;GS.u=0;GS.g=-GH;if(loud)sfx('flare');return true}
 // One moment of its life. lim: how far from the middle it may swim, in parts of side; 0 keeps it in place.
 function giantStep(dt,lim){
- const G=GS;flareLoad();let tx=0,ty=0;
- if(G.act){flareStep(dt);tx=G.x;ty=G.y}
+ const G=GS;if(isRaja(active)||panel.open)flareLoad();let tx=0,ty=0;
+ if(G.act==='pusing'){const n=Math.floor((G.age+=dt)/.42);if(n>G.turns){G.turns=n;G.dir=-G.dir}G.swim+=dt*2.2;tx=G.x;ty=G.y-.02*sin(G.age*7);if(n>=4)G.act=''}
+ else if(G.act){flareStep(dt);tx=G.x;ty=G.y}
  else if(lim){
   if(Math.hypot(G.tx-G.x,G.ty-G.y)<.03||(G.idle-=dt)<0){G.idle=9;const to=G.x>0||!G.x&&G.dir<0?-1:1;G.tx=to*lim*(.7+Math.random()*.3);G.ty=(Math.random()-.5)*.05}
   tx=G.tx;ty=G.ty;if(Math.abs(tx-G.x)>.04)G.dir=tx<G.x?-1:1
@@ -81,7 +82,7 @@ const giantOut=document.createElement('canvas');giantOut.width=giantOut.height=1
 // The fish round the origin; side = the box that pose() fills; left = its side picture as normalise() leaves it.
 function giantAt(ctx,side,px,left){
  const G=GS;ctx.save();ctx.scale(-(Math.abs(G.face)<.12?.12*Math.sign(G.face||1):G.face),1);ctx.rotate(-G.tilt);
- if(G.act&&GB.gl)flareDraw(ctx,side,G.swim);else{pose(left,giantOut.getContext('2d'),G.swim,6,px);ctx.drawImage(giantOut,-side/2,-side/2,side,side)}
+ if(G.act==='flare'&&GB.gl)flareDraw(ctx,side,G.swim);else{pose(left,giantOut.getContext('2d'),G.swim,6,px);ctx.drawImage(giantOut,-side/2,-side/2,side,side)}
  ctx.restore()
 }
 let ggWho='';
