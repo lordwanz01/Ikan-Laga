@@ -4,7 +4,7 @@ const EGG=120000,FRY=180000,REST=600000,BREED_COST=50,BABY_COINS=20;
 const strength=r=>Math.round((r.hpG+r.atkG)/2);
 const minutes=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const genes=id=>{const r=record(id),base=Math.round(50+step(rarity(id))*5);return {hpG:r.hpG??base,atkG:r.atkG??base,gen:r.gen||1}};
-let mate={};
+let mate={},mateLast='Jantan';
 function broodStage(){
  const b=user.brood;if(!b)return null;
  const past=Date.now()-b.at;
@@ -13,19 +13,23 @@ function broodStage(){
 // What each child can become, in percent. The menu shows exactly this and makeBaby() draws from it.
 // Parents of one rarity: 45 each. Otherwise the plainer parent 65, the rarer 25. Always 10 for a surprise.
 const LUCKY=10,LUCKY_ODDS=[30,30,0,0,0,40]; // surprise by rarity, in the order of ranks. Epic and Legendary have to be found in the rice field.
+// A fish of Joran Atuk (pancingFish) marries an ordinary one. The young are ordinary kinds, so its own kind can only be caught; they get its blood (+BLOOD strength).
+// -1 stands for any ordinary Rare fish: a rarer parent than that is not simply copied.
+const BLOOD=3,ofPancing=id=>pancingFish(designOf(id));
 function breedOdds(a,b){
+ if(ofPancing(a)!==ofPancing(b)){const [o,p]=ofPancing(a)?[b,a]:[a,b],s=step(rarity(o));return s<2?[[designOf(o),100-LUCKY]]:s>step(rarity(p))?[[designOf(o),25],[-1,65]]:[[designOf(o),45],[-1,45]]}
  const [x,y]=[a,b].map(designOf);if(x===y)return [[x,100-LUCKY]];
  const d=step(rarity(a))-step(rarity(b));return d?[[x,d<0?65:25],[y,d<0?25:65]]:[[x,45],[y,45]]
 }
 // One child: average of both parents plus luck. All hatch small and see-through and must be raised.
 function makeBaby(a,b,rnd=Math.random){
- const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3,mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
- const odds=breedOdds(a,b),k=pick([...odds.map(o=>o[1]),LUCKY],rnd),look=odds[k]?odds[k][0]:randomLook(LUCKY_ODDS,rnd);
+ const ga=genes(a),gb=genes(b),crown=[a,b].filter(id=>record(id).medals?.[0]).length*3+(ofPancing(a)||ofPancing(b)?BLOOD:0),mix=k=>clamp(Math.round((ga[k]+gb[k])/2+rnd()*14-5+crown),30,100);
+ const odds=breedOdds(a,b),k=pick([...odds.map(o=>o[1]),LUCKY],rnd),look=!odds[k]?randomLook(LUCKY_ODDS,rnd):odds[k][0]<0?randomLook([0,1,0,0,0,0],rnd):odds[k][0];
  return {look,grow:true,sex:rnd()<.5?'Jantan':'Betina',hpG:mix('hpG'),atkG:mix('atkG'),gen:Math.max(ga.gen,gb.gen)+1}
 }
 function mateProblem(id){
  const r=record(id);
- return growProblem(id)||(types[designOf(id)]==='Mythic'?'Mythic tak boleh biak':giftFish.has(designOf(id))?'Ikan hadiah, tak boleh biak':hartaFish(designOf(id))?'Ikan harta, tak boleh biak':pancingFish(designOf(id))?'Ikan pancing, tak boleh biak':limitedFish.has(designOf(id))?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
+ return growProblem(id)||(types[designOf(id)]==='Mythic'?'Mythic tak boleh biak':giftFish.has(designOf(id))?'Ikan hadiah, tak boleh biak':hartaFish(designOf(id))?'Ikan harta, tak boleh biak':limitedFish.has(designOf(id))&&!ofPancing(id)?'Limited, tak boleh biak':'')||(r.rest>Date.now()?'Rehat '+minutes(r.rest-Date.now()):r.food<50?'Lapar':r.health<60?'Perlu rawatan':'')
 }
 function breedMenu(){
  if(!user.owned.length)return confirmFish(requested);
@@ -36,24 +40,26 @@ function breedMenu(){
   const ok=of(sex).filter(id=>!mateProblem(id));
   if(!ok.includes(mate[sex]))mate[sex]=ok.includes(user.fish)?user.fish:ok[0]
  }
+ // Two fish of Joran Atuk make no pair: the one chosen last stays, the other becomes an ordinary one.
+ if(['Jantan','Betina'].every(s=>mate[s]!==undefined&&ofPancing(mate[s]))){const o=mateLast==='Jantan'?'Betina':'Jantan';mate[o]=of(o).find(id=>!mateProblem(id)&&!ofPancing(id))}
  const missing=['Jantan','Betina'].find(sex=>!of(sex).length);
  if(missing){
   show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.</p><button id="toShop">Pergi ke kedai</button>');
   $('toShop').onclick=shopView;return
  }
- const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'<span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span> · Kekuatan '+strength(genes(id)))+'</em></span></button>'};
+ const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'<span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span>'+(ofPancing(id)?' · Joran Atuk':'')+' · Kekuatan '+strength(genes(id)))+'</em></span></button>'};
  const ready=mate.Jantan!==undefined&&mate.Betina!==undefined,poor=user.coins<BREED_COST;
  const a=mate.Jantan,b=mate.Betina,extra=ready?extraYoung(a,b):0,sum=LUCKY_ODDS.reduce((n,v)=>n+v,0);
- const odds=ready?'<b class="oddsTitle">Peluang setiap anak</b><div class="odds">'+breedOdds(a,b).sort((m,n)=>n[1]-m[1]).map(([look,p])=>'<div class="q'+ranks.indexOf(types[look])+'"><img alt="" src="thumb/'+(look+1)+'.webp"><span><b>'+p+'%</b>'+catalog[look]+'<em class="r'+ranks.indexOf(types[look])+'">'+types[look]+'</em></span></div>').join('')+'<div class="luck">'+icon('gift')+'<span><b>'+LUCKY+'%</b>Kejutan<em>Ikan rawak</em></span></div></div><p class="luckLine">Kejutan: '+[0,5,1,2,3,4].filter(k=>LUCKY_ODDS[k]).map(k=>'<span class="r'+k+'">'+ranks[k]+' '+LUCKY*LUCKY_ODDS[k]/sum+'%</span>').join(' · ')+'</p>':'<p>Pilih seekor jantan dan seekor betina yang sihat dan kenyang.</p>';
+ const odds=ready?'<b class="oddsTitle">Peluang setiap anak</b><div class="odds">'+breedOdds(a,b).sort((m,n)=>n[1]-m[1]).map(([look,p])=>look<0?'<div class="q1">'+icon('gift')+'<span><b>'+p+'%</b>Ikan biasa rawak<em class="r1">Rare</em></span></div>':'<div class="q'+ranks.indexOf(types[look])+'"><img alt="" src="thumb/'+(look+1)+'.webp"><span><b>'+p+'%</b>'+catalog[look]+'<em class="r'+ranks.indexOf(types[look])+'">'+types[look]+'</em></span></div>').join('')+'<div class="luck">'+icon('gift')+'<span><b>'+LUCKY+'%</b>Kejutan<em>Ikan rawak</em></span></div></div><p class="luckLine">Kejutan: '+[0,5,1,2,3,4].filter(k=>LUCKY_ODDS[k]).map(k=>'<span class="r'+k+'">'+ranks[k]+' '+LUCKY*LUCKY_ODDS[k]/sum+'%</span>').join(' · ')+'</p>'+(ofPancing(a)||ofPancing(b)?'<p class="luckLine"><b>Darah ikan pancing:</b> kekuatan anak +'+BLOOD+'. Anak lahir sebagai ikan biasa.</p>':''):'<p>Pilih seekor jantan dan seekor betina yang sihat dan kenyang.'+(['Jantan','Betina'].some(s=>mate[s]!==undefined&&ofPancing(mate[s]))?' <b>Ikan pancing perlu pasangan ikan biasa.</b>':'')+'</p>';
  show('Pembiakan',odds+'<div class="mateRow"><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan · '+BREED_COST+icon('coin'))+'</button><p>Dapat 1 hingga 3 anak'+(extra?', tambah '+extra:'')+'. Anak lahir kecil, besarkan untuk tahu dia ikan apa.</p></div><div class="pairs">'+['Jantan','Betina'].map(sex=>'<section><b>'+icon(sex==='Jantan'?'male':'female')+sex+'</b>'+of(sex).map(card).join('')+'</section>').join('')+'</div><p>Beri induk cacing sutera sampai Sedia biak '+RIPE+'% untuk tambah seekor anak. Telur menetas dan besar dalam 5 minit. Induk guna 25% kenyang dan berehat 10 minit.</p>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;
- for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[record(id).sex]=id;breedMenu();panel.scrollTop=y}
+ for(const b of $('inside').querySelectorAll('[data-mate]'))b.onclick=()=>{const id=+b.dataset.mate,y=panel.scrollTop;mate[mateLast=record(id).sex]=id;breedMenu();panel.scrollTop=y}
 }
 // One to three young by the eggs saved, and one more for each parent fed well on silk worms.
 const RIPE=50,extraYoung=(...ids)=>ids.filter(id=>(record(id).ripe||0)>=RIPE).length;
 function mateNow(){
  const a=mate.Jantan,b=mate.Betina;
- if(user.brood||user.coins<BREED_COST||![a,b].every(id=>user.owned.includes(id)&&!mateProblem(id)))return breedMenu();
+ if(user.brood||user.coins<BREED_COST||![a,b].every(id=>user.owned.includes(id)&&!mateProblem(id))||ofPancing(a)&&ofPancing(b))return breedMenu();
  user.coins-=BREED_COST;
  // Five are drawn now; how many hatch depends on the eggs saved. Leaving early still gives one.
  const pool=Array.from({length:5},()=>makeBaby(a,b)),extra=extraYoung(a,b);
