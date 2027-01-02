@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v368: youngsters are easy to find (with the book, `window.bakaOn`): row in Penjagaan, pill Anak N and `youngView` in Farm Saya, Besarkan ikan ini and vitamin in `tankCard`.
 - v367: home-bred young are grown in one hour (was three) without needing food (`pace`, `grow.bred`).
 - v366: Buku Baka hints: outline and colours of each unknown parent (`bakaShape`, table ikan_baka_shape), a parent that was tried stays open (ikan_baka_known), Uncommon recipes are open from the start (easy).
 - v365: Susun by hand: tap one fish, tap the other (`tankTap`, `rackMove.held`); dragging still works. No list on a tap, the owner found it in the way.

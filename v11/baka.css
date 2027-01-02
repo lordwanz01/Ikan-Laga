@@ -45,3 +45,4 @@
 .bkOut{display:block;width:100%;height:52px}.bkOut polygon{fill:#02090b;stroke:#8fdbe6;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 0 2px #7fd6e0aa)}
 .bkDots{display:flex;justify-content:center;gap:5px;margin:3px 0 1px}#inside .bkDots i{width:17px;height:17px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #000;font-size:0}
 #panel #inside .bkGrid .half{border-color:#6cc0ff!important}#panel #inside button.bkRight:not([data-id]){display:block;width:100%;height:auto;min-height:0;margin:8px 0;padding:8px 12px;border:1px solid #ffd24a;border-image:none;border-radius:14px;background:#4a3500aa;color:#ffe9b0;text-align:left;font:600 14px/1.4 Nunito,system-ui;white-space:normal}
+#panel #inside #kidRow .on{border-color:#ffd24a!important}.yAll #kidRow{flex-wrap:wrap;overflow:visible}.yAll .bzKids em{display:none}#yFeed .ic{height:20px;width:auto;margin-right:6px;vertical-align:middle}

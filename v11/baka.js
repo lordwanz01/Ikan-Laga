@@ -116,10 +116,17 @@ const kids=()=>user.owned.filter(id=>growOf(id)&&record(id).gen>1&&!record(id).w
 function kidRow(only=null){
  const l=(only||kids()).filter(growOf).sort((a,b)=>kidDone(b)-kidDone(a)||growing(growOf(b))-growing(growOf(a)));if(!l.length)return '';
  return l.map(id=>{const r=record(id),g=growOf(id),v=Math.min(g.size,g.hue),[total,belly]=pace(g),hungry=(r.food-HUNGRY)/belly<.5,m=Math.ceil((100-v)*total/100);
-  return '<button data-kid="'+id+'" class="'+(kidDone(id)?'done':hungry?'hungry':'')+'"><img alt="" src="'+thumbImg(id)+'"><span><b>'+(kidDone(id)?'Siap! Buka':hungry?'Lapar!':m<2?'Sekejap lagi':m<60?m+' minit':Math.floor(m/60)+' jam'+(m%60?' '+m%60+' min':''))+'</b><u><i style="width:'+v+'%"></i></u></span></button>'}).join('')
+  return '<button data-kid="'+id+'" class="'+(kidDone(id)?'done':hungry?'hungry':'')+(id===user.fish&&$('heading').textContent==='Penjagaan'?' on':'')+'"><img alt="" src="'+thumbImg(id)+'"><span><b>'+(kidDone(id)?'Siap! Buka':hungry?'Lapar!':m<2?'Sekejap lagi':m<60?m+' minit':Math.floor(m/60)+' jam'+(m%60?' '+m%60+' min':''))+'</b><u><i style="width:'+v+'%"></i></u></span></button>'}).join('')
+}
+// Every youngster of the house, also from the field and the shop: in Penjagaan and in Farm Saya.
+const young=()=>user.owned.filter(id=>growOf(id));
+function youngView(back=null){
+ const l=young();if(!l.length)return back?back():panel.close();const low=l.filter(id=>!kidDone(id)&&record(id).food<70).length;
+ show('Anak ikan · '+l.length,'<div class="yAll">'+kidBox(l)+'</div><p>Tekan seekor untuk besarkan dia. Lepas siap, baru nampak dia ikan apa.</p>'+(low?'<button id="yFeed" class="gold">'+icon('bowl')+'Beri makan semua anak · '+low+'</button>':'')+'<button id="yBack">Kembali</button>');
+ $('yBack').onclick=back||(()=>panel.close());if($('yFeed'))$('yFeed').onclick=()=>careAll(()=>youngView(back),young())
 }
 const kidBox=(only=null)=>{const h=kidRow(only);return h?'<div class="bzKids"><em>'+(only?'':'Anak sedang membesar')+'</em><div id="kidRow" data-only="'+(only||[]).join()+'">'+h+'</div></div>':''};
-function kidOpen(id){if(!growOf(id))return;user.fish=id;if(kidDone(id))return grownNow(id);save();choose(id);care()}
+function kidOpen(id){if(!growOf(id))return;if(rackOn){closeRack();mainMenu(false)}user.fish=id;if(kidDone(id))return grownNow(id);save();choose(id);care()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('#kidRow [data-kid]');if(b)kidOpen(+b.dataset.kid)});
 setInterval(()=>{const e=panel.open&&$('kidRow');if(!e)return;const h=kidRow(e.dataset.only?e.dataset.only.split(',').map(Number).filter(id=>user.owned.includes(id)):null);if(e.dataset.was!==h){e.dataset.was=h;const x=e.scrollLeft;e.innerHTML=h;e.scrollLeft=x}},2000);
 function homeEasy(ids=[user.owned.at(-1)]){

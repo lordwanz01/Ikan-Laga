@@ -187,9 +187,9 @@ function sell(id,back=care){
 }
 // Medicine and food for every fish at once. One bottle makes a fish all well here; what is missing is bought. With too few coins as many as they pay for.
 const sickFish=()=>user.owned.filter(id=>record(id).health<SICK),hungryFish=()=>user.owned.filter(id=>record(id).food<70);
-function careAll(back=null){
+function careAll(back=null,some=user.owned){
  user.owned.forEach(id=>decay(record(id)));
- const sick=sickFish(),hungry=hungryFish(),close=()=>{if(back)back();else{panel.close();if(rackOn)drawRack()}};
+ const sick=sickFish().filter(id=>some.includes(id)),hungry=hungryFish().filter(id=>some.includes(id)),close=()=>{if(back)back();else{panel.close();if(rackOn)drawRack()}};
  if(!sick.length&&!hungry.length){notify('Semua ikan sihat dan kenyang');return close()}
  const buy=Math.max(0,sick.length-user.items.medicine),food=Math.max(0,hungry.reduce((n,id)=>n+pelletsFor(id),0)-foodLeft('pellet')),packs=Math.ceil(food/PACK/PELLET_PACKS),cost=buy*BOTTLE+packs*PACK_COST,poor=user.coins<cost;
  show('Jaga semua ikan',purse()+'<div class="caAll">'+(sick.length?'<div>'+icon('medicine')+'<b>'+sick.length+'</b><span>ikan sakit</span></div>':'')+(hungry.length?'<div>'+icon('bowl')+'<b>'+hungry.length+'</b><span>ikan lapar</span></div>':'')+'</div><p>'+(sick.length?'Sebotol ubat untuk seekor, terus sihat 100%. ':'')+'Barang yang ada dalam beg diguna dulu.'+(poor?' <b>Syiling tak cukup untuk semua</b>, jadi kita jaga seberapa yang boleh.':'')+'</p><button id="caGo" class="gold">'+(poor?'Jaga seberapa boleh':sick.length?hungry.length?'Rawat dan beri makan':'Rawat semua':'Beri makan semua')+(cost&&!poor?' · '+cost.toLocaleString('en-US')+icon('coin'):'')+'</button>');
@@ -256,7 +256,7 @@ function care(){
  const extra=g?[]:[['shine','Warna cantik',r.shine||0,'kutu air'],['vigor','Tenaga laga',r.vigor||0,'jentik-jentik'],['ripe','Sedia biak',r.ripe||0,'cacing sutera']];
  const data=[['Umur',age+' hari'],['Kekuatan',strength(genes(id))],r.wild?['Asal',r.wild]:['Generasi',genes(id).gen],['Berat',((r.weight+older*.018)*big**2).toFixed(2)+' g'],['Panjang',((r.length+older*.03)*big).toFixed(1)+' cm'],['Menang laga',r.wins],['Piala',(r.medals||[]).reduce((a,b)=>a+b,0)],...r.no?[['Nombor',noOf(id)]]:kept(id)?[['Asal',pancingFish(designOf(id))?'Joran Atuk':hartaFish(designOf(id))?'Harta Kampung':'Hadiah hari ke-5']]:[['Nilai jual',fishValue(id)+' syiling']]];
  const [say,label,act]=nextCare(id),at=g?g.size<MID?0:1:2;
- show('Penjagaan','<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+Math.min(1.12,big)+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?'':types[designOf(id)]+(r.no?' · '+noOf(id):''))+'</em></figcaption></figure><div>'
+ show('Penjagaan',(window.bakaOn&&!learning()&&young().some(n=>n!==id)?kidBox(young()):'')+'<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" style="transform:scale('+Math.min(1.12,big)+')" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?'':types[designOf(id)]+(r.no?' · '+noOf(id):''))+'</em></figcaption></figure><div>'
   +(g?'<ol class="steps">'+['Kecil','Sederhana','Dewasa'].map((n,k)=>'<li class="'+(k<at?'done':k===at?'now':'')+'">'+n+'</li>').join('')+'</ol>':'')
   +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'+'</div></div>'
