@@ -113,6 +113,7 @@ function rackShop(){
 function tankCard(id){
  const r=record(id),g=growOf(id),bar=(pic,n,v)=>'<div>'+icon(pic)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>';
  show('Tangki '+(user.owned.indexOf(id)+1),'<div class="keeper"><figure class="q'+rarity(id)+'"><img alt="" src="'+fishImg(id)+'"><figcaption>'+sexIcon(r)+'<b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(g?growStage(id):types[designOf(id)]+' · Kekuatan '+strength(genes(id)))+'</em></figcaption></figure><div><div class="bars">'+bar('bowl','Kenyang',r.food)+(g?bar('shine','Membesar',growing(g)):bar('health','Kesihatan',r.health))+'</div><p>Air '+(murky(id)?'perlu ditukar.':'masih bersih.')+'</p></div></div><button id="cardShow" class="gold">'+(id===user.fish?'Jaga ikan ini':'Pilih dan jaga ikan ini')+'</button><button id="cardFeed">Beri makan</button>'+(g?'':'<button id="cardShare">Kongsi</button>')+(user.owned.length>1&&sellable(id)?'<button id="cardSell">Jual · '+fishValue(id)+icon('coin')+'</button>':''));if($('cardSell'))$('cardSell').onclick=()=>sell(id,()=>tankCard(id));if(!g)$('cardShare').onclick=()=>shareView(shareOf(id),()=>tankCard(id));
+ fishArrows(id,tankCard);
  $('cardShow').onclick=()=>{viewFish(id);care()};
  $('cardFeed').onclick=()=>{const no=noNeed('food',id);if(no){sfx('no');panel.close();return rackSay(no[1])}panel.close();if(!foodLeft('pellet')){sfx('no');return rackSay('Pelet habis. Beli di kedai')}giveAll([id])}
 }

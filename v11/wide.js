@@ -237,6 +237,7 @@ function care(){
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'+'</div></div>'
   +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'')+(sick?'<button id="heal">'+icon('medicine')+'Ubat · '+user.items.medicine+'</button>':'')+(bored?'<button id="playpet">'+icon('mirror')+'Cermin · '+user.items.toy+'</button>':'')+'<button id="careHow">Cara jaga ikan</button>'+(user.owned.length>1&&sellable(id)?'<button id="sellFish">Jual ikan · '+fishValue(id)+icon('coin')+'</button>':'')+'</div>'
   +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Beg Barang</button>'+(user.owned.length>1&&!kept(id)&&g?'<button id="sellFish">Jual anak ikan</button>':'')+'</details>');
+ fishArrows(id,n=>{user.fish=n;save();choose(n);care()});
  $('todoGo').onclick=act;$('careHow').onclick=careHelp;
  if(user.owned.length>1&&!kept(id))$('sellFish').onclick=()=>sell(id);
  $('petname').value=fishName(id);$('rename').onclick=()=>{const name=$('petname').value.trim().slice(0,20);r.nickname=name===plainName(id)?'':name;save();panel.close()};
@@ -244,6 +245,14 @@ function care(){
  $('feed').onclick=feedRoom;$('wildFood').onclick=foodMenu;
  if(sick)$('heal').onclick=()=>user.items.medicine?treat('medicine'):shopView();
  if(bored)$('playpet').onclick=()=>user.items.toy?treat('toy'):shopView()
+}
+// Arrows beside the picture of a fish (and a swipe over it) go to the one before or after it, without leaving the window.
+function fishArrows(id,go){
+ const f=$('inside').querySelector('.keeper figure'),all=user.owned,n=all.indexOf(id);if(!f||all.length<2||n<0||learning())return;
+ const to=d=>{sfx('tap');const y=panel.scrollTop;go(all[(n+d+all.length)%all.length]);panel.scrollTop=y};
+ for(const [d,h,c] of [[-1,'Ikan sebelum','L'],[1,'Ikan seterusnya','R']]){const b=document.createElement('button');b.className='fishGo '+c;b.setAttribute('aria-label',h);b.onclick=()=>to(d);f.append(b)}
+ const k=document.createElement('small');k.className='fishNo';k.textContent=(n+1)+' / '+all.length;f.append(k);
+ const along=e=>innerHeight>innerWidth?e.clientY:e.clientX;let x=null;f.style.touchAction='none';f.onpointerdown=e=>{x=e.target.closest('button')?null:along(e)};f.onpointerup=e=>{if(x!==null&&Math.abs(along(e)-x)>40)to(along(e)<x?1:-1);x=null};f.onpointercancel=()=>{x=null}
 }
 const shortcuts=[care,()=>breedMenu(),()=>shopView(),()=>showMenu(),()=>openRack(),()=>$('missions').click(),()=>tripMenu(),()=>lagaMenu()];
 const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
