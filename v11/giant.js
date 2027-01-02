@@ -45,7 +45,7 @@ precision mediump float;in vec2 uv;uniform sampler2D a,b;uniform float w;out vec
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);const pic={},way={};for(const k of ['s','f'])pic[k]=tex(GB.p[k]);for(const k of ['there','back'])way[k]=buf(new Float32Array(M[k]));
   cv.addEventListener('webglcontextlost',()=>{GB.gl=null;giantReset();GB.lost=(GB.lost||0)+1;if(GB.lost>3)GB.bad=true});
   GB.gl={cv,g,cloth,blend,pic,way,tex,grid:buf(new Float32Array(pts)),quad:buf(new Float32Array([0,0,1,0,0,1,1,1])),ix:buf(new Uint16Array(idx),g.ELEMENT_ARRAY_BUFFER),n:idx.length,desk:[0,1].map(()=>({f:g.createFramebuffer(),t:null})),size:0}
- }catch(e){GB.bad=true;oops.push(('kembang: '+e.message).slice(0,140))}
+ }catch(e){GB.bad=true;GB.why=e.message.slice(0,200);oops.push(('kembang: '+e.message).slice(0,140))}
  return !!GB.gl
 }
 function flareDraw(ctx,side,time){
@@ -60,6 +60,9 @@ function flareDraw(ctx,side,time){
  else{layer(G.desk[0].f,...A);layer(G.desk[1].f,...B);const {P,u}=G.blend;g.bindFramebuffer(g.FRAMEBUFFER,null);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.BLEND);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,G.quad);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.disableVertexAttribArray(1);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,G.desk[1].t);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,G.desk[0].t);g.uniform1i(u.a,0);g.uniform1i(u.b,1);g.uniform1f(u.w,w);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
  ctx.drawImage(cv,-MW/2*k,-MH/2*k,MW*k,MH*k)
 }
+// Without the graphics chip: the side picture narrows, the front one widens out of it.
+const flareFlatOk=()=>{const B=gbOf(giNow);return B.bad&&!!B.p.f?.naturalWidth};
+function flareFlat(ctx,side){const M=gbOf(giNow).map||{},k=side/1000*840/1016,W=(M.w||1040)*k,H=(M.h||900)*k,z=1+GS.g*.12;ctx.save();ctx.scale(clamp(GS.u*1.6-.6,.1,1)*z,z);ctx.drawImage(gbOf(giNow).p.f,-W/2,-H/2,W,H);ctx.restore()}
 // Head round in half a second, then the gills burst open; it holds for three seconds and folds up again.
 const FLARE={turn:.6,hold:3.6,back:.75};
 function flareStep(dt){
@@ -67,10 +70,10 @@ function flareStep(dt){
  if(a<F.hold){G.u=.45*e(a/F.turn)+.55*clamp(a/F.turn,0,1);const s=a-F.turn*.62;G.g=s<0?-GH:-GH*Math.exp(-6.5*s)*cos(12*s)*1.1+.05*e(s*3)}
  else{const s=a-F.hold;G.g=.05-(.05+GH)*e(s/.3);G.u=1-.45*e((s-.12)/F.back)-.55*clamp((s-.12)/F.back,0,1);if(s>F.back+.12){G.act='';G.u=0}}
 }
-function giantTouch(loud=true){if(GS.act)return false;if(!GFLARE[giNow]){GS.act='pusing';GS.age=0;GS.turns=0;if(loud)sfx('splash');return true}if(!flareLoad())return false;GS.act='flare';GS.age=0;GS.u=0;GS.g=-GH;if(loud)sfx('flare');return true}
+function giantTouch(loud=true){if(GS.act)return false;if(!GFLARE[giNow]){GS.act='pusing';GS.age=0;GS.turns=0;if(loud)sfx('splash');return true}if(!flareLoad()&&!flareFlatOk()){GS.wish=1;return false}GS.wish=0;if(me?.admin&&loud){const B=gbOf(giNow);user.giNote={t:Date.now(),gl:!!B.gl,bad:B.bad,lost:B.lost||0,why:B.why||'',n:(user.giNote?.n||0)+1};save()}GS.act='flare';GS.age=0;GS.u=0;GS.g=-GH;if(loud)sfx('flare');return true}
 // One moment of its life. lim: how far from the middle it may swim, in parts of side; 0 keeps it in place.
 function giantStep(dt,lim){
- const G=GS;flareLoad();let tx=0,ty=0;
+ const G=GS;flareLoad();if(G.wish&&!G.act)giantTouch();let tx=0,ty=0;
  if(G.act==='pusing'){const n=Math.floor((G.age+=dt)/.42);if(n>G.turns){G.turns=n;G.dir=-G.dir}G.swim+=dt*2.2;tx=G.x;ty=G.y-.02*sin(G.age*7);if(n>=4)G.act=''}
  else if(G.act){flareStep(dt);tx=G.x;ty=G.y}
  else if(lim){
@@ -85,7 +88,7 @@ const giantOut=document.createElement('canvas');giantOut.width=giantOut.height=1
 // The fish round the origin; side = the box that pose() fills; left = its side picture as normalise() leaves it.
 function giantAt(ctx,side,px,left){
  const G=GS;ctx.save();ctx.scale(-(Math.abs(G.face)<.12?.12*Math.sign(G.face||1):G.face),1);ctx.rotate(-G.tilt);
- if(G.act==='flare'&&gbOf(giNow).gl)flareDraw(ctx,side,G.swim);else{pose(left,giantOut.getContext('2d'),G.swim,6,px);ctx.drawImage(giantOut,-side/2,-side/2,side,side)}
+ if(G.act==='flare'&&gbOf(giNow).gl)flareDraw(ctx,side,G.swim);else if(G.act==='flare'&&G.u>.5)flareFlat(ctx,side);else{if(G.act==='flare')ctx.scale(1-G.u*1.5,1);pose(left,giantOut.getContext('2d'),G.swim,6,px);ctx.drawImage(giantOut,-side/2,-side/2,side,side)}
  ctx.restore()
 }
 let ggWho='';
@@ -93,13 +96,13 @@ function giantLive(dt,lim,where){giNow=designOf(active);const who=active+where;i
 document.addEventListener('pointerdown',e=>{
  if(opening||panel.open||!isGiant(active)||!GA.box||arenaOn||tripOn||farmOn||e.target.closest?.('button,input,a'))return;
  const [x,y]=innerHeight>innerWidth?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY],[X,Y,R]=GA.box;
- if(Math.abs(x-X)<R*.48&&Math.abs(y-Y)<R*.32)giantTouch()
+ if(Math.abs(x-X)<R*.5&&Math.abs(y-Y)<R*(designOf(active)===HULU?.5:.34))giantTouch()
 },true);
 // The window of the edition: there it shows its act by itself again and again.
 function giantShow(cv,fish=GIANT){
  giNow=fish;
  const src=document.createElement('canvas');src.width=src.height=1000;const img=new Image;let then=performance.now(),ok=false,tt=0,rest=1;
- img.onload=()=>{normalise(img,fish,src.getContext('2d'));ok=true};img.src='fish/'+(fish+1)+'.webp';ggWho='';giantReset();cv.onclick=()=>giantTouch();
+ img.onload=()=>{normalise(img,fish,src.getContext('2d'),HD[fish]||1000);ok=true};img.src='fish/'+(fish+1)+'.webp';ggWho='';giantReset();cv.onclick=()=>giantTouch();
  const go=now=>{
   if(!cv.isConnected||!panel.open){ggWho='';return giantReset()}requestAnimationFrame(go);if(now-then<28||!ok)return;giNow=fish;const dt=Math.min(.06,(now-then)/1000);then=now;tt+=dt;giantStep(dt,.05);
   if(!GS.act&&(rest-=dt)<0&&giantTouch(false))rest=4;

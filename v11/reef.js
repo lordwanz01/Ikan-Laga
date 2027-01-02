@@ -5,7 +5,7 @@ addEventListener('error',e=>{const im=e.target;if(im?.tagName!=='IMG'||im.onerro
 const $=id=>document.getElementById(id),cv=$('tank'),g=cv.getContext('2d'),{sin,cos,PI}=Math;
 let w,h,t=0,last=0,stop=false,focus=false,blend=0,scale=1,pan=0,py=0,rings=[],phase=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function resize(){w=cv.clientWidth||innerWidth;h=cv.clientHeight||innerHeight;const d=Math.min(2,devicePixelRatio,1800/Math.max(w,h));cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0)}
+function resize(){w=cv.clientWidth||innerWidth;h=cv.clientHeight||innerHeight;const fine=resize.hd,d=Math.min(fine?3:2,devicePixelRatio,(fine?2500:1800)/Math.max(w,h));cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize();
 const particles=Array.from({length:105},()=>[Math.random(),Math.random(),Math.random()]);
 function water(){
@@ -35,12 +35,12 @@ const layer=document.createElement('canvas'),c=layer.getContext('2d');
 layer.width=layer.height=1000;
 // px: how many real pixels wide the fish will be on the glass. Painting more than that only warms the phone.
 function pose(src=original,ctx=c,time=t,step=4,px=1000,amp=1){ // amp 0: the fish as it was drawn
- const can=ctx.canvas,want=clamp(Math.ceil(px/100)*100,300,1000);
+ const can=ctx.canvas,R=src.width>1000?src.width/1000:1,want=clamp(Math.ceil(px/100)*100,300,1000*R); // R: a picture of HD is finer than the 1000 units it is drawn in
  if(want>can.width||want<can.width-200)can.width=can.height=want;
  const k=can.width/1000;ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,1000,1000);
  // One unmodified draw call for the head and gill area.
  const neck=300,half=src.half||500; // half: how far the picture reaches above and below the middle
- ctx.drawImage(src,0,500-half,neck,2*half,0,500-half,neck,2*half);
+ ctx.drawImage(src,0,(500-half)*R,neck*R,2*half*R,0,500-half,neck,2*half);
  const beat=3.55*time+.36*sin(time);
  function joint(x){
   const u=clamp((x-neck)/(920-neck),0,1),v=clamp((x-655)/265,0,1);
@@ -59,7 +59,7 @@ function pose(src=original,ctx=c,time=t,step=4,px=1000,amp=1){ // amp 0: the fis
   while(to[0]<X&&x<968){x+=step;at=to;to=joint(x+step)}
   const u=clamp((X-at[0])/(to[0]-at[0]||1),0,1),next=[x+u*step,at[1]+(to[1]-at[1])*u,at[2]+(to[2]-at[2])*u];
   ctx.setTransform(k,k*(next[1]-here[1])/(X-p/k),0,k*here[2],p,k*(500+here[1]));
-  ctx.drawImage(src,here[0],500-half,next[0]-here[0],2*half,0,-half,X-p/k,2*half);
+  ctx.drawImage(src,here[0]*R,(500-half)*R,(next[0]-here[0])*R,2*half*R,0,-half,X-p/k,2*half);
   here=next;p=q
  }
  ctx.setTransform(k,0,0,k,0,0)
@@ -254,7 +254,7 @@ const additions=[["Silver Dragon",[0,0,1016,712,true]],["Rose Midnight",[0,0,101
  ["Tebuan Tanah",[0,0,1016,763,true]],
  // The giant of Joran Atuk (moyang.js): for whoever fills the whole album.
  ["Moyang Atuk",[0,0,1016,728,false]],
- ["Hulubalang",[0,0,1016,975,false]]];
+ ["Hulubalang",[0,0,1180,1132,false]]];
 const KINDS=130,KAIL=80,pancingFish=id=>id>=KINDS&&id<KINDS+KAIL,BAKA1=KINDS+KAIL,BAKA=31,bakaFish=id=>id>=BAKA1&&id<BAKA1+BAKA,MOYANG=BAKA1+BAKA,HULU=MOYANG+1;
 for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 // IDs from 0 are catalog fish. Home-bred and wild fish (BRED and up) borrow a catalog design from their record.
@@ -271,7 +271,10 @@ let active=-1,requested=BABY,seq=0,started=false,tilt=0;
 const menu=$('menu');
 catalog.forEach((name,i)=>menu.add(new Option(name,i)));
 // Crop a fish photo to the shared 1000px canvas, head on the left.
-function normalise(img,id,ctx){
+// HD: fish shown so large that the full drawing is kept (pixels of the canvas; all others 1000).
+const HD={[HULU]:1400};
+function normalise(img,id,ctx,N=ctx===source?HD[designOf(id)]||1000:0){
+ if(N&&ctx.canvas.width!==N)ctx.canvas.width=ctx.canvas.height=N;if(N)ctx.setTransform(N/1000,0,0,N/1000,0,0);ctx.imageSmoothingQuality='high';
  const [x,y,w,h,mirror]=bounds[designOf(id)],k=Math.min(840/w,862/h);
  ctx.clearRect(0,0,1000,1000);ctx.save();ctx.translate(500,500);
  if(mirror)ctx.scale(-1,1);
@@ -282,8 +285,8 @@ function choose(i){
  menu.value=designOf(id);
  const put=ready=>{
   if(token!==seq)return;
-  if(ready){source.clearRect(0,0,1000,1000);source.drawImage(ready,0,0);original.half=500}else normalise(img,id,source);
-  active=id;phase=0;pan=py=0;blend=+focus;
+  if(ready){if(original.width!==1000)original.width=original.height=1000;source.setTransform(1,0,0,1,0,0);source.clearRect(0,0,1000,1000);source.drawImage(ready,0,0);original.half=500}else normalise(img,id,source);
+  active=id;phase=0;pan=py=0;blend=+focus;if(!!HD[designOf(id)]!==!!resize.hd){resize.hd=!!HD[designOf(id)];resize()}
   tilt=[.055,-.16,-.035,-.04,.036,-.06,.08,.055,.04,.04,.075,-.08,-.1,-.025,-.13,.03,-.035,.035,0,.08][designOf(id)]??0;
   $('name').textContent=fishName(id);$('name').className=fishName(id).length>16?'long':'';
   $('number').textContent='Ikan laga　·　'+(pancingFish(designOf(id))||designOf(id)===MOYANG?'Joran Atuk':designOf(id)===HULU?'Hulubalang':bakaFish(designOf(id))?'Buku Baka':String(designOf(id)+1).padStart(2,'0')+' / '+KINDS);
