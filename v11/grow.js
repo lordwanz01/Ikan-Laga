@@ -77,7 +77,7 @@ function starterView(){
  $('confirm').onclick=()=>{if(user.owned.length)return panel.close();viewFish(adoptFry());coach()}
 }
 function grownView(id){
- {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||types[l]==='Mythic'||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big grown q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga'+(rarity(id)===4?'. Dalam 200 trip, cuma lebih kurang seekor Mythic muncul!':' dan dibiakkan.')+'</p><button id="grownOk" class="gold">Lihat ikan</button><button id="grownShare">Kongsi</button>');
+ {const l=designOf(id),r=record(id);window.onFound?.(l,r.wild?'liar':r.gen>1?'biak':'beli');if(whenOf[l]||types[l]==='Mythic'||legends.some(q=>q.id===l)){user.met??=[];if(!user.met.includes(l))user.met.push(l)}}sfx('found4');show('Warna penuh!','<img class="big grown q'+rarity(id)+'" alt="" src="'+fishImg(id)+'"><p>Anak ikan awak sudah dewasa. Dia ialah <b>'+catalog[designOf(id)]+'</b>! +'+grownPrize(record(id))+' syiling. Sekarang dia boleh berlaga'+(rarity(id)===4?'. Dalam 200 trip, cuma lebih kurang seekor Mythic muncul!':' dan dibiakkan.')+'</p><button id="grownShare" class="'+([3,4].includes(rarity(id))?'gold':'')+'">Kongsi</button><button id="grownOk" class="'+([3,4].includes(rarity(id))?'':'gold')+'">Lihat ikan</button>');
  $('grownShare').onclick=()=>shareView(shareOf(id),()=>viewFish(id));$('grownOk').onclick=()=>viewFish(id)
 }
 

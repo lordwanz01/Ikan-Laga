@@ -40,8 +40,10 @@ async function profileView(f,back=chatView){
 
 // ---- The fish card ----
 const cardPics={},cardPic=src=>cardPics[src]??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete cardPics[src];no()};i.src=src});
+// A youngster straight from the field: its rank is known, its design is not (o.look = BABY, o.rank).
+const cardRank=o=>o.rank??rarity(o.look),cardName=o=>o.rank===undefined?catalog[o.look]:'Anak ikan rahsia';
 async function fishCard(o){
- const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=rarity(o.look),ink=cardInk[k];
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=cardRank(o),ink=cardInk[k];
  const [fish,back]=await Promise.all([cardPic('fish/'+(o.look+1)+'.webp'),cardPic(CARD_BACK).catch(()=>cardPic('lagoon.webp')),document.fonts?.load('80px Lilita'),document.fonts?.load('900 40px Nunito')]);
  const s=Math.max(W/back.naturalWidth,H/back.naturalHeight);x.drawImage(back,(W-back.naturalWidth*s)/2,(H-back.naturalHeight*s)/2,back.naturalWidth*s,back.naturalHeight*s);
  let g=x.createRadialGradient(W/2,600,60,W/2,600,440);g.addColorStop(0,ink+'70');g.addColorStop(1,ink+'00');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -50,28 +52,30 @@ async function fishCard(o){
   x.lineWidth=26;x.strokeStyle='#3a1c06';x.strokeRect(13,13,W-26,H-26);x.lineWidth=8;x.strokeStyle='#e9b64c';x.strokeRect(30,30,W-60,H-60)}
  const put=(t,y,size,fill,font='Lilita,Georgia,serif',most=900)=>{x.font=(font[0]==='N'?'900 ':'')+size+'px '+font;const w=x.measureText(t).width,q=Math.min(1,most/w);x.save();x.translate(W/2,y);x.scale(q,q);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size*.2;x.strokeStyle='#04161c';x.strokeText(t,0,0);x.fillStyle=fill;x.fillText(t,0,0);x.restore()},plain='Nunito,system-ui,sans-serif';
  const L=cardFramed()?[178,268,610,975,1056,1128,1180,790,640]:[138,238,625,1030,1120,1200,1252,900,900];
- put('IKAN LAGA',L[0],92,'#ffd868',undefined,L[7]);put(o.look===PUSAKA?'LEGENDARY PUSAKA':o.no&&!pancingFish(o.look)?'LEGENDARY LIMITED':types[o.look].toUpperCase(),L[1],56,ink);
+ put('IKAN LAGA',L[0],92,'#ffd868',undefined,L[7]);put(o.look===PUSAKA?'LEGENDARY PUSAKA':o.no&&!pancingFish(o.look)?'LEGENDARY LIMITED':ranks[k].toUpperCase(),L[1],56,ink);
  const fw=cardFramed()?800:830,fh=fw*fish.naturalHeight/fish.naturalWidth,q=Math.min(1,(cardFramed()?620:680)/fh);x.save();x.shadowColor='#000a';x.shadowBlur=50;x.shadowOffsetY=26;x.drawImage(fish,W/2-fw*q/2,L[2]-fh*q/2,fw*q,fh*q);x.restore();
- put(catalog[o.look],L[3],88,'#fff6dc',undefined,L[7]);
+ if(o.rank!==undefined)put('?',L[2],300,'#ffffffe0');put(cardName(o),L[3],88,'#fff6dc',undefined,L[7]);
  put([o.no?noText(...o.no):'',o.power?'Kekuatan '+o.power:'',o.who?'Tuan: '+o.who:''].filter(Boolean).join('  ·  '),L[4],38,'#ffe9a8',plain,L[7]-40);
  put('Main percuma dalam telefon',L[5],34,'#d9f3ec',plain,L[8]);put('ikan-laga.ikanlaga.workers.dev',L[6],38,'#ffd868',plain,L[8]);
  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))
 }
 const CARD_BACK='ui/kad.webp',cardFramed=()=>!!cardPics[CARD_BACK];
-const shareText=o=>(o.look===PUSAKA?'Aku buka peti harta dan dapat '+catalog[o.look]+(o.no?' '+noText(...o.no):''):o.no&&pancingFish(o.look)?'Aku pancing MYTHIC '+catalog[o.look]+' '+noText(...o.no):o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+' dalam Ikan Laga! 🐟 Cuba, percuma: '+GAME_LINK;
+const shareText=o=>(o.rank!==undefined?'Baru dapat anak ikan '+ranks[o.rank].toUpperCase()+' di Sawah Padi! Agak-agak dia jadi ikan apa? 👀':o.look===PUSAKA?'Aku buka peti harta dan dapat '+catalog[o.look]+(o.no?' '+noText(...o.no):''):o.no&&pancingFish(o.look)?'Aku pancing MYTHIC '+catalog[o.look]+' '+noText(...o.no):pancingFish(o.look)?'Aku pancing '+types[o.look].toUpperCase()+' '+catalog[o.look]+' di Joran Atuk':o.no?'Aku ada ikan Limited '+catalog[o.look]+' '+noText(...o.no):[2,3,4].includes(rarity(o.look))?'Aku dapat '+types[o.look].toUpperCase()+' '+catalog[o.look]:'Ikan aku dah besar, '+catalog[o.look])+(o.rank!==undefined?' 🐟 Main Ikan Laga, percuma: ':' dalam Ikan Laga! 🐟 Main percuma: ');
+// Threads makes a picture of the link by itself.
+const threadsLink=o=>'https://www.threads.net/intent/post?text='+encodeURIComponent(shareText(o))+'&url='+encodeURIComponent(GAME_LINK);
 // The picture is made first, because a phone opens its share sheet only straight after a tap.
 async function shareView(o,back=()=>panel.close()){
  if(me&&!plainPlayer.test(user.name))o.who??=realName(me);
- show('Kongsi ikan','<div class="sCard"><div class="sPic q'+rarity(o.look)+'"><p>Sedang buat kad...</p></div><div><p>Tunjuk <b class="r'+rarity(o.look)+'">'+catalog[o.look]+'</b> pada kawan-kawan.</p><button id="sGo" class="gold" disabled>Kongsi</button><button id="sSave" disabled>Simpan gambar</button><button id="sText">Salin ayat dan link</button><button id="sBack">Kembali</button></div></div>');
- $('sBack').onclick=back;$('sText').onclick=async()=>{try{await navigator.clipboard.writeText(shareText(o));notify('Ayat dan link disalin')}catch{notify('Tak dapat salin di sini')}};
+ show('Kongsi ikan','<div class="sCard"><div class="sPic q'+cardRank(o)+'"><p>Sedang buat kad...</p></div><div><p>Tunjuk <b class="r'+cardRank(o)+'">'+cardName(o)+'</b> pada kawan-kawan.</p><button id="sGo" class="gold" disabled>Kongsi gambar</button><button id="sThreads">Post di Threads</button><button id="sSave" disabled>Simpan gambar</button><button id="sText">Salin ayat dan link</button><button id="sBack">Kembali</button></div></div>');
+ $('sBack').onclick=back;$('sThreads').onclick=()=>window.open(threadsLink(o),'_blank','noopener');$('sText').onclick=async()=>{try{await navigator.clipboard.writeText(shareText(o)+GAME_LINK);notify('Ayat dan link disalin')}catch{notify('Tak dapat salin di sini')}};
  let blob;try{blob=await fishCard(o)}catch{}const box=$('inside').querySelector('.sPic');if(!box)return;if(!blob){box.innerHTML='<p>Kad tak dapat dibuat. Cuba lagi.</p>';return}
- const url=URL.createObjectURL(blob),file=new File([blob],'Ikan Laga '+catalog[o.look].replace(/[^\w ]/g,'')+'.jpg',{type:'image/jpeg'}),can=!!navigator.canShare?.({files:[file]});
- box.innerHTML='<img alt="Kad '+catalog[o.look]+'" src="'+url+'">';panel.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+ const url=URL.createObjectURL(blob),file=new File([blob],'Ikan Laga '+cardName(o).replace(/[^\w ]/g,'')+'.jpg',{type:'image/jpeg'}),can=!!navigator.canShare?.({files:[file]});
+ box.innerHTML='<img alt="Kad '+cardName(o)+'" src="'+url+'">';panel.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
  const keep=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();notify('Gambar disimpan')};
  $('sSave').disabled=false;$('sSave').onclick=keep;$('sGo').disabled=false;
  $('sGo').onclick=async()=>{
   // Some apps' own browsers cannot send a picture: then the words and the link go, or the picture is saved.
-  try{if(can)await navigator.share({files:[file],text:shareText(o)});else if(navigator.share)await navigator.share({text:shareText(o)});else keep()}catch(e){if(e?.name!=='AbortError')keep()}
+  try{if(can)await navigator.share({files:[file],text:shareText(o)+GAME_LINK});else if(navigator.share)await navigator.share({text:shareText(o)+GAME_LINK});else keep()}catch(e){if(e?.name!=='AbortError')keep()}
  }
 }
 const shareOf=id=>{const r=record(id);return {look:designOf(id),power:strength(genes(id)),no:r.no?[r.no,r.of]:r.siri?[r.siri]:undefined}};

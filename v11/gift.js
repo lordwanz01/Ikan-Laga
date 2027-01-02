@@ -55,7 +55,7 @@ function giftWire(){
 }
 function giftFishView(){
  const id=user.owned.find(n=>designOf(n)===GIFT_FISH);sfx('found4');
- show('Hadiah hari ke-5!','<img class="big q3" alt="" src="fish/'+(GIFT_FISH+1)+'.webp"><p><b class="r3">Legendary</b> · <b>'+catalog[GIFT_FISH]+'</b> milik awak! Sekali sahaja untuk setiap akaun, dan tak boleh dijual atau dibiakkan.</p><button id="giftSee" class="gold">Lihat ikan</button>');
+ show('Hadiah hari ke-5!','<img class="big q3" alt="" src="fish/'+(GIFT_FISH+1)+'.webp"><p><b class="r3">Legendary</b> · <b>'+catalog[GIFT_FISH]+'</b> milik awak! Sekali sahaja untuk setiap akaun, dan tak boleh dijual atau dibiakkan.</p><button id="giftSee" class="gold">Lihat ikan</button><button id="giftShare">Kongsi</button>');$('giftShare').onclick=()=>shareView(shareOf(id),giftFishView);
  $('giftSee').onclick=()=>viewFish(id)
 }
 // The screen is drawn again when fresh news from the server changes it.

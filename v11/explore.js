@@ -232,7 +232,7 @@ function reveal(){
  if(keep)user.trip.bucket.push(f);knowSpot(f);T.got.fish++;if(!T.train){did('ikan');if([2,3,4].includes(f.rank)){T.got.epic=1;user.trip.dry=0}}if(T.gotFirst)user.trip.lucky=1;T.mode='show';save();tripHud();
  $('sweepAll').hidden=true;$('tripTip').textContent='';
  const last=user.trip.bucket.length>=BUCKET||T.scoops<1||T.time<=0;
- $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button></div>';
+ $('reveal').innerHTML='<img alt="" src="fish/'+(BABY+1)+'.webp"><div><b class="r'+f.rank+'">'+ranks[f.rank]+'</b><h3>Anak ikan rahsia</h3><p>'+f.sex+' · Kekuatan '+strength(f)+'<br>'+(!T.train?'Besarkan dia untuk tahu dia ikan apa.<br>Sodokan tinggal '+T.scoops:keep?'Ikan pertama awak dari sawah!':'Ini latihan, ikan dilepaskan.')+'</p><button id="goOn">'+(last?'Pulang':'Teruskan')+'</button>'+(!T.train&&f.rank>2&&f.rank<5?'<button id="revShare">Kongsi</button>':'')+'</div>';if($('revShare'))$('revShare').onclick=()=>shareView({look:BABY,rank:f.rank,power:strength(f)});
  $('reveal').className='glow'+f.rank;$('reveal').hidden=false;
  setTimeout(()=>sfx('found'+f.rank),480);
  $('goOn').onclick=()=>{if(trip===T&&T.mode==='show')nextScoop()}
