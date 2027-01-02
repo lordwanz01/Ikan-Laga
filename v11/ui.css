@@ -355,3 +355,5 @@ main:not(.live)>#lubuk{display:none}
 .caAll{display:flex;gap:10px;margin:8px 0}.caAll div{flex:1;display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:14px;background:#00191f8c;font-size:15px}.caAll b{font:28px/1 Lilita,Georgia;color:#ffe39a}.caAll .ic{width:34px;height:34px}
 #panel #inside #sellNote:not([hidden]){display:block;flex:1 1 130px;align-self:center;font:700 12.5px/1.25 Nunito,system-ui;letter-spacing:0;color:#ffe39a}#sellNote[hidden]{display:none}
 .wideCard{grid-template-columns:1.45fr 1fr}.wideCard .sPic{width:100%;aspect-ratio:8/5}
+
+#inside .two article{position:relative}#inside .two .newest{display:block;width:max-content;margin:-22px auto 4px;padding:3px 12px;border-radius:12px;background:#6fe08a;color:#06270f;font:900 13px Nunito,system-ui}#inside .two{margin-top:20px}

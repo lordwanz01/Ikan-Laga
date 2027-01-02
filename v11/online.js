@@ -70,7 +70,7 @@ addEventListener('pointerdown',()=>{if(guard||location.search.includes('code='))
 addEventListener('popstate',()=>{if(!guard)return;guard=false;if(panel.open)panel.close();else notify('Tekan Back sekali lagi untuk keluar')});
 async function hello(uid){
  const d=await call('hello'),m=meta();me={uid,name:d.name,tag:d.tag,admin:d.admin,banned:d.banned,rev:d.rev};
- if(me.admin){const s=document.createElement('script');s.src='owner.js?v=376';document.head.append(s)}
+ if(me.admin){const s=document.createElement('script');s.src='owner.js?v=377';document.head.append(s)}
  // Another account's progress never moves into this one.
  if(user.by&&user.by!==uid){if(d.data)return pull(d);setMeta({uid,rev:0,dirty:false,sent:[]});return restart()}
  // The owner's reset on the server wins over whatever this phone holds.
@@ -113,12 +113,17 @@ let behind=false;
 addEventListener('storage',e=>{if(document.hidden&&(e.key===saveKey||e.key===null)){behind=true;window.saveOff=true}});
 // Take the save from the server and start again with it.
 function pull(d){window.saveOff=true;localStorage.setItem(saveKey,JSON.stringify(d.data));setMeta({uid:me.uid,rev:d.rev,dirty:false});location.replace(home())}
-const tally=o=>'<b>'+o.owned.length+' ikan</b><small>'+(+o.coins||0).toLocaleString('en-US')+' syiling</small>';
+// The day the last fish of a save came tells which of two saves was played last; clocks of saving do not, since opening the game already saves.
+const lastFish=o=>Math.max(0,...Object.values(o.records||{}).map(r=>+r?.born||0).filter(t=>t<Date.now()+36e5));
+const dayOf=t=>t?new Date(t).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'belum ada';
+const tally=o=>'<b>'+o.owned.length+' ikan</b><small>'+(+o.coins||0).toLocaleString('en-US')+' syiling<br>Ikan terakhir: '+dayOf(lastFish(o))+'</small>';
+// Two saves and no answer yet: nothing goes to the server until the player chooses, so the question comes back every three minutes (v377).
 function choose2(){
- const d=choice;if(!d)return;
- show('Ada dua progres','<p>Pilih yang awak nak teruskan. Yang satu lagi akan digantikan.</p><div class="two"><article>'+icon('album')+'Telefon ini'+tally(user)+'<button id="useHere">Guna ini</button></article><article>'+icon('chest')+'Akaun Google'+tally(d.data)+'<button id="useCloud">Guna ini</button></article></div>');
- $('useCloud').onclick=()=>pull(d);
- $('useHere').onclick=async()=>{choice=null;if(d.data.wipe)user.wipe=d.data.wipe;setMeta({uid:me.uid,rev:d.rev,dirty:true});panel.close();await nameSync({named:true});await push();notify(cloud)}
+ const d=choice;if(!d)return;d.told=Date.now();const a=lastFish(user),b=lastFish(d.data),best=a===b?'':a>b?'useHere':'useCloud',tag=k=>best===k?'<em class="newest">PALING BARU</em>':'';
+ show('Pilih progres awak','<p><b>Progres awak belum disimpan online!</b> Ada dua progres. Pilih satu, yang satu lagi akan digantikan.</p><div class="two"><article>'+tag('useHere')+icon('album')+'Telefon ini'+tally(user)+'<button id="useHere"'+(best==='useHere'?' class="gold"':'')+'>Guna ini</button></article><article>'+tag('useCloud')+icon('chest')+'Akaun Google'+tally(d.data)+'<button id="useCloud"'+(best==='useCloud'?' class="gold"':'')+'>Guna ini</button></article></div>');
+ const ask2=(k,go)=>{$(k).onclick=()=>{if(best&&best!==k&&!$(k).dataset.sure){$(k).dataset.sure=1;$(k).textContent='Ini yang LAMA. Tekan lagi kalau pasti';sfx('no');return}go()}};
+ ask2('useCloud',()=>{try{localStorage.setItem('ikan-laga-ganti',JSON.stringify(user))}catch{}pull(d)});
+ ask2('useHere',async()=>{choice=null;if(d.data.wipe)user.wipe=d.data.wipe;setMeta({uid:me.uid,rev:d.rev,dirty:true});panel.close();await nameSync({named:true});await push();notify(cloud)})
 }
 document.addEventListener('visibilitychange',()=>{if(behind){if(!document.hidden)location.reload();return}if(document.hidden)push(true);else if(NET)poll()});
 
@@ -255,5 +260,5 @@ function typeBox(title,max,send,first='',go='Hantar'){
 $('talk').onclick=chatView;$('google').onclick=login;badge();
 if(NET){
  begin();poll();
- setInterval(()=>{if(Date.now()>=nextPoll)poll();shoutNext();if(me&&Date.now()-pushed>PUSH)push();if(choice&&!opening&&!panel.open&&!farmOn&&!rackOn&&!pvpOn&&!arenaOn&&!tripOn&&!choice.told){choice.told=true;choose2()}},1000)
+ setInterval(()=>{if(Date.now()>=nextPoll)poll();shoutNext();if(me&&Date.now()-pushed>PUSH)push();if(choice&&!opening&&!panel.open&&!farmOn&&!rackOn&&!pvpOn&&!arenaOn&&!tripOn&&Date.now()-(choice.told||0)>180000)choose2()},1000)
 }
