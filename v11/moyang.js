@@ -31,7 +31,9 @@ document.addEventListener('click',e=>{if(e.target.closest?.('#gmTake'))moyangTak
 // ---- Owner only ----
 function moyangTest(){
  const have=user.owned.filter(id=>designOf(id)===MOYANG&&user.records[id].uji);
- show('Uji ikan giant','<p>Hanya owner nampak. Ikan ujian bernombor 1, tak diumumkan dan tak ambil nombor sebenar pemain.</p><button id="gmGo" class="gold">Tunjuk dia datang</button>'+(have.length?'<button id="gmDrop">Buang ikan giant ujian</button>':''));
+ show('Uji ikan giant','<p>Hanya owner nampak. Ikan ujian bernombor 1, tak diumumkan dan tak ambil nombor sebenar pemain.</p><button id="gmGo" class="gold">Tunjuk dia datang</button>'+(have.length?'<button id="gmDrop">Buang ikan giant ujian</button>':'')+'<h3>Hulubalang</h3><button id="huGo" class="gold">Uji Hulubalang</button>'+(user.owned.some(id=>designOf(id)===HULU)?'<button id="huDrop">Buang Hulubalang ujian</button>':''));
+ $('huGo').onclick=()=>{let id=user.owned.find(n=>designOf(n)===HULU);if(id===undefined){id=adopt({look:HULU,sex:'Jantan',hpG:72,atkG:72,quiet:true,uji:1});user.slots=Math.min(MAX_SLOTS,Math.max(user.slots,user.owned.length))}user.fish=id;save();choose(id);panel.close();mainMenu();notify('Sentuh dia untuk kembang')};
+ if($('huDrop'))$('huDrop').onclick=()=>{const out=user.owned.filter(id=>designOf(id)===HULU&&user.records[id].uji);if(!out.length||user.owned.length<=out.length)return;user.owned=user.owned.filter(id=>!out.includes(id));for(const id of out)delete user.records[id];if(!user.owned.includes(user.fish))user.fish=user.owned[0];save();choose(user.fish);panel.close();notify('Hulubalang ujian dibuang')};
  $('gmGo').onclick=()=>{if(!have.length)moyangHome(1,true);moyangShow(1)};
  if(have.length)$('gmDrop').onclick=()=>{if(user.owned.length<=have.length)return;user.owned=user.owned.filter(id=>!have.includes(id));for(const id of have)delete user.records[id];user.slots=Math.max(3,user.owned.length,user.slots-have.length);if(!user.owned.includes(user.fish))user.fish=user.owned[0];save();choose(user.fish);panel.close();notify('Ikan giant ujian dibuang')}
 }

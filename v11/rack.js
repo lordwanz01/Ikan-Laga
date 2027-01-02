@@ -69,7 +69,7 @@ function drawRack(){
 }
 // Susun: by itself in one of five ways, or by hand. Youngsters go last, the biggest first: their kind is still a secret, so the order does not use it.
 // HUES: the main colour of every design, one letter each (0 to z round the colour wheel from red, then white, grey, black), measured from the thumbs.
-const HUES='6C23522A3l24m225mn22Bm33oA351m1Ak32254l12621A2262AC324Ak21622225nn26C551222121222A26426262A2B23kl222223o2C5n2opotn365o122B52212A2o123mo26B3AB1n611BBC22m1p15533o631n2n221315oAAA1B12B1l2B161o1n21pl2noAn45n11111453on45m1644pq1Cmn82m2222A2282546m',fishHue=i=>'0123456789abcdefghijklmnopqrstuvwxyzABCD'.indexOf(HUES[i]);
+const HUES='6C23522A3l24m225mn22Bm33oA351m1Ak32254l12621A2262AC324Ak21622225nn26C551222121222A26426262A2B23kl222223o2C5n2opotn365o122B52212A2o123mo26B3AB1n611BBC22m1p15533o631n2n221315oAAA1B12B1l2B161o1n21pl2noAn45n11111453on45m1644pq1Cmn82m2222A2282546mA',fishHue=i=>'0123456789abcdefghijklmnopqrstuvwxyzABCD'.indexOf(HUES[i]);
 const rackWays=[['rare','medal','Paling rare',id=>[-step(rarity(id)),-strength(genes(id)),designOf(id)]],['kuat','vigor','Paling kuat',id=>[-strength(genes(id)),-step(rarity(id)),designOf(id)]],['warna','shine','Ikut warna',id=>[fishHue(designOf(id)),designOf(id),0]],['jenis','album','Ikut jenis',id=>[designOf(id),-strength(genes(id)),0]],['baru','reward','Paling baru',id=>[-(record(id).born||0),-id,0]]];
 let rackMove=null; // by hand: {from: the fish under the finger, or null}
 function sortMenu(){

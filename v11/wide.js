@@ -80,13 +80,13 @@ user.slots=Math.max(3,user.slots||0,user.owned.length);
 const MAX_SLOTS=300;
 user.records??={};user.items??={food:10,medicine:3,toy:5};user.items.vitamin??=1;
 // Chosen by the owner, one letter for each fish. The five numbered fish are all Legendary. The one Mythic is number 124.
-const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEELLCCCCUUUUURRRRRRRRRCCCCUUUURRRRRRRREEEEEEEECCCCUUUURRRRRRRREEEEEEEELLLLLLLLLMMMMMRURUELRUERUUUUERRRERERELRELMMMMM'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
+const types='LLCUEERREURUUUCCCLRRUCREURULEEELCRURCRURRRUUEUUURCUERRERREERCRRREEEEUURRRRUEEREERERRRURURUERCELLRUECURURULUUEEUCCCLUUUUUURUMLLEELLCCCCUUUUURRRRRRRRRCCCCUUUURRRRRRRREEEEEEEECCCCUUUURRRRRRRREEEEEEEELLLLLLLLLMMMMMRURUELRUERUUUUERRRERERELRELMMMMML'.split('').map(k=>({C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary',M:'Mythic'})[k]);
 // Numbers in saves, styles, sounds and on the server follow this list, so Uncommon came last. step() puts it between Common and Rare.
 const ranks=['Common','Rare','Epic','Legendary','Mythic','Uncommon'],step=r=>r===5?.5:r;
 // PUSAKA only comes out of the locked chest (harta.js), with a running number in record.siri.
 // setFish are the prizes of the three sets in Buku Sawah, one each; hartaFish(id): any fish that only the book gives.
 // Mythic and swampFish only live in the swamps; limitedFish only come from support.js, giftFish from the five-day gift (gift.js).
-const PUSAKA=125,setFish=[126,127,128],hartaFish=id=>id===PUSAKA||setFish.includes(id),giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,129,...Array.from({length:KAIL+BAKA+1},(_,i)=>KINDS+i),...giftFish,PUSAKA,...setFish]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
+const PUSAKA=125,setFish=[126,127,128],hartaFish=id=>id===PUSAKA||setFish.includes(id),giftFish=new Set([124]),limitedFish=new Set([17,31,94,95,114,129,...Array.from({length:KAIL+BAKA+2},(_,i)=>KINDS+i),...giftFish,PUSAKA,...setFish]),swampFish=new Set([96,98,100,101,104,105,106,108,115,116,118,119,121,122]),wildOnly=id=>types[id]==='Mythic'||swampFish.has(id);
 function record(id){
  return user.records[id]??={nickname:'',sex:Math.random()<.5?'Jantan':'Betina',born:Date.now(),last:Date.now(),food:65,health:90,joy:75,weight:1+Math.random()*1.6,length:3+Math.random()*1.7,wins:0}
 }
@@ -153,7 +153,7 @@ const JORAN_VALUE=[20,50,90,200,0,30];
 const WILD_VALUE=[50,200,500,2000,5000,80],fromField=x=>!!x.wild&&!(x.gen>1)&&x.look<KINDS;
 const fishValue=id=>id>=BRED&&fromField(record(id))&&!pancingFish(designOf(id))&&designOf(id)!==MOYANG?Math.round(Math.max(WILD_VALUE[rarity(id)],bredValue(record(id)))*record(id).health/100):pancingFish(designOf(id))?JORAN_VALUE[rarity(id)]:Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
-const kept=id=>!!record(id).no||designOf(id)===MOYANG||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id))&&(rarity(id)===4||!!record(id).siri);
+const kept=id=>!!record(id).no||designOf(id)===MOYANG||designOf(id)===HULU||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id))&&(rarity(id)===4||!!record(id).siri);
 // Before they leave: the free tank each came with goes too, and the next one of the kind that bites is kept again (kailStock).
 function joranSold(ids){for(const id of ids){const look=designOf(id);if(growOf(id)||!pancingFish(look))continue;user.slots=Math.max(3,user.slots-1);if(user.pancing&&!user.owned.some(n=>!ids.includes(n)&&designOf(n)===look))(user.pancing.sold??={})[look-KINDS]=1}}
 // Selling many at once: grown fish only, by rarity and then by kind, the strongest of a kind first. One fish always stays, and the rare ones ask twice.
