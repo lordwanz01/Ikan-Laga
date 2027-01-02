@@ -9,7 +9,7 @@ async function bakaLoad(){
  window.bakaOn=!!baka;return baka
 }
 {const was=window.onHello;window.onHello=()=>{was?.();bakaLoad()}}
-const bakaHas=k=>k.found,bakaPair=(a,b)=>baka?.list.filter(k=>k.a!==undefined&&(k.a===a&&k.b===b||k.a===b&&k.b===a))||[];
+const bakaHas=k=>k.found,bakaPair=(a,b)=>baka?.list.filter(k=>k.a!==undefined&&k.b!==undefined&&(k.a===a&&k.b===b||k.a===b&&k.b===a))||[];
 // What the breeding menu shows above the chances.
 window.bakaTop=(a,b)=>!window.bakaOn?'':'<button id="bkOpen" class="gold">'+icon('album')+' Buku Baka · '+baka.list.filter(bakaHas).length+'/'+baka.list.length+'</button>'+(a===undefined?'':bakaPair(designOf(a),designOf(b)).map(k=>'<p class="bkRight"><b>Pasangan istimewa!</b> '+(k.found?catalog[k.c]:'Ikan baka '+types[k.c])+': '+k.pct+'% setiap anak.</p>').join(''));
 window.bakaWire=()=>{if($('bkOpen'))$('bkOpen').onclick=()=>bakaBook()};
@@ -17,13 +17,17 @@ window.bakaWire=()=>{if($('bkOpen'))$('bkOpen').onclick=()=>bakaBook()};
 async function bakaTry(a,b){
  const sure=bakaSure;bakaSure=null;
  const d=await Promise.race([call('baka',{p_action:'try',p_args:{a:designOf(a),b:designOf(b),...sure!==null&&{sure}}}).catch(()=>null),new Promise(ok=>setTimeout(ok,4000))]);
- if(d?.right)bakaLoad();return d?{...d,uji:sure!==null}:null
+ if(d?.right||d?.half)bakaLoad();return d?{...d,uji:sure!==null}:null
 }
+// An unknown parent: its outline (pairs of letters, 0 to 61) and its main colours, from the server. The fish itself is not named anywhere.
+const OUT='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const bakaShape=s=>{if(!s)return '<img alt="" src="thumb/'+(BABY+1)+'.webp">';const [p,c]=s.split('.'),n=[...p].map(x=>OUT.indexOf(x)),q=[];let h=0;for(let i=0;i<n.length;i+=2){q.push(n[i]+','+n[i+1]);h=Math.max(h,n[i+1])}
+ return '<svg class="bkOut" viewBox="-2 -2 65 '+(h+4)+'" aria-hidden="true"><polygon points="'+q.join(' ')+'"/></svg><div class="bkDots">'+c.match(/.{6}/g).map(x=>'<i style="background:#'+x+'"></i>').join('')+'</div>'};
 const bakaHint=h=>{const [r,w,t]=h.split(':');return '<span><b class="r'+r+'">'+ranks[r]+'</b>'+(t==='h'?' halfmoon':'')+'<small>dari '+bakaFrom[w]+'</small></span>'};
 function bakaBook(at=null){
  if(!baka)return;const got=baka.list.filter(bakaHas).length;
- const cell=k=>'<button data-bk="'+k.c+'" class="q'+rarity(k.c)+(k.found?'':k.tries?' near':' dim')+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:k.tries?'Hampir!':'?')+'</b></button>';
- show('Buku Baka · '+got+'/'+baka.list.length,'<div class="meter wide-meter"><i style="width:'+100*got/baka.list.length+'%"></i></div><p>Setiap ikan ada <b>satu pasangan rahsia</b>. Baca klu, cari induk, kahwinkan. Jadi atau tak, ikut nasib.</p>'
+ const cell=k=>'<button data-bk="'+k.c+'" class="q'+rarity(k.c)+(k.found?'':k.tries?' near':' dim')+(!k.found&&!k.tries&&(k.a!==undefined)!==(k.b!==undefined)?' half':'')+'"><img loading="lazy" decoding="async" alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:k.tries?'Hampir!':(k.a!==undefined)!==(k.b!==undefined)?'1 induk':'?')+'</b></button>';
+ show('Buku Baka · '+got+'/'+baka.list.length,'<div class="meter wide-meter"><i style="width:'+100*got/baka.list.length+'%"></i></div><p>Setiap ikan ada <b>satu pasangan rahsia</b>. Padankan bentuk dan warna induk dengan ikan awak. Kalau seekor betul pun, dia terus terbuka di sini.</p>'
   +[5,1,2,3,4].map(r=>{const l=baka.list.filter(k=>rarity(k.c)===r);return l.length?'<h3 class="r'+r+'">'+ranks[r]+' · '+l.filter(bakaHas).length+'/'+l.length+'</h3><section class="bkGrid">'+l.map(cell).join('')+'</section>':''}).join('')
   +'<button id="bkBack">Kembali</button>'+(me?.admin&&baka.trial?'<button id="bkWipe">Uji: buang semua ikan ujian</button>':''));
  if(at!==null)$('inside').querySelector('[data-bk="'+at+'"]')?.scrollIntoView({block:'center'});
@@ -31,9 +35,9 @@ function bakaBook(at=null){
  $('bkBack').onclick=breedMenu;if($('bkWipe'))$('bkWipe').onclick=bakaWipe
 }
 function bakaPage(c){
- const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined;
- const par=(f,h)=>'<figure class="'+(known?'':'dim')+'"><img alt="" src="thumb/'+((known?f:BABY)+1)+'.webp">'+(known?'<b>'+catalog[f]+'</b>':'<b>?</b>')+bakaHint(h)+'</figure>';
- show(k.found?catalog[c]:'Ikan baka rahsia','<div class="bkPage"><div class="bkKid q'+r+(k.found?'':' dim')+'"><img alt="" src="fish/'+(c+1)+'.webp"><em class="r'+r+'">'+types[c]+'</em></div><div><q>'+esc(k.clue)+'</q><div class="bkPair">'+par(k.a,k.ha)+'<i>×</i>'+par(k.b,k.hb)+'</div>'
+ const k=baka.list.find(k=>k.c===c);if(!k)return bakaBook();const r=rarity(c),known=k.a!==undefined&&k.b!==undefined;
+ const par=(f,h,s)=>'<figure>'+(f!==undefined?'<img alt="" src="thumb/'+(f+1)+'.webp"><b>'+catalog[f]+'</b>':bakaShape(s)+'<b>?</b>')+bakaHint(h)+'</figure>';
+ show(k.found?catalog[c]:'Ikan baka rahsia','<div class="bkPage"><div class="bkKid q'+r+(k.found?'':' dim')+'"><img alt="" src="fish/'+(c+1)+'.webp"><em class="r'+r+'">'+types[c]+'</em></div><div><q>'+esc(k.clue)+'</q><div class="bkPair">'+par(k.a,k.ha,k.sa)+'<i>×</i>'+par(k.b,k.hb,k.sb)+'</div>'
   +'<p>Peluang setiap anak: <b>'+k.pct+'%</b>'+(k.tries?'<br>Darah makin pekat: dah cuba '+k.tries+' kali.':'')+'</p><p class="bkWho">'+(k.who?'Ditemui oleh <b>'+esc(realName({name:k.who}))+'</b>'+(k.n>1?' · '+k.n+' pemain dah dapat':''):'Belum ada sesiapa jumpa. Jadi yang pertama!')+'</p></div></div>'
   +(known?'<button id="bkUse" class="gold">Pilih pasangan ni</button>':'')+(k.uji&&me?.admin?'<button id="bkUji" class="gold">Uji: bagi induk, pasti jadi</button>':'')+'<button id="bkBack">Kembali</button>');
  $('bkBack').onclick=()=>bakaBook(c);if($('bkUse'))$('bkUse').onclick=()=>bakaUse(k);if($('bkUji'))$('bkUji').onclick=()=>bakaUji(k)
@@ -96,8 +100,8 @@ function howEasy(){
 function nestEasy(s){
  const b=user.brood,egg=s.key==='egg';
  show('Sarang ikan',bzSteps(egg?0:1)+'<div class="nest '+s.key+'">'+'<i></i>'.repeat(egg?14:3)+'<b id="wait" data-stage="'+s.key+'">'+minutes(s.left)+'</b></div>'
-  +(b.luck?'<p class="bkRight"><b>Pasangan istimewa!</b> Mungkin ada ikan baka. Peluang lain kali: '+b.luck+'%.</p>':'')+'<p><b>Tak perlu tunggu di sini.</b> Main dulu. Masa telur ada pada butang <b>Pembiakan</b> di menu utama.</p>'+(b.uji?'<button id="bkNow">Uji: besarkan terus</button>':'')+'<button id="bkBack" class="gold">Okay</button>');
- $('bkBack').onclick=()=>panel.close();if(b.uji)$('bkNow').onclick=()=>{b.at=0;save();broodView()};updateBadge()
+  +(b.luck?'<p class="bkRight"><b>Pasangan istimewa!</b> Mungkin ada ikan baka. Peluang lain kali: '+b.luck+'%.</p>':b.half?.length?'<button id="bkHalf" class="bkRight"><b>'+(b.half.length>1?'Dua induk rahsia, tapi bukan pasangan!':'Seekor dah betul!')+'</b> '+b.half.map(f=>catalog[f]).join(' dan ')+' terbuka dalam Buku Baka.</button>':'')+'<p><b>Tak perlu tunggu di sini.</b> Masa telur ada pada butang Pembiakan.</p>'+(b.uji?'<button id="bkNow">Uji: besarkan terus</button>':'')+'<button id="bkBack" class="gold">Okay</button>');
+ $('bkBack').onclick=()=>panel.close();if($('bkHalf'))$('bkHalf').onclick=()=>bakaBook(baka?.list.find(k=>!k.found&&(b.half.includes(k.a)||b.half.includes(k.b)))?.c??null);if(b.uji)$('bkNow').onclick=()=>{b.at=0;save();broodView()};updateBadge()
 }
 function bornEasy(full){
  const b=user.brood,n=b.babies.length,room=user.slots-user.owned.length;

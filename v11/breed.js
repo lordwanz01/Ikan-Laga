@@ -68,7 +68,7 @@ async function mateNow(){
  // Five are drawn now; how many hatch depends on the eggs saved. Leaving early still gives one.
  const pool=Array.from({length:5},()=>makeBaby(a,b)),extra=extraYoung(a,b);
  luck?.young?.forEach((c,i)=>{if(c!=null&&pool[i])Object.assign(pool[i],{look:c,par:[designOf(a),designOf(b)]})});if(luck?.uji)for(const x of pool)x.uji=1;
- user.brood={at:Date.now(),babies:pool.slice(0,1),names:[fishName(a),fishName(b)],...luck?.right&&{luck:luck.pct},...luck?.uji&&{uji:1}};
+ user.brood={at:Date.now(),babies:pool.slice(0,1),names:[fishName(a),fishName(b)],...luck?.right&&{luck:luck.pct},...luck?.half?.length&&{half:luck.half},...luck?.uji&&{uji:1}};
  for(const id of [a,b]){const r=record(id);r.food-=25;if(r.ripe>=RIPE)r.ripe=0;r.rest=Date.now()+REST}
  save();spawnOpen(a,b,pool,extra)
 }
