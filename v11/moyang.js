@@ -1,8 +1,13 @@
 // Moyang Atuk, the giant of Joran Atuk (fish 242, MOYANG): one for everybody who has all 80 kinds, numbered in the order they finished (server/moyang.sql).
 // MOYANG_OPEN: false while only the owner looks at it (Panel owner, Uji ikan giant). Nothing is saved on the server then.
-const MOYANG_OPEN=false;
+const MOYANG_OPEN=true;
+// All kinds are in the album and the giant has not been called yet.
+const moyangReady=()=>MOYANG_OPEN&&!!user.pancing&&!user.pancing.giant&&Object.keys(user.pancing.fish||{}).filter(i=>+i<KAIL).length>=KAIL;
 async function moyangTake(){
- const k=user.pancing;if(!k||k.giant)return;const b=$('gmTake');if(b)b.disabled=true;await push();
+ const k=user.pancing;if(!k||k.giant)return;const b=$('gmTake');if(b)b.disabled=true;
+ // The server counts the five Mythics by their numbers: those caught on a poor line are told first.
+ for(let i=0;i<KAIL;i++){const f=k.fish[i];if(types[KINDS+i]==='Mythic'&&f&&!f.no){const n=await call('kail_catch',{p_fish:i,p_g:+f.kg.toFixed(2),p_cm:+f.cm.toFixed(1)}).catch(()=>null);if(n?.no)f.no=n.no}}
+ await push();
  const d=await ask('kail_giant',{});if(!d?.no){if(b)b.disabled=false;if(d)notify('Belum boleh. Cuba lagi sekejap');return}
  k.giant=d.no;moyangHome(d.no);moyangShow(d.no)
 }
@@ -21,6 +26,8 @@ function moyangShow(no){
  $('gmSee').onclick=end(()=>viewFish(id));$('gmShare').onclick=end(()=>shareView(shareOf(id),()=>viewFish(id)))
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('#gmTake'))moyangTake()});
+// Finished but never called before the festival closed: asked once at every start.
+{const was=window.onHello;window.onHello=()=>{was?.();setTimeout(()=>{if(pesta&&!pestaOpen()&&moyangReady()&&!panel.open&&!tripOn&&!arenaOn)show('Ikan giant menunggu!','<p>Awak dah lengkapkan semua '+KAIL+' ikan Joran Atuk.</p><button id="gmTake" class="gold">Panggil ikan giant!</button>')},9000)}}
 // ---- Owner only ----
 function moyangTest(){
  const have=user.owned.filter(id=>designOf(id)===MOYANG&&user.records[id].uji);
