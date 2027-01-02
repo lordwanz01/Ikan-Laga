@@ -261,7 +261,7 @@ for(const [name,box] of additions){catalog.push(name);bounds.push(box)}
 const BRED=1000,BABY=49,shots={},growOf=id=>id>=BRED&&user.records?.[id]?.grow||null;
 const designOf=id=>id<BRED?id:growOf(id)?BABY:clamp(user.records?.[id]?.look??0,0,catalog.length-1);
 // A growing fish: which picture its shape comes from, and how big it is next to a grown one.
-const picOf=id=>{const g=growOf(id);return g&&g.size>=MID?user.records[id].look:designOf(id)},sizeOf=id=>{const g=growOf(id);return g?.5+.5*g.size/100:user.owned.length?isGiant(id)?designOf(id)===HULU?1.16:BIG:1:.5};
+const picOf=id=>{const g=growOf(id);return g&&g.size>=MID?user.records[id].look:designOf(id)},sizeOf=id=>{const g=growOf(id);return g?.5+.5*g.size/100:user.owned.length?isGiant(id)?designOf(id)===HULU?1.5:BIG:1:.5};
 const fishImg=id=>shots[id]&&growOf(id)?shots[id]:'fish/'+(designOf(id)+1)+'.webp',thumbImg=id=>shots[id]&&growOf(id)?shots[id]:'thumb/'+(designOf(id)+1)+'.webp';
 const plainName=id=>growOf(id)?'Anak ikan':catalog[designOf(id)],fishName=id=>user.records?.[id]?.nickname||plainName(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
