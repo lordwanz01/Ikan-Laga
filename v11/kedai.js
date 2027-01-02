@@ -1,7 +1,7 @@
 // Ikan Pilihan: grown fish with their names, in glass jars on a shelf. The same six for every player, changed every three hours by Malaysian time.
 // Each rarity is a shuffled pack of cards that is dealt to the end before it is shuffled again, so every kind comes round: Common within a day, Uncommon in a day and a half, Rare in five days.
 // Wild-only, limited and event fish never come here, nor anything above Rare. KACA_OPEN: false while only the owner tries it.
-const KACA_OPEN=false,KACA_H=3,KACA_ROW=[[0,2],[5,3],[1,1]],KACA_COST={0:600,5:1200,1:3000};
+const KACA_OPEN=false,KACA_H=3,KACA_ROW=[[0,2],[5,3],[1,1]],KACA_COST={0:1000,5:2500,1:6000};
 const kacaNow=(t=Date.now())=>Math.floor((t/36e5+8)/KACA_H),kacaEnd=n=>((n+1)*KACA_H-8)*36e5;
 const kacaRnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const kacaPool=rank=>types.map((v,i)=>v===ranks[rank]&&i!==BABY&&!limitedFish.has(i)&&!wildOnly(i)?i:-1).filter(i=>i>=0);
@@ -20,10 +20,10 @@ function kacaSay(t){const e=document.createElement('p');e.className='kcSay';e.te
 function kacaOpen(){
  if(panel.open)panel.close();let b=$('kaca');const at=kacaOn?b.querySelector('.kcRow').scrollLeft:0;if(!b){b=document.createElement('section');b.id='kaca';b.setAttribute('aria-label','Kedai ikan');$('rack').after(b)}
  kacaN=kacaNow();const list=kacaShelf(kacaN),mine=kacaMine(kacaN);
- b.innerHTML='<h2>Ikan Pilihan</h2><button class="round back" aria-label="Kembali">‹</button><p class="kcCoin">'+icon('coin')+'<b></b></p><p class="kcTime"></p><div class="kcRow">'+list.map(([f,sex],i)=>{const got=mine.got.includes(i),wish=!got&&kacaWish(f,sex);
+ b.innerHTML='<h2>Kedai Ikan</h2><button class="round back" aria-label="Kembali">‹</button><button class="goods">'+icon('chest')+'Barang</button><p class="kcCoin">'+icon('coin')+'<b></b></p><p class="kcTime"></p><div class="kcRow">'+list.map(([f,sex],i)=>{const got=mine.got.includes(i),wish=!got&&kacaWish(f,sex);
    return '<button class="jar q'+rarity(f)+(got?' got':'')+'" data-jar="'+i+'" aria-label="'+catalog[f]+'"><img class="a" alt="" src="kedai/balang.webp">'+(got?'':'<canvas width="360" height="300"></canvas>')+'<img class="b" alt="" src="kedai/kaca.webp">'+(wish?'<i>Awak perlukan!</i>':'')+'<span><b>'+catalog[f]+'</b><em class="r'+rarity(f)+'">'+types[f]+' '+sexIcon({sex})+'</em><strong>'+(got?'Dah dibeli':icon('coin')+kacaCost(f).toLocaleString('en-US'))+'</strong></span></button>'}).join('')+'</div><button class="go prev" aria-label="Sebelum">‹</button><button class="go next" aria-label="Seterusnya">›</button>';
  b.hidden=false;kacaOn=true;farmOn=true;const row=b.querySelector('.kcRow');row.scrollLeft=at;const by=d=>()=>{sfx('swipe');row.scrollBy({left:d*row.clientWidth*.6,behavior:'smooth'})};
- b.querySelector('.back').onclick=()=>{kacaShut();shopView()};b.querySelector('.prev').onclick=by(-1);b.querySelector('.next').onclick=by(1);
+ b.querySelector('.back').onclick=kacaShut;b.querySelector('.goods').onclick=()=>{sfx('tap');shopView()};b.querySelector('.prev').onclick=by(-1);b.querySelector('.next').onclick=by(1);
  for(const e of b.querySelectorAll('[data-jar]'))e.onclick=()=>kacaAsk(+e.dataset.jar);
  kacaJars.length=0;b.querySelectorAll('canvas').forEach(c=>{const i=+c.parentNode.dataset.jar,im=new Image;im.src='fish/'+(list[i][0]+1)+'.webp';kacaJars.push({c,x:c.getContext('2d'),im,look:list[i][0],s:i*2.3})});
  kacaTell();clearInterval(kacaTimer);kacaTimer=setInterval(kacaTell,1000);{const run=++kacaRun;requestAnimationFrame(t=>kacaDraw(t,run))}
@@ -55,5 +55,6 @@ function kacaAsk(i){
   Object.assign(user.records[id],{food:95,health:100,joy:95});save();sfx('coin');panel.close();kacaOpen();kacaSay(catalog[f]+' dah masuk akuarium awak!')
  }
 }
-// The way in, on top of the shop.
-window.kacaDoor=()=>{if(!kacaFree()||user.tut<DONE)return;const b=document.createElement('button');b.id='kcDoor';b.innerHTML='<span>'+kacaShelf().slice(1,5).map(([f])=>'<img alt="" src="thumb/'+(f+1)+'.webp">').join('')+'</span><b>Ikan Pilihan</b><small>Nampak jenis sebelum beli · bertukar setiap '+KACA_H+' jam</small>';b.onclick=kacaOpen;$('inside').querySelector('.purse').after(b)};
+// Kedai is this shelf. The youngsters of shop.js are gone from it; its window keeps the supplies and opens over the jars (button Barang).
+function kedaiGo(){kacaFree()&&user.tut>=DONE&&user.owned.length?kacaOpen():shopView()}
+window.kacaDoor=()=>{if(!kacaFree()||user.tut<DONE)return;const fry=$('inside').querySelector('.fry');fry?.previousElementSibling?.remove();fry?.remove();if(kacaOn)return;const b=document.createElement('button');b.id='kcDoor';b.innerHTML='<span>'+kacaShelf().slice(1,5).map(([f])=>'<img alt="" src="thumb/'+(f+1)+'.webp">').join('')+'</span><b>Beli ikan</b><small>6 ikan dalam balang · bertukar setiap '+KACA_H+' jam</small>';b.onclick=kacaOpen;$('inside').querySelector('.purse').after(b)};

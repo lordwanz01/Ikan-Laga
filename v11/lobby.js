@@ -42,8 +42,8 @@ function confirmFish(id){
  if(hartaFish(id))return hartaBook();
  if(limitedFish.has(id))return supportView();
  const k=rarity(id),sold=!wildOnly(id)&&id!==BABY&&[0,1,5].includes(k);
- show(catalog[id],'<img class="big dark q'+k+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+k+'">'+types[id]+'</b> · Belum ada. '+(id===BABY?'Ini rupa anak ikan masa kecil.':sold?'Besarkan anak ikan <b>'+types[id]+'</b> dari kedai, biakkan, atau cari di Sawah Padi.':'Cari di Sawah Padi. '+hintOf(id)+'.')+'</p>'+(sold?'<button id="toShop" class="gold">Pergi ke kedai</button>':''));
- if(sold)$('toShop').onclick=shopView
+ show(catalog[id],'<img class="big dark q'+k+'" alt="" src="fish/'+(id+1)+'.webp"><p><b class="r'+k+'">'+types[id]+'</b> · Belum ada. '+(id===BABY?'Ini rupa anak ikan masa kecil.':sold?(kacaFree()?'Tunggu dia keluar di <b>kedai</b>, ':'Besarkan anak ikan <b>'+types[id]+'</b> dari kedai, ')+'biakkan, atau cari di Sawah Padi.':'Cari di Sawah Padi. '+hintOf(id)+'.')+'</p>'+(sold?'<button id="toShop" class="gold">Pergi ke kedai</button>':''));
+ if(sold)$('toShop').onclick=kedaiGo
 }
 $('start').onclick=()=>{if(active===requested)confirmFish(active)};
 const tag=(cls,text)=>'<em class="'+cls+'">'+text+'</em>';
@@ -74,7 +74,7 @@ function list(){
   confirmFish(i)
  }
 }
-$('shop').onclick=$('cash').onclick=()=>shopView();$('collection').onclick=list;
+$('shop').onclick=$('cash').onclick=()=>kedaiGo();$('collection').onclick=list;
 $('home').onclick=()=>{mode(false);if(stop)$('pause').click();syncLobby()};
 $('profile').onclick=()=>{
  show('Profil pemain','<div class="hero">'+(user.owned.length?'<img alt="" src="'+thumbImg(user.fish)+'">':icon('medal'))+'<div><h3>Tahap '+(1+Math.floor(xp()/100))+'</h3><div class="meter"><i style="width:'+xp()%100+'%"></i></div><p>'+xp()%100+' / 100 XP · '+user.coins.toLocaleString('en-US')+' syiling</p></div></div><label>Nama pemain<input type="text" maxlength="18" id="nickname"></label><button id="store">Simpan</button><div id="cloud"></div><button id="backTitle">Menu utama</button>');

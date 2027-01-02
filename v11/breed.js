@@ -46,8 +46,8 @@ function breedMenu(){
  if(['Jantan','Betina'].every(s=>mate[s]!==undefined&&ofPancing(mate[s]))){const o=mateLast==='Jantan'?'Betina':'Jantan';mate[o]=of(o).find(id=>!mateProblem(id)&&!ofPancing(id))}
  const missing=['Jantan','Betina'].find(sex=>!of(sex).length);
  if(missing){
-  show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.</p><button id="toShop">Pergi ke kedai</button>');
-  $('toShop').onclick=shopView;return
+  show('Pembiakan','<p>Awak perlukan seekor jantan dan seekor betina. Ikan '+missing.toLowerCase()+' belum ada.</p><p>'+(kacaFree()?'Cari yang '+missing.toLowerCase()+' di kedai. Ikan di situ bertukar setiap '+KACA_H+' jam.':'Kedai ada anak ikan '+missing.toLowerCase()+' setiap hari. Besarkan dia sampai dewasa.')+'</p><button id="toShop">Pergi ke kedai</button>');
+  $('toShop').onclick=kedaiGo;return
  }
  if(window.bakaOn)return breedEasy(of);
  const card=id=>{const p=mateProblem(id);return '<button data-mate="'+id+'" aria-pressed="'+(mate[record(id).sex]===id)+'" '+(p?'disabled':'')+'><img alt="" src="'+thumbImg(id)+'"><span>'+esc(fishName(id))+'<em>'+(p||'<span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span>'+(ofPancing(id)?' · Joran Atuk':ofBaka(id)?' · Baka':'')+' · Kekuatan '+strength(genes(id)))+'</em></span></button>'};

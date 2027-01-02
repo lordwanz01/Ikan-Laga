@@ -71,7 +71,7 @@ addEventListener('click',e=>{
 addEventListener('resize',()=>setTimeout(checkThin,350));document.addEventListener('fullscreenchange',()=>setTimeout(checkThin,600));setInterval(()=>{if(!document.hidden)checkThin()},1500);
 $('returnHub').onclick=mainMenu;
 $('account').onclick=()=>$('profile').click();
-$('balance').onclick=()=>shopView();
+$('balance').onclick=()=>kedaiGo();
 $('prefs').onclick=()=>{
  $('settings').click();
  const back=document.createElement('button');back.innerHTML=icon('house')+'Skrin mula';back.onclick=()=>location.reload();$('inside').append(back);window.ownerButtons?.()
@@ -236,7 +236,7 @@ function nextStep(){
  if(legendNow(skyNow())&&nets()>0&&user.owned.length<user.slots)return ['Legendary sedang keluar di sawah!',()=>tripMenu()];
  if(g&&g.size>=MID&&user.arena.rung<=YOUNG_RUNG&&r.health>=SICK)return ['Lawan '+rivals[user.arena.rung][0],()=>arenaMenu()];
  const job=nextTask();if(job)return job;
- if(user.owned.length<2&&user.owned.length<user.slots&&user.coins>=FRY_COST[0])return ['Beli seekor lagi anak ikan',shopView];
+ if(user.owned.length<2&&user.owned.length<user.slots&&user.coins>=(kacaFree()?KACA_COST:FRY_COST)[0])return [kacaFree()?'Beli seekor lagi ikan':'Beli seekor lagi anak ikan',kedaiGo];
  if(nets()>0&&user.owned.length<user.slots)return ['Cari ikan di Sawah Padi',()=>tripMenu()];
  if(g)return [g.size<MID?'Besarkan anak ikan':'Besarkan ikan sampai dewasa',care];
  return ['Lawan seterusnya di Laga Ikan',()=>arenaMenu()]
@@ -284,7 +284,7 @@ function fishArrows(id,go){
  const k=document.createElement('small');k.className='fishNo';k.textContent=(n+1)+' / '+all.length;f.append(k);
  const along=e=>innerHeight>innerWidth?e.clientY:e.clientX;let x=null;f.style.touchAction='none';f.onpointerdown=e=>{x=e.target.closest('button')?null:along(e)};f.onpointerup=e=>{if(x!==null&&Math.abs(along(e)-x)>40)to(along(e)<x?1:-1);x=null};f.onpointercancel=()=>{x=null}
 }
-const shortcuts=[care,()=>breedMenu(),()=>shopView(),()=>showMenu(),()=>openRack(),()=>$('missions').click(),()=>tripMenu(),()=>lagaMenu()];
+const shortcuts=[care,()=>breedMenu(),()=>kedaiGo(),()=>showMenu(),()=>openRack(),()=>$('missions').click(),()=>tripMenu(),()=>lagaMenu()];
 const coords=[[99,204],[97,369],[97,545],[99,716],[1574,204],[1575,373],[1574,548],[1574,716]];
 [0,1,2,4,3,5,6,7].forEach((i,k)=>{
  const b=document.createElement('button'),title=labels[i];b.dataset.tile=i;const ic=document.createElement('i'),[x,y]=coords[k];

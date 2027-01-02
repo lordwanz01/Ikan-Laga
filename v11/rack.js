@@ -128,7 +128,7 @@ async function farmCard(page=rackPage){
 const shareFarm=()=>rackBusy||shareView({more:['Semua ikan, satu gambar',()=>shareAll(shareFarm)],make:()=>farmCard(),title:'Kongsi farm',name:farmName(),say:'Tunjuk <b>'+esc(farmName())+'</b> pada kawan-kawan. Rak yang awak sedang buka jadi gambar.',text:'Tengok farm ikan laga aku! Dah ada '+user.owned.length+' ekor 🐟 Main Ikan Laga, percuma: '});
 let rackTimer=0;
 function rackSay(text){clearTimeout(rackTimer);if(!$('rackSay'))return;$('rackSay').textContent=text;rackTimer=setTimeout(()=>{if($('rackSay'))$('rackSay').textContent=''},2800)}
-const emptyTank=()=>{show('Tangki kosong','<p>Isi tangki ini dengan anak ikan dari kedai, atau cari ikan liar di Sawah Padi.</p><button id="toFry" class="gold">Pergi ke kedai</button><button id="toField">Pergi ke sawah</button>');$('toFry').onclick=()=>{closeRack();mainMenu(false);shopView()};$('toField').onclick=()=>{closeRack();mainMenu(false);tripMenu()}};
+const emptyTank=()=>{show('Tangki kosong','<p>Isi tangki ini dengan ikan dari kedai, atau cari ikan liar di Sawah Padi.</p><button id="toFry" class="gold">Pergi ke kedai</button><button id="toField">Pergi ke sawah</button>');$('toFry').onclick=()=>{closeRack();mainMenu(false);kedaiGo()};$('toField').onclick=()=>{closeRack();mainMenu(false);tripMenu()}};
 // How many pellets bring one fish to full, and giving them.
 const pelletsFor=id=>Math.max(0,Math.ceil((FULL-record(id).food)/foods.pellet.fill));
 function feedOne(id){let n=0;while(pelletsFor(id)>0&&takeFood('pellet')){const r=record(id);r.food=Math.min(100,r.food+foods.pellet.fill);growFish(r,'pellet');n++}return n}
