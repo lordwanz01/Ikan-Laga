@@ -189,6 +189,7 @@ Preserve existing localStorage keys paya3 and bettaV4 and the 17 fish IDs. Test 
 - v283: artwork of Raja Lubuk is in: `lubuk.webp` (main menu background while it is the chosen fish, `lubukShow` in wide.js), `lubuk2.webp` (its window and icon), `ui/ring27.webp` (icon frame). Test: work/lb.py.
 - v284: Raja Lubuk is open to everybody (31 Dec 2026, about 5 in the morning). News 4 (gift.js) tells it, and only while the edition has fish left.
 - v285: owners of Raja Lubuk get a banner in the talk when they take it, a badge and a frame round their messages, and a line in their player card. `server/raja.sql` adds `king` to ikan_h_row. Test: work/kg.py.
+- v386: the shelf of jars is open to everybody (KACA_OPEN); no youngsters in the shop any more. Test ko2
 - v385: shelf of jars changes every two hours (`KACA_H`); its top row is one flex line (`.kcTop`): Barang in bright gold, Ikan Limited beside the coins, the coins away from the edge. Still owner only. Test kd2 W H inset
 - v384: shelf of jars 2 Common, 3 Uncommon, 1 Rare (his last word). Still owner only
 - v383: shelf of jars by his wish 3 Common, 2 Uncommon, 1 Rare; now every Common, Uncommon and Rare of the field comes round (13, 36, 38), also the kinds that were wild-only. Still owner only

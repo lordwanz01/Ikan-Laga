@@ -85,7 +85,7 @@ function finishTut(){
 }
 function doneView(){
  sfx('found4');
- show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Anak ikan baru setiap hari'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul '+KINDS+' jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p class="lucky">Trip pertama ke sawah <b class="r2">pasti ada ikan EPIC</b>!</p><p>Semua ini baru dibuka. Ikan awak <b>terus membesar</b> walaupun game ditutup. Bila dia dewasa, baru nampak dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutGo" class="gold">Cari ikan di sawah sekarang!</button><button id="tutEnd">Nanti dulu</button>');
+ show('Awak dah pandai!','<div class="unlocked">'+[['coin','Kedai','Ikan baru setiap 2 jam'],['chest','Eksplorasi','Cari ikan liar di Sawah Padi'],['album','Koleksi','Kumpul '+KINDS+' jenis ikan'],['bowl','Beg Barang','Semua barang awak']].map(([i,a,b])=>'<div>'+icon(i)+'<b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div><p class="lucky">Trip pertama ke sawah <b class="r2">pasti ada ikan EPIC</b>!</p><p>Semua ini baru dibuka. Ikan awak <b>terus membesar</b> walaupun game ditutup. Bila dia dewasa, baru nampak dia ikan apa. Bila tak pasti, tekan butang emas <b>Seterusnya</b>.</p><button id="tutGo" class="gold">Cari ikan di sawah sekarang!</button><button id="tutEnd">Nanti dulu</button>');
  $('tutEnd').onclick=()=>panel.close();$('tutGo').onclick=()=>user.trained.cedok?tripMenu():trainAsk()
 }
 function coach(){
