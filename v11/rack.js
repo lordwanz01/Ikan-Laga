@@ -16,7 +16,7 @@ function rackTank(k){
  const id=user.owned[k],[x,y,w,h]=holes[k%RACK],at='style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"';
  if(k>=user.slots)return '<button class="cell shut" data-slot="'+k+'" '+at+' aria-label="Tambah tangki"><img alt="" src="rack/tambah.webp">'+(k===user.slots?'<b>'+SLOT_COST+'</b>':'')+'</button>';
  if(id===undefined)return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="Tangki kosong"><b class="none">Kosong</b></button>';
- return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="'+esc(fishName(id))+'">'+(rackMove?rackMove.from===k?'<u class="held"></u>':'':id===user.fish?'<u></u>':'')+'</button>'
+ return '<button class="cell" data-slot="'+k+'" '+at+' aria-label="'+esc(fishName(id))+'">'+(rackMove?'<i class="swNo">'+(k%RACK+1)+'</i>':id===user.fish?'<u></u>':'')+'</button>'
 }
 // Everything that moves is painted on one canvas. As separate animated layers the tanks slid off the shelf on some phones.
 const rackPics={};let rackFx=null,rackDrawn=0;
@@ -34,8 +34,8 @@ function drawTanks(now){
   if(r){
    const shot=!!(shots[id]&&growOf(id)),pic=rackPic(thumbImg(id)),bw=w*.92,bh=h*.75;
    if(pic){
-    const s=Math.min(bw/pic.naturalWidth,bh/pic.naturalHeight)*(.62+.38*Math.min(1,sizeOf(id))),a=T*.63+n*1.7;
-    g.save();g.translate(x+w/2+sin(a)*w*.03,y+h*.535+sin(a*1.7)*h*.022);g.rotate(sin(a)*.022);if(!shot&&bounds[designOf(id)][4])g.scale(-1,1);
+    const s=Math.min(bw/pic.naturalWidth,bh/pic.naturalHeight)*(.62+.38*Math.min(1,sizeOf(id))),a=T*.63+n*1.7,edit=rackMove?sin(T*13+n*2.3)*.045:0;
+    g.save();g.translate(x+w/2+sin(a)*w*.03,y+h*.535+sin(a*1.7)*h*.022);g.rotate(sin(a)*.022+edit);if(rackMove?.from===id)g.globalAlpha=.25;if(!shot&&bounds[designOf(id)][4])g.scale(-1,1);
     g.drawImage(pic,-pic.naturalWidth*s/2,-pic.naturalHeight*s/2,pic.naturalWidth*s,pic.naturalHeight*s);g.restore()
    }
    const need=r.health<SICK?'medicine':r.food<=25?'bowl':'';
@@ -59,22 +59,22 @@ function drawRack(){
  $('rack').innerHTML='<h2'+(farmName().length>9?' style="font-size:'+(66/farmName().length).toFixed(2)+'cqh"':'')+'>'+esc(farmName())+'</h2>'+(rackMove?'':'<button id="rackShare">'+icon('album')+'Kongsi</button>')+'<button id="rackBack" class="round" aria-label="Kembali"><img alt="" src="rack/kiri.webp"></button><p id="rackInfo">'+purse().replace(/<\/?p[^>]*>/g,'')+'<span>'+icon('tank')+user.owned.length+'/'+user.slots+'</span></p>'
   +'<div id="shelf"><canvas id="tanks"></canvas>'+Array.from({length:RACK},(_,i)=>rackTank(from+i)).join('')+'</div>'
   +(pages>1?'<button id="rackPrev" class="round" aria-label="Rak sebelum" '+(rackPage?'':'disabled')+'><img alt="" src="rack/kiri.webp"></button><button id="rackNext" class="round" aria-label="Rak seterusnya" '+(rackPage<pages-1?'':'disabled')+'><img alt="" src="rack/kanan.webp"></button><small id="rackAt">Rak '+(rackPage+1)+'/'+pages+'</small>':'')
-  +(rackMove?'<div id="rackHand"><b>'+(rackMove.from===null?'Tekan ikan yang nak dialih':'Sekarang tekan tempat baru')+'</b><button id="handOk">Selesai</button></div>':'<div id="rackActs">'+(sickFish().length?act('rackFeed','../ui/medicine','Rawat Semua',sickFish().length):act('rackFeed','pelet','Beri Makan',hungry))+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSort','../ui/medal','Susun')+act('rackSell','jual','Jual Ikan')+'</div>')+'<div id="rackSay" role="status"></div>';
+  +(rackMove?'<div id="rackHand"><span><b>Seret ikan ke kotak lain</b><em>Atau tekan kotak untuk pilih ikan</em></span><button id="handOk">Selesai</button></div>':'<div id="rackActs">'+(sickFish().length?act('rackFeed','../ui/medicine','Rawat Semua',sickFish().length):act('rackFeed','pelet','Beri Makan',hungry))+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSort','../ui/medal','Susun')+act('rackSell','jual','Jual Ikan')+'</div>')+'<div id="rackSay" role="status"></div>';
  $('rackBack').onclick=()=>{if(rackMove){rackMove=null;return drawRack()}closeRack();mainMenu(false)};
  if(pages>1){$('rackPrev').onclick=()=>{rackPage--;sfx('swipe');drawRack()};$('rackNext').onclick=()=>{rackPage++;sfx('swipe');drawRack()}}
  if(rackMove){$('handOk').onclick=()=>{rackMove=null;drawRack();rackSay('Susunan disimpan')}}
  else{$('rackFeed').onclick=()=>sickFish().length?rackBusy||careAll():feedAll();$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;$('rackSell').onclick=()=>sellView();$('rackSort').onclick=sortMenu;$('rackShare').onclick=shareFarm}
  drawTanks(performance.now());
- for(const b of $('shelf').querySelectorAll('button'))b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;if(rackMove)return handMove(k);k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
+ for(const b of $('shelf').querySelectorAll('button'))b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;if(rackMove)return;k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
 }
 // Susun: by itself in one of five ways, or by hand. Youngsters go last, the biggest first: their kind is still a secret, so the order does not use it.
 // HUES: the main colour of every design, one letter each (0 to z round the colour wheel from red, then white, grey, black), measured from the thumbs.
 const HUES='6C23522A3l24m225mn22Bm33oA351m1Ak32254l12621A2262AC324Ak21622225nn26C551222121222A26426262A2B23kl222223o2C5n2opotn365o122B52212A2o123mo26B3AB1n611BBC22m1p15533o631n2n221315oAAA1B12B1l2B161o1n21pl2noAn45n11111453on45m1644pq1Cmn82m2222A2282546',fishHue=i=>'0123456789abcdefghijklmnopqrstuvwxyzABCD'.indexOf(HUES[i]);
 const rackWays=[['rare','medal','Paling rare',id=>[-step(rarity(id)),-strength(genes(id)),designOf(id)]],['kuat','vigor','Paling kuat',id=>[-strength(genes(id)),-step(rarity(id)),designOf(id)]],['warna','shine','Ikut warna',id=>[fishHue(designOf(id)),designOf(id),0]],['jenis','album','Ikut jenis',id=>[designOf(id),-strength(genes(id)),0]],['baru','reward','Paling baru',id=>[-(record(id).born||0),-id,0]]];
-let rackMove=null; // by hand: {from: the tank picked up, or null}
+let rackMove=null; // by hand: {from: the fish under the finger, or null}
 function sortMenu(){
  if(rackBusy)return;
- show('Susun ikan','<b class="swHead">Susun sendiri</b><button id="swHand" class="gold">Susun dengan tangan</button><b class="swHead">Susun automatik</b><div class="swWays">'+rackWays.map(([k,p,t])=>'<button data-way="'+k+'">'+icon(p)+t+'</button>').join('')+'</div>');
+ show('Susun ikan','<b class="swHead">Susun sendiri</b><button id="swHand" class="gold">Seret ikan ikut suka</button><b class="swHead">Susun automatik</b><div class="swWays">'+rackWays.map(([k,p,t])=>'<button data-way="'+k+'">'+icon(p)+t+'</button>').join('')+'</div>');
  $('swHand').onclick=()=>{panel.close();rackMove={from:null};drawRack()};
  for(const b of $('inside').querySelectorAll('[data-way]'))b.onclick=()=>{panel.close();sortTanks(b.dataset.way)}
 }
@@ -84,12 +84,31 @@ function sortTanks(way='rare'){
  if(l.join()===was){sfx('no');return rackSay('Ikan dah tersusun')}
  user.owned=l;rackPage=0;save();sfx('swipe');drawRack();rackSay('Dah susun: '+name.toLowerCase())
 }
-// One tap picks a tank up, the next one changes the two fish. An empty tank sends the fish to the end.
-function handMove(k){
- const M=rackMove,l=user.owned;if(k>=user.slots)return;
- if(M.from===null){if(l[k]===undefined)return;M.from=k;sfx('tap');return drawRack()}
- const a=M.from;M.from=null;if(k!==a){if(l[k]===undefined)l.push(...l.splice(a,1));else [l[a],l[k]]=[l[k],l[a]];save();sfx('swipe')}drawRack()
+// By hand, like the icons of a phone: drag a fish onto another tank and the two change places (hold it over an arrow for the next rack),
+// or tap a tank and choose from a list which fish belongs there.
+function swapTanks(a,b){
+ const l=user.owned;if(a===b||l[a]===undefined||b>=user.slots)return false;
+ if(l[b]===undefined)l.push(...l.splice(a,1));else [l[a],l[b]]=[l[b],l[a]];save();sfx('swipe');return true
 }
+let pickTab=-1;
+function tankPick(k){
+ const at=Math.min(k,user.owned.length-1),all=user.owned.filter(id=>!growOf(id)),tabs=[4,3,2,1,5,0].filter(r=>all.some(id=>rarity(id)===r));if(!tabs.includes(pickTab))pickTab=-1;
+ const l=[...user.owned].filter(id=>pickTab<0||!growOf(id)&&rarity(id)===pickTab).sort((a,b)=>!!growOf(a)-!!growOf(b)||step(rarity(b))-step(rarity(a))||designOf(a)-designOf(b));
+ show('Ikan mana untuk kotak '+(k%RACK+1)+'?','<div class="sellTabs">'+[-1,...tabs].map(r=>'<button data-tab="'+r+'" aria-pressed="'+(r===pickTab)+'">'+(r<0?'Semua':ranks[r])+'</button>').join('')+'</div><section class="bzPick">'+l.map(id=>'<button data-fish="'+id+'" class="'+(user.owned[at]===id?'on':'')+'"><img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b><em class="r'+rarity(id)+'">'+(growOf(id)?'Membesar':types[designOf(id)])+'</em></button>').join('')+'</section>');
+ for(const b of $('inside').querySelectorAll('[data-tab]'))b.onclick=()=>{pickTab=+b.dataset.tab;sfx('swipe');tankPick(k)};
+ for(const b of $('inside').querySelectorAll('[data-fish]'))b.onclick=()=>{panel.close();swapTanks(user.owned.indexOf(+b.dataset.fish),at);drawRack()}
+}
+{let drag=null;const box=$('rack'),cellAt=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#rack [data-slot],#rackPrev,#rackNext');return c&&!c.disabled?c:null};
+ const end=(e,drop)=>{const d=drag;if(!d)return;drag=null;clearTimeout(d.turn);d.ghost?.remove();if(!rackMove)return;rackMove.from=null;if(!d.ghost){if(drop)tankPick(d.k);return}
+  const c=drop&&cellAt(e);if(c&&c.dataset.slot!==undefined&&swapTanks(user.owned.indexOf(d.id),+c.dataset.slot))rackMove.done=1;drawRack()};
+ box.addEventListener('pointerdown',e=>{const c=rackMove&&!rackBusy&&!drag&&e.target.closest('[data-slot]');if(!c||+c.dataset.slot>=user.slots)return;const k=+c.dataset.slot;drag={k,id:user.owned[k],x:e.clientX,y:e.clientY,p:e.pointerId};try{box.setPointerCapture(e.pointerId)}catch{}});
+ box.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.p)return;
+  if(!d.ghost){if(d.id===undefined||Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;const g=d.ghost=document.createElement('img');g.id='fishGhost';g.src=thumbImg(d.id);g.className=(!(shots[d.id]&&growOf(d.id))&&bounds[designOf(d.id)][4]?'flip ':'')+(matchMedia('(orientation:portrait)').matches?'up':'');document.body.append(g);rackMove.from=d.id;sfx('tap')}
+  d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';const c=cellAt(e);
+  if(c!==d.over){clearTimeout(d.turn);d.over=c;for(const q of box.querySelectorAll('.cell'))q.classList.toggle('over',q===c);
+   if(c?.id){const go=c.id==='rackNext'?1:-1,turn=()=>{if(drag!==d)return;rackPage=clamp(rackPage+go,0,rackPages()-1);d.over=null;sfx('swipe');drawRack();d.turn=setTimeout(turn,900)};d.turn=setTimeout(turn,450)}}
+ });
+ box.addEventListener('pointerup',e=>end(e,true));box.addEventListener('pointercancel',e=>end(e,false));box.addEventListener('contextmenu',e=>{if(rackMove)e.preventDefault()})}
 const farmName=()=>{const n=me?realName(me):user.name;return !n||/^Pemain/.test(n)?'Farm Saya':'Farm '+n};
 // The rack on the screen as a wide picture, with the player's name and the name of every fish.
 async function farmCard(page=rackPage){
