@@ -74,16 +74,17 @@ function breedEasy(of){
   const gold=bakaPair(designOf(a),designOf(b)),sum=gold.reduce((n,k)=>n+k.pct,0),odds=breedOdds(a,b).sort((m,n)=>n[1]-m[1]),pc=n=>{const v=n*(1-sum/100);return v<10?Math.round(v*10)/10:Math.round(v)};
   const other=LUCKY+odds.reduce((n,[l,p])=>n+(l<0?p:0),0);
   out='<b class="bzAsk">Anak boleh jadi</b><div class="bzOut">'+gold.map(k=>'<span class="bzGold'+(k.found?'':' dim')+'"><img alt="" src="thumb/'+(k.c+1)+'.webp"><b>'+(k.found?catalog[k.c]:'Ikan baka!')+'</b><i>'+k.pct+'%</i></span>').join('')
-   +odds.filter(o=>o[0]>=0).map(([l,p])=>'<span><img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><i>'+pc(p)+'%</i></span>').join('')+'<span>'+icon('gift')+'<b>Ikan lain</b><i>'+pc(other)+'%</i></span></div>'
+   +odds.filter(o=>o[0]>=0).map(([l,p])=>'<span><img alt="" src="thumb/'+(l+1)+'.webp"><b>'+catalog[l]+'</b><i>'+pc(p)+'%</i></span>').join('')+'<span><u class="bzMix">'+[37,4,112].map(n=>'<img alt="" src="thumb/'+n+'.webp">').join('')+'</u><b>Ikan lain</b><i>'+pc(other)+'%</i></span></div>'
  }else out='<p>'+(['Jantan','Betina'].some(s=>mate[s]!==undefined&&ofPancing(mate[s]))?'Ikan pancing perlu pasangan yang bukan ikan pancing.':'Pilih seekor jantan dan seekor betina.')+'</p>';
  show('Pembiakan','<div class="bzRow">'+slot('Jantan',a)+'<div class="bzMid"><u>♥</u><button id="mateGo" class="gold">'+(poor?'Syiling tak cukup':'Kahwinkan')+'</button><p>'+BREED_COST+icon('coin')+'</p></div>'+slot('Betina',b)+'</div>'+out+'<div class="bzFoot"><button id="bkOpen">'+icon('album')+' Buku Baka '+baka.list.filter(bakaHas).length+'/'+baka.list.length+'</button><button id="bzHow">Cara biak</button></div>');
  $('mateGo').disabled=!ready||poor;$('mateGo').onclick=mateNow;bakaWire();$('bzHow').onclick=howEasy;
  for(const e of $('inside').querySelectorAll('[data-slot]'))e.onclick=()=>pickEasy(e.dataset.slot,of(e.dataset.slot))
 }
 function pickEasy(sex,l){
- const why=new Map(l.map(id=>[id,mateProblem(id)])),can=l.filter(id=>!why.get(id)).sort((x,y)=>step(rarity(y))-step(rarity(x))),not=l.filter(id=>why.get(id));
+ const why=new Map(l.map(id=>[id,mateProblem(id)])),can=l.filter(id=>!why.get(id)).sort((x,y)=>step(rarity(y))-step(rarity(x))),not=l.filter(id=>/^(Lapar|Perlu|Rehat|Belum)/.test(why.get(id))),never=l.length-can.length-not.length,fix=not.filter(id=>/^(Lapar|Perlu)/.test(why.get(id))).length;
  const cell=id=>{const p=why.get(id);return '<button data-fish="'+id+'" class="'+(p?'dim':'')+(mate[sex]===id?' on':'')+'" '+(p?'disabled':'')+'><img loading="lazy" alt="" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b><em class="'+(p?'':'r'+rarity(id))+'">'+(p||types[designOf(id)])+'</em></button>'};
- show('Pilih '+sex.toLowerCase(),(can.length?'<section class="bzPick">'+can.map(cell).join('')+'</section>':'<p>Belum ada ikan '+sex.toLowerCase()+' yang sedia.</p>')+(not.length?'<b class="bzAsk">Belum sedia</b><section class="bzPick">'+not.map(cell).join('')+'</section>':'')+'<button id="bkBack">Kembali</button>');
+ show('Pilih '+sex.toLowerCase(),(can.length?'<section class="bzPick">'+can.map(cell).join('')+'</section>':'<p>Belum ada ikan '+sex.toLowerCase()+' yang sedia.</p>')+(fix?'<button id="bzFix" class="gold">'+icon('medicine')+'Rawat dan beri makan semua</button>':'')+(not.length?'<b class="bzAsk">Belum sedia</b><section class="bzPick">'+not.map(cell).join('')+'</section>':'')+(never?'<p>'+never+' ikan lain tak boleh dibiak (Mythic, Limited, hadiah).</p>':'')+'<button id="bkBack">Kembali</button>');
+ if($('bzFix'))$('bzFix').onclick=()=>careAll(()=>pickEasy(sex,l));
  $('bkBack').onclick=breedMenu;for(const e of $('inside').querySelectorAll('[data-fish]'))e.onclick=()=>{mate[mateLast=sex]=+e.dataset.fish;sfx('swipe');breedMenu()}
 }
 const bzSteps=n=>'<ol class="bzSteps">'+['Telur','Anak ikan','Siap'].map((t,i)=>'<li class="'+(i<n?'was':i===n?'now':'')+'">'+t+'</li>').join('')+'</ol>';

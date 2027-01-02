@@ -150,13 +150,23 @@ const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.
 const fishValue=id=>Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
 const kept=id=>!!record(id).no||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id));
-// Selling many at once: grown fish only, the plainest first. One fish always stays, and the rare ones ask twice.
+// Selling many at once: grown fish only, by rarity and then by kind, the strongest of a kind first. One fish always stays, and the rare ones ask twice.
 const sellable=id=>!growOf(id)&&!kept(id);
+let sellTab=-1;
 function sellView(back=null,done=0){
- const ids=user.owned.filter(sellable).sort((a,b)=>step(rarity(a))-step(rarity(b))||fishValue(a)-fishValue(b)),pick=new Set;let sure=false;
- show('Jual ikan',purse()+'<p>'+(done?'<b>+'+done.toLocaleString('en-US')+' syiling!</b> ':'')+(ids.length?'Tekan ikan yang nak dijual. Akuarium '+user.owned.length+'/'+user.slots+'.':'Belum ada ikan dewasa yang boleh dijual. Anak ikan boleh dijual bila dah besar.')+'</p><section class="babies" id="sellList">'+ids.map(id=>'<article data-pick="'+id+'" role="button" tabindex="0" aria-pressed="false" class="q'+rarity(id)+'"><img alt="" loading="lazy" src="'+fishImg(id)+'"><b>'+sexIcon(record(id))+esc(fishName(id))+'</b><em><span class="r'+rarity(id)+'">'+types[designOf(id)]+'</span> · Kekuatan '+strength(genes(id))+(id===user.fish?' · Ikan utama':'')+'<br>'+icon('coin')+fishValue(id)+'</em></article>').join('')+'</section><div id="sellBar"><button id="sellGo" class="gold" disabled>Pilih ikan dahulu</button><button id="sellBack">Kembali</button></div>');
+ const all=user.owned.filter(sellable),tabs=[0,5,1,2,3,4].filter(k=>all.some(id=>rarity(id)===k));if(!tabs.includes(sellTab))sellTab=-1;
+ const ids=all.filter(id=>sellTab<0||rarity(id)===sellTab).sort((a,b)=>step(rarity(a))-step(rarity(b))||designOf(a)-designOf(b)||strength(genes(b))-strength(genes(a))),pick=new Set;let sure=false;
+ // Spare fish: of every kind the strongest male and the strongest female stay, and the fish in the tank.
+ const best=new Map;for(const id of user.owned.filter(id=>!growOf(id))){const k=designOf(id)+record(id).sex,was=best.get(k);if(was===undefined||strength(genes(id))>strength(genes(was)))best.set(k,id)}
+ const stay=new Set([...best.values(),user.fish]),spare=ids.filter(id=>!stay.has(id));
+ const cell=id=>'<button data-pick="'+id+'" aria-pressed="false"><img alt="" loading="lazy" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b><span>'+sexIcon(record(id))+strength(genes(id))+(id===user.fish?' · Utama':'')+'</span><i>'+icon('coin')+fishValue(id)+'</i></button>';
+ show('Jual ikan',(done?'<p><b>+'+done.toLocaleString('en-US')+' syiling!</b></p>':'')+(all.length?'<div class="sellTabs">'+[-1,...tabs].map(k=>'<button data-tab="'+k+'" class="'+(k<0?'':'r'+k)+'" aria-pressed="'+(k===sellTab)+'">'+(k<0?'Semua':ranks[k])+' '+(k<0?all.length:all.filter(id=>rarity(id)===k).length)+'</button>').join('')+'</div>'
+  +tabs.filter(k=>sellTab<0||k===sellTab).map(k=>(sellTab<0?'<h3 class="r'+k+'">'+ranks[k]+'</h3>':'')+'<section class="sellGrid">'+ids.filter(id=>rarity(id)===k).map(cell).join('')+'</section>').join(''):'<p>Belum ada ikan dewasa yang boleh dijual. Anak ikan boleh dijual bila dah besar.</p>')
+  +'<div id="sellBar"><button id="sellGo" class="gold" disabled>Pilih ikan dahulu</button>'+(spare.length?'<button id="sellSpare">Pilih berulang ('+spare.length+')</button>':'')+'<small id="sellNote" hidden>Setiap jenis, jantan dan betina paling kuat tak dipilih.</small><button id="sellBack" hidden>Kembali</button></div>');$('sellBack').onclick=back||(()=>panel.close());
+ for(const b of $('inside').querySelectorAll('[data-tab]'))b.onclick=()=>{sellTab=+b.dataset.tab;sfx('swipe');sellView(back);panel.scrollTop=0};
+ if($('sellSpare'))$('sellSpare').onclick=()=>{const on=spare.some(id=>!pick.has(id));pick.clear();if(on)for(const id of spare)pick.add(id);for(const e of $('inside').querySelectorAll('[data-pick]'))e.setAttribute('aria-pressed',pick.has(+e.dataset.pick));sfx('tap');draw();$('sellNote').hidden=!on};
  const total=()=>[...pick].reduce((n,id)=>n+fishValue(id),0),draw=()=>{sure=false;$('sellGo').disabled=!pick.size;$('sellGo').textContent=pick.size?'Jual '+pick.size+' ikan · '+total().toLocaleString('en-US')+' syiling':'Pilih ikan dahulu'};
- for(const e of $('inside').querySelectorAll('[data-pick]')){e.onclick=()=>{const id=+e.dataset.pick;if(pick.has(id))pick.delete(id);else if(user.owned.length-pick.size<2){sfx('no');return notify('Simpan sekurang-kurangnya seekor ikan')}else pick.add(id);sfx('tap');e.setAttribute('aria-pressed',pick.has(id));draw()};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}}
+ for(const e of $('inside').querySelectorAll('[data-pick]')){e.onclick=()=>{const id=+e.dataset.pick;if(pick.has(id))pick.delete(id);else if(user.owned.length-pick.size<2){sfx('no');return notify('Simpan sekurang-kurangnya seekor ikan')}else pick.add(id);sfx('tap');e.setAttribute('aria-pressed',pick.has(id));draw()}}
  $('sellGo').onclick=()=>{
   if(!sure){const rare=[...pick].filter(id=>step(rarity(id))>=2).length;sure=true;sfx(rare?'no':'tap');$('sellGo').textContent=(rare?'Ada '+rare+' ikan Epic ke atas! ':'')+'Tekan sekali lagi untuk jual';return}
   const out=[...pick].filter(id=>user.owned.includes(id)&&sellable(id));if(!out.length||user.owned.length-out.length<1)return;
@@ -164,7 +174,6 @@ function sellView(back=null,done=0){
   if(!user.owned.includes(user.fish)){user.fish=user.owned[0];choose(user.fish)}
   save();sfx('coin');if(typeof rackOn!=='undefined'&&rackOn)drawRack();sellView(back,sum)
  };
- $('sellBack').onclick=back||(()=>panel.close())
 }
 function sell(id,back=care){
  const price=fishValue(id);
@@ -176,6 +185,22 @@ function sell(id,back=care){
   viewFish(user.owned[0]);notify('Ikan dijual　+'+price+' syiling')
  }
 }
+// Medicine and food for every fish at once. One bottle makes a fish all well here; what is missing is bought. With too few coins as many as they pay for.
+const sickFish=()=>user.owned.filter(id=>record(id).health<SICK),hungryFish=()=>user.owned.filter(id=>record(id).food<70);
+function careAll(back=null){
+ user.owned.forEach(id=>decay(record(id)));
+ const sick=sickFish(),hungry=hungryFish(),close=()=>{if(back)back();else{panel.close();if(rackOn)drawRack()}};
+ if(!sick.length&&!hungry.length){notify('Semua ikan sihat dan kenyang');return close()}
+ const buy=Math.max(0,sick.length-user.items.medicine),food=Math.max(0,hungry.reduce((n,id)=>n+pelletsFor(id),0)-foodLeft('pellet')),packs=Math.ceil(food/PACK/PELLET_PACKS),cost=buy*BOTTLE+packs*PACK_COST,poor=user.coins<cost;
+ show('Jaga semua ikan',purse()+'<div class="caAll">'+(sick.length?'<div>'+icon('medicine')+'<b>'+sick.length+'</b><span>ikan sakit</span></div>':'')+(hungry.length?'<div>'+icon('bowl')+'<b>'+hungry.length+'</b><span>ikan lapar</span></div>':'')+'</div><p>'+(sick.length?'Sebotol ubat untuk seekor, terus sihat 100%. ':'')+'Barang yang ada dalam beg diguna dulu.'+(poor?' <b>Syiling tak cukup untuk semua</b>, jadi kita jaga seberapa yang boleh.':'')+'</p><button id="caGo" class="gold">'+(poor?'Jaga seberapa boleh':sick.length?hungry.length?'Rawat dan beri makan':'Rawat semua':'Beri makan semua')+(cost&&!poor?' · '+cost.toLocaleString('en-US')+icon('coin'):'')+'</button>');
+ $('caGo').onclick=()=>{
+  let well=0;const fed=new Set;
+  for(const id of sick){if(user.items.medicine>0)user.items.medicine--;else if(user.coins>=BOTTLE)user.coins-=BOTTLE;else break;record(id).health=100;well++}
+  for(const id of hungry){while(pelletsFor(id)>0){if(!foodLeft('pellet')){if(user.coins<PACK_COST)break;user.coins-=PACK_COST;user.items.food+=PELLET_PACKS}if(!feedOne(id))break;fed.add(id)}}
+  save();sfx(well||fed.size?'found2':'no');notify(well||fed.size?[well?well+' ikan dah sihat':'',fed.size?fed.size+' ikan dah makan':''].filter(Boolean).join(' · '):'Syiling tak cukup');close()
+ }
+}
+const BOTTLE=20;
 // The one thing worth doing for this fish now: [why, button, action].
 function nextCare(id){
  const r=record(id),g=growOf(id),want=g&&g.hue<g.size?['kutu','cacing','jentik']:['jentik','cacing','kutu'],live=want.find(k=>foodLeft(k)>0),feed=()=>{farmFood=live||'pellet';feedRoom()};
@@ -235,7 +260,7 @@ function care(){
   +(g?'<ol class="steps">'+['Kecil','Sederhana','Dewasa'].map((n,k)=>'<li class="'+(k<at?'done':k===at?'now':'')+'">'+n+'</li>').join('')+'</ol>':'')
   +'<div class="bars">'+bars.map(([i,n,v])=>'<div data-bar="'+n+'">'+icon(i)+'<span>'+n+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>'+(g?'<p id="growNote">'+growNote(id)+'</p>':'')
   +'<div class="todo" '+(user.tut>1&&user.tut<9?'hidden':'')+'><span><small>Buat sekarang</small><b id="todoSay">'+say+'</b></span><button id="todoGo" class="gold">'+label+'</button></div>'+'</div></div>'
-  +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'')+(sick?'<button id="heal">'+icon('medicine')+'Ubat · '+user.items.medicine+'</button>':'')+(bored?'<button id="playpet">'+icon('mirror')+'Cermin · '+user.items.toy+'</button>':'')+'<button id="careHow">Cara jaga ikan</button>'+(user.owned.length>1&&sellable(id)?'<button id="sellFish">Jual ikan · '+fishValue(id)+icon('coin')+'</button>':'')+'</div>'
+  +'<div class="acts"><button id="feed">'+icon('bowl')+'Beri makan</button><button id="wildFood">Cari makanan</button>'+(g?'<button id="vitamin">'+icon('vitamin')+'Vitamin · '+user.items.vitamin+'</button>':'')+(sick?'<button id="heal">'+icon('medicine')+'Ubat · '+user.items.medicine+'</button>':'')+(!learning()&&sickFish().length>1?'<button id="healAll">'+icon('medicine')+'Rawat semua · '+sickFish().length+'</button>':'')+(bored?'<button id="playpet">'+icon('mirror')+'Cermin · '+user.items.toy+'</button>':'')+'<button id="careHow">Cara jaga ikan</button>'+(user.owned.length>1&&sellable(id)?'<button id="sellFish">Jual ikan · '+fishValue(id)+icon('coin')+'</button>':'')+'</div>'
   +'<details class="more"><summary>Maklumat dan nama ikan</summary>'+(extra.length?'<div class="bars">'+extra.map(([i,n,v,f])=>'<div>'+icon(i)+'<span>'+n+' · beri '+f+'<b>'+Math.round(v)+'%</b><u class="meter"><i style="width:'+v+'%"></i></u></span></div>').join('')+'</div>':'')+'<div class="care">'+data.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div><input type="text" id="petname" placeholder="Nama ikan" maxlength="20" aria-label="Nama ikan"><button id="rename">Simpan nama</button><button id="stock">Beg Barang</button>'+(user.owned.length>1&&!kept(id)&&g?'<button id="sellFish">Jual anak ikan</button>':'')+'</details>');
  fishArrows(id,n=>{user.fish=n;save();choose(n);care()});
  $('todoGo').onclick=act;$('careHow').onclick=careHelp;
@@ -244,6 +269,7 @@ function care(){
  $('stock').onclick=inventory;if(g)$('vitamin').onclick=()=>user.items.vitamin?useVitamin(id):shopView();
  $('feed').onclick=feedRoom;$('wildFood').onclick=foodMenu;
  if(sick)$('heal').onclick=()=>user.items.medicine?treat('medicine'):shopView();
+ if($('healAll'))$('healAll').onclick=()=>careAll(care);
  if(bored)$('playpet').onclick=()=>user.items.toy?treat('toy'):shopView()
 }
 // Arrows beside the picture of a fish (and a swipe over it) go to the one before or after it, without leaving the window.

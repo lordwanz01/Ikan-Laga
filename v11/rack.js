@@ -59,10 +59,10 @@ function drawRack(){
  $('rack').innerHTML='<h2>Farm Saya</h2><button id="rackBack" class="round" aria-label="Kembali"><img alt="" src="rack/kiri.webp"></button><p id="rackInfo">'+purse().replace(/<\/?p[^>]*>/g,'')+'<span>'+icon('tank')+user.owned.length+'/'+user.slots+'</span></p>'
   +'<div id="shelf"><canvas id="tanks"></canvas>'+Array.from({length:RACK},(_,i)=>rackTank(from+i)).join('')+'</div>'
   +(pages>1?'<button id="rackPrev" class="round" aria-label="Rak sebelum" '+(rackPage?'':'disabled')+'><img alt="" src="rack/kiri.webp"></button><button id="rackNext" class="round" aria-label="Rak seterusnya" '+(rackPage<pages-1?'':'disabled')+'><img alt="" src="rack/kanan.webp"></button><small id="rackAt">Rak '+(rackPage+1)+'/'+pages+'</small>':'')
-  +'<div id="rackActs">'+act('rackFeed','pelet','Beri Makan',hungry)+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSort','../ui/medal','Susun')+act('rackSell','jual','Jual Ikan')+'</div><div id="rackSay" role="status"></div>';
+  +'<div id="rackActs">'+(sickFish().length?act('rackFeed','../ui/medicine','Rawat Semua',sickFish().length):act('rackFeed','pelet','Beri Makan',hungry))+act('rackWater','air','Tukar Air',old)+act('rackAdd','rak','Tambah Rak')+act('rackSort','../ui/medal','Susun')+act('rackSell','jual','Jual Ikan')+'</div><div id="rackSay" role="status"></div>';
  $('rackBack').onclick=()=>{closeRack();mainMenu(false)};
  if(pages>1){$('rackPrev').onclick=()=>{rackPage--;sfx('swipe');drawRack()};$('rackNext').onclick=()=>{rackPage++;sfx('swipe');drawRack()}}
- $('rackFeed').onclick=feedAll;$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;$('rackSell').onclick=()=>sellView();$('rackSort').onclick=sortTanks;
+ $('rackFeed').onclick=()=>sickFish().length?rackBusy||careAll():feedAll();$('rackWater').onclick=freshWater;$('rackAdd').onclick=rackShop;$('rackSell').onclick=()=>sellView();$('rackSort').onclick=sortTanks;
  drawTanks(performance.now());
  for(const b of $('shelf').querySelectorAll('button'))b.onclick=()=>{const k=+b.dataset.slot,id=user.owned[k];if(rackBusy)return;k>=user.slots?rackShop():id===undefined?emptyTank():tankCard(id)}
 }

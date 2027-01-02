@@ -36,3 +36,5 @@
 .bzSlot small{letter-spacing:0}.bzMid p{margin:0!important;font:900 17px/1.2 Nunito,system-ui!important;color:#ffe39a!important}
 .bzOut{flex-wrap:nowrap}.bzOut span{flex:1 1 0;gap:5px;padding:5px 7px}.bzOut b{font-size:12.5px;overflow-wrap:normal}.bzOut i{flex:none;font-size:14.5px}.bzOut span:nth-last-child(n+4),.bzOut span:nth-last-child(n+4)~span{flex-direction:column;gap:1px;text-align:center}.bzOut span:nth-last-child(n+4) b,.bzOut span:nth-last-child(n+4)~span b{flex:none}
 .bzSteps{margin:4px 0 7px}#panel #inside .nest{height:92px;align-content:flex-start;padding-top:9px}#panel #inside .nest #wait{position:absolute;inset:auto 0 5px;width:auto;height:auto;border:0;border-image:none;background:none;box-shadow:none;padding:0;font:34px/1 Lilita,Georgia}
+.bzMix{position:relative;flex:none;width:58px;height:34px;text-decoration:none}#panel #inside .bzMix img{position:absolute;width:36px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}.bzMix img:nth-child(1){left:0;top:0}.bzMix img:nth-child(2){right:0;top:2px}.bzMix img:nth-child(3){left:11px;bottom:-1px}
+#bzFix .ic{height:20px;width:auto;margin-right:6px;vertical-align:middle}
