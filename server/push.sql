@@ -135,3 +135,11 @@ exception', '  if extract(hour from now() at time zone ''Asia/Kuala_Lumpur'') be
 exception');
   execute replace(replace(e, '''hungry'', ''daily''], e', '''hungry'', ''news'', ''daily''], e'), 'else ''Hadiah harian', 'when ''news'' then (select w.body from public.ikan_push_news w where now() < w.until order by w.at desc limit 1) else ''Hadiah harian');
 end $do$;
+
+-- 2 January 2027: home-bred young take 20 minutes (grow.js pace, grow.bred); announcements until ten at night.
+do $$ declare d text := pg_get_functiondef('public.ikan_h_push(uuid)'::regprocedure); begin
+  if d not like '%bred%' then
+    d := replace(d, 'belly := 1.6; else total', 'belly := 1.6; elsif (r ->> ''gen'')::numeric > 1 and r ->> ''wild'' is null then total := 20; belly := 2.94; /* bred */ else total');
+    d := replace(d, 'between 12 and 20 then' || chr(10) || '    res := res || coalesce', 'between 12 and 21 then' || chr(10) || '    res := res || coalesce');
+    execute d;
+  end if; end $$;

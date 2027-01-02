@@ -4,7 +4,7 @@ create table if not exists public.ikan_baka (child int primary key, a int not nu
 -- tries: how often this player paired the right two. due: young of this kind that may still grow up. test: made before the book was open.
 create table if not exists public.ikan_baka_luck (user_id uuid not null references public.ikan_players on delete cascade, child int not null, tries int not null default 0, due int not null default 0,
   found timestamptz, at timestamptz not null default now(), test boolean not null default false, primary key (user_id, child, test));
--- easy: both parents are shown from the start. shape: outline and main colours of a parent, all a player sees of one that is still unknown (rows by hand as well).
+-- easy: both parents are named from the start (all but Legendary and Mythic, where b is named and a stays a riddle). shape: outline and main colours of a parent, all a player sees of one that is still unknown (rows by hand as well).
 alter table public.ikan_baka add column if not exists easy boolean not null default false;
 create table if not exists public.ikan_baka_shape (look int primary key, pts text not null, cols text not null);
 -- Parents a player has met: paired once with anything, and right for at least one fish of the book.
@@ -37,7 +37,7 @@ begin
         'uji', case when boss and not live then jsonb_build_array(k.a, k.b) end, 'who', f.name, 'n', f.n)) order by k.child), '[]')
       from public.ikan_baka k left join public.ikan_baka_luck l on l.child = k.child and l.user_id = p.user_id and l.test = not live
       cross join lateral (select k.easy or coalesce(l.tries, 0) > 0 or l.found is not null or exists (select 1 from public.ikan_baka_known w where w.user_id = p.user_id and w.look = k.a and w.test = not live) as a,
-        k.easy or coalesce(l.tries, 0) > 0 or l.found is not null or exists (select 1 from public.ikan_baka_known w where w.user_id = p.user_id and w.look = k.b and w.test = not live) as b) o
+        true as b) o
       left join public.ikan_baka_shape sa on sa.look = k.a left join public.ikan_baka_shape sb on sb.look = k.b
       left join lateral (select (array_agg(q.name order by z.found))[1] as name, nullif(count(*), 0) as n from public.ikan_baka_luck z join public.ikan_players q using (user_id)
         where z.child = k.child and z.found is not null and z.test = not live) f on true));
@@ -49,7 +49,7 @@ begin
     if not boss and exists (select 1 from public.ikan_baka_luck where user_id = p.user_id and child = -1 and at > now() - interval '200 seconds') then return '{"young":[]}'; end if;
     insert into public.ikan_baka_luck (user_id, child, test) values (p.user_id, -1, not live) on conflict (user_id, child, test) do update set at = now();
     with q as (insert into public.ikan_baka_known (user_id, look, test) select distinct p.user_id, v, not live from unnest(array[x, y]) v
-        where exists (select 1 from public.ikan_baka k where not k.easy and v in (k.a, k.b)) on conflict do nothing returning look)
+        where exists (select 1 from public.ikan_baka k where not k.easy and v = k.a) on conflict do nothing returning look)
       select array_agg(look) into half from q;
     for r in select k.child, k.pct, coalesce(l.tries, 0) as tries from public.ikan_baka k left join public.ikan_baka_luck l on l.child = k.child and l.user_id = p.user_id and l.test = not live where k.a = x and k.b = y order by k.child loop
       hit := true; best := greatest(coalesce(best, 0), public.ikan_h_baka_pct(r.pct, r.tries + 1)); c := 0;
@@ -73,3 +73,5 @@ begin
 end $$;
 revoke all on function public.ikan_baka(text, jsonb), public.ikan_h_baka_pct(numeric, int) from public, anon, authenticated;
 grant execute on function public.ikan_baka(text, jsonb) to authenticated;
+
+update public.ikan_baka set easy = pct >= 8;

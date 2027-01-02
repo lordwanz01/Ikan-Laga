@@ -6,8 +6,8 @@
 const FRY_FISH=[];
 const MID=40,GROWN_PRIZE=200,VITAMIN=25,HUNGRY=10;
 // Minutes from nothing to full grown when only waiting, and belly used each minute.
-// Home-bred young take an hour, and what they hatch with in the belly lasts them that long.
-const pace=g=>g.fast?[30,1.6]:g.bred?[60,.98]:[180,.55];
+// Home-bred young take twenty minutes, and what they hatch with in the belly lasts them that long. The server has the same numbers (ikan_h_push).
+const pace=g=>g.fast?[30,1.6]:g.bred?[20,2.94]:[180,.55];
 // What one bite adds at once: [body, colour].
 const growth={pellet:[.5,.5],kutu:[.2,1.6],jentik:[2.6,.3],cacing:[2,2]};
 const fryPool=()=>FRY_FISH.length?FRY_FISH.map(n=>n-1):types.map((v,i)=>v==='Common'&&i!==BABY?i:-1).filter(i=>i>=0);
