@@ -83,7 +83,7 @@ $('profile').onclick=()=>{
 };
 // Missions count different designs, so free wild fish cannot be repeated for coins.
 const goalList=()=>[...Array.from({length:20},(_,i)=>i+1),25,30,40,50,60,70,80,95,110,KINDS],goalsReady=()=>{const have=kinds();return goalList().filter(n=>have>=n||user.claimed.includes(n)).length};
-const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?300:1000;
+const kinds=()=>new Set(user.owned.map(designOf)).size,goalPrize=n=>n===1?250:n<=20?100:300; // 300 and 1,000 until 3 January: two thirds of all coins came from here
 $('missions').onclick=()=>{
  const goals=goalList(),have=kinds();
  // Rewards that wait come first, then what is next, then what is done.

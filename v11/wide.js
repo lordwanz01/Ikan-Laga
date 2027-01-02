@@ -149,7 +149,9 @@ function decay(r){
 const bredValue=x=>Math.max(15,50+(strength(x)-50)*4+step(ranks.indexOf(types[x.look]))*15)+(types[x.look]==='Mythic'?2000:0);
 // Fish of Joran Atuk go for a small fixed price (by rarity, in the order of ranks), or catching and selling would beat everything else.
 const JORAN_VALUE=[20,50,90,200,0,30];
-const fishValue=id=>pancingFish(designOf(id))?JORAN_VALUE[rarity(id)]:Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
+// A fish the player found in the field himself is worth the walk: its price goes by rarity (order of ranks). Bred ones and those of the shop keep the small price, or breeding would print coins.
+const WILD_VALUE=[50,200,500,2000,5000,80],fromField=x=>!!x.wild&&!(x.gen>1)&&x.look<KINDS;
+const fishValue=id=>id>=BRED&&fromField(record(id))&&!pancingFish(designOf(id))&&designOf(id)!==MOYANG?Math.round(Math.max(WILD_VALUE[rarity(id)],bredValue(record(id)))*record(id).health/100):pancingFish(designOf(id))?JORAN_VALUE[rarity(id)]:Math.round((id<BRED?200+step(rarity(id))*70:bredValue(record(id)))*record(id).health/100);
 // Fish that can be neither sold nor bred: numbered ones and the gift.
 const kept=id=>!!record(id).no||designOf(id)===MOYANG||giftFish.has(designOf(id))||hartaFish(record(id).look)||pancingFish(designOf(id))&&(rarity(id)===4||!!record(id).siri);
 // Before they leave: the free tank each came with goes too, and the next one of the kind that bites is kept again (kailStock).
@@ -165,7 +167,7 @@ function sellView(back=null,done=0){
  const stay=new Set([...best.values(),user.fish]),spare=ids.filter(id=>!stay.has(id));
  const cell=id=>'<button data-pick="'+id+'" aria-pressed="false"><img alt="" loading="lazy" src="'+thumbImg(id)+'"><b>'+esc(fishName(id))+'</b><span>'+sexIcon(record(id))+strength(genes(id))+(id===user.fish?' · Utama':'')+'</span><i>'+icon('coin')+fishValue(id)+'</i></button>';
  show('Jual ikan',(done?'<p><b>+'+done.toLocaleString('en-US')+' syiling!</b></p>':'')+(all.length?'<div class="sellTabs">'+[-1,...tabs].map(k=>'<button data-tab="'+k+'" class="'+(k<0?'':'r'+k)+'" aria-pressed="'+(k===sellTab)+'">'+(k<0?'Semua':ranks[k])+' '+(k<0?all.length:all.filter(id=>rarity(id)===k).length)+'</button>').join('')+'</div>'
-  +tabs.filter(k=>sellTab<0||k===sellTab).map(k=>(sellTab<0?'<h3 class="r'+k+'">'+ranks[k]+'</h3>':'')+'<section class="sellGrid">'+ids.filter(id=>rarity(id)===k).map(cell).join('')+'</section>').join(''):'<p>Belum ada ikan dewasa yang boleh dijual. Anak ikan boleh dijual bila dah besar.</p>')
+  +tabs.filter(k=>sellTab<0||k===sellTab).map(k=>(sellTab<0?'<h3 class="r'+k+'">'+ranks[k]+'</h3>':'')+'<section class="sellGrid">'+ids.filter(id=>rarity(id)===k).map(cell).join('')+'</section>').join('')+'<p class="sellTip">Ikan yang awak cari sendiri di <b>Sawah</b> paling mahal. Lagi rare, lagi tinggi.</p>':'<p>Belum ada ikan dewasa yang boleh dijual. Anak ikan boleh dijual bila dah besar.</p>')
   +'<div id="sellBar"><button id="sellGo" class="gold" disabled>Pilih ikan dahulu</button>'+(spare.length?'<button id="sellSpare">Pilih berulang ('+spare.length+')</button>':'')+'<small id="sellNote" hidden>Setiap jenis, jantan dan betina paling kuat tak dipilih.</small><button id="sellBack" hidden>Kembali</button></div>');$('sellBack').onclick=back||(()=>panel.close());
  for(const b of $('inside').querySelectorAll('[data-tab]'))b.onclick=()=>{sellTab=+b.dataset.tab;sfx('swipe');sellView(back);panel.scrollTop=0};
  if($('sellSpare'))$('sellSpare').onclick=()=>{const on=spare.some(id=>!pick.has(id));pick.clear();if(on)for(const id of spare)pick.add(id);for(const e of $('inside').querySelectorAll('[data-pick]'))e.setAttribute('aria-pressed',pick.has(+e.dataset.pick));sfx('tap');draw();$('sellNote').hidden=!on};
